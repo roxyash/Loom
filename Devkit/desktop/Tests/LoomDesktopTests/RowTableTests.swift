@@ -202,8 +202,12 @@ final class RowTableTests: XCTestCase {
 
     func testAnAnimationStartedOutsideTheWindowIsUnderWayWhenItIsScrolledIn() throws {
         let frames = try sameFrames(Self.stickers) { screen, step in
-            if step == 5 { screen.runtime.set("pressed", .int(47)) }
-            if step == 12 { screen.runtime.root.scrollOffset.y = 300 }
+            guard let rows = try? loop(in: screen).children, let last = rows.last?.children.first else { return }
+            if step == 5 { screen.runtime.set("pressed", .int(rows.count - 1)) }
+            if step == 12 {
+                XCTAssertGreaterThan(last.frame.minY, 280)
+                screen.runtime.root.scrollOffset.y = last.frame.minY - 100
+            }
         }
         XCTAssertNotEqual(frames[12], frames[16])
     }
@@ -216,7 +220,7 @@ final class RowTableTests: XCTestCase {
         """
         let frames = try sameFrames(source) { screen, step in
             if step == 1 { screen.move(CGPoint(x: 100, y: 20), held: false) }
-            if step == 20 { screen.runtime.root.scrollOffset.y = 400 }
+            if step == 20 { screen.runtime.root.scrollOffset.y = 130 }
             if step == 25 { screen.painter.hoverColored = nil }
         }
         XCTAssertEqual(frames[24].last, "wake none")
