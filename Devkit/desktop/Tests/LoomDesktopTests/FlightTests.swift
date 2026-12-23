@@ -74,6 +74,20 @@ final class FlightTests: XCTestCase {
         XCTAssertGreaterThan(flown, 20)
     }
 
+    func testAPhotoInFlightIsAskedForAtItsRestingSize() throws {
+        let source = "state on = false\nVStack { Image(\"p\").contentMode(\"fill\").padding(4).frame(width: on ? 200 : 60, height: on ? 200 : 60) }"
+        let screen = try Screen(document: LoomCompiler.compile(source), title: "", size: size, state: [:])
+        var sizes: [CGSize] = []
+        screen.images.host = { _, size in
+            if sizes.last != size { sizes.append(size) }
+            return HostPicture(id: 0)
+        }
+        screen.frame(size, scale: 1, time: 0)
+        screen.change(0.3) { $0.set("on", .bool(true)) }
+        for step in 0...30 { screen.frame(size, scale: 1, time: 1 + Double(step) / 60) }
+        XCTAssertEqual(sizes, [CGSize(width: 52, height: 52), CGSize(width: 192, height: 192)])
+    }
+
     func testAChangedLookEndsTheFlight() throws {
         let (screen, tile) = try open(".cornerRadius(on ? 20 : 4).animation(0.4)"), painter = screen.painter
         screen.runtime.set("on", .bool(true))

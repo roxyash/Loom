@@ -79,6 +79,7 @@ final class Painter {
     var cellsPainted = 0
     var isUnmoved: Bool { keepsCells && isCalm && shakes.isEmpty && !isFixture && art == nil && selection == nil && !usesBlend }
     var recording: CellRecording?
+    private var requestedSize: CGSize?
     var timeEntry: TimeEntry?
     var stepThumbs: [ObjectIdentifier: StepThumb] = [:]
     var toggleDrag: ToggleDrag?
@@ -787,6 +788,10 @@ final class Painter {
         }
     }
 
+    private func restingSize(_ e: Element, _ look: Look) -> CGSize {
+        CGSize(width: max(0, e.frame.width - look.padding.horizontal), height: max(0, e.frame.height - look.padding.top - look.padding.bottom))
+    }
+
     private func contentBounds(_ e: Element, _ bounds: CGRect) -> CGRect {
         if Self.stretches(e) { return bounds }
         switch e.kind {
@@ -1062,7 +1067,9 @@ final class Painter {
         switch e.kind {
         case .text: text(e, look, c, inner)
         case .image:
+            requestedSize = shown == nil ? nil : restingSize(e, look)
             picture(e, look, c, inner, s.clip ? radii : Radii(), blur: shown?.blur ?? look.blur)
+            requestedSize = nil
             if !s.checkmark.isEmpty { checkmark(e, look, c, inner, turn: turn) }
         case .svg:
             if let vector = s.vector {
@@ -1070,7 +1077,10 @@ final class Painter {
                 let stroke = stockStroke ? nil : VectorStroke(trim: StrokeTrim(s.stroke), capOverride: s.lineCap, joinOverride: s.lineJoin)
                 c.vector(vector, inner, current: palette.ink(foreground(e), "text"), tint: palette.ink(s.tint), stroke: stroke, clipToFrame: true)
             }
-        case .media: media(e, c, inner, radii)
+        case .media:
+            requestedSize = shown == nil ? nil : restingSize(e, look)
+            media(e, c, inner, radii)
+            requestedSize = nil
         case .divider: divider(e, c, inner, shown?.dividerInk)
         case .toggle: toggle(e, look, c, bounds)
         case .segments: if !drawGlassSegments(e, c) { segments(e, c) }
@@ -1415,7 +1425,7 @@ final class Painter {
     static func source(_ e: Element) -> String { e.style.image.isEmpty ? e.style.text : e.style.image }
 
     func hosted(_ name: String, _ c: Canvas, _ rect: CGRect, _ radii: Radii, mode: String, tint: Ink?) -> Bool {
-        guard let picture = images.host?(name, rect.size) else { return false }
+        guard let picture = images.host?(name, requestedSize ?? rect.size) else { return false }
         let size = CGSize(width: Double(loom_image_width(picture.id)), height: Double(loom_image_height(picture.id)))
         if size.width == 0 { recording?.isWhole = false }
         if picture.next != nil { recording?.isStill = false }
