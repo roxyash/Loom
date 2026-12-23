@@ -8,7 +8,8 @@ Models in the git log: #2628, #2630, #2641, #2644, #2661. One idea, one or two f
 
 - Release build. Show with Callgrind or perf that a real bench scene (`LoomDesktop --bench NAME`, the scenes of tools/arena) runs the code. For work outside of frames, name the real action that runs it.
 - Instructions with Callgrind and time as the median of five ABBA blocks on one core, before and after.
-- Keep a piece only if its operation gets at least 10 % cheaper and no scene gets slower. Same pixels and results, no API change, no bench or fixture edits.
+- NEW BAR (21:35 UTC, 23 December): the maintainers closed #2697, whose operation got twice as fast, because it saved 4 microseconds a frame. A piece stands alone only if a whole frame of one real scene gets at least 5 % cheaper (instructions or time), or a real action such as opening a document gets 5 % faster as a whole. Look at the share in the profile first. Smaller finished gains go on one common branch `small-cloud-KEY-bonus`, one commit each with one line of numbers.
+- No scene gets slower. Same pixels and results, no API change, no bench or fixture edits.
 - State what was measured and what was not. Micro timing is not frame time. Never invent numbers, drop what doesn't hold.
 
 ## Rules
