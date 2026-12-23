@@ -139,6 +139,11 @@ struct Track<Value: Blended> {
         return self.value(at: time)
     }
 
+    mutating func current(at time: Double) -> Value? {
+        guard start != nil else { return nil }
+        return aim(target, nil, at: time)
+    }
+
     var running: Bool { start != nil }
 }
 
@@ -178,6 +183,8 @@ final class Moving {
     private let look: Shown
 
     init(_ look: Shown) { self.look = look }
+
+    var isBare: Bool { look.fill.ink == nil && look.border <= 0 }
 
     subscript<Value>(dynamicMember path: KeyPath<Shown, Value>) -> Value { look[keyPath: path] }
 }
@@ -420,6 +427,7 @@ final class Animations {
         var paint = 0
         var rest: Rest?
         var lent = false
+        var flight: (rest: Rest, model: Shown)?
         var center: Track<CGPoint>, size: Track<CGSize>, padding: Track<Insets>, opacity: Track<Double>, turn: Track<Turn>
         var radii: Track<Radii>, fill: Track<Tone>, border: Track<Double>, edge: Track<Tone>, blur: Track<Double>
 
@@ -440,6 +448,22 @@ final class Animations {
         }
 
         var origin: CGPoint { CGPoint(x: center.target.x - size.target.width / 2, y: center.target.y - size.target.height / 2) }
+
+        func move(_ out: inout Shown, at time: Double) {
+            let size = self.size.current(at: time), center = self.center.current(at: time)
+            if self.size.running || self.center.running {
+                let size = size ?? self.size.target, center = center ?? self.center.target
+                out.frame = CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height)
+            }
+            if let value = padding.current(at: time) { out.padding = value }
+            if let value = opacity.current(at: time) { out.opacity = max(0, min(1, value)) }
+            if let value = turn.current(at: time) { out.turn = value }
+            if let value = radii.current(at: time) { out.radii = value }
+            if let value = fill.current(at: time) { out.fill = value }
+            if let value = border.current(at: time) { out.border = max(0, value) }
+            if let value = edge.current(at: time) { out.edge = value }
+            if let value = blur.current(at: time), blur.running { out.blur = max(0, value) }
+        }
 
         var running: Bool {
             center.running || size.running || padding.running || opacity.running || turn.running || radii.running || fill.running || border.running || edge.running || blur.running
@@ -465,6 +489,11 @@ final class Animations {
 
     struct Rest: Equatable {
         let frame: CGRect, stamp: UInt32, palette: Int, pressed: Bool, hovered: Bool
+    }
+
+    enum Course {
+        case resting
+        case flying(Shown)
     }
 
     private let nodes: [Bool]
@@ -618,10 +647,24 @@ final class Animations {
         motion.paint = paint
     }
 
-    func rests(_ e: Element, _ rest: Rest) -> Bool {
-        guard let motion = motion(of: e), motion.rest == rest else { return false }
+    func course(_ e: Element, _ rest: Rest) -> Course? {
+        guard let motion = motion(of: e) else { return nil }
+        if motion.rest == rest {
+            keep(motion)
+            return .resting
+        }
+        guard scrolled.carry == .zero, let flight = motion.flight, flight.rest == rest else { return nil }
+        var shown = flight.model
+        motion.move(&shown, at: time)
+        guard motion.running else { return nil }
         keep(motion)
-        return true
+        return .flying(shown)
+    }
+
+    func follow(_ e: Element, _ rest: Rest, to model: Shown) {
+        guard timed.isEmpty, let motion = motions[ObjectIdentifier(e)] else { return }
+        let isPlain = motion.running && motion.frames == nil && motion.settling == nil && e.style.keyframes == nil
+        motion.flight = isPlain ? (rest, model) : nil
     }
 
     func settle(_ e: Element, _ rest: Rest) {
@@ -633,6 +676,7 @@ final class Animations {
             return
         }
         guard timed.isEmpty else { return }
+        motion.flight = nil
         let played = motion.frames.map { $0.clock.progress(at: time) == nil } ?? (e.style.keyframes == nil)
         motion.rest = played && !motion.running && motion.settling == nil ? rest : nil
     }

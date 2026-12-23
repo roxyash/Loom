@@ -19,10 +19,10 @@ extension Painter {
         !swipes.isEmpty || !reach(of: e, look).misses(p, by: Self.reachMargin)
     }
 
-    private func reach(of e: Element, _ look: Look) -> Area {
+    func reach(of e: Element, _ look: Look) -> Area {
         if !e.touched, let known = look.reach { return known }
         let reach = e.isLazy ? .everywhere : e.children.reduce(Area.nowhere) { $0.joined(outerReach(of: $1)) }
-        look.reach = reach
+        (look.reach, look.cell) = (reach, .unknown)
         e.touched = false
         return reach
     }

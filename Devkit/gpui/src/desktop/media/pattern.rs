@@ -21,7 +21,7 @@ fn upload(pixels: &Pixmap) -> Option<Rc<EffectImage>> {
     if pixels.width.max(pixels.height) > MAX_SIDE {
         return None;
     }
-    let bytes = swap_red_blue(pixels.bytes());
+    let (bytes, _) = swap_red_blue(pixels.bytes());
     let texture = EffectTexture { size: [pixels.width, pixels.height], format: EffectFormat::Rgba8Unorm, mip_levels: 1 };
     Some(Rc::new(EffectImage { texture, contents: EffectContents::Pixels(bytes) }))
 }
