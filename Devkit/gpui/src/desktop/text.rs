@@ -13,7 +13,7 @@ use std::{
     rc::Rc,
     sync::Arc,
 };
-use unicode_bidi::{BidiInfo, Level, ParagraphBidiInfo, ParagraphInfo};
+use unicode_bidi::{BidiClass, BidiDataSource, BidiInfo, HardcodedBidiData, LTR_LEVEL, Level, ParagraphBidiInfo, ParagraphInfo};
 
 const ELLIPSIS: &str = "\u{2026}";
 const MAX_TEXT: usize = 1 << 20;
@@ -136,7 +136,46 @@ pub struct LoomTextGlyph {
 
 struct ReadingOrder {
     levels: Vec<Level>,
+    classes: Vec<BidiClass>,
     paragraphs: Vec<ParagraphInfo>,
+    restarts: bool,
+}
+
+impl ReadingOrder {
+    fn new(bidi: BidiInfo<'_>) -> Self {
+        let restarts = matches!(bidi.paragraphs.as_slice(), [only] if only.level.is_ltr()) && can_restart(&bidi);
+        Self { levels: bidi.levels, classes: bidi.original_classes, paragraphs: bidi.paragraphs, restarts }
+    }
+
+    fn continued<'a>(&self, text: &'a str, shared: usize) -> Option<BidiInfo<'a>> {
+        let end = (0..=shared).rev().find(|&i| text.is_char_boundary(i))?;
+        let (start, _) = text[..end].char_indices().rev().find(|&(i, _)| self.classes[i] == BidiClass::L).filter(|_| self.restarts)?;
+        let tail = BidiInfo::new(&text[start..], Some(LTR_LEVEL));
+        if !can_restart(&tail) {
+            return None;
+        }
+        Some(BidiInfo {
+            text,
+            original_classes: [&self.classes[..start], &tail.original_classes].concat(),
+            levels: [&self.levels[..start], &tail.levels].concat(),
+            paragraphs: vec![ParagraphInfo { range: 0..text.len(), level: LTR_LEVEL }],
+        })
+    }
+}
+
+fn can_restart(bidi: &BidiInfo<'_>) -> bool {
+    use BidiClass::{AL, AN, CS, EN, ES, ET, L, NSM, ON, R, S, WS};
+    bidi.text.char_indices().all(|(i, c)| match bidi.original_classes[i] {
+        L | R | AL | EN | AN | CS | ES | ET | NSM | S | WS => true,
+        ON => HardcodedBidiData.bidi_matched_opening_bracket(c).is_none(),
+        _ => false,
+    })
+}
+
+fn shared_bytes(a: &str, b: &str) -> usize {
+    const STEP: usize = 64;
+    let blocks = a.as_bytes().chunks_exact(STEP).zip(b.as_bytes().chunks_exact(STEP)).take_while(|(a, b)| a == b).count() * STEP;
+    blocks + a.bytes().skip(blocks).zip(b.bytes().skip(blocks)).take_while(|(a, b)| a == b).count()
 }
 
 struct Source {
@@ -306,6 +345,15 @@ impl<'a> Shaper<'a> {
         Self { system, text, spans, bidi: right_to_left(text).then(|| BidiInfo::new(text, None)) }
     }
 
+    fn after<'b>(system: &'a WindowTextSystem, text: &'a str, spans: &'a [Span], known: impl Iterator<Item = &'b Source>) -> Self {
+        let orders = known.filter_map(|source| Some((source.order.as_ref().filter(|order| order.restarts)?, shared_bytes(text, &source.text))));
+        let continued = orders.max_by_key(|(_, shared)| *shared).filter(|_| right_to_left(text)).and_then(|(order, shared)| order.continued(text, shared));
+        match continued {
+            Some(bidi) => Self { system, text, spans, bidi: Some(bidi) },
+            None => Self::new(system, text, spans),
+        }
+    }
+
     fn paragraph(&self, index: usize) -> Option<&ParagraphInfo> {
         let paragraphs = &self.bidi.as_ref()?.paragraphs;
         paragraphs.get(paragraphs.partition_point(|p| p.range.end <= index))
@@ -342,11 +390,11 @@ impl<'a> Shaper<'a> {
     }
 
     fn into_order(self) -> Option<ReadingOrder> {
-        self.bidi.map(|bidi| ReadingOrder { levels: bidi.levels, paragraphs: bidi.paragraphs })
+        self.bidi.map(ReadingOrder::new)
     }
 
     fn unchanged(&self, known: &Source) -> usize {
-        let mut text = self.text.bytes().zip(known.text.bytes()).take_while(|(a, b)| a == b).count();
+        let mut text = shared_bytes(self.text, &known.text);
         match (&self.bidi, &known.order) {
             (Some(bidi), Some(order)) => {
                 if let Some(i) = bidi.levels[..text].iter().zip(&order.levels).position(|(a, b)| a != b) {
@@ -1545,11 +1593,11 @@ pub fn loom_text_end() -> u32 {
     STATE.with_borrow_mut(|s| {
         let Some(system) = s.system.clone() else { return 0 };
         let Some(base) = s.base.take().or_else(|| s.spans.first().map(|span| span.style.clone())) else { return 0 };
-        let shaper = Shaper::new(&system, &s.text, &s.spans);
         let first_end = s.rows.first().map(|r| r.range.end).filter(|&end| end < s.text.len());
-        let best = first_end.zip(source_key(&s.text, &base)).and_then(|(first_end, key)| {
-            let ids = s.sources.get(&key)?;
-            ids.iter()
+        let alike = first_end.and_then(|_| s.sources.get(&source_key(&s.text, &base)?)).map_or(&[][..], Vec::as_slice);
+        let shaper = Shaper::after(&system, &s.text, &s.spans, alike.iter().filter_map(|id| s.blocks.get(id)?.source.as_ref()));
+        let best = first_end.and_then(|first_end| {
+            alike.iter()
                 .filter_map(|id| s.blocks.get(id))
                 .filter_map(|candidate| {
                     let source = candidate.source.as_ref()?;
@@ -1875,6 +1923,46 @@ mod tests {
         assert_ne!(old.lines[2].x(6), fresh.lines[2].x(6));
         assert_eq!(shown(&edited), shown(&fresh));
         assert!(Rc::ptr_eq(&old.lines[0], &edited.lines[0]));
+    }
+
+    #[test]
+    fn a_longer_text_continues_the_reading_order_of_the_known_one() {
+        let parts = ["word ", "\u{5e9}\u{5dc}\u{5d5}\u{5dd} ", "\u{645}\u{631}\u{62d}\u{628}\u{627} ", "12", "3.5% ", "+7-", " \u{1f389} ", "\u{660}\u{661} ", "e\u{301}", "\u{5d0}\u{5b8}", ", ", "!", "$", "a", "\u{65e5}\u{672c} ", "(", ")", "\n", "\u{2067}", "\u{2069}", "\t"];
+        let mut random = 0x9e37_79b9_u64;
+        let mut next = |count: usize| {
+            random = random.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            (random >> 33) as usize % count
+        };
+        let mut continued = 0;
+        for round in 0..4000 {
+            let plain = if round % 4 == 0 { parts.len() } else { 15 };
+            let mut text = |count: usize| (0..count).map(|_| parts[next(plain)]).collect::<String>();
+            let (start, old, new) = (text(1 + round % 9), text(3), text(round % 5));
+            let (old, new) = (format!("{start}{old}"), format!("{start}{new}"));
+            let known = ReadingOrder::new(BidiInfo::new(&old, None));
+            if let Some(found) = known.continued(&new, shared_bytes(&old, &new)) {
+                continued += 1;
+                assert_eq!(found, BidiInfo::new(&new, None), "{old:?} {new:?}");
+            }
+        }
+        assert!(continued > 1000, "{continued}");
+    }
+
+    #[test]
+    fn a_streamed_text_reads_only_its_tail_again() {
+        let system = system();
+        let base = style(400., 0.);
+        let old = "word \u{5e9}\u{5dc}\u{5d5}\u{5dd} ".repeat(200);
+        let spans = sized(&old, &[(old.len(), 13.)]);
+        let mut order = Shaper::new(&system, &old, &spans).into_order().unwrap();
+        order.levels[1] = Level::new(4).unwrap();
+        let source = Source { order: Some(order), text: old.clone(), spans, base };
+        let text = old + "end";
+        let spans = sized(&text, &[(text.len(), 13.)]);
+        let shaper = Shaper::after(&system, &text, &spans, std::iter::once(&source));
+        let bidi = shaper.bidi.unwrap();
+        assert_eq!((bidi.levels[1], bidi.levels.len()), (Level::new(4).unwrap(), text.len()));
+        assert_eq!(bidi.levels[2..], BidiInfo::new(&text, None).levels[2..]);
     }
 
     #[test]
