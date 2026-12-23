@@ -1,0 +1,39 @@
+name: Linux packages judge6
+on:
+  push:
+    branches: [check-judge6]
+permissions:
+  contents: read
+jobs:
+  package:
+    name: ${{ matrix.target.label }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - { label: contest-frame-core, ref: 82cf8601df390227f3eadfa38d96f51a32985958 }
+          - { label: desktop-steady-memory, ref: 92e220da43da35e2fb1d717908dd5f4748b3e1dc }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.target.ref }}" }
+      - name: System packages
+        run: |
+          echo 'Acquire::Retries "3"; Acquire::http::Timeout "20"; Acquire::https::Timeout "20";' | sudo tee /etc/apt/apt.conf.d/99retry
+          for i in 1 2 3 4; do
+            sudo timeout -k 5 120 apt-get update && sudo timeout -k 5 240 apt-get install -y ffmpeg libasound2-dev libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb-randr0-dev libxcb-xfixes0-dev libxkbcommon-dev libxkbcommon-x11-dev mesa-vulkan-drivers pkg-config && ok=1 && break
+            sudo dpkg --configure -a || true
+          done
+          [ "$ok" = 1 ]
+          ffmpeg -hide_banner -decoders | grep libvpx-vp9
+      - run: curl --fail --silent --show-error --location --compressed https://www.swift.org/keys/all-keys.asc | gpg --batch --import -
+      - uses: swift-actions/setup-swift@v3
+        with: { swift-version: '6.2.3' }
+      - run: cd Devkit/desktop && ./package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target.label }}
+          if-no-files-found: error
+          retention-days: 2
+          path: Devkit/desktop/dist/LoomDesktop.tar.gz
