@@ -1,3 +1,4 @@
+import Foundation
 import LoomCore
 import LoomGeometry
 
@@ -21,7 +22,7 @@ struct Reach {
 final class RowTable {
     struct Row {
         let area: Area
-        let painted: Area?
+        let painted: CGRect?
         let animated: [Element]
         var resting: Animations.Resting?
     }
@@ -32,8 +33,8 @@ final class RowTable {
 
     init(_ rows: [Reach]) {
         self.rows = rows.map { row in
-            let far = row.spill + Self.margin, a = row.area, isKnown = row.isStill && a.width.isFinite && a.height.isFinite
-            return Row(area: a, painted: isKnown ? Area(left: a.left - far, top: a.top - far, right: a.right + far, bottom: a.bottom + far) : nil, animated: row.animated)
+            let area = row.area, isKnown = row.isStill && area.width.isFinite && area.height.isFinite
+            return Row(area: area, painted: isKnown ? area.rect.insetBy(dx: -row.spill, dy: -row.spill) : nil, animated: row.animated)
         }
     }
 }
@@ -58,7 +59,7 @@ extension Painter {
     }
 
     private func leaves(_ index: Int, of table: RowTable, _ canvas: Canvas, _ visible: Area) -> Bool {
-        guard let painted = table.rows[index].painted, !canvas.t.area(painted.rect).touches(visible) else { return false }
+        guard let painted = table.rows[index].painted, !canvas.t.area(painted).touches(visible, within: RowTable.margin) else { return false }
         let animated = table.rows[index].animated
         if animated.isEmpty { return true }
         unsteady &+= 1

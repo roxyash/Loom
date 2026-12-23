@@ -775,7 +775,7 @@ final class Animations {
     }
 
     func keep(_ resting: Resting) -> Bool {
-        guard resting.paint == paint - 1 else { return false }
+        guard resting.paint + 1 >= paint else { return false }
         resting.paint = paint
         resting.motions.forEach(keep)
         return true
