@@ -47,6 +47,7 @@ final class Look {
     let clips: Bool
     let guarded: Bool
     let holdsBody: Bool
+    let holdsWorld: Bool
     let bounded: Bool
     let hasMask: Bool
     let bendsBottom: Bool
@@ -101,6 +102,7 @@ final class Look {
         bendsBottom = s.bendsBottom
         guarded = s.preventsCapture
         holdsBody = s.body != .null
+        holdsWorld = s.physics != .null
         oneSided = s.hidesBackface
         opacity = Self.opacity(e)
         padding = s.padding
@@ -111,7 +113,7 @@ final class Look {
         path = e.kind == .text ? LoomTextPathSpec(s.alongPath) : nil
         isPlain = path == nil && opacity == 1 && blur == 0 && blend == nil && !posed && !oneSided && !guarded && !hasParticleOverlay && !hasMask && shadow?.plan.usesPath != false && !isShaded
         hasStateColor = s.pressColor != nil || s.hoverColor != nil
-        isFrameOnly = !surface.isSeen && !hasStateColor && !draws && !groups && !clips && !scrolls
+        isFrameOnly = !surface.isSeen && !hasStateColor && !draws && !groups && !clips && !scrolls && !holdsWorld
         rounded = s.cornerRadius != 0 || s.corners != .null
         repeats = path == nil && s.replicate == .null && blur == 0 && blend == nil && !guarded && !hasParticleOverlay && !hasMask && !isShaded && !groups && !cuts && !scrolls && s.rotation3D == .null
             && s.backdrop == .null && s.ripple == nil && s.checkmark.isEmpty && s.scrub == nil && !s.contentMode.hasPrefix("viewport")

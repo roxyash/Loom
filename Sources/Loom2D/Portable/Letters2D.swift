@@ -1,44 +1,94 @@
 import Foundation
 import LoomCore
-import LoomUI
+import LoomSIMD
 
-extension LoomPhysicsPlugin {
+public protocol LoomLetterDrawing: AnyObject {
+    var frames: [CGRect] { get }
+    var isActive: Bool { get }
+    func place(_ i: Int, _ pose: LoomBodyPose)
+    func end()
+}
+
+struct P2LetterHost {
+    let element: Element
+    var origin: CGPoint
+}
+
+struct P2LetterSpring {
+    var hertz: Float
+    var damping: Float
+    var catchAfter: Double
+    var gravityScale: Float
+}
+
+struct P2LetterSet {
+    let element: Element
+    let letters: LoomLetterDrawing
+    var ids: [Int32]
+    var joints: [Int32]
+    var rest: [CGPoint]
+    var origin: CGPoint
+    var started: Double
+    var spring: P2LetterSpring
+    var snap: [(dx: CGFloat, dy: CGFloat, angle: CGFloat)]?
+    var snapStart: Double = 0
+}
+
+extension LoomPhysicsSimulation {
+    static let letterCategory: UInt32 = 0x2000_0000
+    static let letterSnapSeconds = 0.12
+    static let letterTimeout = 6.0
+    static let letterCatchBand: CGFloat = 1
+
+    public func letters(of element: Element) -> LoomLetterDrawing? {
+        for w in worlds {
+            if let set = w.letterSets.first(where: { $0.element === element }), set.letters.isActive { return set.letters }
+        }
+        return nil
+    }
+
+    func takesLetters(_ e: Element, at origin: CGPoint) -> Bool {
+        guard P2BodyPlan.isLetters(e.style.body) else { return false }
+        letterHosts[ObjectIdentifier(e)] = P2LetterHost(element: e, origin: CGPoint(x: origin.x + e.style.offsetX, y: origin.y + e.style.offsetY))
+        return true
+    }
+
     public var activeLetterSets: Int { letterSets.count }
 
     public var letterBodies: Int { letterSets.reduce(0) { $0 + $1.ids.count } }
 
     func letterSet(_ id: String) -> Int? {
         if let k = letterSets.firstIndex(where: { $0.element.style.id == id }) { return k }
-        guard let view, let host = letterHosts.values.first(where: { $0.element.style.id == id }) else { return nil }
-        let e = host.element
-        guard case let .record(r) = e.style.body, let letters = view.beginLetters(e) else { return nil }
-        guard bodies.count + letterBodies + letters.count <= config.maxBodies else {
+        guard let host, let found = letterHosts.values.first(where: { $0.element.style.id == id }) else { return nil }
+        let e = found.element
+        guard case let .record(r) = e.style.body, let letters = host.physicsLetters(e) else { return nil }
+        guard bodies.count + letterBodies + letters.frames.count <= config.maxBodies else {
             letters.end()
             return nil
         }
         let s = config.scale
-        let hertz = clamp(r["hertz"], 5, 0.5...30)
-        let damping = clamp(r["damping"], 0.55, 0...10)
-        let gravityScale = clamp(r["gravityScale"], 1, -100...100)
-        let catchAfter = Double(clamp(r["catchAfter"], 1.2, 0...10))
+        let hertz = P2Spec.float(r["hertz"], 5, 0.5...30)
+        let damping = P2Spec.float(r["damping"], 0.55, 0...10)
+        let gravityScale = P2Spec.float(r["gravityScale"], 1, -100...100)
+        let catchAfter = Double(P2Spec.float(r["catchAfter"], 1.2, 0...10))
         let collide = r["collide"]?.isTruthy ?? false
         var sd = P2ShapeDef()
-        sd.density = clamp(r["density"], 1, 0.001...1000)
-        sd.friction = clamp(r["friction"], 0.6, 0...10)
-        sd.restitution = clamp(r["restitution"], 0, 0...1.5)
+        sd.density = P2Spec.float(r["density"], 1, 0.001...1000)
+        sd.friction = P2Spec.float(r["friction"], 0.6, 0...10)
+        sd.restitution = P2Spec.float(r["restitution"], 0, 0...1.5)
         sd.events = false
-        sd.categoryBits = LoomPhysicsPlugin.letterCategory
-        sd.maskBits = collide ? ~LoomPhysicsPlugin.letterCategory : 0
+        sd.categoryBits = Self.letterCategory
+        sd.maskBits = collide ? ~Self.letterCategory : 0
         var bd = P2BodyDef(type: .dynamic)
         bd.gravityScale = gravityScale
-        bd.linearDamping = clamp(r["linearDamping"], 0, 0...1000)
-        bd.angularDamping = clamp(r["angularDamping"], 0.05, 0...1000)
+        bd.linearDamping = P2Spec.float(r["linearDamping"], 0, 0...1000)
+        bd.angularDamping = P2Spec.float(r["angularDamping"], 0.05, 0...1000)
         var ids: [Int32] = []
         var rest: [CGPoint] = []
-        ids.reserveCapacity(letters.count)
-        rest.reserveCapacity(letters.count)
+        ids.reserveCapacity(letters.frames.count)
+        rest.reserveCapacity(letters.frames.count)
         for f in letters.frames {
-            let c = CGPoint(x: host.origin.x + f.midX, y: host.origin.y + f.midY)
+            let c = CGPoint(x: found.origin.x + f.midX, y: found.origin.y + f.midY)
             let p = V2(Float(c.x), Float(c.y)) / s
             bd.position = p
             let id = world.createBody(bd)
@@ -46,7 +96,7 @@ extension LoomPhysicsPlugin {
             ids.append(id)
             rest.append(c)
         }
-        letterSets.append(LetterSet(element: e, letters: letters, ids: ids, joints: [Int32](repeating: -1, count: ids.count), rest: rest, origin: host.origin, started: clock, spring: LetterSpring(hertz: hertz, damping: damping, catchAfter: catchAfter, gravityScale: gravityScale)))
+        letterSets.append(P2LetterSet(element: e, letters: letters, ids: ids, joints: [Int32](repeating: -1, count: ids.count), rest: rest, origin: found.origin, started: clock, spring: P2LetterSpring(hertz: hertz, damping: damping, catchAfter: catchAfter, gravityScale: gravityScale)))
         return letterSets.count - 1
     }
 
@@ -70,21 +120,21 @@ extension LoomPhysicsPlugin {
                 continue
             }
             if let from = letterSets[k].snap {
-                let u = min(1, (clock - letterSets[k].snapStart) / LoomPhysicsPlugin.letterSnapSeconds)
+                let u = min(1, (clock - letterSets[k].snapStart) / Self.letterSnapSeconds)
                 if u >= 1 {
                     endLetters(at: k)
                     continue
                 }
                 let left = CGFloat(pow(1 - u, 3))
                 let letters = letterSets[k].letters
-                for (i, f) in from.enumerated() { letters.setTransform(i, LoomPhysicsPlugin.letterTransform(f.dx * left, f.dy * left, cos: cos(f.angle * left), sin: sin(f.angle * left))) }
+                for (i, f) in from.enumerated() { letters.place(i, LoomBodyPose(dx: f.dx * left, dy: f.dy * left, cos: cos(f.angle * left), sin: sin(f.angle * left))) }
                 awake += from.count
                 continue
             }
             let age = clock - letterSets[k].started
             for (i, id) in letterSets[k].ids.enumerated() where letterSets[k].joints[i] < 0 {
                 let y = CGFloat(world.position(id).y) * s
-                if (world.linearVelocity(id).y >= 0 && y >= letterSets[k].rest[i].y - LoomPhysicsPlugin.letterCatchBand) || age >= letterSets[k].spring.catchAfter {
+                if (world.linearVelocity(id).y >= 0 && y >= letterSets[k].rest[i].y - Self.letterCatchBand) || age >= letterSets[k].spring.catchAfter {
                     letterSets[k].joints[i] = catchLetter(id, rest: letterSets[k].rest[i], letterSets[k].spring)
                 }
             }
@@ -96,7 +146,7 @@ extension LoomPhysicsPlugin {
                 let xf = world.interpolatedTransform(id, alpha: alpha)
                 let dx = CGFloat(xf.p.x) * s - set.rest[i].x
                 let dy = CGFloat(xf.p.y) * s - set.rest[i].y
-                set.letters.setTransform(i, LoomPhysicsPlugin.letterTransform(dx, dy, cos: CGFloat(xf.q.x), sin: CGFloat(xf.q.y)))
+                set.letters.place(i, LoomBodyPose(dx: dx, dy: dy, cos: CGFloat(xf.q.x), sin: CGFloat(xf.q.y)))
                 maxD = max(maxD, abs(dx), abs(dy))
                 maxA = max(maxA, abs(atan2(xf.q.y, xf.q.x)))
                 maxV = max(maxV, length(world.linearVelocity(id)))
@@ -104,12 +154,12 @@ extension LoomPhysicsPlugin {
             }
             awake += set.ids.count
             let still = caught && maxD < 1 && maxA < .pi / 180 && maxV * Float(s) < 25 && maxW < 30 * .pi / 180
-            if (still && age > 0.25) || age > LoomPhysicsPlugin.letterTimeout { beginSnap(k) }
+            if (still && age > 0.25) || age > Self.letterTimeout { beginSnap(k) }
         }
         return awake
     }
 
-    func catchLetter(_ id: Int32, rest: CGPoint, _ spring: LetterSpring) -> Int32 {
+    func catchLetter(_ id: Int32, rest: CGPoint, _ spring: P2LetterSpring) -> Int32 {
         let s = config.scale
         let omega = 2 * Float.pi * spring.hertz
         let sag = world.gravity * spring.gravityScale / (omega * omega)
@@ -135,10 +185,6 @@ extension LoomPhysicsPlugin {
         letterSets[k].ids = []
         letterSets[k].snap = from
         letterSets[k].snapStart = clock
-    }
-
-    static func letterTransform(_ dx: CGFloat, _ dy: CGFloat, cos: CGFloat, sin: CGFloat) -> LoomTransform3D {
-        LoomTransform3D(affine: LoomTransform(a: cos, b: sin, c: -sin, d: cos, tx: dx, ty: dy))
     }
 
     func endLetters(at k: Int) {

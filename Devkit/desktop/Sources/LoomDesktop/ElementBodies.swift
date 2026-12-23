@@ -30,6 +30,8 @@ protocol ElementBodies: AnyObject {
     func hides(_ element: Element) -> Bool
     func chains(in container: Element) -> [BodyChain]
     func camera(of container: Element) -> Affine?
+    func confetti(in container: Element, _ paint: (ConfettiPiece) -> Void)
+    func flight(of element: Element) -> LetterFlight?
 }
 
 extension Affine {
