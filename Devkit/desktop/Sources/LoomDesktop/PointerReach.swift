@@ -125,6 +125,7 @@ final class RowTable {
     var isStale = false
     private var resting: [Bool]
     private var turn = 0
+    private(set) var paints = 0
     private(set) var held = 0
     private var framesOut = 0
 
@@ -146,6 +147,7 @@ final class RowTable {
             }
         }
         (self.turn, held) = (turn, 0)
+        paints += 1
     }
 
     func holds(_ index: Int, rests: () -> Bool) -> Bool {

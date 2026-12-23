@@ -20,6 +20,19 @@ final class Look {
             return true
         }
 
+        var ink: Ink? {
+            if case let .plain(ink, _, _) = self { return ink }
+            return nil
+        }
+
+        var isBorderless: Bool {
+            switch self {
+            case .none: return true
+            case let .plain(_, border, _): return border <= 0
+            case .custom: return false
+            }
+        }
+
         var isCustom: Bool {
             if case .custom = self { return true }
             return false
@@ -30,6 +43,7 @@ final class Look {
         case nothing
         case waiting
         case rows(RowTable)
+        case steps(RowSteps)
     }
 
     final class Text {

@@ -330,8 +330,8 @@ final class Painter {
     func raises(_ e: Element) -> Bool { stacks && e.raisesChildren }
 
     private func drawRows(_ e: Element, _ table: RowTable, _ canvas: Canvas, _ visible: Area) {
-        let children = e.children, pinned = pin(of: e).flatMap { pin in children.firstIndex { $0 === pin.row } }
-        var saved = 0
+        let children = e.children, pinned = pin(of: e).flatMap { pin in children.firstIndex { $0 === pin.row } }, isStraight = canvas.t.isStraight
+        var places: [Affine] = [], saved = 0
         table.begin(turn: turn, continues: restsContinue) { look(children[$0]).settled = false }
         for index in children.indices where index != pinned {
             let row = table.rows[index]
@@ -343,6 +343,11 @@ final class Painter {
             }
             let child = children[index], look = look(child)
             if look.skipped { continue }
+            if isStraight, let steps = steps(of: child, look, makes: table.paints > 1), table.holds(index, rests: { settles(child) }) {
+                play(steps, canvas, visible, &places)
+                saved += 1
+                continue
+            }
             table.release(index) { look.settled = false }
             draw(child, look, canvas, visible)
         }
@@ -350,6 +355,32 @@ final class Painter {
         guard table.held > 0 else { return }
         animations.hold(table.held)
         heldRows.append((e, table))
+    }
+
+    private func steps(of row: Element, _ look: Look, makes: Bool) -> RowSteps? {
+        guard row.kind != .forEach else { return nil }
+        if case let .steps(known) = look.kept { return known.list == nil ? nil : known }
+        guard makes else { return nil }
+        let made = RowSteps(row, in: self)
+        look.kept = .steps(made)
+        return made.list == nil ? nil : made
+    }
+
+    private func play(_ steps: RowSteps, _ canvas: Canvas, _ visible: Area, _ places: inout [Affine]) {
+        places.removeAll(keepingCapacity: true)
+        for step in steps.list ?? [] {
+            var c = canvas
+            c.t = (step.outer < 0 ? canvas.t : places[Int(step.outer)]).moved(step.origin.x.native, step.origin.y.native)
+            places.append(c.t)
+            let bounds = CGRect(origin: .zero, size: step.size)
+            if step.fill >= 0 {
+                let (ink, radii) = steps.fills[Int(step.fill)]
+                c.blend = nil
+                c.fill(bounds, radii, ink)
+            }
+            guard let (e, look) = step.leaf, c.t.area(bounds).touches(visible, within: 60) else { continue }
+            paint(e, look, nil, c, bounds, look.radii(e, step.size), resting: c.place, visible)
+        }
     }
 
     private func settles(_ row: Element) -> Bool {

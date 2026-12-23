@@ -150,6 +150,21 @@ final class RowTableTests: XCTestCase {
         XCTAssertNil(far.renderObject)
     }
 
+    func testACellIsNotWalkedAgainToPaintItsPicture() throws {
+        let screen = try open(Self.stickers)
+        for step in 0..<3 { _ = painted(screen, size, time: Double(step) / 60) }
+        let cell = try XCTUnwrap(try loop(in: screen).children[6].children.first), picture = try XCTUnwrap(cell.children.first)
+        (cell.renderObject, picture.renderObject) = (nil, nil)
+        let still = painted(screen, size, time: 0.1)
+        XCTAssertTrue(still.contains { $0.hasPrefix("s-6 ") })
+        XCTAssertNil(cell.renderObject)
+        XCTAssertNil(picture.renderObject)
+        screen.runtime.set("pressed", .int(6))
+        _ = painted(screen, size, time: 0.2)
+        XCTAssertNotNil(cell.renderObject)
+        XCTAssertNotEqual(still.first { $0.hasPrefix("s-6 ") }, painted(screen, size, time: 0.3).first { $0.hasPrefix("s-6 ") })
+    }
+
     private func shot(_ source: String, least: Int) throws -> Data {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".png")
         defer { try? FileManager.default.removeItem(at: file) }
