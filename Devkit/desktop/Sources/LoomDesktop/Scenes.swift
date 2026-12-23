@@ -78,9 +78,12 @@ final class Scenes {
     }
 
     private func driver() -> SceneDriver3D {
-        SceneDriver3D(trust: screen.runtime.trust, materials: materials, handlers: handlers) { [weak screen] name, args in
+        let images = screen.images, driver = SceneDriver3D(trust: screen.runtime.trust, materials: materials, handlers: handlers) { [weak screen] name, args in
             _ = screen?.runtime.handle(name, args)
         }
+        driver.glyphs = SceneArt.glyph
+        driver.pictures = { SceneArt.picture($0, $1, in: images) }
+        return driver
     }
 
     func sync() {

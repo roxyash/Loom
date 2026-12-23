@@ -130,8 +130,11 @@ LoomDesktop on Linux and Windows has no Metal: `SceneDriver3D` runs the same sce
 - Rigid bodies and joints run on the fixed clock. The scene sends `fixedTick`, `collide3d`, `sensor3d` and `settle3d` events. A sleeping world waits for input. A `fixedTick` handler keeps the clock running.
 - The first scene keeps the document clock while it stays attached. Adding a scene above it leaves the clock and the bodies in place. When an active 2D `Physics` container already sends the document ticks, the 3D scenes still simulate their bodies without sending another set of ticks.
 - `g3d` calls with a node id as their first argument go to its scene. The desktop host supports body forces, impulses, velocity, rotation, placement, gravity, motor and vehicle control, walking, jumping, waking and resetting. Queries include body state, contacts, overlap, ray and shape casts, point and region queries, terrain height and normal, position, hit, vehicle state, grounded state, scene time, fixed time and tick budget.
-- The renderer skips contact and cloud shadows, `.ascii` looks, glyph materials, grass, particles, emitters, tilt-shift and `Panel3D`.
-- Shader materials draw as `lambert`. Linear colour and `.gloss` fall back to ordinary `pbr` lighting. `mist`, `vignette` and `idleFps` are ignored.
+- `Particles3D` and `Emitter3D` are drawn after the geometry and tested against its depth. `ParticleFlight3D` and `EmitterQuad3D` are the Metal vertex functions in Swift, `ParticleRanks3D` picks the systems for both renderers, and `SpriteLane3D` blends into the four samples of a pixel. Particles cast no shadows on either platform.
+- The particle limits per trust level are the same. A frame also stops adding particles once their bounding boxes cover 32 times its area (at least 32 Mpx). Emitter pictures are bitmaps of at most 2048 px a side and 1 Mpx, only in app documents. A `linear` scene blends its emitters in linear light and draws no `Particles3D`, as on macOS.
+- A scene asks for frames while a shown `Particles3D` has particles or an emitter still has some or makes more. A paused scene, an emitter without a picture and one whose last particle is gone rest.
+- The renderer skips contact and cloud shadows, `.ascii` looks, glyph materials, grass, footstep dust, tilt-shift and `Panel3D`.
+- Shader materials draw as `lambert`. Linear colour of surfaces and `.gloss` fall back to ordinary `pbr` lighting. `mist`, `vignette` and `idleFps` are ignored.
 - A picture is at most 2048 px on its longest side.
 
 ## Demos and tests

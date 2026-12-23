@@ -2,6 +2,8 @@
 
 `Scene3D(linear: true)` with `.material(.gloss(…))` draws product-like objects (emblems, coins, badges) in linear light, and `Emitter3D` throws picture particles in any scene. Read [scene3d](scene3d.md) first.
 
+`Emitter3D` works on macOS and in LoomDesktop on Linux and Windows. Linear light on surfaces and `.gloss` need macOS: LoomDesktop shades them as ordinary `pbr`.
+
 ### Linear light and glossy surfaces
 
 - `Scene3D(linear: true)` lights and blends the scene in linear light, into an sRGB target with 4× antialiasing, for product-like objects: emblems, coins, badges. Colours are sRGB in the document and decoded before lighting. A linear scene draws meshes, voxels, models in their bind pose and emitters; it has no shadows, fog, panels, terrain, glyphs or ASCII.
