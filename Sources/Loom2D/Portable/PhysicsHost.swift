@@ -9,8 +9,14 @@ public protocol LoomPhysicsHost: LoomFrameDriver {
     var physicsSimulation: LoomPhysicsSimulation? { get }
     func physicsPoint(_ point: CGPoint, in container: Element) -> CGPoint?
     func interactiveElement(at point: CGPoint) -> Element?
+    func element(withId id: String) -> Element?
     func handlePhysics(_ name: String, _ arguments: [Value])
     func updateNow()
+    func gameViewsChanged()
+}
+
+extension LoomPhysicsHost {
+    public func gameViewsChanged() {}
 }
 
 public enum Loom2D {

@@ -11,6 +11,7 @@ struct P2TileLayout: Equatable {
     var tileHeight: Int
     var width: Int
     var height: Int
+    var side = P2TileLayout.chunkTiles
 
     init(_ map: LoomTilemap, origin: CGPoint, scale: Float) {
         self.origin = origin
@@ -21,11 +22,11 @@ struct P2TileLayout: Equatable {
         height = map.height
     }
 
-    var columns: Int { (width + Self.chunkTiles - 1) / Self.chunkTiles }
-    var rows: Int { (height + Self.chunkTiles - 1) / Self.chunkTiles }
+    var columns: Int { (width + side - 1) / side }
+    var rows: Int { (height + side - 1) / side }
     var size: CGSize { span(width, height) }
     var tileSize: CGSize { span(1, 1) }
-    var chunkSize: CGSize { span(Self.chunkTiles, Self.chunkTiles) }
+    var chunkSize: CGSize { span(side, side) }
 
     private func span(_ x: Int, _ y: Int) -> CGSize {
         CGSize(width: CGFloat(Float(x * tileWidth) * scale), height: CGFloat(Float(y * tileHeight) * scale))
@@ -46,7 +47,7 @@ struct P2TileLayout: Equatable {
         return CGRect(x: CGFloat(cx) * c.width, y: CGFloat(cy) * c.height, width: c.width, height: c.height)
     }
 
-    func chunk(ofTile x: Int, _ y: Int) -> Int { (y / Self.chunkTiles) * columns + x / Self.chunkTiles }
+    func chunk(ofTile x: Int, _ y: Int) -> Int { (y / side) * columns + x / side }
 
     func tile(at p: CGPoint) -> (x: Int, y: Int)? {
         let t = tileSize
@@ -75,7 +76,37 @@ extension LoomTilemap {
     }
 }
 
+struct P2DrawnTile {
+    let x: Int
+    let y: Int
+    let tileset: Int
+    let local: UInt32
+    let flags: UInt32
+    let opacity: Float
+}
+
+extension LoomTilemap {
+    func drawnTiles(in region: LoomTileRect, draw: Set<String>?, _ body: (P2DrawnTile) -> Void) {
+        for layer in layers where layer.visible && layer.hasValidExtent && (draw?.contains(layer.name) ?? true) {
+            for y in max(0, region.y)..<max(0, min(layer.height, region.y + region.height)) {
+                for x in max(0, region.x)..<max(0, min(layer.width, region.x + region.width)) {
+                    let gid = layer.gids[y * layer.width + x]
+                    guard gid != 0, let (k, local) = tileset(for: gid) else { continue }
+                    body(P2DrawnTile(x: x, y: y, tileset: k, local: local, flags: gid & (Self.flipHorizontal | Self.flipVertical | Self.flipDiagonal), opacity: layer.opacity))
+                }
+            }
+        }
+    }
+}
+
 enum P2Atlas {
+    static let imagePrefix = "image:"
+
+    static func key(_ image: String, pixels: LoomPixelArt?) -> String {
+        guard let art = pixels else { return imagePrefix + image }
+        return "pixels:" + image + ":" + String(art.indices.count) + ":" + String(art.palette.count)
+    }
+
     static func unitRect(_ r: (x: Int, y: Int, width: Int, height: Int), width: Int, height: Int) -> CGRect? {
         guard contains(r, width: width, height: height) else { return nil }
         let w = CGFloat(width), h = CGFloat(height)

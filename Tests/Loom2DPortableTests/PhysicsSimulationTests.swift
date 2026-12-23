@@ -9,16 +9,17 @@ import XCTest
 @testable import Loom2D
 
 final class PhysicsSimulationTests: XCTestCase {
-    private final class Measurer: TextMeasurer {
+    final class Measurer: TextMeasurer {
         func measureText(_ element: Element, maxWidth: CGFloat) -> CGSize { CGSize(width: 10 * CGFloat(element.style.text.count), height: 16) }
         func imageSize(_ element: Element) -> CGSize { .zero }
     }
 
-    private final class Host: LoomRuntimeDelegate, LoomPhysicsHost {
+    final class Host: LoomRuntimeDelegate, LoomPhysicsHost {
         let session: LoomLayoutSession
         let trust: LoomTrust
         var effectBudget: LoomEffectBudget?
         var events: [String] = []
+        var redraws = 0
         var now = 0.0
         let frames = LoomFrameClockRegistry()
         private(set) lazy var physicsSimulation: LoomPhysicsSimulation? = LoomPhysicsSimulation(host: self, document: runtime.document, pointerTime: { [unowned self] in now })
@@ -73,6 +74,7 @@ final class PhysicsSimulationTests: XCTestCase {
         func physicsPoint(_ point: CGPoint, in container: Element) -> CGPoint? { CGPoint(x: point.x - container.frame.minX, y: point.y - container.frame.minY) }
         func interactiveElement(at point: CGPoint) -> Element? { nil }
         func updateNow() { update() }
+        func gameViewsChanged() { redraws += 1 }
         func loomFrames(maxFps: Double, _ tick: @escaping (Double) -> Void) -> () -> Void {
             let id = frames.add(maxFps: maxFps, tick: tick)
             return { [frames] in frames.remove(id) }
