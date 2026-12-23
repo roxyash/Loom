@@ -1,5 +1,6 @@
 #include "FormattedText.h"
 #include <QFontMetricsF>
+#include <QJsonObject>
 #include <QtMath>
 #include <QtQuick/private/qquicktextnode_p.h>
 
@@ -44,6 +45,63 @@ Formatted Formatted::markdown(const QString &source)
         }
         made.text += letter;
         at++;
+    }
+    return made;
+}
+
+QList<QTextLayout::FormatRange> Formatted::formats(int from, int to, qreal pixelSize, const QColor &accent) const
+{
+    QList<QTextLayout::FormatRange> formats;
+    formats.reserve(runs.size());
+    for (const auto &run : runs) {
+        const int start = qMax(run.start, from), end = qMin(run.start + run.length, to);
+        if (start >= end) continue;
+        QTextCharFormat format;
+        if (run.style & Bold) format.setFontWeight(QFont::DemiBold);
+        if (run.style & Italic) format.setFontItalic(true);
+        if (run.style & Strike) format.setFontStrikeOut(true);
+        if (run.style & Code) {
+            format.setFontFamilies({ QStringLiteral("DejaVu Sans Mono") });
+            format.setProperty(QTextFormat::FontPixelSize, int(pixelSize - 1));
+        }
+        if (run.style & Link) format.setForeground(accent);
+        if (run.style & Spoiler) format.setForeground(Qt::transparent);
+        if (run.style & Match) format.setForeground(accent);
+        if (run.style & (Match | Shade)) {
+            auto behind = accent;
+            behind.setAlphaF(0.15f);
+            format.setBackground(behind);
+        }
+        formats.append({ start - from, end - start, format });
+    }
+    return formats;
+}
+
+Formatted::Grid Formatted::grid(qreal pixelSize, int weight)
+{
+    QFont font;
+    font.setPixelSize(int(pixelSize));
+    font.setWeight(QFont::Weight(weight));
+    const QFontMetricsF metrics(font);
+    const qreal height = qFloor(metrics.ascent() + metrics.descent());
+    return { font, height, qreal(qFloor(height * 0.12)) };
+}
+
+Formatted Formatted::spans(const QJsonArray &items)
+{
+    Formatted made;
+    for (const auto &item : items) {
+        const auto fields = item.toObject();
+        const auto text = fields["text"].toString();
+        quint8 style = 0;
+        if (fields["weight"].toString() == u"semibold") style |= Bold;
+        if (fields["italic"].toBool()) style |= Italic;
+        if (fields["code"].toBool()) style |= Code;
+        if (fields["strike"].toBool()) style |= Strike;
+        if (fields.contains("link")) style |= Link;
+        if (fields.contains("background")) style |= Shade;
+        if (style) made.runs.append({ int(made.text.size()), int(text.size()), style });
+        made.text += text;
     }
     return made;
 }
@@ -117,47 +175,19 @@ void FormattedText::componentComplete()
     arrange();
 }
 
-void FormattedText::apply(int length)
-{
-    QList<QTextLayout::FormatRange> formats;
-    formats.reserve(shown.runs.size());
-    for (const auto &run : shown.runs) {
-        if (run.start >= length) continue;
-        QTextCharFormat format;
-        if (run.style & Formatted::Bold) format.setFontWeight(QFont::DemiBold);
-        if (run.style & Formatted::Code) {
-            format.setFontFamilies({ QStringLiteral("DejaVu Sans Mono") });
-            format.setProperty(QTextFormat::FontPixelSize, int(pixelSize - 1));
-        }
-        if (run.style & Formatted::Link) format.setForeground(accent);
-        if (run.style & Formatted::Spoiler) format.setForeground(Qt::transparent);
-        if (run.style & Formatted::Match) {
-            auto behind = accent;
-            behind.setAlphaF(0.15f);
-            format.setForeground(accent);
-            format.setBackground(behind);
-        }
-        formats.append({ run.start, qMin(run.length, length - run.start), format });
-    }
-    layout.setFormats(formats);
-}
-
 void FormattedText::arrange()
 {
     if (!isComponentComplete()) return;
-    QFont font;
-    font.setPixelSize(int(pixelSize));
-    font.setWeight(QFont::Weight(weight));
+    const auto [font, height, spacing] = Formatted::grid(pixelSize, weight);
     const QFontMetricsF metrics(font);
-    const qreal height = qFloor(metrics.ascent() + metrics.descent()), spacing = qFloor(height * 0.12);
     const qreal limit = maximumWidth > 0 ? maximumWidth : 1e6;
     QTextOption option;
     option.setWrapMode(maximumLines == 1 ? QTextOption::NoWrap : QTextOption::WrapAtWordBoundaryOrAnywhere);
     layout.setFont(font);
     layout.setTextOption(option);
-    const auto flow = [&](const QString &text) {
+    const auto flow = [&, height = height, spacing = spacing](const QString &text) {
         layout.setText(text);
-        apply(int(text.size()));
+        layout.setFormats(shown.formats(0, int(text.size()), pixelSize, accent));
         int cut = -1;
         layout.beginLayout();
         for (int count = 0;; count++) {

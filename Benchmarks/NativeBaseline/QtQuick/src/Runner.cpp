@@ -26,7 +26,7 @@ Scene::Scene(Script &script, QObject *parent) : QObject(parent), name(script.nam
         search = new SearchModel(data, this);
         people = new PeopleModel(data, this);
         people->show(search->foundChats());
-    } else if (name == "chat-fling-live") {
+    } else if (name == "chat-fling-live" || name == "chat-stream-burst") {
         chat = new ChatModel(this);
         chat->load(state["messages"].toArray());
     } else {
@@ -47,6 +47,11 @@ void Scene::apply(const Step &step)
 {
     if (step.kind == Step::Insert) return chat->insert(step.at, step.value.toObject());
     if (step.kind == Step::Patch) return chat->patch(step.at, step.value.toObject());
+    if (step.slot == "answer") {
+        answer = Formatted::spans(step.value.toArray());
+        emit answerChanged();
+        return;
+    }
     if (step.slot == "picked") {
         QList<int> ids;
         for (const auto &id : step.value.toArray()) ids.append(id.toInt());

@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 
-SCENES = ["media-grid-fling", "chat-fling-live", "search-typing", "sticker-grid-fling"]
+SCENES = ["media-grid-fling", "chat-fling-live", "chat-stream-burst", "search-typing", "sticker-grid-fling"]
 SIDES = ["loom", "qt"]
 WARM_UP = 30
 SETTLE = 620

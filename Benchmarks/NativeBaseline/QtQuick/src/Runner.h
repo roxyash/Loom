@@ -31,6 +31,7 @@ class Scene : public QObject {
     Q_PROPERTY(int picked MEMBER picked NOTIFY changed)
     Q_PROPERTY(int pressed MEMBER pressed NOTIFY changed)
     Q_PROPERTY(QString query MEMBER query NOTIFY changed)
+    Q_PROPERTY(Formatted answer MEMBER answer NOTIFY answerChanged)
 public:
     Scene(Script &script, QObject *parent);
     void apply(const Step &step);
@@ -39,10 +40,12 @@ public:
     int total() const;
 
 signals:
+    void answerChanged();
     void changed();
 
 private:
     QString name, query;
+    Formatted answer;
     int picked = 0, pressed = -1, stickers = 0;
     GridModel *grid = nullptr;
     ChatModel *chat = nullptr;

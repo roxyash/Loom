@@ -237,6 +237,8 @@ EXPORT void frame_meter_mark() { mark(); }
 
 using FrameCallback = void (*)(float, float, float, double);
 static FrameCallback hostFrame;
+static double (*hostTick)();
+static bool ticked = false;
 
 static void (*mainQueue())(void *)
 {
@@ -262,12 +264,31 @@ static void (*mainQueue())(void *)
     return found;
 }
 
-static void markedFrame(float width, float height, float scale, double time)
+static void step()
 {
     static void (*const drain)(void *) = setting("FRAME_METER_MAIN_QUEUE") ? mainQueue() : nullptr;
     mark();
     if (drain) drain(nullptr);
+}
+
+static void markedFrame(float width, float height, float scale, double time)
+{
+    if (!ticked) step();
+    ticked = false;
     hostFrame(width, height, scale, time);
+}
+
+static double markedTick()
+{
+    step();
+    ticked = true;
+    return hostTick();
+}
+
+EXPORT void loom_host_on_tick(double (*tick)())
+{
+    hostTick = tick;
+    reinterpret_cast<void (*)(double (*)())>(dlsym(RTLD_NEXT, "loom_host_on_tick"))(markedTick);
 }
 
 EXPORT bool loom_host_run(const char *title, float width, float height, FrameCallback frame, void *mouse, void *scroll, void *key)
