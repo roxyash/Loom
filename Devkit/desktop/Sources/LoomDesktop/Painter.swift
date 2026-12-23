@@ -660,16 +660,23 @@ final class Painter {
         var paintBorder: (() -> Void)?
         var blurred = false
         var plainBorder: (width: Double, ink: Ink)?
-        var surface = c
-        surface.blend = c.frame == nil && c.mixing !== e ? look.blend : nil
-        switch look.surface {
-        case _ where shown != nil || look.hasStateColor && (pressLook === e || hoverColored === e): paintBorder = box(e, look, surface, bounds, radii, shown, resting: resting, in: visible, blurred: &blurred)
-        case .none: break
-        case let .plain(ink, border, line):
-            surface.fill(bounds, radii, ink)
-            if border > 0 { plainBorder = (border, line) }
-        case let .custom(box?): paintBorder = box.paint(surface, bounds, radii, palette)
-        case .custom: paintBorder = box(e, look, surface, bounds, radii, resting: resting, in: visible, blurred: &blurred)
+        func cover(_ surface: Canvas) {
+            switch look.surface {
+            case _ where shown != nil || look.hasStateColor && (pressLook === e || hoverColored === e): paintBorder = box(e, look, surface, bounds, radii, shown, resting: resting, in: visible, blurred: &blurred)
+            case .none: break
+            case let .plain(ink, border, line):
+                surface.fill(bounds, radii, ink)
+                if border > 0 { plainBorder = (border, line) }
+            case let .custom(box?): paintBorder = box.paint(surface, bounds, radii, palette)
+            case .custom: paintBorder = box(e, look, surface, bounds, radii, resting: resting, in: visible, blurred: &blurred)
+            }
+        }
+        if let blend = look.blend, c.frame == nil, c.mixing !== e {
+            var surface = c
+            surface.blend = blend
+            cover(surface)
+        } else {
+            cover(c)
         }
         if look.draws { content(e, look, c, shown == nil ? bounds : contentBounds(e, bounds), shown.flatMap { Self.stretches(e) ? $0.padding : nil } ?? look.padding, radii, visible, shown, blurred: blurred) }
         if look.hasParticleOverlay {
