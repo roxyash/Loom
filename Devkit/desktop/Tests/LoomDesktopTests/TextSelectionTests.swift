@@ -80,4 +80,26 @@ final class TextSelectionTests: XCTestCase {
             }
         }
     }
+
+    func testAMarkInsideAWordKeepsItWhole() {
+        XCTAssertEqual(piece("I don't know", 3, .word), "don't")
+        XCTAssertEqual(piece("I don't know", 5, .word), "don't")
+        XCTAssertEqual(piece("It\u{2019}s 3.14, or 1,234.5", 1, .word), "It\u{2019}s")
+        XCTAssertEqual(piece("Pi is 3.14, or 1,234.5", 7, .word), "3.14")
+        XCTAssertEqual(piece("Pi is 3.14, or 1,234.5", 16, .word), "1,234.5")
+        XCTAssertEqual(piece("see example.com.", 6, .word), "example.com")
+        XCTAssertEqual(piece("see example.com.", 15, .word), ".")
+        XCTAssertEqual(piece("one,two 'three'", 1, .word), "one")
+        XCTAssertEqual(piece("one,two 'three'", 10, .word), "three")
+        XCTAssertEqual(piece("Wait...", 5, .word), ".")
+    }
+
+    func testADoubleClickSelectsTheWholeWordAroundAnApostrophe() throws {
+        let size = CGSize(width: 200, height: 40)
+        let screen = try Screen(document: LoomCompiler.compile("Text(\"don't stop\").selectable().frame(width: 200, height: 40)"), title: "", size: size, state: [:])
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".png")
+        defer { try? FileManager.default.removeItem(at: file) }
+        XCTAssertTrue(try Desktop.run(screen, Options(["words.loom", "--select", "8,20,8,20,2", "--shot", file.path])))
+        XCTAssertEqual(screen.selectedText, "don't")
+    }
 }
