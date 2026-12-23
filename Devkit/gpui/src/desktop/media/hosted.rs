@@ -43,8 +43,23 @@ pub fn loom_image_push(id: u32, width: u32, height: u32, rgba: Option<slice::Ref
 }
 
 #[ffi_export]
+pub fn loom_image_session() -> u64 {
+    STORE.with_borrow(|s| s.generation)
+}
+
+#[ffi_export]
 pub fn loom_image_close(id: u32) {
     STORE.with_borrow_mut(|s| {
+        let index = id.wrapping_sub(1);
+        if let Some(media) = s.items.get_mut(index as usize).filter(|media| media.owners > 0) {
+            media.owners -= 1;
+            if media.owners == 0 {
+                let path = std::mem::take(&mut media.path);
+                s.paths.remove(&path);
+                s.release(index);
+            }
+            return;
+        }
         let Some(media) = hosted(&mut s.items, id) else { return };
         let mut media = std::mem::take(media);
         s.retired.extend(media.prepared.drain().map(|(_, image)| image));

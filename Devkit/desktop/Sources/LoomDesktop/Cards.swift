@@ -190,6 +190,7 @@ extension Desktop {
     }
 
     static var layers: [Layer] = []
+    static let freePages = FreePages()
 
     static var card: Card? { layers.last?.card }
     static var reader: Screen? { (layers.last { $0.card?.hasKeys != false } ?? layers.first)?.document }
@@ -224,6 +225,7 @@ extension Desktop {
         guard let below = screen else { return }
         let layer = Layer(document: next, card: try Card(next, over: below, at: control))
         serve(next)
+        if layer.card == nil { freePages.keep() }
         push(layer)
         below.makeWay()
         below.exit()
@@ -239,6 +241,7 @@ extension Desktop {
         guard let first = layers.firstIndex(where: { $0.document === document }), first > 0 else { return false }
         let end = layers[(first + 1)...].firstIndex { $0.card?.isModal != false } ?? layers.endIndex, closed = layers[first..<end]
         layers.removeSubrange(first..<end)
+        if layers.count == 1, closed.contains(where: { $0.card == nil }) { freePages.releaseLater(on: layers[0].document.clock) }
         screen = layers.last?.screen
         for layer in closed.reversed() {
             layer.screen.makeWay()
