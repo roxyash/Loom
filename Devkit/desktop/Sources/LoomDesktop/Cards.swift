@@ -359,6 +359,7 @@ extension Desktop {
             switch name {
             case "open": return open(args, from: document)
             case "close": return close(document)
+            case "launchFlight": return document.launchFlight(args)
             default: return false
             }
         }

@@ -24,6 +24,7 @@ final class PortableFills {
     private let programs: [String: LoomShaderProgram]
     private var machines: [String: LoomShaderMachine] = [:]
     private var shown: [ObjectIdentifier: Shown] = [:]
+    private(set) var computed = 0
 
     init(_ document: Document) {
         var programs: [String: LoomShaderProgram] = [:]
@@ -74,6 +75,7 @@ final class PortableFills {
         }
         held.key = key
         held.bgra = bgra
+        computed += 1
         return (bgra, width)
     }
 
@@ -139,10 +141,11 @@ final class PortableFills {
         }
         held.key = key
         held.bgra = bgra
+        computed += 1
         return (bgra, width)
     }
 
-    func finish(turn: Int) {
-        shown = shown.filter { $0.value.turn == turn }
+    func finish(since turn: Int) {
+        shown = shown.filter { $0.value.turn >= turn }
     }
 }
