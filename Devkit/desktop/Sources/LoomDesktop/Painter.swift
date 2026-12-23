@@ -105,6 +105,7 @@ final class Painter {
     let tabs: TabGroup?
     var embed: ((String, Element, Canvas, CGRect, Radii) -> Bool)?
     var scene: ((Element, Canvas, CGRect, Radii, Area) -> Void)?
+    var game: ((Element, Canvas, CGRect, Area) -> Void)?
     private(set) var wake: Double?
     private(set) var paced: Double?
     private var stands: [String: Stand] = [:]
@@ -253,6 +254,7 @@ final class Painter {
         while let x = child.parent {
             pose = pose.pinned(child, in: x)
             if x.kind.isScroll { pose = pose.then(.translation(-Double(x.scrollOffset.x), -Double(x.scrollOffset.y))) }
+            if let bodies, x.style.physics != .null, let view = bodies.view(of: x) { pose = pose.then(view) }
             if !x.kind.isTransparent { pose = pose.then(self.pose(x, bodies)) }
             child = x
         }
@@ -260,7 +262,8 @@ final class Painter {
     }
 
     static func content(_ e: Element, _ bodies: ElementBodies?) -> Affine {
-        e.kind.isScroll ? Affine.translation(-Double(e.scrollOffset.x), -Double(e.scrollOffset.y)).then(window(e, bodies)) : window(e, bodies)
+        if let bodies, e.style.physics != .null, let view = bodies.view(of: e) { return view.then(window(e, bodies)) }
+        return e.kind.isScroll ? Affine.translation(-Double(e.scrollOffset.x), -Double(e.scrollOffset.y)).then(window(e, bodies)) : window(e, bodies)
     }
 
     func pose(_ e: Element) -> Affine {
@@ -343,6 +346,8 @@ final class Painter {
     }
 
     private func drawOnce(_ e: Element, _ canvas: Canvas, _ visible: Area) {
+        var canvas = canvas
+        if let bodies, e.style.physics != .null, let view = bodies.view(of: e) { canvas.t = view.then(canvas.t) }
         chains(in: e, canvas)
         if isCalm, !usesBlend, showsPlainly(e) {
             for child in e.children {
@@ -1077,6 +1082,7 @@ final class Painter {
         case .glassWave: if glassWave(e, c, bounds) { again(1.0 / 60) }
         case .scene3D:
             if let scene { scene(e, c, bounds, s.clip ? radii : Radii(), visible) } else { Log.note("no drawing for \(e.kind)") }
+        case .rect: if s.game != .null { game?(e, c, bounds, visible) }
         default: break
         }
     }

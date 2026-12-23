@@ -89,7 +89,7 @@ final class Look {
         cuts = Blend.cuts(blending) && !s.hidden && !s.maskContent
         skipped = s.hidden || s.maskContent || cuts
         groups = s.glassGroup >= 0
-        draws = Self.draws(e.kind)
+        draws = Self.draws(e.kind) || s.game != .null
         let backdrop = s.backdrop, clipsChildren = s.clip && !GlassLook.isGlass(backdrop) && !GlassLook.isBaked(backdrop)
         clips = (clipsChildren || scrolls) && s.shadow == 0 && s.pathData.isEmpty
         bounded = s.clip || scrolls

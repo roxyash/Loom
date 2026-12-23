@@ -76,8 +76,9 @@ Source paths below are relative to the repository root.
 | Tiled JSON import (used by the compiler) | `LoomTiledImport` | `Sources/LoomTiledImport` |
 | Asset records and runtime libraries | `LoomCore` | `Sources/LoomCore/GameValues.swift`, `Library.swift` |
 | Asset syntax, physics and scene code generation, file imports | `LoomCompiler` | `Sources/LoomCompiler/GameCodegen.swift`, `Codegen.swift`, `Codegen3D.swift`, `Modules.swift` |
-| 2D game runtime and rigid-body solver | `Loom2D` | `Sources/Loom2D/Game2D.swift`, `PhysicsPlugin.swift`, `Portable/PhysicsSimulation.swift`, `Portable/GameRules2D.swift`, `Portable/World.swift`, `Portable/GameQueries2D.swift`, `Portable/Camera2D.swift`, `Portable/Controllers2D.swift`, `Portable/Tiles2D.swift`, `Portable/Geometry.swift` |
+| 2D game runtime and rigid-body solver | `Loom2D` | `Sources/Loom2D/Game2D.swift`, `PhysicsPlugin.swift`, `Portable/PhysicsSimulation.swift`, `Portable/GameRules2D.swift`, `Portable/GameCamera2D.swift`, `Portable/GameSprites2D.swift`, `Portable/GameTilemaps2D.swift`, `Portable/SheetPicture.swift`, `Portable/World.swift`, `Portable/GameQueries2D.swift`, `Portable/Camera2D.swift`, `Portable/Controllers2D.swift`, `Portable/Tiles2D.swift`, `Portable/Geometry.swift` |
 | 3D game runtime and rigid-body solver | `Loom3D`, `Loom3DPhysics` | `Sources/Loom3D/Game3D.swift`, `Physics3D.swift`, `ScenePlugin.swift`, `Sources/Loom3DPhysics` |
+| 2D games in LoomDesktop on Linux and Windows | `LoomDesktop` | `Devkit/desktop/Sources/LoomDesktop/GamePictures.swift`, `ScreenPhysics.swift` |
 | Game core gallery | `LoomTools` | `Sources/LoomTools/Gallery/GalleryGameCore.swift` |
 | Tests | `LoomGameTests`, `Loom2DPortableTests`, `Loom2DTests`, `Loom3DTests` | `Tests/LoomGameTests`, `Tests/Loom2DTests/GameCoreTests.swift`, `Tests/Loom3DTests/GameCore3DTests.swift` |
 
@@ -120,7 +121,7 @@ Physics(layers: ["player", "enemy", "ground", "coin"]) {
 
 2D: `Physics(world: [w, h], camera: .follow("hero", smoothing: 0.12, deadZone: [60, 40], lookAhead: [0.25, 0], bounds: [x, y, w, h], zoom: 2, shake: 12, shakeDecay: 1.6))`.
 
-- The camera moves the container's content with one `sublayerTransform` (pixel-snapped, no per-body work); taps, hover and drags map back through it (`LoomViewPlugin.contentTransform(for:)`), so `on tap(x, y)` and `p2d.pointQuery` get world coordinates.
+- The camera moves the container's content with one `sublayerTransform`, or the canvas of the container in LoomDesktop (pixel-snapped, no per-body work); taps, hover and drags map back through it (`LoomViewPlugin.contentTransform(for:)`), so `on tap(x, y)` and `p2d.pointQuery` get world coordinates.
 - `smoothing:` is the time constant in seconds (0 snaps). `deadZone:` is a box around the centre the target moves in freely. `lookAhead:` leads the camera by velocity × seconds. `bounds:` (default the `world:` size) keeps the view inside the level; a level smaller than the view centres. `.fixed(at: [x, y])` holds a point.
 - Set `camera:` to `nil` to restore the container's original drawing and input coordinates.
 - `p2d.cameraShake(amount)` adds trauma 0…1 that decays at `shakeDecay` per second; the offset is smooth noise seeded by `Physics(seed:)`, so a replay shakes the same way. `p2d.camera()` returns the visible rectangle.
@@ -160,7 +161,7 @@ tilemap castle(tiled: "castle.tmj")
 - `Tilemap("level", scale: 2, layer: "ground", collidesWith: […], friction: 0.6, draw: ["back", "ground"], collide: true)` places the map inside `Physics`. Its frame is the map size × `scale`.
 - Tiled collision polygons use a convex hull by default. To keep notches and cutouts, set the Boolean custom property `preserveConcavity` to `true` on the **tile** in the tileset. Use simple outlines in either winding order, without holes or self-intersections. The importer splits each outline into convex pieces, rotates them around the object origin in pixels and clips them to the tile. It accepts up to 256 input points and 50 corners after removing repeated and straight-through points. The resulting colliders must fit 8 polygons per tile, each with at most 8 vertices; simplify the outline if the compiler reports too many pieces.
 - Colliders: solid tiles merge greedily into rectangles per 16 × 16 chunk, one-way tiles into thin strips, slopes and custom shapes into convex polygons; each chunk is one static body. `p2d.tile(x, y, layer?)` reads the tile under a point (legend index + 1, or the Tiled gid; 0 is empty) and `p2d.setTile(x, y, tile, layer?)` writes one in the same numbering, rebuilding only that chunk's colliders and bitmap.
-- Rendering: each visible 16 × 16 chunk is drawn once into one bitmap layer and cached; chunks outside the camera are culled, with at most 6 new chunks drawn per frame and at most 48 / 160 / 512 cached chunk bitmaps (untrusted / user / app). Unflipped tiles draw directly into their destination rectangles. Tiled flip flags use a per-tile orientation transform.
+- Rendering: each visible 16 × 16 chunk is drawn once into one bitmap layer and cached; chunks outside the camera are culled, with at most 6 new chunks drawn per frame and at most 48 / 160 / 512 cached chunk bitmaps (untrusted / user / app). Unflipped tiles draw directly into their destination rectangles. Tiled flip flags use a per-tile orientation transform. LoomDesktop draws the same picture from blocks of at most 16 × 16 tiles in the detail of the screen, within 64 MB per document ([2D games](../Devkit/desktop/README.md#2d-games)).
 - Limits: 4096 tiles per side, 1024 × 1024 pixels and 8 collision shapes per tile, 1 M cells over all layers, 16 layers, 32 tilesets, 4096 objects, 8 MB of Tiled JSON. Tiled atlases have the `columns:`, `margin:` and `spacing:` ranges above.
 
 ### External Tiled JSON tilesets in Swift
@@ -199,7 +200,7 @@ Sprite("heroSheet", clip: state, flip: facing < 0, speed: 1, playing: true, scal
 - `frame:` is the cell size (a number or `[w, h]`); `columns:` defaults to the image width / frame width for `pixels` atlases. Each clip has `frames:` (cell indexes, row-major), `fps:` (0 holds), `loop:` (default true), `next:` (clip to switch to when a non-looping clip ends) and `events:` (frame position → event name).
 - `on spriteEvent(name, id, clip)` fires when a clip enters a marked frame, including frame 0 when a platformer changes clips. `on spriteEnd(id, clip)` fires when a non-looping clip ends. `p2d.play(id, clip, restart?)` switches clips from an action.
 - A sprite that is a `.body(.platformer)` with no `clip:` picks `idle`, `run`, `jump` or `fall` from the controller state and flips with its facing.
-- Frames advance on game time (paused and slowed with the loop) and draw by changing one layer's `contentsRect`; atlases are decoded once per document.
+- Frames advance on game time (paused and slowed with the loop) and draw by changing one layer's `contentsRect`; atlases are decoded once per document. LoomDesktop keeps one picture per shown frame of a sheet.
 
 ## Platformer controller
 

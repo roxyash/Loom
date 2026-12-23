@@ -1,4 +1,5 @@
 #if os(Linux) || os(Windows)
+import CLoomHost
 import Foundation
 import Loom2D
 import LoomCore
@@ -8,13 +9,14 @@ struct BodySyncStamp: Equatable {
     let changes: Int
     let moves: Int
     let rows: Int
+    let scale: Double
 }
 
 extension Screen: LoomPhysicsHost {
     var effectBudget: LoomEffectBudget? { nil }
 
     func makePhysics() -> LoomPhysicsSimulation? {
-        guard LoomPhysicsSimulation.hasContainer(document) else { return nil }
+        guard LoomPhysicsSimulation.hasContainer(document) || LoomPhysicsSimulation.usesGame(document) else { return nil }
         return LoomPhysicsSimulation(host: self, document: document, pointerTime: { [clock] in clock.now })
     }
 
@@ -34,6 +36,8 @@ extension Screen: LoomPhysicsHost {
     func releaseBody(at p: CGPoint) -> Bool { physicsSimulation?.pointerUp(at: p) == true }
 
     func cancelBody() { physicsSimulation?.pointerCancelled() }
+
+    func gameViewsChanged() { loom_host_redraw() }
 }
 
 extension LoomPhysicsSimulation: ElementBodies {
@@ -45,6 +49,10 @@ extension LoomPhysicsSimulation: ElementBodies {
 
     func chains(in container: Element) -> [BodyChain] {
         chainLines(in: container).map { BodyChain(points: $0.points, width: Double($0.width), color: $0.color.flatMap { ColorRef($0) }) }
+    }
+
+    func view(of container: Element) -> Affine? {
+        camera(of: container).map { Affine(a: Double($0.zoom), d: Double($0.zoom), tx: Double($0.offset.x), ty: Double($0.offset.y)) }
     }
 }
 #else
