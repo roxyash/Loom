@@ -127,7 +127,7 @@ fn placed(group: Group, bounds: Bounds<Pixels>) -> Item {
 }
 
 impl Stage {
-    fn depth(&self) -> usize {
+    pub(super) fn depth(&self) -> usize {
         self.layering.fades.len() + self.layering.rounds.len() + self.groups.len()
     }
 
