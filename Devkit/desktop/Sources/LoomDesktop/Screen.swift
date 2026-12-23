@@ -4,6 +4,7 @@ import LoomCompiler
 import LoomCore
 import LoomCoreAnimation
 #if os(Linux) || os(Windows)
+import Loom2D
 import Loom3D
 import LoomAudio
 #endif
@@ -27,6 +28,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     private let state: [String: Value]
     private let libraries: LoomLibraries
     let rightToLeft: Bool
+    let trust = LoomTrust.app
     let clock: Clock
     private let mock: Mock
     private let environment: Environment
@@ -156,6 +158,8 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     var returned: (() -> Void)?
     var opened: ((String) -> Void)?
     #if os(Linux) || os(Windows)
+    private(set) lazy var physicsSimulation = makePhysics()
+    private var syncedBodies: BodySyncStamp?
     private(set) lazy var sound = LoomAudioPlugin.applies(to: document) ? LoomAudioPlugin(view: self) : nil
     private(set) lazy var scenes = SceneDriver3D.applies(to: document) ? Scenes(self) : nil
     #endif
@@ -324,10 +328,13 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     }
 
     private func open() -> LoomLayoutSession {
+        #if os(Linux) || os(Windows)
+        if LoomPhysicsSimulation.hasContainer(document) { Loom2D.registerFunctions() }
+        #endif
         let images = images, clock = clock
         let state = rightToLeft ? state.merging(["env.rtl": .bool(true)]) { $1 } : state
         let installed = overlayEffects.install(in: scrollActions.install(in: libraries, for: document), for: document)
-        let made = LoomLayoutSession(document: document, state: SystemDisplay.settings.seeded(state, for: document), measurer: type, environment: environment, libraries: fixture?.libraries(installed) ?? installed, trust: .app, visibleRowsOnly: true,
+        let made = LoomLayoutSession(document: document, state: SystemDisplay.settings.seeded(state, for: document), measurer: type, environment: environment, libraries: fixture?.libraries(installed) ?? installed, trust: trust, visibleRowsOnly: true,
                                      imageSizes: { images.size($0) })
         made.engine.rightToLeft = rightToLeft
         made.engine.holdsHiddenPages = made.runtime.hasPagers && !made.runtime.hasGeometryBindings
@@ -503,6 +510,17 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         painter.overlays = overlayEffects.count == 0 ? nil : { [unowned self] canvas in overlayEffects.draw(at: time) { painter.overlay($0, canvas, $1, $2) } }
         let embeds = nested
         nested = [:]
+        #if os(Linux) || os(Windows)
+        if let physics = physicsSimulation {
+            let stamp = BodySyncStamp(changes: runtime.changeCount, moves: session.engine.moveCount, rows: session.rowGeneration)
+            if stamp != syncedBodies {
+                syncedBodies = stamp
+                physics.sync()
+            }
+            physics.followScrolls()
+            painter.bodies = physics
+        }
+        #endif
         painter.settleToggles()
         #if os(Linux) || os(Windows)
         if let scenes {
@@ -629,6 +647,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
 
     private func hit(_ e: Element, _ look: Look, _ p: CGPoint, _ match: (Element, CGPoint) -> Bool) -> (element: Element, local: CGPoint)? {
         let leaf = !e.hasChildren
+        if look.holdsBody, painter.bodies?.hides(e) == true { return nil }
         if e.kind.isTransparent { return leaf || !painter.childrenReach(p, in: e, look) ? nil : hitChildren(e, p, match) }
         if look.oneSided, Turn(e).facesAway { return nil }
         let frame = e.frame, side = painter.cubes.rest(e), local: CGPoint
@@ -949,6 +968,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         if held { scenes?.drag(to: p) } else { scenes?.cancelPress() }
         #endif
         if held { pressedPoint = p }
+        if dragBody(to: p, held: held) { return loom_host_redraw() }
         if held { legendPress?.move(to: p) }
         if !held { cancelGlass() }
         if held, dragGlass(p) { return loom_host_redraw() }
@@ -1013,7 +1033,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     private func pressRow(at p: CGPoint) {
         guard let (loop, row) = hit(p, { _ in true })?.element.reorderableRow else { return }
         if let control = hit(p, Self.interactive)?.element, Field.takes(control) || [.toggle, .slider, .stepSlider, .segments, .colorPicker].contains(control.kind) { return }
-        guard let reorder = Reorder(loop, row, session: session, at: p) else { return }
+        guard let reorder = Reorder(loop, row, session: session, bodies: painter.bodies, at: p) else { return }
         painter.reorder = reorder
         guard reorder.drag.hold else { return }
         reorder.cancelHold = clock.schedule(Reorder.holdDelay) { [weak self, weak reorder] in
@@ -1197,6 +1217,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         #endif
         cancelLongPress()
         cancelGlass()
+        cancelBody()
         painter.pressed = nil
         endPress()
         endGlide()
@@ -1296,6 +1317,10 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
             return grab(at: p)
         }
         #endif
+        if reachesBody(at: p) {
+            press(at: p)
+            if pressBody(at: p) { return loom_host_redraw() }
+        }
         let control = hit(p, Self.takesPressFirst)
         pressedSpoiler = control == nil ? spoiler(at: p) : nil
         if pressedSpoiler != nil {
@@ -1471,6 +1496,10 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         }
         cancelLongPress()
         if button == 0 { release(at: p) }
+        if button == 0, releaseBody(at: p) {
+            hover(p)
+            return loom_host_redraw()
+        }
         let toggle = painter.toggleDrag?.element
         if button == 0, releaseGlass(p, modifiers: modifiers) { return loom_host_redraw() }
         guard button == 0 else { return loom_host_redraw() }
@@ -1625,8 +1654,19 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         return LoomInputLookup.near(e) { Field.takes($0) && !$0.style.disabled && !isBusy($0) ? $0 : nil }
     }
 
+    private func reachesBody(at p: CGPoint) -> Bool {
+        guard painter.bodies != nil else { return false }
+        let top = hit(runtime.root, p) { e, local in e.style.physics != .null || Self.interactive(e) || painter.paints(e, at: local, in: runtime.root) }
+        guard let top else { return false }
+        for e in Self.chain(top.element) {
+            if Field.takes(e) || e.kind == .colorPicker || e.kind == .timePicker { return false }
+            if e.style.physics != .null { return true }
+        }
+        return false
+    }
+
     private func press(at p: CGPoint) {
-        guard let e = hit(p, { $0.style.onPress != nil && !$0.style.disabled })?.element, !yields(e, at: p) else { return }
+        guard pressing == nil, let e = hit(p, { $0.style.onPress != nil && !$0.style.disabled })?.element, !yields(e, at: p) else { return }
         pressing = HeldView(e, in: runtime)
         press(e, true, at: p)
     }
