@@ -5,6 +5,8 @@ struct BoxShadow {
     let plan: LoomShadowPlan
     let ink: Ink
 
+    var spill: Double { 3 * plan.radius.native + max(abs(plan.offset.width.native), abs(plan.offset.height.native)) }
+
     init?(_ plan: LoomShadowPlan?, _ palette: Palette, opacity: Double? = nil) {
         guard let plan else { return nil }
         self.plan = plan

@@ -514,7 +514,7 @@ final class Animations {
         var paint = 0
     }
 
-    private final class Motion {
+    fileprivate final class Motion {
         weak var element: Element?
         let link: ElementLink
         let host: ObjectIdentifier?
@@ -575,6 +575,13 @@ final class Animations {
         }
     }
 
+    final class Resting {
+        fileprivate let motions: [Motion]
+        fileprivate var paint: Int
+
+        fileprivate init(_ motions: [Motion], _ paint: Int) { (self.motions, self.paint) = (motions, paint) }
+    }
+
     private final class Timing {
         weak var element: Element?
         let link: ElementLink
@@ -628,7 +635,9 @@ final class Animations {
         Set(document.nodes.indices.lazy.filter { document.nodes[$0].props.contains { keys.contains($0.key) } }.map(Int32.init))
     }
 
-    private func owns(_ e: Element) -> Bool { nodes.indices.contains(Int(e.node)) && nodes[Int(e.node)] }
+    var leavesRows: Bool { timed.isEmpty && !lending && tail == 0 }
+
+    func owns(_ e: Element) -> Bool { nodes.indices.contains(Int(e.node)) && nodes[Int(e.node)] }
 
     func covers(_ e: Element) -> Bool { owns(e) || lending && (motions[ObjectIdentifier(e)] != nil || left[ObjectIdentifier(e)] != nil) }
 
@@ -753,6 +762,23 @@ final class Animations {
         let made = track(e, old)
         made.lent = true
         return made
+    }
+
+    func resting(_ elements: [Element], _ rest: (Element) -> Rest) -> Resting? {
+        var motions: [Motion] = []
+        for e in elements {
+            guard let motion = motion(of: e), motion.rest == rest(e) else { return nil }
+            motions.append(motion)
+        }
+        motions.forEach(keep)
+        return Resting(motions, paint)
+    }
+
+    func keep(_ resting: Resting) -> Bool {
+        guard resting.paint == paint - 1 else { return false }
+        resting.paint = paint
+        resting.motions.forEach(keep)
+        return true
     }
 
     private func keep(_ motion: Motion) {

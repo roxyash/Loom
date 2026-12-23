@@ -19,6 +19,11 @@ final class Look {
             if case .none = self { return false }
             return true
         }
+
+        var isKept: Bool {
+            if case .custom(nil) = self { return false }
+            return true
+        }
     }
 
     final class Text {
@@ -72,7 +77,10 @@ final class Look {
     var checkmark: Checkmark?
     var slide: SwitchSlide?
     var linear: LinearBar?
-    var reach: Area?
+    var reach: Reach?
+    var rows: RowTable?
+    let spill: Double
+    let isBox: Bool
     let path: LoomTextPathSpec?
     var pathText: TextAlongPath?
 
@@ -106,6 +114,9 @@ final class Look {
         posed = holdsBody || s.scale != 1 || s.scaleX != 1 || s.scaleY != 1 || s.rotation != 0 || s.offsetX != 0 || s.offsetY != 0 || s.rotation3D != .null
         path = e.kind == .text ? LoomTextPathSpec(s.alongPath) : nil
         isPlain = path == nil && opacity == 1 && blur == 0 && blend == nil && !posed && !oneSided && !guarded && !hasParticleOverlay && !hasMask && shadow?.plan.usesPath != false && !isShaded
+        spill = 3 * blur + (shadow?.spill ?? 0)
+        isBox = Self.isStack(e.kind) && blend == nil && !groups && !bounded && !hasParticleOverlay && !hasMask && !isShaded && s.physics == .null && s.replicate == .null && s.cube == .null
+            && (surface.isKept || s.pathData.isEmpty && s.backdrop == .null && s.gradient == .null && s.ripple == nil)
         isFrameOnly = !surface.isSeen && !draws && !groups && !clips && !scrolls
         rounded = s.cornerRadius != 0 || s.corners != .null
     }
@@ -113,6 +124,13 @@ final class Look {
     static func opacity(_ e: Element) -> Double { Double(e.style.opacity) * (e.kind == .segments && e.style.disabled ? 0.45 : 1) }
 
     static func blur(_ e: Element) -> Double { min(200, max(0, Double(e.style.blur))) }
+
+    private static func isStack(_ kind: NodeKind) -> Bool {
+        switch kind {
+        case .vstack, .hstack, .zstack, .button, .grid, .wrap: return true
+        default: return false
+        }
+    }
 
     private static func draws(_ kind: NodeKind) -> Bool {
         switch kind {

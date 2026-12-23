@@ -77,6 +77,9 @@ final class Painter {
     private var liftedCanvas: Canvas?
     private var hidesDividers = false
     private var isCalm = false
+    private weak var hoverShown: Element?
+    private(set) var hoverStays = false
+    var fewestRows = RowTable.fewest
     var timeEntry: TimeEntry?
     var stepThumbs: [ObjectIdentifier: StepThumb] = [:]
     var toggleDrag: ToggleDrag?
@@ -135,7 +138,7 @@ final class Painter {
     private var isGuarded = false
     let clock: Clock
     let document: Document
-    private let stacks: Bool
+    let stacks: Bool
     private let usesBlend: Bool
     private let usesMask: Bool
     private let repeats: Bool
@@ -181,6 +184,8 @@ final class Painter {
         animations.reordered = reorder.flatMap { $0.drag.isActive ? $0.container : nil }
         turn &+= 1
         isCalm = tilts.isEmpty && cubes.isEmpty && swipes.isEmpty && presses.isEmpty && pressed == nil && fades.isEmpty && reorder == nil && tabs?.isEmpty != false
+        hoverStays = hoverShown === hoverColored
+        hoverShown = hoverColored
         fireTimers.removeAll(keepingCapacity: true)
         mediaPlayers.inActiveWindow = glass.keyWindow()
         let bounds = CGRect(origin: .zero, size: size)
@@ -344,6 +349,9 @@ final class Painter {
 
     private func drawOnce(_ e: Element, _ canvas: Canvas, _ visible: Area) {
         chains(in: e, canvas)
+        if isCalm, shakes.isEmpty, swells.isEmpty, !usesBlend, !isFixture, canvas.t.isStraight, animations.leavesRows, let table = rowTable(of: e) {
+            return drawLoop(e, table, canvas, visible)
+        }
         if isCalm, !usesBlend, showsPlainly(e) {
             for child in e.children {
                 let look = look(child)
@@ -770,10 +778,14 @@ final class Painter {
         }
     }
 
+    func rest(_ e: Element) -> Animations.Rest {
+        Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e)
+    }
+
     func animated(_ e: Element) -> Moving? {
         animations.follow(e)
         guard animations.covers(e), !isFixture || e.style.scrub != nil else { return nil }
-        let rest = Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e)
+        let rest = rest(e)
         if animations.rests(e, rest) { return nil }
         let shown = shown(e)
         guard shown.running || e.style.scrub != nil else {
