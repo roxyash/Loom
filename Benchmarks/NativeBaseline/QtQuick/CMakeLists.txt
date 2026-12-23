@@ -19,7 +19,7 @@ qt_add_qml_module(native-baseline
     URI Baseline
     VERSION 1.0
     RESOURCE_PREFIX /qt/qml
-    QML_FILES qml/Main.qml qml/Theme.qml qml/Avatar.qml qml/MediaGridFling.qml qml/MediaTile.qml qml/MediaGridZoom.qml qml/VideoBadge.qml qml/BackdropBar.qml
+    QML_FILES qml/Main.qml qml/Theme.qml qml/Avatar.qml qml/MediaGridFling.qml qml/MediaTile.qml qml/MediaGridZoom.qml qml/BackdropBar.qml
         qml/SearchTyping.qml qml/StickerGridFling.qml qml/ChatFlingLive.qml qml/Bubble.qml qml/Photo.qml qml/ReactionChip.qml qml/Home.qml qml/PreciseWheel.qml qml/StandIn.qml qml/CrossfadeText.qml qml/FadingScrollBar.qml
     SOURCES src/Records.h src/Script.h src/Pictures.h src/Models.h src/SearchModel.h src/FormattedText.h src/Sticker.h src/Shapes.h src/Runner.h src/ZoomGrid.h)
 

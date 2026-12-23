@@ -1,5 +1,8 @@
 #include "ZoomGrid.h"
 #include <QAbstractAnimation>
+#include <QFontMetricsF>
+#include <QGuiApplication>
+#include <QPainter>
 #include <QQmlEngine>
 #include <QQuickWindow>
 #include <QSGGeometryNode>
@@ -8,6 +11,7 @@
 #include <QtQuick/private/qquickitem_p.h>
 #include <QtQuick/private/qsgcontext_p.h>
 #include <cmath>
+#include <map>
 #include <numbers>
 
 static constexpr qreal spacing = 2;
@@ -109,16 +113,16 @@ public:
         setMaterial(&material);
     }
 
-    void show(const QRectF &tile, qreal side, qreal radius, QSGTexture *texture, const QColor &tint, bool isPicture)
+    void show(const QRectF &tile, const QRectF &picture, qreal radius, QSGTexture *texture, const QColor &tint, bool isPicture)
     {
         const QRectF frame(QPointF(std::round(tile.left()), std::round(tile.top())), QPointF(std::round(tile.right()), std::round(tile.bottom())));
-        const QRectF picture(tile.topLeft(), QSizeF(side, side)), seen = frame.intersected(QRectF(QPointF(std::round(picture.left()), std::round(picture.top())), QPointF(std::round(picture.right()), std::round(picture.bottom()))));
+        const QRectF seen = frame.intersected(QRectF(QPointF(std::round(picture.left()), std::round(picture.top())), QPointF(std::round(picture.right()), std::round(picture.bottom()))));
         const QRectF part = texture->normalizedTextureSubRect();
         const quint32 color = isPicture ? 0xffffffff : quint32(tint.red()) | quint32(tint.green()) << 8 | quint32(tint.blue()) << 16 | 0xff000000;
         Corner made[4];
         for (int i = 0; i < 4; i++) {
             const QPointF at(i & 2 ? seen.right() : seen.left(), i & 1 ? seen.bottom() : seen.top());
-            made[i] = { float(at.x()), float(at.y()), float(part.x() + (at.x() - picture.x()) / side * part.width()), float(part.y() + (at.y() - picture.y()) / side * part.height()),
+            made[i] = { float(at.x()), float(at.y()), float(part.x() + (at.x() - picture.x()) / picture.width() * part.width()), float(part.y() + (at.y() - picture.y()) / picture.height() * part.height()),
                         float(at.x() - frame.center().x()), float(at.y() - frame.center().y()), float(frame.width() / 2), float(frame.height() / 2), float(radius), color };
         }
         if (std::memcmp(made, geometry.vertexData(), sizeof made)) {
@@ -144,7 +148,34 @@ public:
         pixel.fill(Qt::white);
         blank.reset(window->createTextureFromImage(pixel));
     }
+
+    QSGTexture *badge(const QString &duration, QQuickWindow *window)
+    {
+        auto &kept = badges[duration];
+        if (kept) return kept.get();
+        QFont font = QGuiApplication::font();
+        font.setPixelSize(11);
+        font.setWeight(QFont::Medium);
+        QImage image(int(std::ceil(QFontMetricsF(font).horizontalAdvance(duration))) + 22, 18, QImage::Format_RGBA8888_Premultiplied);
+        image.fill(Qt::transparent);
+        QPainter painter(&image);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(QColor(0, 0, 0, 128));
+        painter.drawRoundedRect(image.rect(), 8, 8);
+        painter.fillRect(6, 5, 7, 8, QColor(0xe5, 0xe5, 0xea, 0x99));
+        painter.setPen(Qt::white);
+        painter.setFont(font);
+        painter.drawText(QRectF(16, 0, image.width() - 16, 18), Qt::AlignVCenter, duration);
+        painter.end();
+        kept.reset(window->createTextureFromImage(image, QQuickWindow::TextureCanUseAtlas));
+        return kept.get();
+    }
+
     std::unique_ptr<QSGTexture> blank;
+
+private:
+    std::map<QString, std::unique_ptr<QSGTexture>> badges;
 };
 
 }
@@ -241,30 +272,6 @@ void ZoomGrid::advance(qreal progress)
     polish();
 }
 
-void ZoomGrid::take(Tile &tile, int index)
-{
-    tile.index = index;
-    tile.from = tile.to = place(index);
-    if (!tiles->video(index) || !badge) return;
-    if (spares.empty()) {
-        tile.badge = qobject_cast<QQuickItem *>(badge->create(qmlContext(this)));
-        tile.badge->setParentItem(this);
-    } else {
-        tile.badge = spares.back();
-        spares.pop_back();
-        tile.badge->setVisible(true);
-    }
-    tile.badge->setProperty("text", tiles->duration(index));
-}
-
-void ZoomGrid::release(Tile &tile)
-{
-    if (!tile.badge) return;
-    tile.badge->setVisible(false);
-    spares.push_back(tile.badge);
-    tile.badge = nullptr;
-}
-
 void ZoomGrid::populate()
 {
     const qreal pitch = cell() + spacing;
@@ -275,10 +282,9 @@ void ZoomGrid::populate()
     std::vector<Tile> next(last - first);
     for (auto &tile : live) {
         if (tile.index >= first && tile.index < last) next[tile.index - first] = tile;
-        else release(tile);
     }
     for (int i = 0; i < int(next.size()); i++)
-        if (next[i].index < 0) take(next[i], first + i);
+        if (next[i].index < 0) next[i] = { first + i, place(first + i), place(first + i) };
     live = std::move(next);
 }
 
@@ -294,9 +300,6 @@ void ZoomGrid::updatePolish()
             picture->load(qmlEngine(this), QUrl(QStringLiteral("image://photo/%1").arg(tiles->photo(tile.index))), QRect(), QSize(side, side), QQuickPixmap::Asynchronous | QQuickPixmap::Cache);
             if (picture->isLoading()) picture->connectFinished(this, SLOT(pictureLoaded()));
         }
-        if (!tile.badge) continue;
-        const QPointF corner = shown(tile).topLeft() + QPointF(cell(), cell());
-        tile.badge->setPosition(corner - QPointF(tile.badge->width() + 5, tile.badge->height() + 5));
     }
     update();
 }
@@ -308,24 +311,33 @@ QSGNode *ZoomGrid::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
     auto *root = static_cast<GridNode *>(old);
     if (!root) root = new GridNode(window());
     auto *context = QQuickItemPrivate::get(this)->sceneGraphRenderContext();
-    while (root->childCount() > int(live.size())) {
-        auto *extra = root->lastChild();
-        root->removeChildNode(extra);
-        delete extra;
-    }
-    while (root->childCount() < int(live.size())) {
-        auto *made = new TileNode;
-        made->setFlag(QSGNode::OwnedByParent);
-        root->appendChildNode(made);
-    }
     const qreal side = columns > 0 ? cell() : 0, corner = radius();
-    auto *node = static_cast<TileNode *>(root->firstChild());
+    auto *next = static_cast<TileNode *>(root->firstChild());
+    const auto node = [&] {
+        auto *current = next;
+        if (!current) {
+            current = new TileNode;
+            root->appendChildNode(current);
+        }
+        next = static_cast<TileNode *>(current->nextSibling());
+        return current;
+    };
     for (const auto &tile : live) {
         const auto picture = pictures.value(pictureKey(tile.index));
         const bool isReady = picture && picture->isReady();
         auto *texture = isReady ? context->textureForFactory(picture->textureFactory(), window()) : root->blank.get();
-        node->show(shown(tile), side, corner, texture, isReady ? QColor() : tiles->fallback(tile.index), isReady);
-        node = static_cast<TileNode *>(node->nextSibling());
+        const QRectF frame = shown(tile), whole(frame.topLeft(), QSizeF(side, side));
+        node()->show(frame, whole, corner, texture, isReady ? QColor() : tiles->fallback(tile.index), isReady);
+        if (!tiles->video(tile.index)) continue;
+        auto *badge = root->badge(tiles->duration(tile.index), window());
+        const QSizeF size = badge->textureSize();
+        node()->show(frame, QRectF(whole.bottomRight() - QPointF(size.width() + 5, size.height() + 5), size), corner, badge, QColor(), true);
+    }
+    while (next) {
+        auto *extra = next;
+        next = static_cast<TileNode *>(extra->nextSibling());
+        root->removeChildNode(extra);
+        delete extra;
     }
     return root;
 }

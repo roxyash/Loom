@@ -31,9 +31,10 @@ def owner(thread, pid):
 
 def arguments():
     parser = argparse.ArgumentParser(description="Compare LoomDesktop with the Qt Quick program on Linux")
-    parser.add_argument("action", choices=["cpu", "input", "peak", "loop", "shot", "callgrind"])
+    parser.add_argument("action", choices=["cpu", "input", "peak", "loop", "shot", "callgrind", "same"])
     parser.add_argument("--loom", required=True, help="dist/LoomDesktop/LoomDesktop")
-    parser.add_argument("--qt", required=True, help="native-baseline")
+    parser.add_argument("--qt", default="", help="native-baseline")
+    parser.add_argument("--other", help="another LoomDesktop for same, and for cpu with --sides loom,other,qt")
     parser.add_argument("--meter", required=True, help="folder with frame_meter.json")
     parser.add_argument("--data", required=True, help="folder written by SceneExporter")
     parser.add_argument("--out", required=True)
@@ -49,8 +50,8 @@ def arguments():
 
 
 def command(options, side, scene, frames, report):
-    if side == "loom":
-        return [options.loom, "--bench", scene, "--frames", str(frames), "--json", report]
+    if side != "qt":
+        return [options.loom if side == "loom" else options.other, "--bench", scene, "--frames", str(frames), "--json", report]
     return [options.qt, "--scene", scene, "--data", options.data, "--frames", str(frames), "--settle", str(SETTLE), "--pace", str(options.pace)]
 
 
@@ -228,7 +229,7 @@ def shot(options):
     for scene in options.scenes.split(","):
         for side in options.sides.split(","):
             stop = WARM_UP + options.frames + options.rest
-            process = subprocess.Popen(command(options, side, scene, options.frames, str(folder / "shot.json")), env=environment(options, STOP=stop), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            process = subprocess.Popen(command(options, side, scene, options.frames, str(folder / "shot.json")), env=environment(options, STOP=stop, FINISH=1), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             while pathlib.Path(f"/proc/{process.pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "T":
                 time.sleep(0.05)
             time.sleep(0.2)
@@ -251,6 +252,28 @@ def callgrind(options):
                 subprocess.run(call + command(options, side, scene, options.frames, str(folder / "callgrind.json")), env=env, stdout=log, stderr=log)
 
 
+def frames(options, program, scene, folder, display):
+    with open(pathlib.Path(options.data) / f"{scene}.jsonl") as file:
+        width, height = re.search(r'"width":\s*(\d+),\s*"height":\s*(\d+)', file.read(400)).groups()
+    env = environment(options, STEP=130, FINISH=1)
+    preload = env.pop("LD_PRELOAD")
+    if display:
+        env["DISPLAY"] = display
+    folder.mkdir(parents=True, exist_ok=True)
+    call = [options.meter + "/frames", width, height, str(WARM_UP + options.frames + 5), str(folder), "env", "LD_PRELOAD=" + preload, program, "--bench", scene, "--frames", str(options.frames), "--json", str(folder / "frames.json")]
+    return subprocess.run(call, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, check=True).stdout.splitlines()
+
+
+def same(options):
+    displays = options.displays.split(",")
+    for scene in options.scenes.split(","):
+        with concurrent.futures.ThreadPoolExecutor(len(displays)) as pool:
+            jobs = [pool.submit(frames, options, program, scene, pathlib.Path(options.out) / str(index), displays[index % len(displays)]) for index, program in enumerate([options.loom, options.other])]
+            first, second = [job.result() for job in jobs]
+        different = [a.split()[0] for a, b in zip(first, second) if a != b]
+        print(f"{scene:20} {len(first)} frames, {len({line.split()[1] for line in first})} pictures, {len(different)} different " + " ".join(different))
+
+
 options = arguments()
 pathlib.Path(options.out).mkdir(parents=True, exist_ok=True)
-{"cpu": cpu, "input": input_delay, "peak": peak, "loop": loop, "shot": shot, "callgrind": callgrind}[options.action](options)
+{"cpu": cpu, "input": input_delay, "peak": peak, "loop": loop, "shot": shot, "callgrind": callgrind, "same": same}[options.action](options)

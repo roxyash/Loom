@@ -2,7 +2,6 @@
 #include "Models.h"
 #include <QAnimationDriver>
 #include <QHash>
-#include <QQmlComponent>
 #include <QQuickItem>
 #include <QtQml/qqmlregistration.h>
 #include <QtQuick/private/qquickpixmapcache_p.h>
@@ -15,7 +14,6 @@ class ZoomGrid : public QQuickItem {
     Q_PROPERTY(int columns READ columnCount WRITE setColumns NOTIFY changed)
     Q_PROPERTY(qreal viewTop READ top WRITE setTop NOTIFY topChanged)
     Q_PROPERTY(qreal viewHeight READ viewSpan WRITE setViewHeight NOTIFY changed)
-    Q_PROPERTY(QQmlComponent *badge MEMBER badge NOTIFY changed)
 public:
     explicit ZoomGrid(QQuickItem *parent = nullptr);
     ~ZoomGrid() override;
@@ -45,7 +43,6 @@ private:
     struct Tile {
         int index = -1;
         QRectF from, to;
-        QQuickItem *badge = nullptr;
     };
 
     class Zoom;
@@ -58,16 +55,12 @@ private:
     void populate();
     void measure();
     void advance(qreal progress);
-    void take(Tile &tile, int index);
-    void release(Tile &tile);
 
     GridModel *tiles = nullptr;
     int columns = 0;
     qreal viewTop = 0, viewHeight = 0;
     qreal share = 1, radiusFrom = 8, radiusTo = 8;
     std::vector<Tile> live;
-    std::vector<QQuickItem *> spares;
     QHash<int, std::shared_ptr<QQuickPixmap>> pictures;
-    QQmlComponent *badge = nullptr;
     Zoom *zoom = nullptr;
 };

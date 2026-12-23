@@ -5,3 +5,8 @@ add_library(frame_meter SHARED meter.cpp)
 target_link_libraries(frame_meter PRIVATE pthread dl)
 set(METER_LIBRARY ${CMAKE_CURRENT_BINARY_DIR}/libframe_meter.so)
 configure_file(frame_meter.json.in ${CMAKE_CURRENT_BINARY_DIR}/frame_meter.json @ONLY)
+
+find_package(X11 REQUIRED)
+add_executable(frames frames.cpp)
+target_compile_features(frames PRIVATE cxx_std_20)
+target_link_libraries(frames PRIVATE X11::X11)

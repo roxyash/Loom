@@ -26,6 +26,5 @@ Flickable {
         viewTop: view.contentY
         columns: runner.scene.columns
         onAnchored: top => view.contentY = top
-        badge: VideoBadge {}
     }
 }
