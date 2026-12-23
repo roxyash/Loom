@@ -75,7 +75,11 @@ public enum LoomCompiler {
         #if canImport(ObjectiveC)
         return (cached as NSString).isEqual(to: source)
         #else
-        return cached.utf8.elementsEqual(source.utf8)
+        let old = cached.utf8.span, new = source.utf8.span
+        guard old.count == new.count else { return false }
+        var difference: UInt8 = 0
+        for index in old.indices { difference |= old[index] ^ new[index] }
+        return difference == 0
         #endif
     }
 
