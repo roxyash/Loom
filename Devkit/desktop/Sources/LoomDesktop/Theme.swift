@@ -23,7 +23,7 @@ struct Ink: Hashable {
     static let clear = Ink(0, 0, 0, 0)
 
     var packed: UInt32 {
-        func byte(_ v: Double) -> UInt32 { UInt32((max(0, min(1, v)) * 255).rounded()) }
+        func byte(_ v: Double) -> UInt32 { UInt32(max(0, min(1, v)) * 255 + 0.5.nextDown) }
         return byte(r) << 24 | byte(g) << 16 | byte(b) << 8 | byte(a)
     }
 
