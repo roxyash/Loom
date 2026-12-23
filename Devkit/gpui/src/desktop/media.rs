@@ -15,6 +15,8 @@ use std::{
 };
 
 mod hosted;
+#[cfg(test)]
+pub use hosted::{loom_image_close, loom_image_create, loom_image_push};
 mod pattern;
 mod pixels;
 mod soft;
@@ -306,6 +308,29 @@ impl Store {
 
 thread_local! {
     static STORE: RefCell<Store> = RefCell::default();
+}
+
+#[derive(Clone, Copy)]
+pub struct Source {
+    id: u32,
+    key: (u32, u8),
+}
+
+pub fn still(source: Source) -> Option<Arc<RenderImage>> {
+    STORE.with_borrow_mut(|s| {
+        let media = s.items.get_mut(source.id.wrapping_sub(1) as usize)?;
+        let image = media.prepared.get(&source.key).or_else(|| {
+            let pixels = media.pixels.as_ref().filter(|_| source.key == (0, 255))?;
+            Some(&pixels.image)
+        })?;
+        let image = Arc::clone(image);
+        media.painted = true;
+        media.idle = 0;
+        if media.used.insert(source.key) {
+            media.prepared.entry(source.key).or_insert_with(|| Arc::clone(&image));
+        }
+        Some(image)
+    })
 }
 
 pub struct Draw {
@@ -652,6 +677,8 @@ pub fn loom_image_paint(
     tint: u32,
     opacity: f32,
 ) -> bool {
+    let tint = if tint & 0xff == 0 { 0 } else { tint };
+    let key = (tint, (opacity.clamp(0., 1.) * 255.).round() as u8);
     let data = STORE.with_borrow_mut(|s| {
         let index = id.wrapping_sub(1);
         let media = s.items.get_mut(index as usize)?;
@@ -665,8 +692,6 @@ pub fn loom_image_paint(
         }
         media.painted = true;
         media.idle = 0;
-        let tint = if tint & 0xff == 0 { 0 } else { tint };
-        let key = (tint, (opacity.clamp(0., 1.) * 255.).round() as u8);
         media.used.insert(key);
         if let Some(image) = media.prepared.get(&key) {
             return Some(image.clone());
@@ -684,7 +709,7 @@ pub fn loom_image_paint(
         Some(image)
     });
     let Some(data) = data else { return false };
-    stage::image(Draw { bounds: rect(x, y, w, h), image: rect(ix, iy, iw, ih), radii: corners(a, b, c, d), data });
+    stage::image_from(Source { id, key }, Draw { bounds: rect(x, y, w, h), image: rect(ix, iy, iw, ih), radii: corners(a, b, c, d), data });
     true
 }
 

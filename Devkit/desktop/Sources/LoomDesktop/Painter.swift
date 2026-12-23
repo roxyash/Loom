@@ -75,6 +75,10 @@ final class Painter {
     private var liftedCanvas: Canvas?
     private var hidesDividers = false
     private var isCalm = false
+    var keepsCells = true
+    var cellsPainted = 0
+    var isUnmoved: Bool { keepsCells && isCalm && shakes.isEmpty && !isFixture && art == nil && selection == nil && !usesBlend }
+    var recording: CellRecording?
     var timeEntry: TimeEntry?
     var stepThumbs: [ObjectIdentifier: StepThumb] = [:]
     var toggleDrag: ToggleDrag?
@@ -275,7 +279,7 @@ final class Painter {
     private func foreground(_ e: Element) -> ColorRef? { e.effectiveForeground ?? goneForeground }
 
     private func drawChildren(_ e: Element, _ look: Look, _ canvas: Canvas, _ bounds: CGRect, _ radii: Radii, _ visible: Area) {
-        guard let children = look.children, let swap = children.swap else { return drawChildren(e, canvas, visible) }
+        guard let children = look.children, let swap = children.swap else { return drawContent(e, look, canvas, visible) }
         let wasCalm = isCalm
         isCalm = false
         defer { isCalm = wasCalm }
@@ -306,7 +310,7 @@ final class Painter {
         strips.removeSubrange(scrolled...)
     }
 
-    private func drawChildren(_ e: Element, _ canvas: Canvas, _ visible: Area) {
+    func drawChildren(_ e: Element, _ canvas: Canvas, _ visible: Area) {
         if isCalm, !usesBlend, showsPlainly(e) {
             for child in e.children {
                 let look = look(child)
@@ -362,13 +366,13 @@ final class Painter {
 
     func draw(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area) {
         if hidesDividers, e.kind == .divider { return }
-        if e.kind.isTransparent { return drawChildren(e, canvas, visible) }
+        if e.kind.isTransparent { return drawContent(e, look, canvas, visible) }
         let canvas = shaken(e, canvas)
         var c = canvas
         if isCalm, look.isPlain, look.children == nil, !isGuarded, swells.isEmpty, !e.rightToLeft, canvas.t.isStraight, animations.leaves(e) {
             let frame = e.frame, leaf = !e.hasChildren
             c.t = canvas.t.moved(frame.origin.x.native, frame.origin.y.native)
-            if look.isFrameOnly { return leaf ? () : drawChildren(e, c, visible) }
+            if look.isFrameOnly { return leaf ? () : drawContent(e, look, c, visible) }
             let bounds = CGRect(origin: .zero, size: frame.size)
             if (look.clips || leaf) && !c.t.area(bounds).touches(visible, within: 60) { return }
             return paint(e, look, nil, c, bounds, look.radii(e, frame.size), resting: c.place, visible)
@@ -1115,6 +1119,7 @@ final class Painter {
 
     private func text(_ e: Element, _ look: Look, _ c: Canvas, _ inner: CGRect) {
         let s = e.style, text = look.text(e, type, width: inner.width, ink: s.counter.isEmpty ? state(of: e)?.tint : nil, isGone: drawsGone), content = text.content, block = text.block
+        recording?.texts.append(block)
         let dy = max(0, Double((inner.height - block.size.height) / 2).rounded())
         let y = Double(inner.minY) + dy, x = Double(inner.minX)
         if let selection, selection.element === e {
@@ -1296,11 +1301,13 @@ final class Painter {
             }
         case let .bitmap(id, scale)?:
             let size = CGSize(width: Double(loom_image_width(id)) / scale, height: Double(loom_image_height(id)) / scale)
+            if loom_image_duration(id) > 0 { recording?.isStill = false }
             let parts = parts(placement, of: size, in: rect, on: c), sliced = placement.insets != nil
             let soft = blur > 0 && !sliced && c.blurred(id, rect, picture: parts[0].picture, radius: blur, time: time, tint: tint)
             if sliced, size.width > 0 {
                 c.clipping(rect, radii) { c in parts.forEach { _ = c.image(id, $0.target, picture: $0.picture, Radii(), time: time, tint: tint) } }
             } else if !soft, !c.image(sampled(id, sampling, c, parts[0].picture), parts[0].target, picture: parts[0].picture, radii, time: time, tint: tint) {
+                recording?.isWhole = false
                 placeholder(name, c, rect, radii)
             }
             if loom_image_duration(id) > 0, loom_image_frame_count(id) > 1 { pace(1.0 / 60) }
@@ -1400,6 +1407,8 @@ final class Painter {
     func hosted(_ name: String, _ c: Canvas, _ rect: CGRect, _ radii: Radii, mode: String, tint: Ink?) -> Bool {
         guard let picture = images.host?(name, rect.size) else { return false }
         let size = CGSize(width: Double(loom_image_width(picture.id)), height: Double(loom_image_height(picture.id)))
+        if size.width == 0 { recording?.isWhole = false }
+        if picture.next != nil { recording?.isStill = false }
         if size.width > 0 { _ = c.image(picture.id, rect, picture: (LoomImagePlacement(mode) ?? .fit).rect(of: size, in: rect), radii, time: time, tint: tint) }
         if let next = picture.next { pace(next) }
         return true

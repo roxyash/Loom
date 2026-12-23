@@ -80,6 +80,11 @@ void loom_text_paint(uint32_t id, uint32_t line, float x, float baseline, float 
 void loom_clip_push(float x, float y, float w, float h);
 void loom_clip_pop(void);
 void loom_smooth_corners(bool on);
+bool loom_record_begin(void);
+uint64_t loom_record_end(double x, double y, bool keeps);
+bool loom_record_paint(uint64_t id, double x, double y);
+void loom_record_free(uint64_t id);
+uint32_t loom_record_count(void);
 bool loom_group_begin(float x, float y, float w, float h, bool clears);
 void loom_group_next(void);
 void loom_group_end(uint32_t kind, float opacity);
