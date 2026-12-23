@@ -1,0 +1,2 @@
+package.targets = package.targets.filter { ["LoomTools", "LoomCore", "LoomCompiler", "LoomUI", "LoomCoreAnimation", "LoomGeometry", "LoomLayoutPlans", "LoomNavigation", "loom-plans", "LoomPlans", "LoomSIMD", "LoomPortableSIMD", "LoomGame", "LoomWireBytes", "LoomTiledImport"].contains($0.name) } + [.testTarget(name: "MutationTests", dependencies: ["LoomTools", "LoomCore", "LoomCompiler"])]
+package.products = []
