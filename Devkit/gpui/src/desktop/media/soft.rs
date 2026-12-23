@@ -76,11 +76,11 @@ impl Media {
     }
 }
 
-pub(super) fn decoded(media: u64, seconds: f64, softens: bool) -> Option<Decoded> {
-    let pixels = frame(media, seconds)?;
+pub(super) fn decoded(media: u64, seconds: f64, softens: bool, step: [u32; 2]) -> Option<Decoded> {
+    let (pixels, origin) = frame(media, seconds, step)?;
     let size = (pixels.width, pixels.height);
     let reduced = if softens && size.0.max(size.1) > blur::SOURCE_SIDE { reduced(&pixels.image, size) } else { None };
-    Some(Decoded { pixels, reduced })
+    Some(Decoded { pixels, origin, reduced })
 }
 
 pub(super) fn reduced(image: &RenderImage, size: (u32, u32)) -> Option<Pixmap> {
@@ -121,10 +121,11 @@ pub fn loom_image_blur(
             return None;
         }
         media.softens = true;
+        media.keep_whole(&mut s.retired);
         let tick = playback_tick(time, media.duration);
         if media.needs(tick) {
             media.wanted = Some(tick);
-            submit(Job::Frame(media.request(s.generation, index), media.handle, tick, true));
+            submit(Job::Frame(media.request(s.generation, index), media.handle, tick, true, media.step()));
         }
         if media.awaits_reduced(s.generation, index) { None } else { media.soften(shape, look) }
     });
@@ -203,7 +204,7 @@ mod tests {
         let path = std::env::temp_dir().join(format!("loom-blur-{}.png", std::process::id()));
         image::save_buffer(&path, &bytes, 700, 40, image::ColorType::Rgba8).unwrap();
         let handle = loom_media_open_path(path.to_string_lossy().as_bytes().into());
-        let small = decoded(handle, 0., true).unwrap().reduced.unwrap();
+        let small = decoded(handle, 0., true, [0; 2]).unwrap().reduced.unwrap();
         loom_media_close(handle);
         assert_eq!((small.width, small.height), (512, 29));
         let pixels = small.bytes();

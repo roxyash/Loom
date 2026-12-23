@@ -72,9 +72,10 @@ pub fn loom_pattern_paint(
         if media.handle == 0 {
             return None;
         }
+        media.keep_whole(&mut s.retired);
         if media.pixels.is_none() && media.needs(0) {
             media.wanted = Some(0);
-            submit(Job::Frame(media.request(s.generation, index), media.handle, 0, media.softens));
+            submit(Job::Frame(media.request(s.generation, index), media.handle, 0, media.softens, media.step()));
         }
         media.painted = true;
         media.idle = 0;

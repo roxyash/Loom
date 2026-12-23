@@ -14,11 +14,13 @@ use std::{
     time::Duration,
 };
 
+mod cut;
 mod hosted;
 mod pattern;
 mod pixels;
 mod soft;
 mod still;
+use cut::cut;
 use soft::{Soft, decoded, reduced};
 
 const WORKERS: usize = 4;
@@ -110,6 +112,7 @@ impl StillImages {
 
 struct Decoded {
     pixels: Pixmap,
+    origin: Option<[u32; 2]>,
     reduced: Option<Pixmap>,
 }
 
@@ -141,7 +144,7 @@ impl OpenInput {
 
 enum Job {
     Open(Request, OpenInput),
-    Frame(Request, u64, i64, bool),
+    Frame(Request, u64, i64, bool, [u32; 2]),
     Reduce(Request, Weak<RenderImage>, (u32, u32)),
 }
 
@@ -201,8 +204,8 @@ fn work(mut next: impl FnMut() -> Option<Job>) {
                     None
                 }
             }
-            Job::Frame(request, media, tick, softens) => (request.generation == GENERATION.load(Ordering::Acquire))
-                .then(|| Done::Frame(request, tick, decoded(media, tick as f64 * TICK, softens))),
+            Job::Frame(request, media, tick, softens, step) => (request.generation == GENERATION.load(Ordering::Acquire))
+                .then(|| Done::Frame(request, tick, decoded(media, tick as f64 * TICK, softens, step))),
             Job::Reduce(request, source, size)
                 if request.generation == GENERATION.load(Ordering::Acquire) =>
             {
@@ -236,16 +239,19 @@ fn work(mut next: impl FnMut() -> Option<Job>) {
     }
 }
 
-fn frame(media: u64, seconds: f64) -> Option<Pixmap> {
+fn frame(media: u64, seconds: f64, step: [u32; 2]) -> Option<(Pixmap, Option<[u32; 2]>)> {
     if let Some((width, height, bytes)) = loom_media_take_still(media) {
-        return Pixmap::from_rgba(width, height, bytes);
+        return Some((Pixmap::from_rgba(width, height, bytes)?, None));
     }
     let (width, height) = (loom_media_width(media), loom_media_height(media));
     let mut data = vec![0; width as usize * height as usize * 4];
     if !loom_media_frame_at(media, seconds, data.as_mut_slice().into()) {
         return None;
     }
-    Pixmap::from_rgba(width, height, data)
+    match cut([width, height], step, &data) {
+        Some((pixels, origin)) => Some((pixels, Some(origin))),
+        None => Some((Pixmap::from_rgba(width, height, data)?, None)),
+    }
 }
 
 fn submit(job: Job) {
@@ -300,6 +306,7 @@ struct Media {
     reduced: Option<Pixmap>,
     soft: Vec<Soft>,
     texture: Option<pattern::Texture>,
+    cut: cut::Cut,
 }
 
 impl Media {
@@ -500,7 +507,8 @@ fn apply(done: Vec<Done>) -> Vec<Arc<RenderImage>> {
                     let Some(media) = s.items.get_mut(request.id as usize).filter(|media| media.ticket == request.ticket) else { continue };
                     media.wanted = None;
                     media.tick = tick;
-                    if let Some(Decoded { pixels, reduced }) = decoded {
+                    if let Some(Decoded { pixels, origin, reduced }) = decoded {
+                        media.cut.origin = origin;
                         media.pixels = Some(if media.frames == 1 { s.still_images.intern(pixels) } else { pixels });
                         media.reduced = reduced;
                         media.reducing = false;
@@ -724,16 +732,28 @@ pub fn loom_image_paint(
     tint: u32,
     opacity: f32,
 ) -> bool {
+    let (bounds, image, radii) = (rect(x, y, w, h), rect(ix, iy, iw, ih), corners(a, b, c, d));
+    let is_plain = bounds == image && radii == Corners::default();
+    let scale = stage::scale();
+    let mut place = None;
     let data = STORE.with_borrow_mut(|s| {
         let index = id.wrapping_sub(1);
         let media = s.items.get_mut(index as usize)?;
         if media.handle == 0 && media.pixels.is_none() {
             return None;
         }
+        if is_plain {
+            place = media.place(image, scale);
+            if place.is_none() {
+                media.restore(&mut s.retired);
+            }
+        } else {
+            media.keep_whole(&mut s.retired);
+        }
         let tick = playback_tick(time, media.duration);
         if media.needs(tick) {
             media.wanted = Some(tick);
-            submit(Job::Frame(media.request(s.generation, index), media.handle, tick, media.softens));
+            submit(Job::Frame(media.request(s.generation, index), media.handle, tick, media.softens, media.step()));
         }
         media.painted = true;
         media.idle = 0;
@@ -756,7 +776,7 @@ pub fn loom_image_paint(
         Some(image)
     });
     let Some(data) = data else { return false };
-    stage::image(Draw { bounds: rect(x, y, w, h), image: rect(ix, iy, iw, ih), radii: corners(a, b, c, d), data });
+    stage::image(Draw { bounds: place.unwrap_or(bounds), image: place.unwrap_or(image), radii, data });
     true
 }
 
@@ -860,7 +880,7 @@ pub mod tests {
             Done::Frame(
                 Request { generation: old_generation, id: 0, ticket: 0 },
                 99,
-                Some(Decoded { pixels: Pixmap::from_rgba(1, 1, vec![255; 4]).unwrap(), reduced: None }),
+                Some(Decoded { pixels: Pixmap::from_rgba(1, 1, vec![255; 4]).unwrap(), origin: None, reduced: None }),
             ),
         ]);
         assert_eq!(loom_media_width(stale_handle), 0);
@@ -900,7 +920,7 @@ pub mod tests {
             Done::Frame(
                 Request { generation, id: 0, ticket: 1 },
                 99,
-                Some(Decoded { pixels: Pixmap::from_bgra(1, 1, vec![255; 4]).unwrap(), reduced: None }),
+                Some(Decoded { pixels: Pixmap::from_bgra(1, 1, vec![255; 4]).unwrap(), origin: None, reduced: None }),
             ),
         ]);
         assert_eq!(loom_media_width(stale_handle), 0);
@@ -1079,7 +1099,7 @@ pub mod tests {
         for (time, expected_tick) in [(0.3, 18), (2.299999, 17), (2.3, 18), (3., 0)] {
             loom_image_paint(id, time, 0., 0., 64., 48., 0., 0., 64., 48., 0., 0., 0., 0., 0, 1.);
             wait_until(|| read(id, |media| media.wanted.is_none()));
-            let expected = frame(handle, loom_media::loom_media_clock(handle, time, true)).unwrap();
+            let expected = frame(handle, loom_media::loom_media_clock(handle, time, true), [0; 2]).unwrap().0;
             let actual = read(id, |media| {
                 let same_frame = media.pixels.as_ref().map(Pixmap::bytes) == Some(expected.bytes());
                 (media.tick, same_frame)
@@ -1100,7 +1120,7 @@ pub mod tests {
         assert_eq!(loom_image_frame_count(id), 1);
         STORE.with_borrow_mut(|s| {
             let media = &s.items[0];
-            submit(Job::Frame(media.request(s.generation, 0), media.handle, 0, false));
+            submit(Job::Frame(media.request(s.generation, 0), media.handle, 0, false, [0; 2]));
         });
         wait_until(|| STORE.with_borrow(|s| s.items[0].pixels.is_some()));
         let decoded = cpu_bytes();
@@ -1233,7 +1253,7 @@ pub mod tests {
                 wait_until(|| STORE.with_borrow(|s| s.items[0].wanted.is_none()));
                 assert!(paint_at(id, time));
             }
-            let expected = frame(handle, loom_media::loom_media_clock(handle, time, true)).unwrap();
+            let expected = frame(handle, loom_media::loom_media_clock(handle, time, true), [0; 2]).unwrap().0;
             STORE.with_borrow(|s| assert_eq!(s.items[0].pixels.as_ref().unwrap().bytes(), expected.bytes(), "tick {tick}"));
         }
         assert_eq!(asked, [6, 18, 36, 60, 66, 78, 96]);
@@ -1244,13 +1264,13 @@ pub mod tests {
     fn a_waiting_worker_releases_its_stickers() {
         let handle = loom_media_open_path(fixture("plane.tgs").as_bytes().into());
         for tick in 0..2 {
-            assert!(frame(handle, f64::from(tick) * TICK).is_some());
+            assert!(frame(handle, f64::from(tick) * TICK, [0; 2]).is_some());
         }
         assert!(loom_media_rest());
         let (send, receive) = channel();
         thread::spawn(move || {
             thread::sleep(STICKER_REST * 5 / 2);
-            send.send(Job::Frame(Request { generation: 0, id: 0, ticket: 0 }, handle, 2, false))
+            send.send(Job::Frame(Request { generation: 0, id: 0, ticket: 0 }, handle, 2, false, [0; 2]))
         });
         assert!(next_frame(&receive).is_some());
         assert!(!loom_media_rest());
