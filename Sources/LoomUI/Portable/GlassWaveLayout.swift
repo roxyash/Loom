@@ -40,15 +40,20 @@ public enum LoomGlassWaveLayout {
         crests: Int,
         disc: Bool = false
     ) -> [Float] {
-        let surface: [Float] = disc ? style.dropLast() + [dark ? 0.82 : 0.685] : style
-        let parameters: [Float] = [
+        var uniforms: [Float] = []
+        uniforms.reserveCapacity(colors.count + style.count + rim.count + 20)
+        uniforms += colors
+        uniforms += style
+        if disc { uniforms[uniforms.count - 1] = dark ? 0.82 : 0.685 }
+        uniforms += disc ? discRim : rim
+        uniforms += [
             Float(size.width), Float(size.height), Float(slot.width), Float(slot.height),
             Float(size.width * 2), Float(size.width / CGFloat(sampleCount - 1)), disc && mode != .glass ? 0 : 0.07, Float(LoomGlassWaveSpec.shadowBlur),
             Float(LoomGlassWaveSpec.shadowDrop), dark ? 0.45 : 1, Float(LoomGlassWaveSpec.rimWidth), 20,
             10, displacementAmount, mode.rawValue, Float(3 - crests),
             Float(slot.x), Float(slot.y), disc ? 1 : 0, 0,
-        ]
-        return colors + surface + (disc ? discRim : rim) + parameters
+        ] as [Float]
+        return uniforms
     }
 
     public static func atlasLayout(_ sizes: [(width: Int, height: Int)]) -> (width: Int, height: Int, slots: [[LoomGlassWaveSlot]]) {

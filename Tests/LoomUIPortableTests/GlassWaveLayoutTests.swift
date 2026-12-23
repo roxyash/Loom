@@ -54,4 +54,20 @@ final class GlassWaveLayoutTests: XCTestCase {
         }
         XCTAssertEqual(LoomGlassWaveLayout.atlasLayout([(1952, 160), (1952, 160), (976, 160), (976, 160)]).height, 3 * 3 * 162)
     }
+
+    func testUniformsKeepTheColorsStyleRimAndParametersInOrder() {
+        let colors: [Float] = [0.1, 0.2, 0.3, 1, 0.4, 0.5, 0.6, 1], slot = LoomGlassWaveSlot(x: 3, y: 5, width: 80, height: 24)
+        for (disc, dark, mode) in [(false, false, LoomGlassWaveMode.glass), (false, true, .plain), (true, false, .glass), (true, true, .flat)] {
+            let made = LoomGlassWaveLayout.uniforms(colors: colors, size: CGSize(width: 40, height: 12), slot: slot, mode: mode, dark: dark, crests: 2, disc: disc)
+            XCTAssertEqual(made.count, 52)
+            XCTAssertEqual(Array(made[0..<8]), colors)
+            XCTAssertEqual(Array(made[8..<19]), Array(LoomGlassWaveLayout.style.dropLast()))
+            XCTAssertEqual(made[19], disc ? (dark ? 0.82 : 0.685) : 0.3)
+            XCTAssertEqual(Array(made[20..<32]), disc ? LoomGlassWaveLayout.discRim : LoomGlassWaveLayout.rim)
+            XCTAssertEqual(Array(made[32..<37]), [40, 12, 80, 24, 80])
+            XCTAssertEqual(made[38], disc && mode != .glass ? 0 : 0.07)
+            XCTAssertEqual(made[41], dark ? 0.45 : 1)
+            XCTAssertEqual(Array(made[44..<52]), [10, 32, mode.rawValue, 1, 3, 5, disc ? 1 : 0, 0])
+        }
+    }
 }
