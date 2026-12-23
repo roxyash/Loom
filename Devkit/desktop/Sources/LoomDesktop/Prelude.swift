@@ -184,9 +184,19 @@ final class Environment: LoomEnvironment {
         guard let format = template else { return nil }
         var out = "", next = 0
         var rest = format[...]
-        while let mark = rest.firstIndex(of: "%") {
+        while let mark = rest.firstIndex(where: { $0 == "%" || $0 == "{" }) {
             out += rest[..<mark]
+            let opensBrace = rest[mark] == "{"
             rest = rest[rest.index(after: mark)...]
+            if opensBrace {
+                if let brace = rest.firstIndex(of: "}"), let index = Int(rest[..<brace]), args.indices.contains(index) {
+                    out += args[index].text
+                    rest = rest[rest.index(after: brace)...]
+                } else {
+                    out += "{"
+                }
+                continue
+            }
             if rest.first == "%" {
                 out += "%"
                 rest.removeFirst()
