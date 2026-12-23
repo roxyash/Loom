@@ -13,31 +13,40 @@ extension Area {
 }
 
 extension Painter {
-    private static let reachMargin = 0.01
+    static let reachMargin = 0.01
 
     func childrenReach(_ p: CGPoint, in e: Element, _ look: Look) -> Bool {
-        !swipes.isEmpty || !reach(of: e, look).misses(p, by: Self.reachMargin)
+        !swipes.isEmpty || !reach(of: e, look).area.misses(p, by: Self.reachMargin)
     }
 
-    private func reach(of e: Element, _ look: Look) -> Area {
+    private func reach(of e: Element, _ look: Look) -> Reach {
         if !e.touched, let known = look.reach { return known }
-        let reach = e.isLazy ? .everywhere : e.children.reduce(Area.nowhere) { $0.joined(outerReach(of: $1)) }
+        var reach = Reach.everywhere
+        if !e.isLazy {
+            reach = Reach(isStill: !headers.mayPin(in: e))
+            for child in e.children { reach.join(outerReach(of: child)) }
+        }
         if !e.touched { look.reach = reach }
         return reach
     }
 
-    private func outerReach(of child: Element) -> Area {
+    func outerReach(of child: Element) -> Reach {
         let look = look(child)
-        if look.skipped { return .nowhere }
-        let inner = !child.hasChildren || look.bounded ? Area.nowhere : reach(of: child, look)
+        if look.skipped { return Reach() }
+        let inner = !child.hasChildren || look.bounded ? Reach() : reach(of: child, look)
         if child.kind.isTransparent { return inner }
         if look.holdsBody || cubes.rest(child) != nil { return .everywhere }
-        let frame = child.frame, own = Area(CGRect(origin: .zero, size: frame.size)).joined(inner)
+        var outer = Reach(area: Area(CGRect(origin: .zero, size: child.frame.size)), spill: look.spill, isStill: look.children == nil && (child.hasChildren ? look.clips || look.isBox : look.path == nil))
+        if animations.owns(child) { outer.animated = [child] }
+        outer.join(inner)
         guard look.moves(child) else {
-            let x = frame.origin.x.native, y = frame.origin.y.native
-            return Area(left: own.left + x, top: own.top + y, right: own.right + x, bottom: own.bottom + y)
+            let x = child.frame.origin.x.native, y = child.frame.origin.y.native, own = outer.area
+            outer.area = Area(left: own.left + x, top: own.top + y, right: own.right + x, bottom: own.bottom + y)
+            return outer
         }
-        let outer = Self.pose(child, nil).area(own.rect)
-        return outer.width.isFinite && outer.height.isFinite ? outer : .everywhere
+        let pose = Self.pose(child, nil)
+        outer.area = pose.area(outer.area.rect)
+        outer.spill *= max(1, pose.magnitude)
+        return outer.area.width.isFinite && outer.area.height.isFinite ? outer : .everywhere
     }
 }

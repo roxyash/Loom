@@ -77,6 +77,9 @@ final class Painter {
     private var liftedCanvas: Canvas?
     private var hidesDividers = false
     private var isCalm = false
+    private weak var hoverShown: Element?
+    private(set) var hoverStays = false
+    var fewestRows = RowTable.fewest
     var timeEntry: TimeEntry?
     var stepThumbs: [ObjectIdentifier: StepThumb] = [:]
     var toggleDrag: ToggleDrag?
@@ -133,7 +136,7 @@ final class Painter {
     var flatPanels = 0
     private(set) var showsGuarded = false
     private var isGuarded = false
-    private var unsteady = 0
+    var unsteady = 0
     private var keepsStills = false
     private var forgetsStills = false
     private var resting = 0
@@ -141,7 +144,7 @@ final class Painter {
     private var stageFrame: UInt32 = 0
     let clock: Clock
     let document: Document
-    private let stacks: Bool
+    let stacks: Bool
     private let usesBlend: Bool
     private let usesMask: Bool
     private let repeats: Bool
@@ -194,6 +197,8 @@ final class Painter {
         keepsStills = isCalm && swells.isEmpty && shakes.isEmpty && !forgetsStills
         (forgetsStills, resting, drifts, stageFrame) = (false, 0, false, loom_stage_frame())
         settle(root)
+        hoverStays = hoverShown === hoverColored
+        hoverShown = hoverColored
         fireTimers.removeAll(keepingCapacity: true)
         mediaPlayers.inActiveWindow = glass.keyWindow()
         let bounds = CGRect(origin: .zero, size: size)
@@ -358,6 +363,9 @@ final class Painter {
     private func drawOnce(_ e: Element, _ canvas: Canvas, _ visible: Area) {
         if bodies != nil, e.style.physics != .null { unsteady &+= 1 }
         chains(in: e, canvas)
+        if isCalm, shakes.isEmpty, swells.isEmpty, !usesBlend, !isFixture, canvas.t.isStraight, animations.leavesRows, let table = rowTable(of: e) {
+            return drawLoop(e, table, canvas, visible)
+        }
         if isCalm, !usesBlend, showsPlainly(e) {
             for child in e.children {
                 let look = look(child)
@@ -416,7 +424,7 @@ final class Painter {
     private func settle(_ e: Element) {
         guard e.touched else { return }
         e.touched = false
-        if let look = e.renderObject as? Look { (look.reach, look.still, look.rested) = (nil, nil, nil) }
+        if let look = e.renderObject as? Look { (look.reach, look.rows, look.still, look.rested) = (nil, nil, nil, nil) }
         for child in e.children { settle(child) }
     }
 
@@ -828,10 +836,14 @@ final class Painter {
         }
     }
 
+    func rest(_ e: Element) -> Animations.Rest {
+        Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e)
+    }
+
     func animated(_ e: Element) -> Moving? {
         animations.follow(e)
         guard animations.covers(e), !isFixture || e.style.scrub != nil else { return nil }
-        let rest = Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e)
+        let rest = rest(e)
         if animations.rests(e, rest) { return nil }
         let shown = shown(e)
         guard shown.running || e.style.scrub != nil else {
