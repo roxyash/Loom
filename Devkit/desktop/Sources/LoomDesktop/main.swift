@@ -54,6 +54,10 @@ extension Desktop {
     }
 }
 
+if CommandLine.arguments.count == 5, CommandLine.arguments[1] == "--random", let first = UInt64(CommandLine.arguments[2]), let count = UInt64(CommandLine.arguments[3]) {
+    exit(try RandomFilms.run(first, count, to: CommandLine.arguments[4]) == 0 ? 0 : 1)
+}
+
 do {
     let options = try Options(Array(CommandLine.arguments.dropFirst()))
     Log.verbose = options.verbose
