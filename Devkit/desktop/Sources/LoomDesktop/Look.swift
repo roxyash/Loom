@@ -19,6 +19,17 @@ final class Look {
             if case .none = self { return false }
             return true
         }
+
+        var isCustom: Bool {
+            if case .custom = self { return true }
+            return false
+        }
+    }
+
+    enum Kept {
+        case nothing
+        case waiting
+        case rows(RowTable)
     }
 
     final class Text {
@@ -37,6 +48,7 @@ final class Look {
     }
 
     let stamp: UInt32
+    var motions: Int32 = 0
     let palette: Int
     let hidden: Bool
     let skipped: Bool
@@ -48,6 +60,9 @@ final class Look {
     let bounded: Bool
     let hasMask: Bool
     let bendsBottom: Bool
+    let paintsInside: Bool
+    var stays = false
+    var settled = false
     let blend: Blend?
     let oneSided: Bool
     let opacity: Double
@@ -74,6 +89,7 @@ final class Look {
     var reach: Area?
     let path: LoomTextPathSpec?
     var pathText: TextAlongPath?
+    var kept = Kept.nothing
 
     init(_ e: Element, _ palette: Palette, _ generation: Int) {
         let s = e.style, scrolls = e.kind.isScroll
@@ -104,6 +120,7 @@ final class Look {
         posed = s.scale != 1 || s.scaleX != 1 || s.scaleY != 1 || s.rotation != 0 || s.offsetX != 0 || s.offsetY != 0 || s.rotation3D != .null
         path = e.kind == .text ? LoomTextPathSpec(s.alongPath) : nil
         isPlain = path == nil && opacity == 1 && blur == 0 && blend == nil && !posed && !oneSided && !guarded && !hasParticleOverlay && !hasMask && shadow?.plan.usesPath != false && !isShaded
+        paintsInside = blur == 0 && blend == nil && !guarded && !hasParticleOverlay && !hasMask && shadow == nil && path == nil && !isShaded && !groups && !surface.isCustom && !cuts
         isFrameOnly = !surface.isSeen && !draws && !groups && !clips && !scrolls
         rounded = s.cornerRadius != 0 || s.corners != .null
     }

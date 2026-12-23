@@ -76,6 +76,11 @@ final class Painter {
     private var liftedCanvas: Canvas?
     private var hidesDividers = false
     private var isCalm = false
+    private var restsContinue = false
+    private var keepsRows = false
+    private weak var restHover: Element?
+    var leastTableRows = 12
+    private var heldRows: [(Element, RowTable)] = []
     var timeEntry: TimeEntry?
     var stepThumbs: [ObjectIdentifier: StepThumb] = [:]
     var toggleDrag: ToggleDrag?
@@ -179,7 +184,11 @@ final class Painter {
         cubes.begin(at: time)
         animations.reordered = reorder.flatMap { $0.drag.isActive ? $0.container : nil }
         turn &+= 1
+        let wasCalm = isCalm
         isCalm = tilts.isEmpty && cubes.isEmpty && swipes.isEmpty && presses.isEmpty && pressed == nil && fades.isEmpty && reorder == nil && tabs?.isEmpty != false
+        restsContinue = wasCalm && restHover === hoverColored
+        keepsRows = shakes.isEmpty && !usesBlend && !isFixture && swells.isEmpty && !animations.isTimed && !animations.isLending && tabs == nil && !repeats
+        restHover = hoverColored
         fireTimers.removeAll(keepingCapacity: true)
         mediaPlayers.inActiveWindow = glass.keyWindow()
         let bounds = CGRect(origin: .zero, size: size)
@@ -191,6 +200,10 @@ final class Painter {
         liftedCanvas = nil
         if !look.hidden { draw(root, look, canvas, canvas.t.area(bounds)) }
         if let reorder, let liftedCanvas { lift(reorder, liftedCanvas) }
+        animations.releaseHeld {
+            for (e, table) in heldRows { table.forEachHeld { rests(e.children[$0]) } }
+        }
+        heldRows.removeAll(keepingCapacity: true)
         if !effectClocks.isEmpty { effectClocks = effectClocks.filter { $0.value.isNeeded } }
         if particleOverlays.values.contains(where: { $0.turn != turn }) {
             particleOverlays = particleOverlays.filter { $0.value.turn == turn }
@@ -314,6 +327,52 @@ final class Painter {
         strips.removeSubrange(scrolled...)
     }
 
+    func raises(_ e: Element) -> Bool { stacks && e.raisesChildren }
+
+    private func drawRows(_ e: Element, _ table: RowTable, _ canvas: Canvas, _ visible: Area) {
+        let children = e.children, pinned = pin(of: e).flatMap { pin in children.firstIndex { $0 === pin.row } }
+        var saved = 0
+        table.begin(turn: turn, continues: restsContinue) { look(children[$0]).settled = false }
+        for index in children.indices where index != pinned {
+            let row = table.rows[index]
+            if row.stays, !canvas.t.area(row.area.rect).touches(visible, within: 60) {
+                if table.holds(index, rests: { settles(children[index]) }) {
+                    saved += 1
+                    continue
+                }
+            }
+            let child = children[index], look = look(child)
+            if look.skipped { continue }
+            table.release(index) { look.settled = false }
+            draw(child, look, canvas, visible)
+        }
+        table.finish(saved: saved)
+        guard table.held > 0 else { return }
+        animations.hold(table.held)
+        heldRows.append((e, table))
+    }
+
+    private func settles(_ row: Element) -> Bool {
+        guard rests(row) else { return false }
+        look(row).settled = true
+        return true
+    }
+
+    @discardableResult
+    private func rests(_ e: Element) -> Bool {
+        let look = look(e)
+        if look.skipped { return true }
+        if !e.kind.isTransparent {
+            if animations.owns(e), !animations.rests(e, rest(e)) { return false }
+            if look.bounded { return true }
+        }
+        return e.children.allSatisfy { rests($0) }
+    }
+
+    private func rest(_ e: Element) -> Animations.Rest {
+        Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e)
+    }
+
     private func drawChildren(_ e: Element, _ canvas: Canvas, _ visible: Area) {
         if let tabs, e === tabs.group, e === tabs.container { drawMarker(tabs, canvas) }
         guard repeats, !e.kind.isTransparent, let copies = LoomReplicas(e.style.replicate, limit: replicaLimit) else {
@@ -334,6 +393,9 @@ final class Painter {
     }
 
     private func drawOnce(_ e: Element, _ canvas: Canvas, _ visible: Area) {
+        if e.kind == .forEach, keepsRows, isCalm, !isGuarded, let table = paintTable(of: e) {
+            return drawRows(e, table, canvas, visible)
+        }
         if isCalm, !usesBlend, showsPlainly(e) {
             for child in e.children {
                 let look = look(child)
@@ -761,7 +823,7 @@ final class Painter {
     func animated(_ e: Element) -> Moving? {
         animations.follow(e)
         guard animations.covers(e), !isFixture || e.style.scrub != nil else { return nil }
-        let rest = Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e)
+        let rest = rest(e)
         if animations.rests(e, rest) { return nil }
         let shown = shown(e)
         guard shown.running || e.style.scrub != nil else {

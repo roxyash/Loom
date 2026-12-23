@@ -605,6 +605,14 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     }
 
     private func hitChildren(_ e: Element, _ p: CGPoint, _ match: (Element, CGPoint) -> Bool) -> (element: Element, local: CGPoint)? {
+        if e.kind == .forEach, let table = painter.rowTable(of: e) {
+            let children = e.children, pinned = painter.pin(of: e)?.row
+            for index in children.indices.reversed() where !table.rows[index].area.misses(p, by: Painter.reachMargin) {
+                let child = children[index], look = painter.look(child)
+                if child !== pinned, !look.skipped, let found = hit(child, look, p, match) { return found }
+            }
+            return nil
+        }
         if painter.showsPlainly(e) {
             for child in e.children.reversed() {
                 let look = painter.look(child)

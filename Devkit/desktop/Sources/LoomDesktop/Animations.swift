@@ -602,6 +602,7 @@ final class Animations {
     private var lastOffsets: [ObjectIdentifier: CGPoint] = [:]
     private var paint = 0
     private var painted = 0
+    private var held = 0
     private var time = 0.0
     private var still = false
     private var tracking = false
@@ -628,9 +629,21 @@ final class Animations {
         Set(document.nodes.indices.lazy.filter { document.nodes[$0].props.contains { keys.contains($0.key) } }.map(Int32.init))
     }
 
-    private func owns(_ e: Element) -> Bool { nodes.indices.contains(Int(e.node)) && nodes[Int(e.node)] }
+    func owns(_ e: Element) -> Bool { nodes.indices.contains(Int(e.node)) && nodes[Int(e.node)] }
 
     func covers(_ e: Element) -> Bool { owns(e) || lending && (motions[ObjectIdentifier(e)] != nil || left[ObjectIdentifier(e)] != nil) }
+    var count: Int { motions.count }
+    var isTimed: Bool { !timed.isEmpty }
+
+    func hold(_ count: Int) { held += count }
+
+    func releaseHeld(_ keep: () -> Void) {
+        guard held > 0, painted + held < motions.count else { return }
+        held = 0
+        keep()
+    }
+    var isLending: Bool { lending || update != nil || !left.isEmpty || !shifts.isEmpty || !slides.isEmpty }
+
 
     func leaves(_ e: Element) -> Bool { !covers(e) && (timed.isEmpty || !timed.contains(e.node)) }
 
@@ -690,9 +703,9 @@ final class Animations {
 
     func begin(at time: Double, size: CGSize, tracking: Bool) {
         if !slides.isEmpty { slides = slides.filter { $0.value.element != nil } }
-        if painted < motions.count { motions = motions.filter { $0.value.paint == paint } }
+        if painted + held < motions.count { motions = motions.filter { $0.value.paint == paint } }
         if !timings.isEmpty { timings = timings.filter { $0.value.paint == paint } }
-        painted = 0
+        (painted, held) = (0, 0)
         paint += 1
         still = size != self.size
         self.tracking = tracking
