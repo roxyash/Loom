@@ -97,6 +97,8 @@ struct RasterFrame3D {
     var surfaces: [RasterSurface3D] = []
     var textures: [RasterTexture3D] = []
     var bands: [[UInt32]] = []
+    var firstPanel = UInt32.max
+    var panels: [PanelPaint3D] = []
     var firstEmission = UInt32.max
     var emissions: [RasterEmission3D] = []
     var half = SIMD2<Float>(0, 0)
@@ -143,15 +145,16 @@ final class RasterLane3D {
             for i in depth.indices { depth[i] = SIMD4(repeating: 1) }
             for i in owner.indices { owner[i] = .zero }
             let ids = frame.bands[band]
+            let edge = min(frame.firstPanel, frame.firstEmission)
             var first = ids.endIndex
-            if let last = ids.last, last >= frame.firstEmission {
-                first = ids.firstIndex { $0 >= frame.firstEmission } ?? first
+            if let last = ids.last, last >= edge {
+                first = ids.firstIndex { $0 >= edge } ?? first
             }
             for index in ids[..<first] {
                 Self.cover(frame.triangles[Int(index)], index &+ 1, top: top, bottom: bottom, width: frame.width, &depth, &owner)
             }
             if first < ids.endIndex {
-                Self.blend(frame, ids[first...], top: top, bottom: bottom, depth: depth, owner: owner, samples: &samples, pixels: &pixels, start: start)
+                Self.blend(frame, ids[first...], top: top, bottom: bottom, depth: &depth, owner: owner, samples: &samples, pixels: &pixels, start: start)
             } else {
                 Self.shade(frame, top: top, bottom: bottom, owner, &pixels, start)
             }
@@ -230,7 +233,7 @@ final class RasterLane3D {
         }
     }
 
-    private static func blend(_ frame: RasterFrame3D, _ ids: ArraySlice<UInt32>, top: Int, bottom: Int, depth: [SIMD4<Float>],
+    private static func blend(_ frame: RasterFrame3D, _ ids: ArraySlice<UInt32>, top: Int, bottom: Int, depth: inout [SIMD4<Float>],
                               owner: [SIMD4<UInt32>], samples: inout [SIMD4<UInt8>], pixels: inout [UInt8], start: Int) {
         let count = (bottom - top) * frame.width
         if samples.count < count * 4 { samples = Array(repeating: .zero, count: count * 4) }
@@ -248,22 +251,11 @@ final class RasterLane3D {
             }
         }
         for id in ids {
-            let t = frame.triangles[Int(id)], paint = RasterSpriteBrush3D(frame, t)
-            spans(t, top: top, bottom: bottom) { y, from, to, base in
-                let row = (y - top) * frame.width
-                let weight = t.weight + t.weightY * Float(y - Int(t.minY))
-                for x in from.min()...to.max() {
-                    let i = row + Int(x), at = SIMD4(repeating: x)
-                    let dx = Float(x - t.minX), z = base + t.depth.y * dx
-                    let covered = (at .>= from) .& (at .<= to) .& (z .<= depth[i])
-                    guard any(covered) else { continue }
-                    let source = paint.color(weight + t.weightX * dx)
-                    guard source.w > 0 else { continue }
-                    for s in 0..<4 where covered[s] {
-                        let j = i * 4 + s
-                        samples[j] = paint.blend(source, over: samples[j])
-                    }
-                }
+            let t = frame.triangles[Int(id)]
+            if id < frame.firstEmission {
+                lay(PanelBrush3D(frame, t), t, top: top, bottom: bottom, width: frame.width, &depth, &samples)
+            } else {
+                lay(RasterSpriteBrush3D(frame, t), t, top: top, bottom: bottom, width: frame.width, &depth, &samples)
             }
         }
         if frame.emissions.first?.linear == true {
@@ -276,6 +268,27 @@ final class RasterLane3D {
                 var sum = SIMD4<UInt32>(repeating: 2)
                 for s in 0..<4 { sum &+= SIMD4(truncatingIfNeeded: samples[i + s]) }
                 put(SIMD4(truncatingIfNeeded: sum &>> 2), &pixels, start + i)
+            }
+        }
+    }
+
+    private static func lay<Paint: RasterOverlay3D>(_ paint: Paint, _ t: RasterTriangle3D, top: Int, bottom: Int, width: Int,
+                                                    _ depth: inout [SIMD4<Float>], _ samples: inout [SIMD4<UInt8>]) {
+        spans(t, top: top, bottom: bottom) { y, from, to, base in
+            let row = (y - top) * width
+            let weight = t.weight + t.weightY * Float(y - Int(t.minY))
+            for x in from.min()...to.max() {
+                let i = row + Int(x), at = SIMD4(repeating: x)
+                let dx = Float(x - t.minX), z = base + t.depth.y * dx
+                let covered = (at .>= from) .& (at .<= to) .& (Paint.writesDepth ? z .< depth[i] : z .<= depth[i])
+                guard any(covered) else { continue }
+                let source = paint.color(weight + t.weightX * dx)
+                guard source.w > 0 else { continue }
+                if Paint.writesDepth { depth[i] = depth[i].replacing(with: z, where: covered) }
+                for s in 0..<4 where covered[s] {
+                    let j = i * 4 + s
+                    samples[j] = paint.blend(source, over: samples[j])
+                }
             }
         }
     }

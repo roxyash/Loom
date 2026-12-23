@@ -10,6 +10,7 @@ public final class SceneDriver3D {
 
     let scene = Scene3DModel()
     private let raster = SceneRaster3D()
+    private(set) var panels: PanelPictures3D?
     private var sprites: [String: SceneSprite3D] = [:]
     private let tick: ((Double) -> Void)?
     private var primary = true
@@ -23,22 +24,23 @@ public final class SceneDriver3D {
     private weak var container: Element?
     private var spec = Value.null
     private var camera = SceneCamera3D()
-    private var view = SceneView3D()
+    private(set) var view = SceneView3D()
     private var paused = false
     private var ticking = true
-    private var size = CGSize.zero
+    private(set) var size = CGSize.zero
     private var looksAt: F3?
     private var settled = true
     private var stirred = false
     private var lastTick = 0.0
     private var unseen = 0.0
     private var needsUpdate = true
-    public private(set) var needsDraw = true
+    public internal(set) var needsDraw = true
     public private(set) var drawMs = 0.0
     public private(set) var hoverPaused = false
 
     public init(trust: LoomTrust, materials: [String: LoomShaderProgram] = [:], models: LoomModelAssetSource? = nil, tick: ((Double) -> Void)? = nil) {
         self.tick = tick
+        scene.settlesPanels = true
         scene.trust = trust
         scene.portableMaterials = materials
         scene.limits = SceneLimits.forTrust(trust)
@@ -99,6 +101,10 @@ public final class SceneDriver3D {
         document.nodes.contains { node in node.props.contains { $0.key == .scene3d } }
     }
 
+    public static func holdsPanels(_ document: Document) -> Bool {
+        document.nodes.contains { node in node.props.contains { $0.key == .panel3d } }
+    }
+
     public var wantsClock: Bool {
         scene.hasTerrainWork || !paused && (ticks && ticking || isLively || wantsPhysics)
     }
@@ -114,6 +120,14 @@ public final class SceneDriver3D {
         }
     }
 
+    public var holdsPanels: Bool {
+        get { panels != nil }
+        set {
+            guard newValue != holdsPanels else { return }
+            panels = newValue ? PanelPictures3D() : nil
+            needsDraw = true
+        }
+    }
     public var ticks: Bool { primary && tick != nil }
     public var pixels: [UInt8] { raster.pixels }
     public var width: Int { raster.width }
@@ -308,17 +322,21 @@ public final class SceneDriver3D {
         guard size.width >= 1, size.height >= 1 else { return false }
         let start = DispatchTime.now().uptimeNanoseconds
         defer { scene.dispatchModelEvents(parameters: animationEventParameters, to: handle) }
-        if needsUpdate { scene.update() }
-        needsUpdate = false
+        update()
         updateSprites(sprite)
         if width == raster.width, height == raster.height, !raster.pixels.isEmpty, !needsDraw { return false }
         view.lighting = SceneLighting3D(scene.authoredNodes)
         look(after: unseen)
         unseen = 0
         needsDraw = false
-        guard raster.draw(scene, view, width: width, height: height, sprites: sprites) else { return false }
+        guard raster.draw(scene, view, width: width, height: height, panels: panels?.quads(scene) ?? [], sprites: sprites) else { return false }
         drawMs = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
         return true
+    }
+
+    func update() {
+        if needsUpdate { scene.update() }
+        needsUpdate = false
     }
 
     private func look(after elapsed: Double) {
@@ -355,10 +373,11 @@ public final class SceneDriver3D {
     public func release() {
         sprites.removeAll()
         raster.release()
+        panels?.release()
         needsDraw = true
     }
 
-    public var bufferBytes: Int { raster.bytes }
+    public var bufferBytes: Int { raster.bytes + (panels?.bytes ?? 0) }
 
     private static func arguments(_ id: String, _ point: F3) -> [Value] {
         [.string(id), Scene3DModel.rounded(point.x), Scene3DModel.rounded(point.y), Scene3DModel.rounded(point.z)]

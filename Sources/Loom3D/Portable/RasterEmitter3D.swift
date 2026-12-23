@@ -35,7 +35,23 @@ struct RasterEmission3D {
     let linear: Bool
 }
 
-struct RasterSpriteBrush3D {
+protocol RasterOverlay3D {
+    static var writesDepth: Bool { get }
+    func color(_ weight: F3) -> F4
+    func blend(_ source: F4, over target: SIMD4<UInt8>) -> SIMD4<UInt8>
+}
+
+extension RasterOverlay3D {
+    @inline(__always)
+    func mix(_ source: F4, _ target: SIMD4<UInt8>, keeping scale: Float) -> SIMD4<UInt8> {
+        let bytes = source * 255 + F4(target) * scale + 0.5
+        return SIMD4<UInt8>(pointwiseMin(F4(repeating: 255), bytes))
+    }
+}
+
+struct RasterSpriteBrush3D: RasterOverlay3D {
+    static let writesDepth = false
+
     private let emission: RasterEmission3D
     private let u: F3
     private let v: F3
@@ -85,7 +101,6 @@ struct RasterSpriteBrush3D {
             return SIMD4(channel(source.x, target.x), channel(source.y, target.y), channel(source.z, target.z),
                          UInt8(min(255, source.w * 255 + Float(target.w) * scale) + 0.5))
         }
-        let bytes = source * 255 + F4(target) * scale + 0.5
-        return SIMD4<UInt8>(pointwiseMin(F4(repeating: 255), bytes))
+        return mix(source, target, keeping: scale)
     }
 }
