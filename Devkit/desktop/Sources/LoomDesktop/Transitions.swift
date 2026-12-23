@@ -60,6 +60,8 @@ final class Transitions {
 
     var isEmpty: Bool { moving.isEmpty }
 
+    var disturbed: [Element] { isEmpty ? [] : leaving.map(\.host) + moving.values.compactMap(\.link.element) }
+
     func flushed(_ result: UpdateResult, animation: Double) {
         guard !nodes.isEmpty else { return }
         changed = changed || result.needsLayout || !result.removed.isEmpty
