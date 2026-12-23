@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22)
+project(FrameMeter CXX)
+set(CMAKE_CXX_STANDARD 20)
+add_library(frame_meter SHARED meter.cpp)
+target_link_libraries(frame_meter PRIVATE pthread dl)
+set(METER_LIBRARY ${CMAKE_CURRENT_BINARY_DIR}/libframe_meter.so)
+configure_file(frame_meter.json.in ${CMAKE_CURRENT_BINARY_DIR}/frame_meter.json @ONLY)
