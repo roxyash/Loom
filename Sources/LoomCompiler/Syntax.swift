@@ -45,16 +45,15 @@ struct Lexer {
         let endIndex: Int
 
         init(_ source: some StringProtocol) {
-            var extraBytes = 0
-            for byte in source.utf8 where byte >= 128 || byte == UInt8(ascii: "\r") {
-                extraBytes += 1
-                if extraBytes > 128 { break }
-            }
-            if extraBytes == 0 {
-                codes = Array(source.utf8)
+            let bytes = Array(source.utf8)
+            let carriageReturn = UInt8(ascii: "\r")
+            var marks: UInt8 = 0
+            for index in bytes.indices { marks |= bytes[index] & 128 | (bytes[index] == carriageReturn ? 1 : 0) }
+            if marks == 0 {
+                codes = bytes
                 characters = Self.table
                 endIndex = codes.count
-            } else if extraBytes <= 128, source.utf8.count >= 512, let compact = Self.compact(source) {
+            } else if bytes.count >= 512, bytes.lazy.filter({ $0 >= 128 || $0 == carriageReturn }).prefix(129).count <= 128, let compact = Self.compact(source) {
                 codes = compact.codes
                 characters = compact.table
                 endIndex = codes.count
