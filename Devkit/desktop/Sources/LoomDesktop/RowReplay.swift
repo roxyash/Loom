@@ -24,6 +24,7 @@ final class RowRecording {
     let element: Element
     var turn = 0
     var fits = true
+    var isKnown = true
     var reach: CGRect?
     var animated: [Element] = []
     var changes: [ShownContent] = []
@@ -67,7 +68,7 @@ extension Painter {
 
     func row(_ e: Element) -> RowRecording {
         let id = ObjectIdentifier(e)
-        if let known = rows[id], known.element === e, !e.isRevised {
+        if let known = rows[id], known.element === e, known.isKnown, !e.isRevised {
             show(known)
             return known
         }
@@ -101,14 +102,14 @@ extension Painter {
         return (isHovered, foreground)
     }
 
-    func stands(_ row: RowRecording) -> Bool { row.animated.allSatisfy(stands) }
+    func stands(_ row: RowRecording) -> Bool { row.animated.allSatisfy { stands($0) && !transitions.changes($0) } }
 
     func isAway(_ row: RowRecording, on c: Canvas, _ visible: Area) -> Bool {
         guard let reach = row.reach else { return false }
         let area = c.t.area(reach.offsetBy(dx: row.element.frame.minX, dy: row.element.frame.minY))
         guard !area.touches(visible, within: 60) else { return false }
         let isFar = !area.touches(visible, within: 400)
-        return row.animated.allSatisfy { stands($0) || isFar && cycles($0) }
+        return row.animated.allSatisfy { !transitions.changes($0) && (stands($0) || isFar && cycles($0)) }
     }
 
     func replay(_ row: RowRecording, _ setting: RowRecording.Setting, on c: Canvas) -> Bool {
@@ -180,10 +181,14 @@ extension Painter {
             if look.cuts { row.fits = false }
             return
         }
+        if let pose = transitions.pose(e), pose.opacity <= 0.001 {
+            (row.fits, row.isKnown) = (false, false)
+            return
+        }
         let children = e.children
         if row.fits { row.fits = look.repeats && look.children == nil && Self.repeats(e.kind) && e.renderObject === look && (children.isEmpty || showsPlainly(e)) }
         if let changes = look.changes { row.changes.append(changes) }
-        if !animations.leaves(e) { row.animated.append(e) }
+        if !animations.leaves(e) || transitions.changes(e) { row.animated.append(e) }
         if let reach = row.reach {
             let isBound = look.isPlain && look.children == nil && !e.rightToLeft && !e.kind.isScroll && e.kind != .hscroll && Self.staysNear(look.shadow?.plan) && e.style.replicate == .null
             row.reach = isBound ? e.kind.isTransparent ? reach : reach.union(CGRect(origin: origin, size: e.frame.size)) : nil

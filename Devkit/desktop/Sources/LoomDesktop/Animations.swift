@@ -812,6 +812,8 @@ final class Animations {
         (update, left, shifts, carriers) = (nil, [:], [:], [])
     }
 
+    func displaces(_ e: Element) -> Bool { lending && (left[ObjectIdentifier(e)] != nil || moves(e)) }
+
     func moves(_ e: Element) -> Bool { motions[ObjectIdentifier(e)].map { $0.center.running || $0.size.running || $0.turn.running } ?? false }
 
     func enter(_ e: Element) -> Bool {
