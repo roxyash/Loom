@@ -43,6 +43,62 @@ final class ElementTextTests: XCTestCase {
         XCTAssertFalse(type.block(e, width: 200) === type.block(e, width: 40))
     }
 
+    func testATextIsNotLaidOutAgainAtTheWidthItMeasured() throws {
+        for (source, width) in [("Text(\"A short line\")", 200.0), ("Text(\"A single line that does not fit\").lineLimit(1)", 120), ("Text(\"Several words that take a few lines\")", 90)] {
+            let e = try open("VStack { \(source) }")
+            let measured = type.measureText(e, maxWidth: CGFloat(width)), made = type.block(e, width: CGFloat(width))
+            XCTAssertLessThan(measured.width, CGFloat(width))
+            XCTAssertTrue(type.block(e, width: measured.width) === made, source)
+            XCTAssertFalse(type.block(e, width: measured.width - 1) === made, source)
+        }
+    }
+
+    func testAKeptBlockHasTheLinesOfANewOne() {
+        let words = ["station", "عندما", "日本語", "👍🏽", "девять", "ok", "extraordinarily", "team 7", "نلتقي", "a-b", "\n", "up  to"]
+        let face = Face(family: Palette.system, size: 13, weight: 400), blue = Ink(0, 0, 1), gray = Ink(0.5, 0.5, 0.5)
+        var kept = 0, seed: UInt64 = 7
+        func next(_ limit: Int) -> Int {
+            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+            return Int(seed >> 33) % limit
+        }
+        for round in 0..<1500 {
+            let spans = (0..<1 + next(3)).map { part in
+                Span(text: (0..<1 + next(6)).map { _ in words[next(words.count)] + " " }.joined(), face: face, ink: part == 1 ? blue : gray)
+            }
+            var key = Typesetter.Key(spans: spans, width: Double(40 + next(400)), limit: next(4), truncation: Typesetter.Truncation(rawValue: next(5)) ?? .end)
+            let made = type.block(key)
+            for width in [made.size.width, made.size.width + CGFloat(next(20))] where Double(width) < key.width && made.fits(width) {
+                kept += 1
+                key.width = Double(width)
+                let new = type.block(key)
+                XCTAssertFalse(new === made)
+                XCTAssertEqual(new.size, made.size, "\(round)")
+                XCTAssertEqual(new.baselines, made.baselines)
+                XCTAssertEqual(new.widths, made.widths)
+                XCTAssertEqual(new.cut, made.cut)
+                XCTAssertEqual(new.truncated, made.truncated)
+                XCTAssertEqual((0..<new.lines).map { [new.start($0), new.end($0)] }, (0..<made.lines).map { [made.start($0), made.end($0)] })
+            }
+        }
+        XCTAssertGreaterThan(kept, 200)
+    }
+
+    func testATextWhoseEllipsisWouldChangeColorIsLaidOutAgain() {
+        let face = Face(family: Palette.system, size: 13, weight: 400), gray = Ink(0.5, 0.5, 0.5), blue = Ink(0, 0, 1)
+        let words = "calendar station extraordinarily meeting", end = "bring wrap nicely tonight"
+        var same = 0, other = 0
+        for width in stride(from: 120.0, to: 180, by: 3) {
+            for count in 8..<words.count {
+                let spans = [Span(text: String(words.prefix(count)), face: face, ink: gray), Span(text: end, face: face, ink: blue)]
+                let made = type.block(.init(spans: spans, width: width, limit: 1))
+                guard made.truncated, made.size.width < width else { continue }
+                if made.fits(made.size.width) { same += 1 } else { other += 1 }
+            }
+        }
+        XCTAssertGreaterThan(same, 0)
+        XCTAssertGreaterThan(other, 0)
+    }
+
     func testChangedTextFontAndColorAreBuiltAgain() throws {
         let e = try open("""
         state word = "one"
