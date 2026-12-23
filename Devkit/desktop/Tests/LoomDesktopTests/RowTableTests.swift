@@ -188,17 +188,38 @@ final class RowTableTests: XCTestCase {
         XCTAssertNil(near.renderObject)
     }
 
-    func testAnAnimationStartedOutsideTheWindowIsUnderWayWhenItIsScrolledIn() throws {
-        var frames: [[[String]]] = []
-        for whole in [false, true] {
-            let screen = try open(Self.stickers, whole: whole)
-            frames.append((0..<40).map { step in
-                if step == 5 { screen.runtime.set("pressed", .int(32)) }
-                if step == 12 { screen.runtime.root.scrollOffset.y = 200 }
+    private func sameFrames(_ source: String, _ act: (_ screen: Screen, _ step: Int) -> Void) throws -> [[String]] {
+        let frames = try [false, true].map { whole in
+            let screen = try open(source, whole: whole)
+            return (0..<50).map { step in
+                act(screen, step)
                 return painted(screen, size, time: Double(step) / 60)
-            })
+            }
         }
         XCTAssertEqual(frames[0], frames[1])
-        XCTAssertNotEqual(frames[0][12], frames[0][16])
+        return frames[0]
+    }
+
+    func testAnAnimationStartedOutsideTheWindowIsUnderWayWhenItIsScrolledIn() throws {
+        let frames = try sameFrames(Self.stickers) { screen, step in
+            if step == 5 { screen.runtime.set("pressed", .int(47)) }
+            if step == 12 { screen.runtime.root.scrollOffset.y = 300 }
+        }
+        XCTAssertNotEqual(frames[12], frames[16])
+    }
+
+    func testARowOutsideTheWindowAnimatesWhenItIsNoLongerHovered() throws {
+        let source = """
+        ScrollView { List(spacing: 0) { for row in range(40) key row {
+            ZStack { Image("i-\\(row)").frame(width: 30, height: 30) }.frame(width: 260, height: 40).hoverColor(row == 0 ? .accent : .clear).animation(duration: 0.1)
+        } } }.frame(width: 260, height: 220)
+        """
+        let frames = try sameFrames(source) { screen, step in
+            if step == 1 { screen.move(CGPoint(x: 100, y: 20), held: false) }
+            if step == 20 { screen.runtime.root.scrollOffset.y = 400 }
+            if step == 25 { screen.painter.hoverColored = nil }
+        }
+        XCTAssertEqual(frames[24].last, "wake none")
+        XCTAssertNotEqual(frames[25].last, "wake none")
     }
 }
