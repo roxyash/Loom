@@ -179,8 +179,8 @@ def peak(options):
 def loop(options):
     results = together(options, options.frames, 1)
     for result in results:
-        samples = [s for s in result["samples"] if s.get("Pss")]
-        marks = [samples[min(len(samples) - 1, len(samples) * i // 10)] for i in range(1, 11)]
+        samples = [s for s in result["samples"] if s.get("Pss")][:-3]
+        marks = [samples[round((len(samples) - 1) * i / 10)] for i in range(11)]
         print(f"{result['scene']:20} {result['side']:5} " + " ".join(f"{mark['Pss']:.0f}" for mark in marks) + f"  ({samples[-1]['seconds']:.0f} s)")
     (pathlib.Path(options.out) / "loop.json").write_text(json.dumps(results))
 
