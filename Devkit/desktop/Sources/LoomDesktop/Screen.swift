@@ -180,7 +180,8 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     var runtime: LoomRuntime { session.runtime }
 
     fileprivate struct Compiled {
-        let path, source, prelude, host: String
+        let path, source, host: String
+        let prelude: Prelude.Source
         let libraries: LoomLibraries
         let modules: [(String, String?, LoomModuleSource)]
         let resources: [(String, String?)]
@@ -199,7 +200,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         let svg = LoomSVG.fileResolver(base: folder)
         let files = LoomScreenBuild.moduleFiles(root: LoomScreenBuild.moduleRoot(from: folder))
         if let hit = cache?.last, hit.path.utf8.elementsEqual(file.path.utf8),
-           hit.source.utf8.elementsEqual(source.utf8), hit.prelude.utf8.elementsEqual(prelude.text.utf8),
+           hit.source.utf8.elementsEqual(source.utf8), hit.prelude === prelude.source,
            hit.libraries === libraries, hit.host.utf8.elementsEqual(LoomHostModules.source.utf8),
            hit.modules.allSatisfy({ path, importer, old in
                guard let now = try? files(path, importer) else { return false }
@@ -213,7 +214,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         }
         var modules: [(String, String?, LoomModuleSource)] = []
         var resources: [(String, String?)] = []
-        let document = try LoomCompiler.compile(source, prelude: prelude.text.isEmpty ? nil : prelude.text, libraries: libraries,
+        let document = try LoomCompiler.compile(source, prelude: prelude.source.prepared.get(), libraries: libraries,
                                                  resources: { name in
             let value = svg(name)
             resources.append((name, value))
@@ -223,7 +224,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
             modules.append((path, importer, value))
             return value
         }, sourceID: file.path)
-        cache?.last = Compiled(path: file.path, source: source, prelude: prelude.text, host: LoomHostModules.source,
+        cache?.last = Compiled(path: file.path, source: source, host: LoomHostModules.source, prelude: prelude.source,
                                libraries: libraries, modules: modules, resources: resources,
                                document: document)
         return document
