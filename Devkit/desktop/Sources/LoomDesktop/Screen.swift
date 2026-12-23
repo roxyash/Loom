@@ -4,6 +4,7 @@ import LoomCompiler
 import LoomCore
 import LoomCoreAnimation
 #if os(Linux) || os(Windows)
+import Loom2D
 import LoomAudio
 #endif
 
@@ -17,6 +18,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     private let state: [String: Value]
     private let libraries: LoomLibraries
     let rightToLeft: Bool
+    let trust = LoomTrust.app
     let clock: Clock
     private let mock: Mock
     private let environment: Environment
@@ -133,6 +135,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     var returned: (() -> Void)?
     var opened: ((String) -> Void)?
     #if os(Linux) || os(Windows)
+    private(set) lazy var physicsSimulation = makePhysics()
     private(set) lazy var sound = LoomAudioPlugin.applies(to: document) ? LoomAudioPlugin(view: self) : nil
     #endif
     var resized: ((CGSize) -> Void)?
@@ -263,10 +266,13 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     }
 
     private func open() -> LoomLayoutSession {
+        #if os(Linux) || os(Windows)
+        if LoomPhysicsSimulation.hasContainer(document) { Loom2D.registerFunctions() }
+        #endif
         let images = images, clock = clock
         let state = rightToLeft ? state.merging(["env.rtl": .bool(true)]) { $1 } : state
         let installed = overlayEffects.install(in: scrollActions.install(in: libraries, for: document), for: document)
-        let made = LoomLayoutSession(document: document, state: SystemDisplay.settings.seeded(state, for: document), measurer: type, environment: environment, libraries: installed, trust: .app, visibleRowsOnly: true,
+        let made = LoomLayoutSession(document: document, state: SystemDisplay.settings.seeded(state, for: document), measurer: type, environment: environment, libraries: installed, trust: trust, visibleRowsOnly: true,
                                      imageSizes: { images.size($0) })
         made.engine.rightToLeft = rightToLeft
         made.runtime.actionTimerClock = { kind, seconds, fire in clock.timer(kind, seconds, fire) }
@@ -434,6 +440,13 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         overlayEffects.start(limit: OverlayEffectPlan.limit(for: runtime.trust), rightToLeft: self.rightToLeft, still: reducesMotion) { [unowned self] in elementFrame($0) }
         painter.overlays = overlayEffects.count == 0 ? nil : { [unowned self] canvas in overlayEffects.draw(at: time) { painter.overlay($0, canvas, $1, $2) } }
         nested = [:]
+        #if os(Linux) || os(Windows)
+        if let physics = physicsSimulation {
+            physics.sync()
+            physics.followScrolls()
+            painter.bodies = physics
+        }
+        #endif
         painter.settleToggles()
         let wake = painter.paint(root, size: size, background: paintsBackground ? background : .clear, on: canvas)
         if parent == nil { closeStaleMenu() }
@@ -551,6 +564,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
 
     private func hit(_ e: Element, _ look: Look, _ p: CGPoint, _ match: (Element, CGPoint) -> Bool) -> (element: Element, local: CGPoint)? {
         let leaf = !e.hasChildren
+        if look.holdsBody, painter.bodies?.hides(e) == true { return nil }
         if e.kind.isTransparent { return leaf || !painter.childrenReach(p, in: e, look) ? nil : hitChildren(e, p, match) }
         if look.oneSided, Turn(e).facesAway { return nil }
         let frame = e.frame, side = painter.cubes.rest(e), local: CGPoint
@@ -843,6 +857,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
             return
         }
         if held { pressedPoint = p }
+        if dragBody(to: p, held: held) { return loom_host_redraw() }
         if held { legendPress?.move(to: p) }
         if !held { cancelGlass() }
         if held, dragGlass(p) { return loom_host_redraw() }
@@ -907,7 +922,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     private func pressRow(at p: CGPoint) {
         guard let (loop, row) = hit(p, { _ in true })?.element.reorderableRow else { return }
         if let control = hit(p, Self.interactive)?.element, Field.takes(control) || [.toggle, .slider, .stepSlider, .segments, .colorPicker].contains(control.kind) { return }
-        guard let reorder = Reorder(loop, row, session: session, at: p) else { return }
+        guard let reorder = Reorder(loop, row, session: session, bodies: painter.bodies, at: p) else { return }
         painter.reorder = reorder
         guard reorder.drag.hold else { return }
         reorder.cancelHold = clock.schedule(Reorder.holdDelay) { [weak self, weak reorder] in
@@ -1088,6 +1103,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     func settlePress() {
         cancelLongPress()
         cancelGlass()
+        _ = releaseBody(at: pressedPoint)
         painter.pressed = nil
         endPress()
         endGlide()
@@ -1176,6 +1192,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         pressedPoint = p
         pressStart = p
         if let held = gesture?.last { drop(at: held, modifiers: modifiers) }
+        if pressBody(at: p) { return loom_host_redraw() }
         pressedSpoiler = spoiler(at: p)
         if pressedSpoiler != nil {
             painter.selection = nil
@@ -1351,6 +1368,10 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
             return
         }
         cancelLongPress()
+        if button == 0, releaseBody(at: p) {
+            hover(p)
+            return loom_host_redraw()
+        }
         if button == 0 { release(at: p) }
         let toggle = painter.toggleDrag?.element
         if button == 0, releaseGlass(p, modifiers: modifiers) { return loom_host_redraw() }
