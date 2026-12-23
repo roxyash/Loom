@@ -1,4 +1,5 @@
 import CLoomHost
+import LoomCompiler
 import LoomCore
 import XCTest
 @testable import LoomDesktop
@@ -264,6 +265,20 @@ final class TypesetterTests: XCTestCase {
         XCTAssertTrue(lit.quotes.first?.title === type.block(.init(spans: [title], width: .infinity, limit: 1)))
         XCTAssertEqual(lit.baselines, plain.baselines)
         XCTAssertGreaterThan(plain.lines, 3)
+    }
+
+    func testAHighlightAddedToAPlainTextKeepsItsLineLayout() throws {
+        let size = CGSize(width: 200, height: 40)
+        let screen = try Screen(document: LoomCompiler.compile("""
+        state on = false
+        Text(spans: on ? [["text": "one "], ["text": "two", "color": "accent"], ["text": " three"]] : [["text": "one two three"]]).frame(width: 200)
+        """), title: "", size: size, state: [:])
+        screen.frame(size, scale: 1, time: 0)
+        let plain = Set(screen.type.layouts.values.map(ObjectIdentifier.init))
+        XCTAssertFalse(plain.isEmpty)
+        screen.change(0) { $0.set("on", .bool(true)) }
+        screen.frame(size, scale: 1, time: 1)
+        XCTAssertEqual(Set(screen.type.layouts.values.map(ObjectIdentifier.init)), plain)
     }
 
     func testALineLayoutIsForgottenSoonAfterItsTextIsGone() {
