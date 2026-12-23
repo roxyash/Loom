@@ -41,7 +41,6 @@ extension Painter {
         guard let bodies, canvas.alpha > 0 else { return }
         let area = canvas.t.area(bounds), seen = area.shared(visible)
         guard !seen.isEmpty else { return }
-        let canvas = viewed(e, canvas)
         var isClipped = false
         bodies.confetti(in: e) { piece in
             let ink = piece.ink.faded(canvas.alpha).packed

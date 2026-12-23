@@ -1228,7 +1228,6 @@ final class Painter {
             }
         }
         if s.roll != .null || look.roll != nil, rolls(placed, e, look, c) {
-            if look.holdsBody { bodies?.flight(of: e)?.end() }
             return
         }
         guard let shown = look.changes else { return flies(e, look, placed, c, visible) ? () : draw(placed, e, c) }
