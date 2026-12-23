@@ -141,7 +141,7 @@ pub fn loom_pixels_paint(
     opacity: f32,
 ) -> bool {
     let Some(data) = image(width, (opacity.clamp(0., 1.) * 255.).round() as u8, bgra.as_slice()) else { return false };
-    stage::image(Draw { bounds: rect(x, y, w, h), image: rect(ix, iy, iw, ih), radii: corners(a, b, c, d), data });
+    stage::image(Draw { bounds: rect(x, y, w, h), image: rect(ix, iy, iw, ih), radii: corners(a, b, c, d), data, source: None });
     true
 }
 
