@@ -70,6 +70,7 @@ final class Card {
         window = try Screen(document: Self.chrome.get(), title: content.title, size: below?.viewport ?? Self.windowSize(for: content),
                             state: ["modal": .bool(isModal), "covers": .bool(below != nil), "focuses": .bool(takesFocus)], rightToLeft: content.rightToLeft)
         window.takeTheme(of: content)
+        if let below { window.share(below.top.openFlights()) }
         window.embedded = { [weak self] in $0 == "content" ? content : self.flatMap(Desktop.screen(under:)) }
         window.keyScreen = { [weak self, weak content] in self.flatMap { $0.hasKeys ? nil : Desktop.screen(under: $0) } ?? content }
         window.emitted = { [weak content] name, _ in

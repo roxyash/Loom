@@ -233,6 +233,8 @@ bool loom_fade_end(float opacity);
 bool loom_mix_end(uint32_t mode, bool linear, float opacity);
 void loom_shade_begin(void);
 bool loom_shade_end(float dx, float dy, float sigma, uint32_t color);
+void loom_snapshot_begin(void);
+bool loom_snapshot_end(uint32_t image, float x, float y, float w, float h);
 bool loom_turn_begin(void);
 void loom_turn_clip(float x, float y, float w, float h, float tl, float tr, float br, float bl);
 bool loom_turn_end(float a, float b, float c, float d, float tx, float ty, float opacity);

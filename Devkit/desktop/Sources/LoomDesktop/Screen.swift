@@ -121,6 +121,9 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     var wantedShakes: [String: Bool] = [:]
     private weak var leaving: Field?
     var nested: [String: Screen] = [:]
+    private var nestedBefore: [String: Screen] = [:]
+    private(set) var flights: Flights?
+    private(set) var nextFrame: Double?
     private(set) weak var parent: Screen?
     private weak var hostElement: Element?
     private var layoutOriginAtPaint = CGPoint.zero
@@ -379,11 +382,14 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
                 root = session.layout(in: size)
             }
         }
-        for _ in 0..<4 {
-            let appeared = session.runAppearanceHandlers(), cleared = clearQueries(), measured = runtime.publishGeometry(feedback: .heldUntilSettled)
-            guard appeared || cleared || measured else { break }
-            root = session.layout(in: size)
+        func settle() {
+            for _ in 0..<4 {
+                let appeared = session.runAppearanceHandlers(), cleared = clearQueries(), measured = runtime.publishGeometry(feedback: .heldUntilSettled)
+                guard appeared || cleared || measured else { break }
+                root = session.layout(in: size)
+            }
         }
+        settle()
         if let field = leaving {
             leaving = nil
             if painter.field === field {
@@ -435,6 +441,14 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
             dress(tokens)
             if !themeListeners.isEmpty { root = session.layout(in: size) }
         }
+        if rootScreen === self { flights?.step(in: self, at: time) }
+        painter.flights = rootScreen.flights.flatMap { $0.isIdle ? nil : $0 }
+        if let flights = painter.flights {
+            if flights.update(self) {
+                root = session.layout(in: size)
+                settle()
+            }
+        }
         let swiping = painter.swipes.update(root: root)
         if parent == nil {
             GlassHost.size = size
@@ -449,9 +463,10 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         painter.focusRing = focused == nil ? nil : { [weak self] in self?.focusRing }
         overlayEffects.start(limit: OverlayEffectPlan.limit(for: runtime.trust), rightToLeft: self.rightToLeft, still: reducesMotion) { [unowned self] in elementFrame($0) }
         painter.overlays = overlayEffects.count == 0 ? nil : { [unowned self] canvas in overlayEffects.draw(at: time) { painter.overlay($0, canvas, $1, $2) } }
-        nested = [:]
+        (nestedBefore, nested) = (nested, [:])
         painter.settleToggles()
         let wake = painter.paint(root, size: size, background: paintsBackground ? background : .clear, on: canvas)
+        nestedBefore = [:]
         if parent == nil { closeStaleMenu() }
         if parent == nil, painter.hostMenu == nil, let tip = tooltip { painter.paint(tooltip: tip.text, at: tip.at, in: size, on: canvas) }
         let rowsChanged = hoveredRows != session.rowGeneration || landed
@@ -484,9 +499,26 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         for (e, event) in painter.mediaPlayers.takeEvents() { if let action = e.style.onChange { runtime.perform(action: action, on: e, arguments: [event]) } }
         for then in overlayEffects.takeFinished() { then() }
         loadMore.check(runtime) { _ = runtime.handle("loadMore", [.string($0)]) }
-        let due = clock.next.map { max(0, $0 - time) }
-        if let next = [wake, due, swiping || scrolling || !slides.isEmpty || elasticEdge?.isHeld == false ? 1.0 / 60 : nil].compactMap({ $0 }).min() { loom_host_wake(next) }
+        let due = [clock.next, rootScreen === self ? flights?.next : nil].compactMap { $0 }.min().map { max(0, $0 - time) }
+        nextFrame = [wake, due, swiping || scrolling || !slides.isEmpty || elasticEdge?.isHeld == false ? 1.0 / 60 : nil].compactMap({ $0 }).min()
+        if let nextFrame { loom_host_wake(nextFrame) }
         if let paced = painter.paced { loom_host_pace(paced) }
+    }
+
+    var children: [Screen] { Array(nested.merging(nestedBefore) { $1 }.values) }
+    var hosting: (parent: Screen, element: Element)? { parent.flatMap { parent in hostElement.map { (parent, $0) } } }
+    var isInWindow: Bool { shown && parent?.children.contains { $0 === self } != false }
+
+    func openFlights() -> Flights {
+        if let flights { return flights }
+        let opened = Flights()
+        share(opened)
+        return opened
+    }
+
+    func share(_ flights: Flights) {
+        self.flights = flights
+        painter.flightsPaint = { [unowned self] in flights.paint(on: $0, in: self) }
     }
 
     var showsGuarded: Bool { painter.showsGuarded || nested.values.contains(where: \.showsGuarded) }
@@ -2230,7 +2262,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         runtime.set(slot: slot, .string(e.flatMap(LoomFocusTraversal.fieldId) ?? ""))
     }
 
-    private func isShown(_ e: Element) -> Bool {
+    func isShown(_ e: Element) -> Bool {
         let path = Array(sequence(first: e) { $0.parent })
         return path.last === runtime.root && !path.contains { $0.style.hidden } && !e.isInactiveAlternative
     }

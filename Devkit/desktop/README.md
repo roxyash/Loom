@@ -109,6 +109,14 @@ This fills `assets`. With Telegram's `TelegramLibraries.json` beside the prelude
 
 `effects.play` and `effects.fly` draw a picture above the document, by the rules in [overlays](../../Sources/LoomCompiler/Docs/overlays.md#one-shot-effects-and-flights). The name is looked up like the name of an `Image`: in `--media`, then in `--icons`. An animated picture starts at its first frame and `effects.play` ends with its last one. A name without a picture draws nothing, and `then:` still runs.
 
+## Flights between documents
+
+A view with `flightSource("id")` flies to the new views with `flightTarget("id")` in the documents of the same window, cards included, by the rules in [animation](../../Sources/LoomCompiler/Docs/animation.md#flightsource-flighttarget-onflight). The host starts it with `launchFlight("id")` on the `Screen` that has the source. `parks`, `timeout`, `drop`, `anchors`, `snapshotFrame` and `conceals` mean the same as in LoomUI, and `cancelFlight` ends it. `onFlight` gets the same `landing`.
+
+- The snapshot is a picture of the source at the launch. Glass and backdrops are drawn as a panel in it, and `.blend(...)` is not mixed. A source with an emoji flies without a snapshot, because GPUI gives no picture of a color glyph. Then `landing.ghost` is null.
+- `landing.since` is in the time of the document's frames, the time `keyframes(since:)` uses in LoomDesktop.
+- The picture is released when the flight is over. After that `Image(landing.ghost)` draws nothing.
+
 ## Blending
 
 `.blend(...)` mixes a view with what is drawn below it. A box with a color or a linear gradient of up to 16 stops is mixed directly. A view with text, a picture, a path or children is mixed as one picture. The colors are those of Core Animation, and of Core Image for the names without `BlendMode`. Radial and conic gradients of a box are drawn as usual. If a view contains glass, a backdrop or another blend, only its fill is mixed. A turned view, and any view on a renderer without effects, isn't mixed. `destinationOut`, `sourceOut` and `copy` cut into the group they are drawn in, as in LoomUI.
