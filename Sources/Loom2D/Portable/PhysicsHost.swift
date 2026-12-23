@@ -14,6 +14,8 @@ public protocol LoomPhysicsHost: LoomFrameDriver {
     func handlePhysics(_ name: String, _ arguments: [Value])
     func physicsPictureChanged()
     func updateNow()
+    func physicsColor(_ color: ColorRef) -> UInt32?
+    func physicsLetters(_ element: Element) -> LoomLetterDrawing?
 }
 
 extension LoomPhysicsHost {

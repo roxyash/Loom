@@ -25,6 +25,10 @@ extension Screen: LoomPhysicsHost {
 
     func interactiveElement(at point: CGPoint) -> Element? { hit(point, Self.interactive)?.element }
 
+    func physicsColor(_ color: ColorRef) -> UInt32? { painter.palette.ink(color).map { $0.packed >> 8 } }
+
+    func physicsLetters(_ element: Element) -> LoomLetterDrawing? { painter.flight(of: element) }
+
     func handlePhysics(_ name: String, _ arguments: [Value]) { _ = runtime.handle(name, arguments) }
 
     func physicsPictureChanged() { loom_host_redraw() }
@@ -41,6 +45,10 @@ extension Screen: LoomPhysicsHost {
     func cancelBody() { physicsSimulation?.pointerCancelled() }
 }
 
+extension LetterFlight: LoomLetterDrawing {
+    func place(_ i: Int, _ pose: LoomBodyPose) { move(i, dx: pose.dx, dy: pose.dy, cos: pose.cos, sin: pose.sin) }
+}
+
 extension LoomPhysicsSimulation: ElementBodies {
     func placement(of element: Element) -> BodyPlacement? {
         pose(of: element).map { BodyPlacement(shift: CGPoint(x: $0.dx, y: $0.dy), cos: Double($0.cos), sin: Double($0.sin)) }
@@ -54,6 +62,14 @@ extension LoomPhysicsSimulation: ElementBodies {
 
     func camera(of container: Element) -> Affine? {
         camera(of: container).map { Affine.scale(Double($0.zoom), Double($0.zoom)).then(.translation(Double($0.offset.x), Double($0.offset.y))) }
+    }
+
+    func flight(of element: Element) -> LetterFlight? { letters(of: element) as? LetterFlight }
+
+    func confetti(in container: Element, _ paint: (ConfettiPiece) -> Void) {
+        confetti(in: container) { (piece: LoomConfettiPiece) in
+            paint(ConfettiPiece(center: piece.center, across: piece.across, down: piece.down, ink: Ink(rgb: piece.color, piece.opacity), isRound: piece.isRound))
+        }
     }
 }
 #else
