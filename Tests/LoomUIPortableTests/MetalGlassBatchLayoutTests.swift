@@ -119,4 +119,14 @@ final class MetalGlassBatchLayoutTests: XCTestCase {
         XCTAssertNil(MetalGlassPlacement(x: 60, y: 0, clip: nil).scissor(width: 80, height: 20, canvasWidth: 60, canvasHeight: 40))
         XCTAssertNil(MetalGlassPlacement(x: 0, y: 0, clip: [10, 30, 40, 30]).scissor(width: 80, height: 80, canvasWidth: 60, canvasHeight: 40))
     }
+
+    func testEveryEdgeOfAClipIsRoundedAndCheckedOnItsOwn() {
+        XCTAssertEqual(Layout.pixels(CGRect(x: -10.5, y: -3, width: 4, height: 1), scale: 2), [-21, -6, -13, -4])
+        XCTAssertEqual(Layout.pixels(CGRect(x: 0.0004, y: 0, width: 1, height: 1), scale: 1), [0, 0, 1, 1])
+        for clip in [CGRect(x: 0.5, y: 0, width: 1.5, height: 2), CGRect(x: 0, y: 0.5, width: 2, height: 1.5), CGRect(x: 0, y: 0, width: 1.5, height: 2),
+                     CGRect(x: 0, y: 0, width: 2, height: 1.5), CGRect(x: CGFloat.nan, y: 0, width: 2, height: 2)] {
+            XCTAssertNil(Layout.pixels(clip, scale: 1))
+        }
+        XCTAssertNil(Layout.pixels(CGRect(x: -1_000_000, y: 0, width: 2, height: 2), scale: 1))
+    }
 }

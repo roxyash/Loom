@@ -42,9 +42,11 @@ struct MetalGlassBatchLayout<Glass> {
     static func pixels(_ clip: CGRect, scale: CGFloat) -> [Int]? {
         guard !clip.isInfinite else { return nil }
         guard !clip.isNull else { return [0, 0, 0, 0] }
-        let edges = [clip.minX, clip.minY, clip.maxX, clip.maxY].map { $0 * scale }
-        guard edges.allSatisfy({ abs($0) < 1e6 && abs($0 - $0.rounded()) < 1e-3 }) else { return nil }
-        return edges.map { Int($0.rounded()) }
+        let edges = SIMD4(Double(clip.minX), Double(clip.minY), Double(clip.maxX), Double(clip.maxY)) * Double(scale), whole = edges.rounded(.toNearestOrAwayFromZero)
+        for side in edges.indices {
+            guard abs(edges[side]) < 1e6, abs(edges[side] - whole[side]) < 1e-3 else { return nil }
+        }
+        return [Int(whole.x), Int(whole.y), Int(whole.z), Int(whole.w)]
     }
 }
 
@@ -54,8 +56,13 @@ struct MetalGlassPlacement: Equatable {
     let clip: [Int]?
 
     func scissor(width: Int, height: Int, canvasWidth: Int, canvasHeight: Int) -> (x: Int, y: Int, width: Int, height: Int)? {
-        let c = clip ?? [Int.min, Int.min, Int.max, Int.max]
-        let x0 = max(0, x, c[0]), y0 = max(0, y, c[1]), x1 = min(canvasWidth, x + width, c[2]), y1 = min(canvasHeight, y + height, c[3])
+        var x0 = max(0, x), y0 = max(0, y), x1 = min(canvasWidth, x + width), y1 = min(canvasHeight, y + height)
+        if let clip {
+            x0 = max(x0, clip[0])
+            y0 = max(y0, clip[1])
+            x1 = min(x1, clip[2])
+            y1 = min(y1, clip[3])
+        }
         guard x1 > x0, y1 > y0 else { return nil }
         return (x0, y0, x1 - x0, y1 - y0)
     }
