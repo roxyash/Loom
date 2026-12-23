@@ -48,9 +48,14 @@ pub fn loom_image_push(id: u32, width: u32, height: u32, rgba: Option<slice::Ref
 }
 
 #[ffi_export]
+pub fn loom_image_session() -> u64 {
+    STORE.with_borrow(|s| s.generation)
+}
+
+#[ffi_export]
 pub fn loom_image_close(id: u32) {
     STORE.with_borrow_mut(|s| {
-        let Some(media) = hosted(&mut s.items, id) else { return };
+        let Some(media) = hosted(&mut s.items, id) else { return s.leave(id) };
         let mut media = std::mem::take(media);
         s.retired.extend(media.prepared.drain().map(|(_, image)| image));
         media.retire_soft(&mut s.retired);

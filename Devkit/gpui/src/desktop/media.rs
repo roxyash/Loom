@@ -284,6 +284,8 @@ struct Media {
     handle: u64,
     ticket: u64,
     host_ticket: u64,
+    owners: u32,
+    path: String,
     failed: bool,
     duration: f64,
     frames: u32,
@@ -358,6 +360,17 @@ impl Store {
         self.retired.extend(media.prepared.drain().map(|(_, image)| image));
         media.retire_soft(&mut self.retired);
         self.vacant.push(index);
+    }
+
+    fn leave(&mut self, id: u32) {
+        let index = id.wrapping_sub(1);
+        let Some(media) = self.items.get_mut(index as usize).filter(|media| media.owners > 0) else { return };
+        media.owners -= 1;
+        if media.owners == 0 {
+            let path = std::mem::take(&mut media.path);
+            self.paths.remove(&path);
+            self.release(index);
+        }
     }
 }
 
@@ -608,13 +621,15 @@ fn prepare(pixels: &Pixmap, tint: u32, opacity: u8) -> Option<Arc<RenderImage>> 
 
 fn open_path(path: &str) -> u32 {
     STORE.with_borrow_mut(|s| {
-        if let Some(id) = s.paths.get(path) {
+        if let Some(&id) = s.paths.get(path) {
+            s.items[id as usize].owners += 1;
             return id + 1;
         }
-        let id = s.items.len() as u32;
-        s.items.push(Media::default());
+        let Some(ticket) = s.last_ticket.checked_add(1) else { return 0 };
+        s.last_ticket = ticket;
+        let id = s.place(Media { ticket, owners: 1, path: path.to_owned(), ..Media::default() });
         s.paths.insert(path.to_owned(), id);
-        submit(Job::Open(Request { generation: s.generation, id, ticket: 0 }, OpenInput::Path(path.to_owned())));
+        submit(Job::Open(Request { generation: s.generation, id, ticket }, OpenInput::Path(path.to_owned())));
         id + 1
     })
 }
@@ -1140,6 +1155,80 @@ pub mod tests {
 
     fn paint_at(id: u32, time: f64) -> bool {
         loom_image_paint(id, time, 0., 0., 64., 48., 0., 0., 64., 48., 0., 0., 0., 0., 0, 1.)
+    }
+
+    fn handle_of(id: u32) -> u64 {
+        read(id, |media| media.handle)
+    }
+
+    #[test]
+    fn closed_pictures_give_back_their_pixels_and_decoders_every_time() {
+        let _guard = exclusive();
+        reset();
+        let paths = ["sample.png", "sample.gif", "plane.tgs"].map(fixture);
+        for round in 0..20 {
+            let ids = paths.each_ref().map(|path| open_path(path));
+            wait_until(|| ids.iter().all(|id| paint_at(*id, 0.)));
+            assert!(cpu_bytes() > 0);
+            let handles = ids.map(handle_of);
+            ids.into_iter().for_each(|id| hosted::loom_image_close(id));
+            assert_eq!(cpu_bytes(), 0, "round {round}");
+            assert!(handles.iter().all(|handle| loom_media_width(*handle) == 0), "round {round}");
+            assert!(ids.iter().all(|id| loom_image_state(*id) == 0 && !paint_at(*id, 0.)));
+            assert_eq!(count(), 3);
+            stage::reset();
+            let retired = apply(Vec::new());
+            assert!(!retired.is_empty());
+            assert!(retired.iter().all(|image| Arc::strong_count(image) == 1));
+        }
+        reset();
+    }
+
+    #[test]
+    fn a_picture_stays_until_its_last_owner_closes_it() {
+        let _guard = exclusive();
+        reset();
+        let path = fixture("sample.png");
+        let id = open_path(&path);
+        assert_eq!(open_path(&path), id);
+        wait_until(|| paint_at(id, 0.));
+        let held = cpu_bytes();
+        hosted::loom_image_close(id);
+        assert!(paint_at(id, 0.));
+        assert_eq!(cpu_bytes(), held);
+        hosted::loom_image_close(id);
+        hosted::loom_image_close(id);
+        assert_eq!(cpu_bytes(), 0);
+        let again = open_path(&path);
+        wait_until(|| paint_at(again, 0.));
+        assert_eq!(cpu_bytes(), held);
+        let session = hosted::loom_image_session();
+        reset();
+        assert_ne!(hosted::loom_image_session(), session);
+        stage::reset();
+    }
+
+    #[test]
+    fn work_for_a_closed_picture_is_dropped_when_it_arrives() {
+        let _guard = exclusive();
+        reset();
+        let generation = STORE.with_borrow(|s| s.generation);
+        let decoded = || Some(Decoded { pixels: Pixmap::from_rgba(1, 1, vec![255; 4]).unwrap(), reduced: None });
+        let path = fixture("sample.gif");
+        let id = open_path(&path);
+        wait_until(|| loom_image_state(id) == 1);
+        let closed = read(id, |media| Some(media.request(generation, id - 1))).unwrap();
+        hosted::loom_image_close(id);
+        let late = open_sample();
+        apply(vec![Done::Opened(closed, late), Done::Frame(closed, 0, decoded())]);
+        assert_eq!((loom_media_width(late), cpu_bytes()), (0, 0));
+        let again = open_path(&path);
+        wait_until(|| loom_image_state(again) == 1);
+        let current = handle_of(again);
+        let stale = open_sample();
+        apply(vec![Done::Opened(closed, stale), Done::Frame(closed, 0, decoded())]);
+        assert_eq!((handle_of(again), loom_media_width(stale), cpu_bytes()), (current, 0, 0));
+        reset();
     }
 
     #[test]
