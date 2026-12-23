@@ -1,6 +1,6 @@
 import Foundation
 
-struct RoundedClip {
+struct RoundedClip: Equatable {
     private static let maximumRows: CGFloat = 16_384
 
     let rect: CGRect
