@@ -24,6 +24,7 @@ final class RowRecording {
     let element: Element
     var turn = 0
     var fits = true
+    var isKnown = true
     var reach: CGRect?
     var animated: [Element] = []
     var changes: [ShownContent] = []
@@ -46,13 +47,16 @@ extension Painter {
         if rowsShown < rows.count { rows = rows.filter { $0.value.turn == turn - 1 } }
         rowsShown = 0
         opened.removeAll(keepingCapacity: true)
-        lively.removeAll(keepingCapacity: true)
-        for var element in [hoverColored, hoverContent, selection?.element] {
-            while let e = element {
-                lively.insert(ObjectIdentifier(e))
-                element = e.parent
-            }
+        lively = lineage(of: [hoverColored, hoverContent, selection?.element])
+        moving = lineage(of: transitions.disturbed + animations.disturbed)
+    }
+
+    private func lineage(of elements: [Element?]) -> Set<ObjectIdentifier> {
+        var found: Set<ObjectIdentifier> = []
+        for var element in elements {
+            while let e = element, found.insert(ObjectIdentifier(e)).inserted { element = e.parent }
         }
+        return found
     }
 
     func isRow(_ e: Element) -> Bool {
@@ -67,7 +71,7 @@ extension Painter {
 
     func row(_ e: Element) -> RowRecording {
         let id = ObjectIdentifier(e)
-        if let known = rows[id], known.element === e, !e.isRevised {
+        if let known = rows[id], known.element === e, known.isKnown, !e.isRevised {
             show(known)
             return known
         }
@@ -178,6 +182,10 @@ extension Painter {
         let look = look(e)
         if look.skipped {
             if look.cuts { row.fits = false }
+            return
+        }
+        if let pose = transitions.pose(e), pose.opacity <= 0.001 {
+            (row.fits, row.isKnown) = (false, false)
             return
         }
         let children = e.children

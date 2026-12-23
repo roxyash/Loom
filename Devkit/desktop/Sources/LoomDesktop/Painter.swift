@@ -90,6 +90,7 @@ final class Painter {
     var spoils = 0
     var replayed = 0
     var lively: Set<ObjectIdentifier> = []
+    var moving: Set<ObjectIdentifier> = []
     var rowsShown = 0
     var opened: Set<ObjectIdentifier> = []
     var ancestry: (parent: ObjectIdentifier, turn: Int, isHovered: Bool, foreground: ColorRef?)?
@@ -212,11 +213,8 @@ final class Painter {
         turn &+= 1
         isCalm = tilts.isEmpty && cubes.isEmpty && swipes.isEmpty && presses.isEmpty && pressed == nil && fades.isEmpty && reorder == nil && tabs?.isEmpty != false && rowPins?.isFollowing != true
         transitions.begin(root, size: size, scale: scale, at: time, rests: isFixture, order: ordered)
-        if !transitions.isEmpty {
-            isCalm = false
-            again(1.0 / 60)
-        }
-        replays = reusesRows && isCalm && swells.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil && !animations.lending
+        if !transitions.isEmpty { again(1.0 / 60) }
+        replays = reusesRows && isCalm && swells.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil
         startRows()
         fireTimers.removeAll(keepingCapacity: true)
         mediaPlayers.inActiveWindow = glass.keyWindow()
@@ -386,7 +384,7 @@ final class Painter {
     private func drawOnce(_ e: Element, _ canvas: Canvas, _ visible: Area) {
         let canvas = viewed(e, canvas)
         chains(in: e, canvas)
-        if isCalm, !usesBlend, showsPlainly(e) {
+        if isCalm, !usesBlend, showsPlainly(e), transitions.leaving(lastIn: e).isEmpty {
             for child in e.children {
                 let look = look(child)
                 if !look.skipped { draw(child, look, canvas, visible) }
@@ -422,10 +420,10 @@ final class Painter {
 
     private func drawLeaving(_ elements: [Element], of host: @autoclosure () -> Element?, _ canvas: Canvas, _ visible: Area) {
         guard !elements.isEmpty else { return }
-        let outer = (goneForeground, drawsGone), held = (strips.count, fireTimers.count)
-        (goneForeground, drawsGone) = (host().flatMap(foreground), true)
+        let outer = (goneForeground, drawsGone, isCalm), held = (strips.count, fireTimers.count)
+        (goneForeground, drawsGone, isCalm) = (host().flatMap(foreground), true, false)
         for e in elements { draw(e, look(e), canvas, visible) }
-        (goneForeground, drawsGone) = outer
+        (goneForeground, drawsGone, isCalm) = outer
         strips.removeSubrange(held.0...)
         fireTimers.removeSubrange(held.1...)
     }
@@ -459,10 +457,10 @@ final class Painter {
         if e.kind.isTransparent { return drawChildren(e, canvas, visible) }
         if !raised { drawLeaving(transitions.leaving(before: e), of: e.layoutParent, canvas, visible) }
         guard takesRows, isRow(e), canvas.t.isStraight else { return drawAfresh(e, look, canvas, visible, raised: raised) }
-        let row = row(e)
-        if isAway(row, on: canvas, visible) { return }
+        let row = row(e), moves = !moving.isEmpty && moving.contains(ObjectIdentifier(e))
+        if !moves, isAway(row, on: canvas, visible) { return }
         guard row.fits, let setting = setting(of: e, on: canvas) else { return drawAfresh(e, look, canvas, visible) }
-        guard stands(row) else {
+        guard !moves, stands(row) else {
             opened.insert(ObjectIdentifier(e))
             return drawAfresh(e, look, canvas, visible)
         }
@@ -475,7 +473,7 @@ final class Painter {
         if look.holdsBody, bodies?.hides(e) == true { return }
         let canvas = shaken(e, canvas)
         var c = canvas
-        if isCalm, look.isPlain, look.children == nil, !isGuarded, swells.isEmpty, !e.rightToLeft, canvas.t.isStraight, animations.leaves(e) {
+        if isCalm, look.isPlain, look.children == nil, !isGuarded, swells.isEmpty, !e.rightToLeft, canvas.t.isStraight, animations.leaves(e), transitions.pose(e) == nil {
             let frame = e.frame, leaf = !e.hasChildren
             c.t = canvas.t.moved(frame.origin.x.native, frame.origin.y.native)
             if look.isFrameOnly { return leaf ? () : drawChildren(e, c, visible) }
