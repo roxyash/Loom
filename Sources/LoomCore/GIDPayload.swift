@@ -9,14 +9,14 @@ enum LoomGIDPayload {
         let maximum = (count * 10 + 2) / 3 * 4 + 4
         guard source.utf8.count <= maximum, let data = LoomBase64.decode(source), !data.isEmpty else { return nil }
         if #available(macOS 10.14.4, *) {
-            return decodeBorrowedBytes(data, count: count)
+            return decodeBorrowedBytes([UInt8](data), count: count)
         }
         return decode(data, count: count)
     }
 
     @available(macOS 10.14.4, *)
     @inline(never)
-    private static func decodeBorrowedBytes(_ owner: Data, count: Int) -> [UInt32]? {
+    private static func decodeBorrowedBytes(_ owner: [UInt8], count: Int) -> [UInt32]? {
         let bytes = owner.span
         return decode(bytes, count: count)
     }
