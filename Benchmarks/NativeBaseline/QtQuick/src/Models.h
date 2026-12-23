@@ -15,6 +15,7 @@ public:
     int rowCount(const QModelIndex &parent = {}) const override { return parent.isValid() ? 0 : int(rows.size()); }
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
+    int tileCount() const { return int(tiles.size()); }
     void pick(const QList<int> &ids);
 
     Q_INVOKABLE int photo(int tile) const { return numbers[tile]; }

@@ -15,6 +15,7 @@ Window {
         anchors.fill: parent
         source: runner.scene ? ({
             "media-grid-fling": "MediaGridFling.qml",
+            "media-grid-zoom": "MediaGridZoom.qml",
             "search-typing": "SearchTyping.qml",
             "sticker-grid-fling": "StickerGridFling.qml",
             "chat-fling-live": "ChatFlingLive.qml"

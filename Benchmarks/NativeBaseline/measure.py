@@ -11,8 +11,9 @@ import subprocess
 import sys
 import time
 
-SCENES = ["media-grid-fling", "chat-fling-live", "search-typing", "sticker-grid-fling"]
+SCENES = ["media-grid-fling", "media-grid-zoom", "chat-fling-live", "search-typing", "sticker-grid-fling"]
 SIDES = ["loom", "qt"]
+INPUTS = {"search-typing": "query", "media-grid-zoom": "columns"}
 WARM_UP = 30
 SETTLE = 620
 DRIVER = "libvulkan_lvp"
@@ -30,7 +31,7 @@ def owner(thread, pid):
 
 def arguments():
     parser = argparse.ArgumentParser(description="Compare LoomDesktop with the Qt Quick program on Linux")
-    parser.add_argument("action", choices=["cpu", "peak", "loop", "shot", "callgrind"])
+    parser.add_argument("action", choices=["cpu", "input", "peak", "loop", "shot", "callgrind"])
     parser.add_argument("--loom", required=True, help="dist/LoomDesktop/LoomDesktop")
     parser.add_argument("--qt", required=True, help="native-baseline")
     parser.add_argument("--meter", required=True, help="folder with frame_meter.json")
@@ -43,6 +44,7 @@ def arguments():
     parser.add_argument("--displays", default="", help="one X display for each program of loop and peak, such as :80,:81, so that no window covers another")
     parser.add_argument("--pace", type=int, default=0, help="least milliseconds from frame to frame in the Qt program")
     parser.add_argument("--frames", type=int, default=240)
+    parser.add_argument("--rest", type=int, default=10, help="frames between the script and a shot")
     return parser.parse_args()
 
 
@@ -64,6 +66,25 @@ def environment(options, **meter):
 def percentile(values, share):
     ordered = sorted(values)
     return ordered[min(len(ordered) - 1, round(share * (len(ordered) - 1)))]
+
+
+def inputs(options, scene):
+    if scene not in INPUTS:
+        return []
+    with open(pathlib.Path(options.data) / f"{scene}.jsonl") as file:
+        next(file)
+        steps = [json.loads(line) for line, _ in zip(file, range(options.frames))]
+    return [index for index, frame in enumerate(steps) if any(step["do"] == "set" and step["slot"] == INPUTS[scene] for step in frame)]
+
+
+def delays(meter, frames):
+    found = []
+    for index in frames:
+        began = meter["marks"][index][0]
+        shown = next((time for time in meter["presents"] if time > began), None)
+        if shown:
+            found.append((shown - began) / 1e6)
+    return found
 
 
 def summary(meter, frames, peak):
@@ -94,18 +115,23 @@ def focus(process, scene, display=None):
         time.sleep(0.1)
 
 
-def play(options, side, scene, index):
+def play(options, side, scene, index, **meter):
     folder = pathlib.Path(options.out)
     path = folder / f"{scene}-{side}-{index}.meter.json"
     path.unlink(missing_ok=True)
-    env = environment(options, OUT=path, FIRST=WARM_UP, COUNT=options.frames, EXIT=1)
+    env = environment(options, OUT=path, FIRST=WARM_UP, COUNT=options.frames, EXIT=1, **meter)
     with open(folder / f"{scene}-{side}.log", "w") as log:
         process = subprocess.Popen(command(options, side, scene, options.frames, str(folder / f"{scene}-loom-{index}.json")), env=env, stdout=log, stderr=log)
         focus(process, scene)
         _, status, usage = os.wait4(process.pid, 0)
     if status:
         sys.exit(f"{side} {scene} ended with {status}, see {log.name}")
-    return summary(json.loads(path.read_text()), options.frames, usage.ru_maxrss / 1024)
+    meter = json.loads(path.read_text())
+    late = delays(meter, inputs(options, scene))
+    result = summary(meter, options.frames, usage.ru_maxrss / 1024)
+    if late:
+        result |= {"input": statistics.median(late), "inputWorst": max(late)}
+    return result
 
 
 def cpu(options):
@@ -117,7 +143,9 @@ def cpu(options):
                 runs[side].append(play(options, side, scene, index))
         results[scene] = runs
         print(scene)
-        for name in ["process", "application", "framework", "main", "p50", "p95", "p99", "wall", "presented", "peakRSS"]:
+        for name in ["process", "application", "framework", "main", "p50", "p95", "p99", "wall", "presented", "peakRSS", "input", "inputWorst"]:
+            if any(name not in run for side in runs for run in runs[side]):
+                continue
             cells = []
             for side in runs:
                 values = [run[name] for run in runs[side]]
@@ -128,6 +156,16 @@ def cpu(options):
             shares = {name: statistics.median(run["threads"].get(name, 0) for run in runs[side]) for name in names}
             print(f"  {side} threads " + ", ".join(f"{name} {value:.2f}" for name, value in sorted(shares.items(), key=lambda item: -item[1])[:8]))
     (pathlib.Path(options.out) / "cpu.json").write_text(json.dumps(results, indent=1))
+
+
+def input_delay(options):
+    for scene in [scene for scene in options.scenes.split(",") if scene in INPUTS]:
+        runs = {side: [] for side in options.sides.split(",")}
+        for index in range(options.runs):
+            for side in runs:
+                runs[side].append(play(options, side, scene, index, FINISH=1))
+        for name in ["input", "inputWorst"]:
+            print(f"{scene:16} {name:10}" + "  ".join(f"{side} {statistics.median(run[name] for run in runs[side]):.2f} ({min(run[name] for run in runs[side]):.2f} to {max(run[name] for run in runs[side]):.2f})" for side in runs))
 
 
 def memory(pid):
@@ -189,7 +227,7 @@ def shot(options):
     folder = pathlib.Path(options.out)
     for scene in options.scenes.split(","):
         for side in options.sides.split(","):
-            stop = WARM_UP + options.frames + 10
+            stop = WARM_UP + options.frames + options.rest
             process = subprocess.Popen(command(options, side, scene, options.frames, str(folder / "shot.json")), env=environment(options, STOP=stop), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             while pathlib.Path(f"/proc/{process.pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "T":
                 time.sleep(0.05)
@@ -215,4 +253,4 @@ def callgrind(options):
 
 options = arguments()
 pathlib.Path(options.out).mkdir(parents=True, exist_ok=True)
-{"cpu": cpu, "peak": peak, "loop": loop, "shot": shot, "callgrind": callgrind}[options.action](options)
+{"cpu": cpu, "input": input_delay, "peak": peak, "loop": loop, "shot": shot, "callgrind": callgrind}[options.action](options)

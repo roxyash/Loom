@@ -3,6 +3,7 @@
 #include "Pictures.h"
 #include "Script.h"
 #include "SearchModel.h"
+#include <QAbstractAnimation>
 #include <QAnimationDriver>
 #include <QElapsedTimer>
 #include <QQuickWindow>
@@ -22,6 +23,14 @@ private:
     qint64 time = 0;
 };
 
+class Heartbeat : public QAbstractAnimation {
+public:
+    int duration() const override { return -1; }
+
+protected:
+    void updateCurrentTime(int) override {}
+};
+
 class Scene : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString name MEMBER name CONSTANT)
@@ -30,6 +39,7 @@ class Scene : public QObject {
     Q_PROPERTY(int total READ total NOTIFY changed)
     Q_PROPERTY(int picked MEMBER picked NOTIFY changed)
     Q_PROPERTY(int pressed MEMBER pressed NOTIFY changed)
+    Q_PROPERTY(int columns MEMBER columns NOTIFY changed)
     Q_PROPERTY(QString query MEMBER query NOTIFY changed)
 public:
     Scene(Script &script, QObject *parent);
@@ -43,7 +53,7 @@ signals:
 
 private:
     QString name, query;
-    int picked = 0, pressed = -1, stickers = 0;
+    int picked = 0, pressed = -1, stickers = 0, columns = 4;
     GridModel *grid = nullptr;
     ChatModel *chat = nullptr;
     SearchModel *search = nullptr;
@@ -79,6 +89,7 @@ private:
     std::unique_ptr<Script> script;
     std::unique_ptr<Scene> scene;
     FrameClock clock;
+    Heartbeat heartbeat;
     QQuickWindow *window = nullptr;
     QTimer pacer;
     QElapsedTimer since;

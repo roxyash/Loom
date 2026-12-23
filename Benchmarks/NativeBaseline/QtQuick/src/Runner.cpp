@@ -12,13 +12,13 @@ static constexpr int warmUp = 30;
 Scene::Scene(Script &script, QObject *parent) : QObject(parent), name(script.name)
 {
     const auto state = script.takeState();
-    if (name == "media-grid-fling" || name == "sticker-grid-fling") {
+    if (name == "media-grid-fling" || name == "media-grid-zoom" || name == "sticker-grid-fling") {
         std::vector<Tile> tiles;
         const auto items = state["items"].toArray();
         tiles.reserve(items.size());
         for (const auto &item : items) tiles.emplace_back(item.toObject());
         stickers = int(tiles.size());
-        grid = new GridModel(name == "media-grid-fling" ? 10 : 5, std::move(tiles), this);
+        grid = new GridModel(name == "sticker-grid-fling" ? 5 : 10, std::move(tiles), this);
     } else if (name == "search-typing") {
         auto data = std::make_shared<SearchData>();
         for (const auto &item : state["chats"].toArray()) data->chats.emplace_back(item.toObject());
@@ -54,6 +54,8 @@ void Scene::apply(const Step &step)
         grid->pick(ids);
     } else if (step.slot == "pressed") {
         pressed = step.value.toInt();
+    } else if (step.slot == "columns") {
+        columns = step.value.toInt();
     } else if (step.slot == "query") {
         query = step.value.toString();
         search->filter(query);
@@ -85,6 +87,7 @@ void Runner::drive(QQuickWindow *shown)
     window = shown;
     QSGRenderLoop::instance()->animationDriver()->uninstall();
     clock.install();
+    heartbeat.start();
     connect(window, &QQuickWindow::frameSwapped, this, &Runner::schedule, Qt::QueuedConnection);
     pacer.setSingleShot(true);
     pacer.setTimerType(Qt::PreciseTimer);
