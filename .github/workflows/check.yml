@@ -1,0 +1,29 @@
+name: Mac check flights
+on:
+  push:
+    branches: [check-mac-flights]
+permissions:
+  contents: read
+jobs:
+  suite:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26-intel]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: 9f6d9ba05b8cceffde773dd1cca38220ab5e15d8 }
+      - run: |
+          x=/Applications/Xcode_26.2.app; [ -d $x ] || x=$(ls -d /Applications/Xcode_26*.app | tail -1)
+          sudo xcode-select --switch $x; swift --version; sw_vers
+      - run: xcrun -f metal || xcodebuild -downloadComponent MetalToolchain
+      - run: rm Tests/LoomUITests/GPUIMirrorTracksTests.swift
+      - run: swift build --build-tests -Xswiftc -Xfrontend -Xswiftc -disable-round-trip-debug-types
+      - name: LoomUIPortableTests
+        run: swift test --skip-build -Xswiftc -Xfrontend -Xswiftc -disable-round-trip-debug-types --filter 'LoomUIPortableTests\..*(Flight|PresentationHostPlan)'
+      - name: LoomUITests
+        if: always()
+        run: swift test --skip-build -Xswiftc -Xfrontend -Xswiftc -disable-round-trip-debug-types --filter 'LoomUITests\..*(FlightTests|PresentationHost|ShakeModifierTests)'
