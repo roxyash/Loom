@@ -5,6 +5,9 @@ public final class LoomLayoutSession {
     public let engine: LayoutEngine
     public var keptElements: [Element] = []
     let headers: LoomHeaderPins
+    private let restingRows: LoomRestingRows
+    var setsRowsAside = true
+    private var holdsNearRowsOnly = false
     public private(set) var rowGeneration = 0
     public var onAnimatedUpdate: ((LoomAnimatedUpdate) -> Void)?
     public var structuralAnimation: Double
@@ -21,6 +24,7 @@ public final class LoomLayoutSession {
         self.visibleRowsOnly = visibleRowsOnly
         structuralAnimation = document.meta["structuralAnimation"]?.asFiniteDouble ?? 0
         headers = LoomHeaderPins(document)
+        restingRows = LoomRestingRows(document)
         runtime = LoomRuntime(document: document, environment: environment, initialState: state,
                               lazy: visibleRowsOnly, libraries: libraries ?? .standard, trust: trust,
                               spanTextLayout: measurer as? LoomSpanTextLayout, imageSizes: imageSizes)
@@ -57,7 +61,11 @@ public final class LoomLayoutSession {
     public func layout(in viewport: CGSize) -> Element {
         prepareLayout()
         asked = nil
+        if visibleRowsOnly { runtime.spareRows = spareRows(in: viewport) }
         let result = update()
+        runtime.spareRows = []
+        if runtime.takeRowsSetAside() { holdsNearRowsOnly = true }
+        if asked != nil { holdsNearRowsOnly = false }
         let visible = visibleRowsByScroll()
         if result.needsLayout, asked != nil || structuralAnimation > 0 { (engine.leftPlaces, engine.rowsResized) = ([], false) }
         let before = engine.leftPlaces == nil ? [] : placedRows
@@ -164,12 +172,19 @@ public final class LoomLayoutSession {
         for rows in runtime.lazyForEaches where rows.rowCount > 0 && !rows.isConcealed && !isHeld(rows) {
             let window = RowWindow(rows, in: viewport)
             let offsets = window == nil ? [CGFloat](repeating: 0, count: rows.rowCount) : rows.rowOffsets
+            let rests = holdsNearRowsOnly && window.map { restsNearby(rows, $0) } ?? false
             let limit = window.map { $0.top + $0.length * 1.5 } ?? 0
+            let near = rests ? window.map { $0.nearRows(within: Self.restingMargin) } : nil
             let needsEstimate = window != nil && rows.estimatedRowHeight == 0 && rows.realizedSpan == nil
             var index = window.map { $0.firstBuiltRow(from: $0.top - $0.length * 0.5) } ?? 0
             while true {
                 index = rows.firstUnrealizedLazyRow(from: index, offsets: offsets, limit: limit, forward: true)
-                guard index < offsets.count, offsets[index] <= limit, runtime.realize(rows, row: index) != nil else { break }
+                guard index < offsets.count, offsets[index] <= limit else { break }
+                if let near, !near.contains(index), LayoutEngine.measured(rows.rowHeightList[index]) {
+                    index += 1
+                    continue
+                }
+                guard runtime.realize(rows, row: index) != nil else { break }
                 changed = true
                 if needsEstimate { break }
                 index += 1
@@ -181,6 +196,40 @@ public final class LoomLayoutSession {
 
     private func isHeld(_ rows: Element) -> Bool { engine.holdsHiddenPages && rows.lazyState.isRegisteredLazyList && rows.hiddenPage != nil }
 
+    private static let restingMargin: CGFloat = 0.125
+
+    private func restsNearby(_ rows: Element, _ window: RowWindow) -> Bool {
+        !window.horizontal && window.scroll != nil && window.length.isFinite && !rows.isLazyGrid && restingRows.contains(rows)
+    }
+
+    private func spareRows(in viewport: CGSize) -> Set<ObjectIdentifier> {
+        guard setsRowsAside, structuralAnimation <= 0, runtime.hasPendingChanges, !runtime.animatesPendingChanges else { return [] }
+        var spare: Set<ObjectIdentifier> = []
+        var kept: Set<ObjectIdentifier>?
+        for rows in runtime.lazyForEaches where !rows.isConcealed && !rows.isHorizontalOrNested {
+            guard let window = RowWindow(rows, in: viewport), restsNearby(rows, window), let span = rows.realizedSpan else { continue }
+            let near = window.nearRows(within: Self.restingMargin)
+            guard !near.contains(span.lowerBound) || !near.contains(span.upperBound) else { continue }
+            let header = headers.headerIndex(of: rows)
+            for row in rows.children {
+                guard let index = row.locals.last?.asInt, !near.contains(index), index != header else { continue }
+                let held = kept ?? ancestorsOfKeptElements()
+                kept = held
+                if !held.contains(ObjectIdentifier(row)) { spare.insert(ObjectIdentifier(row)) }
+            }
+        }
+        return spare
+    }
+
+    private func ancestorsOfKeptElements() -> Set<ObjectIdentifier> {
+        var built = Set<ObjectIdentifier>()
+        for element in keptElements {
+            var node: Element? = element
+            while let current = node, built.insert(ObjectIdentifier(current)).inserted { node = current.parent }
+        }
+        return built
+    }
+
     private func releaseDistantRows(in viewport: CGSize) -> Bool {
         var kept: Set<ObjectIdentifier>?
         var changed = false
@@ -188,19 +237,14 @@ public final class LoomLayoutSession {
             guard let window = RowWindow(rows, in: viewport), let span = rows.realizedSpan else { continue }
             let first = window.firstBuiltRow(from: window.top - window.length * 1.5)
             let end = max(first, rows.rowOffsets.upperBound(of: window.top + window.length * 2.5))
+            if !rows.lazyState.aside.isEmpty { rows.lazyState.aside.removeAll { $0.index < first || $0.index >= end } }
             guard span.lowerBound < first || span.upperBound >= end else { continue }
             let header = headers.headerIndex(of: rows)
             for row in rows.children {
                 guard let index = row.locals.last?.asInt, index < first || index >= end, index != header else { continue }
-                if kept == nil {
-                    var built = Set<ObjectIdentifier>()
-                    for element in keptElements {
-                        var node: Element? = element
-                        while let current = node, built.insert(ObjectIdentifier(current)).inserted { node = current.parent }
-                    }
-                    kept = built
-                }
-                guard !(kept?.contains(ObjectIdentifier(row)) ?? false), !row.holdsScrolledContent else { continue }
+                let held = kept ?? ancestorsOfKeptElements()
+                kept = held
+                guard !held.contains(ObjectIdentifier(row)), !row.holdsScrolledContent else { continue }
                 runtime.unrealize(rows, row: index)
                 changed = true
             }
@@ -454,6 +498,11 @@ struct RowWindow {
     }
 
     func firstBuiltRow(from position: CGFloat) -> Int { position >= rows.totalHeight && rows.totalHeight > 0 ? rows.rowCount : firstRow(from: position) }
+
+    func nearRows(within margin: CGFloat) -> Range<Int> {
+        let first = firstBuiltRow(from: top - length * margin)
+        return first..<max(first, rows.rowOffsets.upperBound(of: top + length * (1 + margin)))
+    }
 
     func start(of row: Int) -> CGFloat { row < rows.rowCount ? rows.rowOffsets[row] : rows.totalHeight }
 

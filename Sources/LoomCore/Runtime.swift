@@ -82,6 +82,7 @@ final class ScrollState {
     var pagerKeep: Int = -1
     var pagerShift: CGFloat = 0
     var insertedSpan: ClosedRange<Int>? = nil
+    var aside: [RowAside] = []
     var reflowFrom: Int = Int.max
     var reflowThrough: Int = -1
     var stickyRows: [Int]? = nil
@@ -150,6 +151,7 @@ final class ScrollState {
         pagerKeep = -1
         pagerShift = 0
         insertedSpan = nil
+        aside = []
         reflowFrom = Int.max
         reflowThrough = -1
         stickyRows = nil
@@ -1865,6 +1867,7 @@ public final class LoomRuntime {
         let row = reuseLazyRow(e, node: node, item: item, index: i) ?? makeRow(e, node: node, item: item, index: i, resources: lazyRowResources)
         if let span = e.insertedSpan, span.contains(i) { row.dirty.insert(.inserted) }
         e.setLazyRow(i, row)
+        if !e.lazyState.aside.isEmpty { e.lazyState.aside.removeAll { $0.index == i } }
         var children: [Element] = []
         swap(&children, &e.storedChildren)
         children.append(row)
@@ -6242,6 +6245,28 @@ public final class LoomRuntime {
     }
 
     private var rowTemplates: [Int32: RowTemplate] = [:]
+    package var spareRows: Set<ObjectIdentifier> = []
+    private var hasSetRowsAside = false
+
+    package func takeRowsSetAside() -> Bool {
+        defer { hasSetRowsAside = false }
+        return hasSetRowsAside
+    }
+
+    package var animatesPendingChanges: Bool { pendingAnimation > 0 }
+
+    private func isSpare(_ row: Element, _ locals: SlotSet, _ template: RowTemplate) -> Bool {
+        locals.intersects(template.reads) && spareRows.contains(ObjectIdentifier(row))
+    }
+
+    private func isSpare(_ row: Element, item: Value, index: Int, itemSlot: Int, outer: inout OuterLocalChanges, template: RowTemplate) -> Bool {
+        guard !spareRows.isEmpty, spareRows.contains(ObjectIdentifier(row)) else { return false }
+        let scope = row.scope
+        guard scope.count == itemSlot + 2, LazyEdit.same(scope[itemSlot], item) else { return false }
+        var touched = outer.touched(in: scope)
+        if scope[itemSlot + 1].asInt != index { touched.insert(itemSlot + 1) }
+        return touched.intersects(template.reads)
+    }
     private static let outerLocalsPatch = Int.max
     private static let bindLocalsPatch = Int.max - 1
 
@@ -6291,7 +6316,11 @@ public final class LoomRuntime {
             differs = known
         }
 
-        mutating func apply(to scope: LocalScope) -> SlotSet {
+        mutating func touched(in scope: LocalScope) -> SlotSet { compare(with: scope, applying: false) }
+
+        mutating func apply(to scope: LocalScope) -> SlotSet { compare(with: scope, applying: true) }
+
+        private mutating func compare(with scope: LocalScope, applying: Bool) -> SlotSet {
             var touched = SlotSet()
             let count = Swift.min(outer.count, scope.count)
             var k = 0
@@ -6307,7 +6336,7 @@ public final class LoomRuntime {
                         known[k] = true
                         differs[k] = changed
                     }
-                    scope.set(k, outer[k])
+                    if applying { scope.set(k, outer[k]) }
                     if changed { touched.insert(k) }
                 }
                 k += 1
@@ -6373,6 +6402,14 @@ public final class LoomRuntime {
         let node = nodes[Int(e.node)]
         var outer = OuterLocalChanges(rowLocals(e, node: node, item: .null, index: 0).prefix(base))
         let template = rowTemplate(e.node, node)
+        if !spareRows.isEmpty, e.isLazy {
+            for row in e.children where row.scope !== e.scope && row.scope.count == base + 2 {
+                guard isSpare(row, outer.touched(in: row.scope), template), let index = row.scope[base + 1].asInt else { continue }
+                e.lazyState.aside.append(RowAside(key: row.key, item: row.scope[base], index: index, height: e.rowHeights[index]))
+                unrealize(e, row: index)
+                hasSetRowsAside = true
+            }
+        }
         Element.withEach(e.children) { row in
             let before = stats.evaluations
             if row.kind == .group, row.scope !== e.scope, row.scope.count >= base + 2 {
@@ -6392,6 +6429,7 @@ public final class LoomRuntime {
         let oldCount = batch.oldCount
         guard oldCount > 0, case let .list(items) = structuralValue(e, node, .items), !items.isEmpty else { return false }
         let st = e.lazyState
+        if batch.structural { st.aside = [] }
         guard st.lazyRows?.count == oldCount, st.rowHeights.count == oldCount, st.rowOffsets.count == oldCount else { return false }
         if batch.structural && batch.ops.count * 2 > oldCount && batch.ops.count > 64 { return false }
 
@@ -6944,18 +6982,26 @@ public final class LoomRuntime {
     }
 
     private func reconcileLazy(_ e: Element, node: Node, items: [Value], changed: SlotSet, refreshHints: Bool) {
-        var old = RowKeyQueues<(Element, CGFloat)>(capacity: e.children.count)
+        let aside = e.lazyState.aside
+        var old = RowKeyQueues<(row: Element?, height: CGFloat, item: Value?)>(capacity: e.children.count + aside.count)
         var reusableCount = 0
         var oldFirst = Int.max, oldLast = -1
         let oldCount = e.rowCount
         for (i, r) in (e.lazyRows ?? []).enumerated() {
             if let row = r {
-                old.append(row.key, (row, e.rowHeights[i]))
+                old.append(row.key, (row, e.rowHeights[i], nil))
                 reusableCount += 1
                 oldFirst = min(oldFirst, i)
                 oldLast = i
             }
         }
+        for row in aside where e.rowHeights.indices.contains(row.index) {
+            old.append(row.key, (nil, row.height, row.item))
+            reusableCount += 1
+            oldFirst = min(oldFirst, row.index)
+            oldLast = max(oldLast, row.index)
+        }
+        var setAside: [RowAside] = []
         var rows = [Element?](repeating: nil, count: items.count)
         var heights = hintedHeights(e, items)
         var children: [Element] = []
@@ -6966,6 +7012,8 @@ public final class LoomRuntime {
             let itemSlot = locals.count - 2
             var outer = OuterLocalChanges(locals.prefix(itemSlot))
             let template = rowTemplate(e.node, node)
+            let hasPureKey = node.prop(.key) == nil || ListKeyExtractor.pure(node: node, exprs: exprs) != nil
+            var matched = 0
             for (i, item) in items.enumerated() {
                 locals[itemSlot] = item
                 locals[itemSlot + 1] = .int(i)
@@ -6974,7 +7022,23 @@ public final class LoomRuntime {
                     inserted = true
                     continue
                 }
-                let (row, h) = old.payloads[index]
+                let (known, h, itemAside) = old.payloads[index]
+                firstMatched = min(firstMatched, i)
+                lastMatched = i
+                matched += 1
+                guard let row = known, !isSpare(row, item: item, index: i, itemSlot: itemSlot, outer: &outer, template: template) else {
+                    if known != nil || itemAside.map({ LazyEdit.same($0, item) }) == true {
+                        if !hasHeightHint(e) { heights[i] = h }
+                        setAside.append(RowAside(key: key, item: item, index: i, height: h))
+                    }
+                    if let row = known {
+                        parkLazyRow(row, list: e)
+                        hasSetRowsAside = true
+                    }
+                    guard matched == reusableCount, i + 1 < items.count, hasPureKey else { continue }
+                    inserted = true
+                    break
+                }
                 let before = stats.evaluations
                 let rowChanged = updateMatchedRow(row, template: template, locals: locals, outer: &outer, changed: changed)
                 if stats.evaluations != before { stats.rowUpdates += 1 }
@@ -6982,10 +7046,7 @@ public final class LoomRuntime {
                 rows[i] = row
                 if (!refreshHints && !rowChanged) || !hasHeightHint(e) { heights[i] = rowChanged ? 0 : h }
                 children.append(row)
-                firstMatched = min(firstMatched, i)
-                lastMatched = i
-                if children.count == reusableCount, i + 1 < items.count,
-                   node.prop(.key) == nil || ListKeyExtractor.pure(node: node, exprs: exprs) != nil {
+                if matched == reusableCount, i + 1 < items.count, hasPureKey {
                     inserted = true
                     break
                 }
@@ -6996,8 +7057,9 @@ public final class LoomRuntime {
                 e.insertedSpan = lower <= upper ? lower...upper : nil
             }
         }
-        old.forEachRemaining { remove($0.0) }
+        old.forEachRemaining { if let row = $0.row { remove(row) } }
         e.lazyRows = rows
+        e.lazyState.aside = setAside
         e.rowHeights = heights
         e.children = children
         e.offsetsValid = false
@@ -7732,11 +7794,21 @@ public final class LoomRuntime {
             }
             kept.append((row, i, j))
         }
+        var setAside: [RowAside] = []
+        var middleAside = RowKeyQueues<RowAside>(capacity: 0)
+        for var row in e.lazyState.aside where row.index < m {
+            if row.index >= p && row.index < oldEnd {
+                middleAside.append(row.key, row)
+            } else {
+                if row.index >= oldEnd { row.index += delta }
+                setAside.append(row)
+            }
+        }
         var middleRows = [Element?](repeating: nil, count: newEnd - p)
         var middleHeights = [CGFloat](repeating: 0, count: newEnd - p)
         var inserted = false
         if newEnd > p {
-            if middle.isEmpty {
+            if middle.isEmpty, middleAside.isEmpty {
                 inserted = true
                 if hasHeightHint(e) { for j in p..<newEnd { middleHeights[j - p] = hintedHeight(e, items[j]) } }
             } else {
@@ -7745,6 +7817,11 @@ public final class LoomRuntime {
                     locals[indexSlot] = .int(j)
                     let key = rowKey(node, locals: locals, item: items[j])
                     guard let index = middle.popFirst(key) else {
+                        if let found = middleAside.popFirst(key), LazyEdit.same(middleAside.payloads[found].item, items[j]), !hasHeightHint(e) {
+                            middleHeights[j - p] = middleAside.payloads[found].height
+                            setAside.append(RowAside(key: key, item: items[j], index: j, height: middleHeights[j - p]))
+                            continue
+                        }
                         inserted = true
                         middleHeights[j - p] = hintedHeight(e, items[j])
                         continue
@@ -7765,8 +7842,15 @@ public final class LoomRuntime {
         for (row, i, j) in kept {
             firstMatched = min(firstMatched, j)
             lastMatched = max(lastMatched, j)
-            children.append(row)
             let item = items[j]
+            if isSpare(row, item: item, index: j, itemSlot: itemSlot, outer: &outerChanges, template: template) {
+                setAside.append(RowAside(key: row.key, item: item, index: j, height: e.rowHeights[i]))
+                if i >= p && i < oldEnd { middleRows[j - p] = nil } else { e.setLazyRow(i, nil) }
+                parkLazyRow(row, list: e)
+                hasSetRowsAside = true
+                continue
+            }
+            children.append(row)
             let before = stats.evaluations
             defer { if stats.evaluations != before { stats.rowUpdates += 1 } }
             if !LazyEdit.same(row.locals[itemSlot], item) {
@@ -7787,6 +7871,7 @@ public final class LoomRuntime {
             }
             recomputeSubtree(row)
         }
+        e.lazyState.aside = setAside
         let placed = e.lazyState.rowsPlaced
         var replacedLo = Int.max, replacedHi = -1
         if delta == 0, let current = e.lazyRows {
