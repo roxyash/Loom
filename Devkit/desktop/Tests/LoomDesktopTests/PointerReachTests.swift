@@ -84,6 +84,9 @@ final class PointerReachTests: XCTestCase {
         let all = everything(screen).map { (element: $0, look: screen.painter.look($0), touched: $0.touched) }
         let known = all.map(\.look.reach)
         for (e, look, _) in all { (look.reach, e.touched) = (.everywhere, false) }
+        let fewest = screen.painter.fewestRows
+        screen.painter.fewestRows = .max
+        defer { screen.painter.fewestRows = fewest }
         defer { for (kept, reach) in zip(all, known) { (kept.look.reach, kept.element.touched) = (reach, kept.touched) } }
         return points.map { found(screen, $0) }
     }
@@ -100,6 +103,7 @@ final class PointerReachTests: XCTestCase {
     private func open(_ source: String, rightToLeft: Bool = false) throws -> Screen {
         let screen = try Screen(document: LoomCompiler.compile(source), title: "", size: size, state: [:], rightToLeft: rightToLeft)
         screen.emitted = { _, _ in true }
+        screen.painter.fewestRows = 2
         screen.frame(size, scale: 1, time: 0)
         return screen
     }
