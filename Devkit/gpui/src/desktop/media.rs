@@ -361,11 +361,19 @@ thread_local! {
     static STORE: RefCell<Store> = RefCell::default();
 }
 
+#[derive(Clone, Copy)]
+pub struct Source {
+    media: u32,
+    copy: (u32, u8),
+}
+
+#[derive(Clone)]
 pub struct Draw {
     pub bounds: Bounds<Pixels>,
     pub image: Bounds<Pixels>,
     pub radii: Corners<Pixels>,
     pub data: Arc<RenderImage>,
+    pub source: Option<Source>,
 }
 
 impl PartialEq for Draw {
@@ -381,7 +389,7 @@ impl Draw {
     }
 
     pub fn whole(bounds: Bounds<Pixels>, data: Arc<RenderImage>) -> Self {
-        Self { bounds, image: bounds, radii: Corners::default(), data }
+        Self { bounds, image: bounds, radii: Corners::default(), data, source: None }
     }
 
     pub fn fitted(bounds: Bounds<Pixels>, radii: Corners<Pixels>, data: Arc<RenderImage>) -> Self {
@@ -390,7 +398,23 @@ impl Draw {
             image: bounds,
             radii,
             data,
+            source: None,
         }
+    }
+
+    pub fn again(&self) -> Option<Self> {
+        let source = self.source?;
+        STORE.with_borrow_mut(|s| {
+            let media = s.items.get_mut(source.media as usize)?;
+            let is_same = media.prepared.get(&source.copy).is_some_and(|image| Arc::ptr_eq(image, &self.data));
+            if !is_same || media.duration > 0. {
+                return None;
+            }
+            media.painted = true;
+            media.idle = 0;
+            media.used.insert(source.copy);
+            Some(self.clone())
+        })
     }
 
     pub fn paint(&self, window: &mut Window) {
@@ -736,8 +760,9 @@ pub fn loom_image_paint(
         let tint = if tint & 0xff == 0 { 0 } else { tint };
         let key = (tint, (opacity.clamp(0., 1.) * 255.).round() as u8);
         media.used.insert(key);
+        let source = Source { media: index, copy: key };
         if let Some(image) = media.prepared.get(&key) {
-            return Some(image.clone());
+            return Some((image.clone(), source));
         }
         let pixels = media.pixels.as_ref()?;
         let image = prepare(pixels, tint, key.1)?;
@@ -749,10 +774,13 @@ pub fn loom_image_paint(
             }
         }
         media.prepared.insert(key, image.clone());
-        Some(image)
+        Some((image, source))
     });
-    let Some(data) = data else { return false };
-    stage::image(Draw { bounds: rect(x, y, w, h), image: rect(ix, iy, iw, ih), radii: corners(a, b, c, d), data });
+    let Some((data, source)) = data else {
+        stage::gap();
+        return false;
+    };
+    stage::image(Draw { bounds: rect(x, y, w, h), image: rect(ix, iy, iw, ih), radii: corners(a, b, c, d), data, source: Some(source) });
     true
 }
 
@@ -1370,6 +1398,42 @@ pub mod tests {
         let faded = prepare(&pixels, 0, 17).unwrap();
         assert_eq!(neutral.as_bytes(0).unwrap(), [11, 25, 50, 101]);
         assert_eq!(faded.as_bytes(0).unwrap(), [0, 1, 3, 6]);
+    }
+
+    #[test]
+    fn a_replayed_picture_counts_as_painted_until_its_pixels_change() {
+        let _guard = exclusive();
+        reset();
+        let id = hosted::loom_image_create();
+        let push = |pixel: [u8; 4]| hosted::loom_image_push(id, 1, 1, Some(pixel.as_slice().into()));
+        let gaps = stage::loom_stage_gaps();
+        assert!(!paint_at(id, 0.));
+        assert_eq!(stage::loom_stage_gaps(), gaps.wrapping_add(1));
+        assert!(push([1, 2, 3, 255]));
+        assert!(paint_at(id, 0.));
+        assert_eq!(stage::loom_stage_gaps(), gaps.wrapping_add(1));
+        let key = (0, 255);
+        let held = || STORE.with_borrow(|s| s.items[0].prepared.get(&key).cloned());
+        let data = held().unwrap();
+        let draw = Draw { source: Some(Source { media: id - 1, copy: key }), ..Draw::whole(Bounds::default(), data.clone()) };
+        assert!(Draw::whole(Bounds::default(), data.clone()).again().is_none());
+        for _ in 0..3 {
+            STORE.with_borrow_mut(retire_idle);
+            assert!(draw.again().is_some());
+        }
+        assert!(Arc::ptr_eq(&held().unwrap(), &data));
+        for (duration, replays) in [(1., false), (0., true)] {
+            STORE.with_borrow_mut(|s| s.items[0].duration = duration);
+            assert_eq!(draw.again().is_some(), replays);
+        }
+        assert!(push([3, 2, 1, 255]));
+        assert!(draw.again().is_none());
+        assert!(paint_at(id, 0.));
+        assert!(draw.again().is_none());
+        STORE.with_borrow_mut(retire_idle);
+        STORE.with_borrow_mut(retire_idle);
+        assert!(held().is_none());
+        reset();
     }
 
     #[test]

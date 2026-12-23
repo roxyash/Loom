@@ -1,4 +1,4 @@
-use super::{Fill, Group, Item, LoomSpeck, Shape, Stage, corners, group::MAX_DEPTH, loom_glass_supported, on_pixels, rect, stage, text};
+use super::{Fill, Group, Item, LoomSpeck, Shape, Stage, corners, gap, group::MAX_DEPTH, loom_glass_supported, on_pixels, rect, stage, text};
 use crate::desktop::{blend::Blend, blur::REACH};
 use gpui::{Bounds, CornerCurve, Corners, Edges, Hsla, Pixels, Point, point, px, size};
 use safer_ffi::prelude::*;
@@ -144,7 +144,7 @@ fn placed(group: Group, bounds: Bounds<Pixels>) -> Item {
 }
 
 impl Stage {
-    fn depth(&self) -> usize {
+    pub(super) fn depth(&self) -> usize {
         self.layering.fades.len() + self.layering.rounds.len() + self.groups.len()
     }
 
@@ -238,8 +238,11 @@ pub fn loom_round_end(x: f32, y: f32, w: f32, h: f32, a: f32, b: f32, c: f32, d:
         let (clip, radii) = (rect(x, y, w, h), corners(a, b, c, d));
         let curve = if smooth { CornerCurve::Continuous } else { CornerCurve::Circular };
         let edge = EDGE_PIXELS / s.scale.max(1.);
-        if !loom_glass_supported() || s.depth() >= MAX_DEPTH || !s.frame.items[start.min(s.frame.items.len())..].iter().any(|item| sticks_out(item, &clip, &radii, curve, edge)) {
+        if !s.frame.items[start.min(s.frame.items.len())..].iter().any(|item| sticks_out(item, &clip, &radii, curve, edge)) {
             return;
+        }
+        if !loom_glass_supported() || s.depth() >= MAX_DEPTH {
+            return gap();
         }
         let Some(region) = s.region(clip) else { return };
         s.keep(start, false, region);
@@ -252,9 +255,10 @@ pub fn loom_round_end(x: f32, y: f32, w: f32, h: f32, a: f32, b: f32, c: f32, d:
 #[cfg(test)]
 mod tests {
     use super::*;
-    use super::super::{STAGE, begin, loom_blend, loom_clip_pop, loom_clip_push, loom_gradient, loom_gradient_stop, loom_group_begin, loom_group_end, loom_path_begin, loom_path_close, loom_path_fill, loom_path_line, loom_path_move, loom_quad, loom_specks, reset};
+    use super::super::{STAGE, begin, loom_blend, loom_clip_pop, loom_clip_push, loom_gradient, loom_gradient_stop, loom_group_begin, loom_group_end, loom_path_begin, loom_path_close, loom_path_fill, loom_path_line, loom_path_move, loom_quad, loom_specks, loom_stage_gaps, reset};
+    use super::super::drawing::loom_drawing_paint;
     use super::super::soft::{loom_blur_begin, loom_blur_end};
-    use crate::desktop::media::tests::exclusive;
+    use crate::desktop::{glass::set_window_effects, media::tests::exclusive};
 
     fn start() {
         begin(rect(0., 0., 400., 400.), 1.);
@@ -500,6 +504,32 @@ mod tests {
         let area = rect(100., 100., 100., 80.);
         assert_eq!(groups(), [(3, Group::Keep { clears: false }, area), (5, Group::Keep { clears: true }, area), (7, Group::Mask, area)]);
         STAGE.with_borrow(|s| assert!(s.layering.rounds.is_empty() && s.layering.fades.is_empty()));
+        reset();
+    }
+
+    #[test]
+    fn a_corner_or_a_drawing_that_is_left_out_is_counted() {
+        let _guard = exclusive();
+        reset();
+        start();
+        let supported = loom_glass_supported();
+        let gaps = |draw: &dyn Fn()| {
+            let before = loom_stage_gaps();
+            draw();
+            loom_stage_gaps().wrapping_sub(before)
+        };
+        for supports in [false, true] {
+            set_window_effects(supports);
+            let round = |x: f32| {
+                loom_round_begin();
+                block(x, 100.);
+                loom_round_end(100., 100., 100., 80., 20., 0., 0., 0., false);
+            };
+            assert_eq!(gaps(&|| round(100.)), u32::from(!supports));
+            assert_eq!(gaps(&|| round(130.)), 0);
+        }
+        set_window_effects(supported);
+        assert_eq!(gaps(&|| assert!(!loom_drawing_paint(1, 0., 0., 8., 8., 0., 0., 8., 8., 0., 0., 0., 0., 1.))), 1);
         reset();
     }
 
