@@ -101,6 +101,7 @@ struct RasterFrame3D {
     var drawnTriangles = 0
     var polygon: [RasterVertex3D] = []
     var clipped: [RasterVertex3D] = []
+    var sprites: RasterSprites3D?
 }
 
 final class RasterLane3D {
@@ -110,9 +111,10 @@ final class RasterLane3D {
 
     private var depth: [SIMD4<Float>] = []
     private var owner: [SIMD4<UInt32>] = []
+    private var sprites: SpriteLane3D?
     private(set) var pixels: [UInt8] = []
 
-    var bytes: Int { (depth.capacity + owner.capacity) * 16 + pixels.capacity }
+    var bytes: Int { (depth.capacity + owner.capacity) * 16 + pixels.capacity + (sprites?.bytes ?? 0) }
 
     func resize(width: Int, bands: Int) {
         let area = width * Self.bandHeight
@@ -128,12 +130,15 @@ final class RasterLane3D {
         swap(&depth, &self.depth)
         swap(&owner, &self.owner)
         swap(&pixels, &self.pixels)
+        let lane = frame.sprites.map { _ in sprites ?? SpriteLane3D() }
+        sprites = lane
         var slot = 0
         for band in stride(from: first, to: frame.bands.count, by: step) {
             let top = band * Self.bandHeight, bottom = min(frame.height, top + Self.bandHeight)
             let start = slot * frame.width * Self.bandHeight * 4
             slot += 1
-            if frame.bands[band].isEmpty {
+            let hasSprites = frame.sprites?.bands[band].isEmpty == false
+            if frame.bands[band].isEmpty, !hasSprites {
                 for i in 0..<(bottom - top) * frame.width { Self.put(frame.clear, &pixels, start + i * 4) }
                 continue
             }
@@ -143,6 +148,11 @@ final class RasterLane3D {
                 Self.cover(frame.triangles[Int(index)], index &+ 1, top: top, bottom: bottom, width: frame.width, &depth, &owner)
             }
             Self.shade(frame, top: top, bottom: bottom, owner, &pixels, start)
+            guard hasSprites, let lane, let sprites = frame.sprites else { continue }
+            var brush = Brush(clear: frame.clear)
+            lane.draw(sprites, frame.light, band: band, top: top, bottom: bottom, width: frame.width, &depth, &pixels, start) {
+                brush.color(frame, owner[($1 - top) * frame.width + $0][$2], x: $0, y: $1)
+            }
         }
         swap(&depth, &self.depth)
         swap(&owner, &self.owner)

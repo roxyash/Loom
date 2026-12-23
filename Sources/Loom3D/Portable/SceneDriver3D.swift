@@ -22,6 +22,10 @@ public final class SceneDriver3D {
     private var camera = SceneCamera3D()
     private var view = SceneView3D()
     private var linear = false
+    private var gust: Float = 1
+    private var phases = ScenePhases3D()
+    public var glyphs: ((UnicodeScalar) -> SceneGlyph3D?)?
+    public var pictures: ((_ name: String, _ known: ScenePicture3D?) -> ScenePictureState3D)?
     private var paused = false
     private var ticking = true
     private var size = CGSize.zero
@@ -96,7 +100,7 @@ public final class SceneDriver3D {
         scene.hasTerrainWork || !paused && (ticks && ticking || isLively || wantsPhysics)
     }
 
-    private var isLively: Bool { scene.moving || scene.tweening || scene.animatingModels || scene.swaying || stirred || !settled }
+    private var isLively: Bool { scene.moving || scene.tweening || scene.animatingModels || scene.swaying || stirred || !settled || view.sprites?.isLively(scene, linear: linear) == true }
 
     public var ticks: Bool { primary && tick != nil }
     public var pixels: [UInt8] { raster.pixels }
@@ -140,6 +144,8 @@ public final class SceneDriver3D {
         view.triangles = scene.limits.triangles
         view.shadows = SceneShadows3D(fields)
         linear = fields?["linear"]?.isTruthy ?? false
+        view.linear = linear
+        gust = Scene3DModel.float(fields?["gust"], 1).clamped(0...6)
         scene.wind = Scene3DModel.wind(fields?["fields"] ?? .null)
         gravity = Scene3DModel.vec(fields?["gravity"], F3(0, -9.81, 0))
         budget.configure(fields, trust: scene.trust)
@@ -272,10 +278,11 @@ public final class SceneDriver3D {
     @discardableResult
     public func draw(width: Int, height: Int) -> Bool {
         guard size.width >= 1, size.height >= 1 else { return false }
-        if width == raster.width, height == raster.height, !raster.pixels.isEmpty, !needsDraw { return false }
         let start = DispatchTime.now().uptimeNanoseconds
         if needsUpdate { scene.update() }
         needsUpdate = false
+        prepareSprites()
+        if width == raster.width, height == raster.height, !raster.pixels.isEmpty, !needsDraw { return false }
         view.lighting = SceneLighting3D(scene.authoredNodes)
         look(after: unseen)
         unseen = 0
@@ -283,6 +290,15 @@ public final class SceneDriver3D {
         guard raster.draw(scene, view, width: width, height: height) else { return false }
         drawMs = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
         return true
+    }
+
+    private func prepareSprites() {
+        guard SceneSprites3D.hasWork(scene) else { return view.sprites = nil }
+        let sprites = view.sprites ?? SceneSprites3D()
+        view.sprites = sprites
+        sprites.glyph = glyphs
+        guard scene.trust == .app, let pictures, sprites.refresh(scene, pictures) else { return }
+        needsDraw = true
     }
 
     private func look(after elapsed: Double) {
@@ -303,6 +319,10 @@ public final class SceneDriver3D {
         view.right = F3(turn.columns.0.x, turn.columns.1.x, turn.columns.2.x)
         view.up = F3(turn.columns.0.y, turn.columns.1.y, turn.columns.2.y)
         scene.viewPlanes = M3D.frustumPlanes(view.viewProj)
+        phases.advance(to: scene.time, windFactor: ScenePhases3D.windFactor(scene.wind), gust: gust) { _ in .zero }
+        scene.gust = Float(phases.gust)
+        scene.particleCentre = target
+        scene.sceneWindVelocity = scene.wind
     }
 
     private func follow(_ wanted: F3, after elapsed: Double) -> F3 {
@@ -318,10 +338,12 @@ public final class SceneDriver3D {
 
     public func release() {
         raster.release()
+        view.sprites?.release()
         needsDraw = true
     }
 
-    public var bufferBytes: Int { raster.bytes }
+    var sprites: SceneSprites3D? { view.sprites }
+    public var bufferBytes: Int { raster.bytes + (view.sprites?.bytes ?? 0) }
 
     private static func arguments(_ id: String, _ point: F3) -> [Value] {
         [.string(id), Scene3DModel.rounded(point.x), Scene3DModel.rounded(point.y), Scene3DModel.rounded(point.z)]

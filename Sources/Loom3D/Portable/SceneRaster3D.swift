@@ -14,6 +14,8 @@ struct SceneView3D {
     var fogColor = F3(0, 0, 0)
     var background: UInt32 = 0
     var triangles = Int.max
+    var linear = false
+    var sprites: SceneSprites3D?
 }
 
 final class SceneRaster3D {
@@ -44,6 +46,7 @@ final class SceneRaster3D {
         if view.shadow != nil && !needsShadows(scene, ambient: view.shadows.ambient) { view.shadow = nil }
         guard begin(view, width: width, height: height) else { return false }
         frame.add(scene, view, materials)
+        frame.sprites = view.sprites?.draw(scene, view, width: width, height: height)
         finish()
         return true
     }
