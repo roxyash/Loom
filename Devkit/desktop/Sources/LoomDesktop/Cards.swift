@@ -365,6 +365,7 @@ extension Desktop {
     }
 
     private static func open(_ args: [Value], from opener: Screen) -> Bool {
+        OpeningTime.start()
         guard let name = args.first?.asString else { return false }
         do {
             guard let options = try opener.options?.sibling(name) else { throw Failure("cannot open \(name): its folder has no such document") }
@@ -376,5 +377,25 @@ extension Desktop {
             Log.warn("\(error)")
         }
         return true
+    }
+}
+
+enum OpeningTime {
+    static var began: (Double, Double)?
+
+    static func now() -> (Double, Double) {
+        var wall = timespec(), cpu = timespec()
+        clock_gettime(CLOCK_MONOTONIC, &wall)
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &cpu)
+        return (Double(wall.tv_sec) * 1000 + Double(wall.tv_nsec) / 1e6, Double(cpu.tv_sec) * 1000 + Double(cpu.tv_nsec) / 1e6)
+    }
+
+    static func start() { began = now() }
+
+    static func stop() {
+        guard let from = began else { return }
+        let to = now()
+        began = nil
+        FileHandle.standardError.write(Data("opening \(to.0 - from.0) \(to.1 - from.1)\n".utf8))
     }
 }

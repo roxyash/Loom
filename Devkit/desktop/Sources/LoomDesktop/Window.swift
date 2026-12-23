@@ -65,6 +65,7 @@ enum Desktop {
 func frame(_ width: Float, _ height: Float, _ scale: Float, _ time: Double) {
     let size = CGSize(width: Double(width), height: Double(height))
     Desktop.size = size
+    defer { OpeningTime.stop() }
     if let draw = Desktop.draw { return draw(Double(scale)) }
     let now = time + Desktop.ahead
     Desktop.arrange(in: size, scale: Double(scale), time: now)
