@@ -1,3 +1,4 @@
+import LoomCompiler
 import XCTest
 @testable import LoomCore
 
@@ -155,6 +156,32 @@ final class StyleAndSpansCOWTests: XCTestCase {
 
         XCTAssertEqual(rebuilt, copy)
         XCTAssertEqual(rebuilt.hashValue, copy.hashValue)
+    }
+
+    func testChangingOneRareValueOfAViewKeepsItsOthersAndOtherRows() throws {
+        let source = """
+        state fade = 1
+        VStack { for i in range(3) key i {
+            Text("a").border(.accent, 2).blur(i == 1 ? fade : 9).blend("multiply").margin(4).frame(minWidth: 30).zIndex(i == 1 ? fade : 7).transition(.pop)
+        } }
+        """
+        let runtime = LoomRuntime(document: try LoomCompiler.compile(source))
+        let texts = runtime.root.layoutChildren
+        XCTAssertEqual(texts.count, 3)
+        for fade in 2...4 {
+            runtime.set("fade", .int(fade))
+            _ = runtime.flush()
+            for (i, text) in texts.enumerated() {
+                let style = text.style
+                XCTAssertEqual(style.blur, i == 1 ? CGFloat(fade) : 9)
+                XCTAssertEqual(style.zIndex, i == 1 ? Double(fade) : 7)
+                XCTAssertEqual(style.borderWidth, 2)
+                XCTAssertEqual(style.blend, "multiply")
+                XCTAssertEqual(style.margin, Insets(top: 4, leading: 4, bottom: 4, trailing: 4))
+                XCTAssertEqual(style.minWidth, 30)
+                XCTAssertEqual(style.transition, "pop")
+            }
+        }
     }
 
     func testFontFeatureStringAllowsSpacesAroundCommas() {

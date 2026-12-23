@@ -617,9 +617,9 @@ public final class Element {
     @inline(__always)
     func updateStyle(_ body: (inout Style) -> Void) {
         var s = Style()
-        swap(&s, &storedStyle)
+        swap(&s, &styleValue)
         body(&s)
-        swap(&s, &storedStyle)
+        swap(&s, &styleValue)
     }
     var storedChildren: [Element] = []
     private var storedParent: UnownedElement?
@@ -5491,7 +5491,7 @@ public final class LoomRuntime {
                 v = slots[Int(d.source)]
                 if d.key == .chartRange { e.updateStyle { $0.chartRangeBinding = d.source } }
                 else if d.key == .chartVisible { e.updateStyle { $0.chartVisibleBinding = d.source } }
-                else { e.storedStyle.binding = d.source }
+                else { e.updateStyle { $0.binding = d.source } }
             } else {
                 let x = d.source
                 let ex = exprs[Int(x)]
@@ -5544,7 +5544,7 @@ public final class LoomRuntime {
                     let text = eval(x, e.locals)
                     slot = 0
                     e.setValue(slot, text)
-                    e.storedStyle.text = text.text
+                    e.updateStyle { $0.text = text.text }
                 }
             }
         }
@@ -5610,7 +5610,7 @@ public final class LoomRuntime {
                     case .onFlight: e.updateStyle { $0.onFlight = a }
                     case .onDisappear: e.updateStyle { $0.onDisappear = a }
                     case .onChangeOf: break
-                    default: e.storedStyle.onTap = a
+                    default: e.updateStyle { $0.onTap = a }
                     }
                 }
                 continue
@@ -5630,7 +5630,7 @@ public final class LoomRuntime {
                 v = slots[Int(s)]
                 if p.key == .chartRange { e.updateStyle { $0.chartRangeBinding = s } }
                 else if p.key == .chartVisible { e.updateStyle { $0.chartVisibleBinding = s } }
-                else { e.storedStyle.binding = s }
+                else { e.updateStyle { $0.binding = s } }
             }
             if case .constant = p.value {} else {
                 if !initial && e.values[slot] == v { continue }
@@ -6230,7 +6230,7 @@ public final class LoomRuntime {
                 v = slots[Int(d.source)]
                 if d.key == .chartRange { e.updateStyle { $0.chartRangeBinding = d.source } }
                 else if d.key == .chartVisible { e.updateStyle { $0.chartVisibleBinding = d.source } }
-                else { e.storedStyle.binding = d.source }
+                else { e.updateStyle { $0.binding = d.source } }
             } else {
                 let x = d.source
                 let ex = exprs[Int(x)]
