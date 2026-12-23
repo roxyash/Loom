@@ -481,6 +481,7 @@ fn apply(done: Vec<Done>) -> Vec<Arc<RenderImage>> {
                     media.failed = handle == 0;
                     media.duration = loom_media_duration(handle);
                     media.frames = loom_media_frame_count(handle);
+                    if let Some(file) = &mut media.file { file.opened(handle); }
                     media.size = (loom_media_width(handle), loom_media_height(handle));
                 }
                 Done::Reduced(request, source, reduced) => {
@@ -519,7 +520,7 @@ fn apply(done: Vec<Done>) -> Vec<Arc<RenderImage>> {
 }
 
 fn retire_idle(store: &mut Store) {
-    let mut hidden = 0;
+    let mut hidden = parked::Hidden::default();
     for media in &mut store.items {
         if media.painted {
             media.idle = 0;
@@ -541,9 +542,9 @@ fn retire_idle(store: &mut Store) {
         media.painted = false;
         media.retire_soft(&mut store.retired);
         media.retire_texture();
-        hidden += media.hidden_bytes();
+        hidden += media.hidden();
     }
-    parked::park_oldest(&mut store.items, hidden);
+    parked::park_hidden(&mut store.items, hidden);
 }
 
 fn remove_live_retirements(store: &Store, retired: &mut Vec<Arc<RenderImage>>) {
@@ -693,7 +694,7 @@ pub fn loom_image_frame_count(id: u32) -> u32 {
 
 #[ffi_export]
 pub fn loom_image_frame_start(id: u32, index: u32) -> f64 {
-    read(id, |m| loom_media_frame_start(m.handle, index))
+    read(id, |m| m.file.as_ref().and_then(|file| file.starts.get(index as usize).copied()).unwrap_or_else(|| loom_media_frame_start(m.handle, index)))
 }
 
 fn playback_tick(time: f64, duration: f64) -> i64 {

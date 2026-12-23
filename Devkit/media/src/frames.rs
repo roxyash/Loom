@@ -105,6 +105,10 @@ impl Frames {
         self.packed.len()
     }
 
+    pub(super) fn held(&self) -> usize {
+        self.packed.iter().map(|packed| size_of_val(&*packed.words)).sum()
+    }
+
     pub(super) fn full(&self) -> bool {
         self.len() >= MAX_FRAMES || (self.len() + 1) * self.size.bytes > MAX_OUTPUT
     }

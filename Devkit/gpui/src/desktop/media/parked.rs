@@ -1,30 +1,63 @@
 use super::{Job, Media, OpenInput, hosted, submit};
-use crate::budget::{HIDDEN_PICTURE_BYTES, pixmap_bytes};
-use loom_media::loom_media_close;
+use crate::budget::{HIDDEN_ANIMATION_BYTES, HIDDEN_PICTURE_BYTES, pixmap_bytes};
+use loom_media::{loom_media_close, loom_media_frame_bytes, loom_media_frame_start};
 
+#[derive(Default)]
 pub(super) struct File {
     path: Box<str>,
     parked: bool,
+    frame_bytes: usize,
+    pub(super) starts: Vec<f64>,
 }
 
 impl File {
     pub(super) fn new(path: &str) -> Box<Self> {
-        Box::new(Self { path: path.into(), parked: false })
+        Box::new(Self { path: path.into(), ..Self::default() })
+    }
+
+    pub(super) fn opened(&mut self, handle: u64) {
+        self.frame_bytes = loom_media_frame_bytes(handle);
+    }
+}
+
+#[derive(Clone, Copy, Default, Debug, PartialEq)]
+pub(super) struct Hidden {
+    stills: usize,
+    animations: usize,
+}
+
+impl std::ops::AddAssign for Hidden {
+    fn add_assign(&mut self, other: Self) {
+        self.stills += other.stills;
+        self.animations += other.animations;
     }
 }
 
 impl Media {
-    pub(super) fn hidden_bytes(&self) -> usize {
-        if self.file.is_none() || self.idle == 0 || matches!(self.handle, 0 | hosted::HANDLE) || self.wanted.is_some() {
-            return 0;
+    pub(super) fn hidden(&self) -> Hidden {
+        let none = Hidden::default();
+        let Some(file) = &self.file else { return none };
+        if self.idle == 0 || matches!(self.handle, 0 | hosted::HANDLE) || self.wanted.is_some() {
+            return none;
         }
-        if self.frames == 1 && self.duration == 0. { pixmap_bytes(self.size.0, self.size.1) } else { 0 }
+        let picture = pixmap_bytes(self.size.0, self.size.1);
+        if file.frame_bytes > 0 {
+            Hidden { animations: file.frame_bytes + picture, ..none }
+        } else if self.frames == 1 && self.duration == 0. {
+            Hidden { stills: picture, ..none }
+        } else {
+            none
+        }
     }
 
     fn park(&mut self) {
+        let (handle, frames) = (self.handle, self.frames);
         let Some(file) = &mut self.file else { return };
+        if file.frame_bytes > 0 && file.starts.is_empty() {
+            file.starts = (0..frames).map(|index| loom_media_frame_start(handle, index)).collect();
+        }
         file.parked = true;
-        loom_media_close(self.handle);
+        loom_media_close(handle);
         self.handle = 0;
         self.pixels = None;
         self.reduced = None;
@@ -40,24 +73,29 @@ impl Media {
     }
 }
 
-pub(super) fn park_oldest(items: &mut [Media], mut held: usize) {
-    if held <= HIDDEN_PICTURE_BYTES {
+pub(super) fn park_hidden(items: &mut [Media], held: Hidden) {
+    park_oldest(items, held.stills, HIDDEN_PICTURE_BYTES, |hidden| hidden.stills);
+    park_oldest(items, held.animations, HIDDEN_ANIMATION_BYTES, |hidden| hidden.animations);
+}
+
+fn park_oldest(items: &mut [Media], mut held: usize, limit: usize, bytes: fn(Hidden) -> usize) {
+    if held <= limit {
         return;
     }
-    let mut hidden: Vec<_> = items.iter_mut().filter(|media| media.hidden_bytes() > 0).collect();
+    let mut hidden: Vec<_> = items.iter_mut().filter(|media| bytes(media.hidden()) > 0).collect();
     hidden.sort_by_key(|media| std::cmp::Reverse(media.idle));
     for media in hidden {
-        if held <= HIDDEN_PICTURE_BYTES {
+        if held <= limit {
             break;
         }
-        held -= media.hidden_bytes();
+        held -= bytes(media.hidden());
         media.park();
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::super::{STORE, count, loom_image_height, loom_image_paint, loom_image_state, loom_image_width, open_path, reset, retire_idle, tests::{exclusive, wait_until}};
+    use super::super::{STORE, count, loom_image_duration, loom_image_frame_count, loom_image_frame_start, loom_image_height, loom_image_paint, loom_image_state, loom_image_width, open_path, playback_tick, reset, retire_idle, tests::{exclusive, wait_until}};
     use super::*;
     use crate::desktop::stage;
 
@@ -113,6 +151,58 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "capture")]
+    fn animations_scrolled_away_are_bounded_and_keep_their_timeline() {
+        const SIDE: u32 = 512;
+        let _guard = exclusive();
+        reset();
+        let folder = std::env::temp_dir().join(format!("loom-parked-gif-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let path = folder.join("first.gif");
+        let colors = [[200, 90, 10, 255], [10, 90, 200, 255], [90, 200, 10, 255]];
+        let mut file = image::codecs::gif::GifEncoder::new(std::fs::File::create(&path).unwrap());
+        for color in colors {
+            let frame = image::RgbaImage::from_pixel(SIDE, SIDE, image::Rgba(color));
+            file.encode_frame(image::Frame::from_parts(frame, 0, 0, image::Delay::from_numer_denom_ms(120, 1))).unwrap();
+        }
+        drop(file);
+        let id = open_path(&path.to_string_lossy());
+        let show = |time| loom_image_paint(id, time, 0., 0., 4., 4., 0., 0., 4., 4., 0., 0., 0., 0., 0, 1.);
+        let settle = |time| {
+            wait_until(|| {
+                show(time);
+                STORE.with_borrow(|s| s.items[0].pixels.is_some() && s.items[0].wanted.is_none() && s.items[0].shows(playback_tick(time, 0.36)))
+            });
+            let shown = pixels(id).unwrap();
+            end_frame();
+            shown
+        };
+        let before = [0., 0.14, 0.26].map(settle);
+        assert!(before[0] != before[1] && before[1] != before[2]);
+        let timeline = || (0..3).map(|index| loom_image_frame_start(id, index)).collect::<Vec<_>>();
+        assert_eq!(timeline(), [0., 0.12, 0.24]);
+
+        STORE.with_borrow_mut(|s| {
+            assert!(s.items[0].file.as_ref().is_some_and(|file| file.frame_bytes > 0));
+            s.items.push(Media {
+                handle: u64::MAX - 1,
+                frames: 2,
+                duration: 1.,
+                file: Some(Box::new(File { frame_bytes: HIDDEN_ANIMATION_BYTES, ..File::default() })),
+                ..Media::default()
+            });
+        });
+        end_frame();
+        STORE.with_borrow(|s| assert_eq!([0, 1].map(|index| s.items[index].file.as_ref().map(|file| file.parked)), [Some(true), Some(false)]));
+        assert_eq!((loom_image_state(id), loom_image_frame_count(id), loom_image_duration(id)), (1, 3, 0.36));
+        assert_eq!(timeline(), [0., 0.12, 0.24]);
+        assert_eq!([0., 0.14, 0.26].map(settle), before);
+        reset();
+        stage::reset();
+        let _ = std::fs::remove_dir_all(folder);
+    }
+
+    #[test]
     fn visible_and_hosted_pictures_are_never_parked() {
         let side = 4096;
         let picture = |handle, idle, path: Option<&str>| Media {
@@ -133,8 +223,9 @@ mod tests {
             picture(u64::MAX - 6, 3, Some("recent")),
         ];
         assert!(pixmap_bytes(side, side) == HIDDEN_PICTURE_BYTES);
-        let held = items.iter().map(Media::hidden_bytes).sum();
-        park_oldest(&mut items, held);
+        let mut held = Hidden::default();
+        items.iter().for_each(|media| held += media.hidden());
+        park_hidden(&mut items, held);
         let parked: Vec<_> = items.iter().map(|media| media.file.as_ref().is_some_and(|file| file.parked)).collect();
         assert_eq!(parked, [false, true, false, false, false, false, false]);
     }
