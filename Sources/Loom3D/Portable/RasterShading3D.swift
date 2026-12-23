@@ -12,6 +12,7 @@ struct RasterSurface3D {
     var shininess: Float = 0
     var highlightEdge: Float = 0
     var texture = -1
+    var glyph = 0
     var culls = true
     var flipsBack = false
     var casts = true
