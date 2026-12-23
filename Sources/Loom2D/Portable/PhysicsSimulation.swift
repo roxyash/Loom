@@ -196,9 +196,6 @@ public class LoomPhysicsSimulation {
     func budgetChanged() {}
     func configurationChanges(to next: Config) {}
     func containerFound(_ c: Element) {
-        guard confettiLink !== c.link else { return }
-        confettiLink = c.link
-        releaseParticles()
     }
     func spriteDrawing() -> P2GameDrawing? { nil }
     func tilemapDrawing() -> P2GameDrawing? { nil }
@@ -232,7 +229,7 @@ public class LoomPhysicsSimulation {
         stepConfetti(elapsed)
         return []
     }
-    func showsConfetti() -> Bool { assigned != nil }
+    func showsConfetti() -> Bool { container != nil }
     func confettiStarts() {}
     func confettiMoved(_ p: P2Particles) {}
     func confettiEnds() {}

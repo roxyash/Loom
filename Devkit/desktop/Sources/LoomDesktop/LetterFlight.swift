@@ -69,7 +69,7 @@ final class LetterFlight {
     }
 
     func shows(_ next: Typesetter.Placed, of e: Element) -> Bool {
-        guard isActive, link === e.link, e.style.glyphRange.isNull, Self.splits(next), next.origin == placed.origin, next.width == placed.width, next.align == placed.align, next.content.tint == placed.content.tint else { return false }
+        guard isActive, next.origin == placed.origin, next.width == placed.width, next.align == placed.align, next.content.tint == placed.content.tint else { return false }
         return next.block === placed.block || next.content.spans == placed.content.spans && next.block.size == placed.block.size && next.block.widths == placed.block.widths
     }
 
