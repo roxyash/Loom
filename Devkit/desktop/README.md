@@ -63,7 +63,15 @@ A shadow has the shape of the view's box. With `path: false`, and for a `Path`, 
 
 On Linux and Windows a `Physics` container runs its rigid bodies and joints, with the solver and the rules of [Loom2D](../../docs/loom2d.md): `.body(...)`, `.joint(...)`, force fields, dragging and throwing, the events, `p2d` actions, queries and sources, and `.body(.platformer)` driven by `p2d.input`. Children are drawn and hit where their bodies are. A paused world asks for no frames, neither does a world at rest unless the document has `.platformer`, `on tick` or `on fixedTick`, and a document without `Physics` has no world.
 
-Not simulated: soft bodies, particle ropes and cloth, fluids and grains, letters, tilemaps, sprites, confetti and cameras. These views stay as they are laid out. Keys don't drive a `.platformer`, and `p2d.keys()` is empty. On macOS LoomDesktop has no physics yet.
+Not simulated: soft bodies, particle ropes and cloth, fluids and grains, letters and confetti. These views stay as they are laid out. Keys don't drive a `.platformer`, and `p2d.keys()` is empty. On macOS LoomDesktop has no physics yet.
+
+## 2D games
+
+On Linux and Windows `Tilemap`, `Sprite` and the `camera:` of a `Physics` container follow the rules of the [game core](../../docs/game-core.md). A tilemap draws its layers and adds its colliders, one-way tiles and triggers, with `p2d.tile`, `p2d.setTile`, `p2d.objects` and `p2d.path`. A sprite plays its clips, follows a `.platformer` or a steered body and faces the way it goes, with `p2d.play`, `on spriteEvent` and `on spriteEnd`. A camera follows its target or stays at a point, zooms, keeps inside its bounds and shakes, with `p2d.cameraShake` and `p2d.camera`. Everything in the container is drawn and hit where the camera shows it.
+
+Pixel art is enlarged by whole numbers before it is drawn, so its pixels stay sharp, and the tiles of a map meet on whole pixels. A sheet is enlarged to at most 2048 pixels a side, and softens beyond that. Only the tiles in view are drawn. A sheet from a picture file is looked up like the name of an `Image` and is drawn once the file has loaded, if it is at most 2048 pixels a side.
+
+A tilemap, a sprite that stands still and a camera at rest ask for no frames. A playing clip of more than one frame does, and so does a clip with events. A document without these views keeps no pictures, and views that leave give theirs back. On macOS LoomDesktop has no 2D games yet.
 
 ## Rounded clips
 

@@ -29,6 +29,7 @@ protocol ElementBodies: AnyObject {
     func placement(of element: Element) -> BodyPlacement?
     func hides(_ element: Element) -> Bool
     func chains(in container: Element) -> [BodyChain]
+    func view(of container: Element) -> Affine?
 }
 
 extension Painter {
