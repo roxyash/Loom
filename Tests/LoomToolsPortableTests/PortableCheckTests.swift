@@ -44,6 +44,29 @@ final class PortableCheckTests: XCTestCase {
         XCTAssertEqual((payload["issues"] as? [[String: Any]])?.count, 0)
     }
 
+    func testScreensThatShareAModuleReportLikeScreensCheckedAlone() throws {
+        let folder = try makeDirectory().resolvingSymlinksInPath()
+        let screens = ["deep/one.loom", "deep/two.loom", "one.loom", "two.loom"]
+        for screen in screens {
+            _ = try write(screen, "import \"./kit.loom\"\nVStack { Row(title: \"a\"); Row(title: \"b\") }", in: folder)
+        }
+        func check(_ path: String? = nil) throws -> LoomCheckReport {
+            try LoomPortableCheck.check(path: path.map(folder.appendingPathComponent), root: nil, currentDirectory: folder)
+        }
+        let rows = [("Text(title)", 0), ("Text(title).frame(width: 40, height: 40).padding(4)", 1), ("Text(missing)", 1)]
+        for (row, issues) in rows {
+            _ = try write("kit.loom", "component Row(title) { HStack { \(row) } }", in: folder)
+            _ = try write("deep/kit.loom", "component Row(title) {\n  HStack { \(row); Spacer() }\n}", in: folder)
+            let alone = try screens.map { try check($0) }
+            XCTAssertTrue(alone.allSatisfy { $0.issues.count == issues }, row)
+            let together = try check()
+            XCTAssertEqual(together.files, 6)
+            XCTAssertEqual(together.nodes, alone.map(\.nodes).reduce(0, +), row)
+            XCTAssertEqual(together.issues, alone.flatMap(\.issues), row)
+            XCTAssertEqual(Set(together.issues.map(\.file)).count, issues * 2, row)
+        }
+    }
+
     func testCheckBrokenScreenSkipsMockSidecarAndIncludesExcerpt() throws {
         let folder = try makeDirectory()
         _ = try write("broken.loom", "VStack { Text( }\n", in: folder)

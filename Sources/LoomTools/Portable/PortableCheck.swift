@@ -241,6 +241,21 @@ public enum LoomPortableCheck {
         localizationReferences: (([(key: String, line: Int)]) -> Void)? = nil,
         warnings: ((CompileError) -> Void)? = nil
     ) throws -> Document {
+        try compileScreen(file, source: source, prelude: prelude, registry: registry, trust: trust, theme: theme, moduleParseCache: nil,
+                          localizationReferences: localizationReferences, warnings: warnings)
+    }
+
+    private static func compileScreen(
+        _ file: URL,
+        source: String? = nil,
+        prelude: LoomCompiler.PreparedPrelude,
+        registry: LoomLibraries,
+        trust: LoomTrust,
+        theme: LoomThemeVocabulary?,
+        moduleParseCache: ModuleParseCache?,
+        localizationReferences: (([(key: String, line: Int)]) -> Void)?,
+        warnings: ((CompileError) -> Void)?
+    ) throws -> Document {
         let text = try source ?? String(contentsOf: file, encoding: .utf8)
         let folder = file.deletingLastPathComponent()
         let resolvedFolder = folder.standardizedFileURL.resolvingSymlinksInPath()
@@ -254,6 +269,7 @@ public enum LoomPortableCheck {
             sourceID: resolvedFolder.appendingPathComponent(file.lastPathComponent).path,
             theme: theme,
             warnings: warnings,
+            moduleParseCache: moduleParseCache,
             localizationReferences: localizationReferences
         )
         document.symbols?.assignRootFile(file.lastPathComponent, directories: [folder.path, resolvedFolder.path])
@@ -283,6 +299,7 @@ public enum LoomPortableCheck {
             preparedPrelude = built
             return try built.get()
         }
+        let moduleParseCache = ModuleParseCache()
         func compileScreen(
             _ file: URL,
             registry: LoomLibraries,
@@ -295,6 +312,7 @@ public enum LoomPortableCheck {
                 registry: registry,
                 trust: trust,
                 theme: theme,
+                moduleParseCache: moduleParseCache,
                 localizationReferences: localizationReferences,
                 warnings: warnings
             )
