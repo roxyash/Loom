@@ -40,6 +40,7 @@ def arguments():
     parser.add_argument("--sides", default=",".join(SIDES))
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument("--no-photos", action="store_true", help="leave the main queue of LoomDesktop alone, so its photos never arrive")
+    parser.add_argument("--displays", default="", help="one X display for each program of loop and peak, such as :80,:81, so that no window covers another")
     parser.add_argument("--pace", type=int, default=0, help="least milliseconds from frame to frame in the Qt program")
     parser.add_argument("--frames", type=int, default=240)
     return parser.parse_args()
@@ -84,6 +85,15 @@ def summary(meter, frames, peak):
     }
 
 
+def focus(process, scene, display=None):
+    env = dict(os.environ, DISPLAY=display) if display else None
+    while pathlib.Path(f"/proc/{process.pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "Z":
+        found = subprocess.run(["xdotool", "search", "--name", scene], env=env, capture_output=True, text=True).stdout.split()
+        if found and subprocess.run(["xdotool", "windowfocus", found[-1]], env=env, capture_output=True).returncode == 0:
+            return
+        time.sleep(0.1)
+
+
 def play(options, side, scene, index):
     folder = pathlib.Path(options.out)
     path = folder / f"{scene}-{side}-{index}.meter.json"
@@ -91,6 +101,7 @@ def play(options, side, scene, index):
     env = environment(options, OUT=path, FIRST=WARM_UP, COUNT=options.frames, EXIT=1)
     with open(folder / f"{scene}-{side}.log", "w") as log:
         process = subprocess.Popen(command(options, side, scene, options.frames, str(folder / f"{scene}-loom-{index}.json")), env=env, stdout=log, stderr=log)
+        focus(process, scene)
         _, status, usage = os.wait4(process.pid, 0)
     if status:
         sys.exit(f"{side} {scene} ended with {status}, see {log.name}")
@@ -128,12 +139,16 @@ def memory(pid):
     return found
 
 
-def follow(options, side, scene, frames, interval):
+def follow(options, side, scene, frames, interval, display):
     folder = pathlib.Path(options.out)
+    env = environment(options)
+    if display:
+        env["DISPLAY"] = display
     samples = []
     began = time.monotonic()
     with open(folder / f"{scene}-{side}-memory.log", "w") as log:
-        process = subprocess.Popen(command(options, side, scene, frames, str(folder / f"{scene}-{side}-memory.json")), env=environment(options), stdout=log, stderr=log)
+        process = subprocess.Popen(command(options, side, scene, frames, str(folder / f"{scene}-{side}-memory.json")), env=env, stdout=log, stderr=log)
+        focus(process, scene, display or None)
         while process.poll() is None:
             try:
                 samples.append(dict(memory(process.pid), seconds=time.monotonic() - began))
@@ -146,21 +161,23 @@ def follow(options, side, scene, frames, interval):
     return {"scene": scene, "side": side, "frames": frames, "samples": samples}
 
 
-def together(options, frames, interval, workers):
-    with concurrent.futures.ThreadPoolExecutor(workers) as pool:
-        jobs = [pool.submit(follow, options, side, scene, frames, interval) for scene in options.scenes.split(",") for side in options.sides.split(",")]
+def together(options, frames, interval):
+    displays = options.displays.split(",")
+    with concurrent.futures.ThreadPoolExecutor(len(displays)) as pool:
+        programs = [(scene, side) for scene in options.scenes.split(",") for side in options.sides.split(",")]
+        jobs = [pool.submit(follow, options, side, scene, frames, interval, displays[index % len(displays)]) for index, (scene, side) in enumerate(programs)]
         return [job.result() for job in jobs]
 
 
 def peak(options):
-    results = together(options, options.frames, 0.05, 2)
+    results = together(options, options.frames, 0.05)
     for result in results:
         print(f"{result['scene']:20} {result['side']:5} " + " ".join(f"peak {name} {max(s.get(name, 0) for s in result['samples']):.0f}" for name in ["Rss", "Pss"]))
     (pathlib.Path(options.out) / "peak.json").write_text(json.dumps(results))
 
 
 def loop(options):
-    results = together(options, options.frames, 1, 4)
+    results = together(options, options.frames, 1)
     for result in results:
         samples = [s for s in result["samples"] if s.get("Pss")]
         marks = [samples[min(len(samples) - 1, len(samples) * i // 10)] for i in range(1, 11)]

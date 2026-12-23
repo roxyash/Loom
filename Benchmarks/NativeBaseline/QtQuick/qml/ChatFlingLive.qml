@@ -20,6 +20,7 @@ Item {
         height: parent.height - 104
         clip: true
         reuseItems: true
+        currentIndex: -1
         cacheBuffer: 0
         boundsBehavior: Flickable.StopAtBounds
         model: runner.scene.items
