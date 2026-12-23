@@ -192,13 +192,13 @@ final class Painter {
         tilts.begin(at: time, reducesMotion: reducesMotion)
         cubes.begin(at: time)
         animations.reordered = reorder.flatMap { $0.drag.isActive ? $0.container : nil }
+        hoverStays = hoverShown === hoverColored
+        hoverShown = hoverColored
         turn &+= 1
         isCalm = tilts.isEmpty && cubes.isEmpty && swipes.isEmpty && presses.isEmpty && pressed == nil && fades.isEmpty && reorder == nil && tabs?.isEmpty != false
         keepsStills = isCalm && swells.isEmpty && shakes.isEmpty && !forgetsStills
         (forgetsStills, resting, drifts, stageFrame) = (false, 0, false, loom_stage_frame())
         settle(root)
-        hoverStays = hoverShown === hoverColored
-        hoverShown = hoverColored
         fireTimers.removeAll(keepingCapacity: true)
         mediaPlayers.inActiveWindow = glass.keyWindow()
         let bounds = CGRect(origin: .zero, size: size)
