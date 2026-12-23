@@ -84,7 +84,8 @@ extension Scene3DGame {
         lastTarget = want
         if !rig.started { rig.reset(to: want) }
         if dt > 0 { rig.step(target: want, velocity: velocity, dt: Float(dt)) }
-        followSettled = rig.settled
+        let left = simd_abs(want - rig.anchor) - rig.deadZone * 0.5
+        followSettled = rig.settled && (dt > 0 || left.max() < 0.002)
         return rig.position + rig.shakeOffset
     }
 
