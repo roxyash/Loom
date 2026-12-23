@@ -3,7 +3,7 @@ import LoomSIMD
 import LoomCore
 import Loom3DPhysics
 
-extension LoomScenePlugin {
+extension SceneSimulation3D {
     static let bodyShape = LoomShape.builder(["position", "center", "rotation", "velocity", "spin", "forward", "up", "right", "mass", "awake"])
     static let contactShape = LoomShape.builder(["id", "normal", "point", "impulse"])
 
@@ -87,8 +87,7 @@ extension LoomScenePlugin {
             } else {
                 cameraOverride = nil
             }
-            needsDraw = true
-            schedule()
+            showChange()
             return true
         case "g3d.force", "g3d.torque", "g3d.applyImpulse", "g3d.setSpin", "g3d.orient", "g3d.angularImpulse":
             break
@@ -123,7 +122,7 @@ extension LoomScenePlugin {
         w.wake(b)
         ph.kicked = true
         physicsAwake = true
-        schedule()
+        host?.scheduleScene()
         return true
     }
 }

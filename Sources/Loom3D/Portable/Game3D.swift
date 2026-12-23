@@ -3,10 +3,10 @@ import LoomSIMD
 import LoomCore
 import LoomGame
 
-extension LoomScenePlugin {
+extension SceneSimulation3D {
     func applyGameConfig(_ r: LoomRecord?) {
         var rig = game.rig
-        rig.smoothing = config.camera.smoothing
+        rig.smoothing = camera.smoothing
         rig.deadZone = .zero
         rig.lookAhead = .zero
         rig.lookAheadSmoothing = 0.3
@@ -34,8 +34,8 @@ extension LoomScenePlugin {
             if let s = cr["shake"]?.asDouble, s.isFinite { rig.shakeAmplitude = F3(repeating: Float(max(0, min(s, 100)))) }
             rig.shakeDecay = max(0.01, min(20, Scene3DModel.float(cr["shakeDecay"], 1.6)))
         }
-        rig.seed(config.seed)
-        let trustBudget = LoomTickBudget.defaultMs(view?.trust ?? .untrusted)
+        rig.seed(seed)
+        let trustBudget = LoomTickBudget.defaultMs(trust)
         let asked = r?["tickBudget"]?.asDouble ?? trustBudget
         game.budget.budgetMs = max(0.0001, min(trustBudget, asked.isFinite ? asked : trustBudget))
         game.rig = rig
@@ -48,19 +48,17 @@ extension LoomScenePlugin {
             ph.layerNames = names.prefix(27).compactMap { $0.asString }
         }
         let timeScale = r?["timeScale"]?.asDouble ?? 1
-        ph.setTiming(timeScale: view?.trust == .untrusted ? min(1, timeScale) : timeScale, tickHz: r?["tickHz"]?.asDouble, ticking: game.fixedTicking, cap: scene.limits.ticksPerSecond)
+        ph.setTiming(timeScale: trust == .untrusted ? min(1, timeScale) : timeScale, tickHz: r?["tickHz"]?.asDouble, ticking: game.fixedTicking, cap: scene.limits.ticksPerSecond)
         if game.fixedTicking, ph.fixedTick == nil {
             ph.fixedTick = { [weak self, weak ph] in
-                guard let self, let ph, let view = self.view else { return }
-                guard !self.game.budget.frozen else { return }
-                self.needsDraw = false
-                let t0 = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
-                _ = view.handle("fixedTick", [.double(Double(min(ph.tickEvery, ph.clock.hz)) / Double(ph.clock.hz))])
-                if self.game.budget.record(Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - t0) / 1e6) {
-                    NSLog("Loom3D: %@", self.game.budget.diagnostic)
-                    if self.handlers.contains("budget3d") { ph.notes.append(("budget3d", [.string(self.game.budget.diagnostic)])) }
+                guard let self, let ph, let host, !game.budget.frozen else { return }
+                let start = workNanoseconds()
+                let changed = host.handleFixedTick([.double(Double(min(ph.tickEvery, ph.clock.hz)) / Double(ph.clock.hz))])
+                if game.budget.record(Double(workNanoseconds() - start) / 1e6) {
+                    NSLog("Loom3D: " + game.budget.diagnostic)
+                    if handlers.contains("budget3d") { ph.notes.append(("budget3d", [.string(game.budget.diagnostic)])) }
                 }
-                if self.needsDraw { self.scene.update() }
+                if changed { scene.update() }
             }
         }
     }
@@ -100,12 +98,12 @@ extension LoomScenePlugin {
         case "g3d.navPath":
             guard let x1 = num(0), let y1 = num(1), let z1 = num(2), let x2 = num(3), let y2 = num(4), let z2 = num(5),
                   let path = game.navPath(scene, F3(x1, y1, z1), F3(x2, y2, z2)) else { return .null }
-            return .list(path.map { .list([r3($0.x), r3($0.y), r3($0.z)]) })
+            return .list(path.map { .list([Scene3DModel.rounded($0.x), Scene3DModel.rounded($0.y), Scene3DModel.rounded($0.z)]) })
         case "g3d.navNearest":
             guard let x = num(0), let y = num(1), let z = num(2), let hit = game.navMesh(scene)?.nearest(F3(x, y, z)) else { return .null }
-            return .list([r3(hit.point.x), r3(hit.point.y), r3(hit.point.z)])
+            return .list([Scene3DModel.rounded(hit.point.x), Scene3DModel.rounded(hit.point.y), Scene3DModel.rounded(hit.point.z)])
         default:
-            return game.queryNav(name, args, scene: scene, trust: view?.trust ?? .untrusted, now: ProcessInfo.processInfo.systemUptime)
+            return game.queryNav(name, args, scene: scene, trust: trust, now: uptime())
         }
     }
 
@@ -115,8 +113,7 @@ extension LoomScenePlugin {
         case "g3d.cameraShake":
             game.rig.shake(max(0, min(1, num(0) ?? 0.5)))
             followSettled = false
-            needsDraw = true
-            schedule()
+            showChange()
         case "g3d.navigate":
             guard let id = args.first?.asString, let x = num(1), let y = num(2), let z = num(3),
                   let ph = physics, let n = scene.node(id), n.body >= 0, ph.characters[n.body] != nil else { return true }
@@ -130,7 +127,7 @@ extension LoomScenePlugin {
             ph.world.wake(n.body)
             ph.kicked = true
             physicsAwake = true
-            schedule()
+            host?.scheduleScene()
         default:
             return false
         }

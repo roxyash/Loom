@@ -702,12 +702,14 @@ final class ScenePhysics {
         tickEvery = ticking ? LoomFixedClock.ticksEvery(hz: clock.hz, tickHz: min(tickHz ?? 60, cap > 0 ? cap : 1000)) : Int.max
     }
 
-    func advance(_ dt: Double) -> Bool {
+    func advance(_ dt: Double, keepsEvents: Bool = false) -> Bool {
         let h = clock.dt
         let due = clock.advance(min(max(dt, 0), 0.1))
         var steps = 0
-        contacts.removeAll(keepingCapacity: true)
-        sensors.removeAll(keepingCapacity: true)
+        if !keepsEvents {
+            contacts.removeAll(keepingCapacity: true)
+            sensors.removeAll(keepingCapacity: true)
+        }
         let t0 = DispatchTime.now().uptimeNanoseconds
         while steps < due {
             if let tick = fixedTick, (clock.steps - Int64(due - steps)) % Int64(tickEvery) == 0 { tick() }
