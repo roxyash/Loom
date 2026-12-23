@@ -15,6 +15,7 @@ use std::{
 };
 
 mod hosted;
+mod parked;
 mod pattern;
 mod pixels;
 mod soft;
@@ -292,6 +293,7 @@ struct Media {
     painted: bool,
     idle: u32,
     softens: bool,
+    file: Option<Box<parked::File>>,
     reducing: bool,
     reduced: Option<Pixmap>,
     soft: Vec<Soft>,
@@ -485,6 +487,7 @@ fn apply(done: Vec<Done>) -> Vec<Arc<RenderImage>> {
                     media.failed = handle == 0;
                     media.duration = loom_media_duration(handle);
                     media.frames = loom_media_frame_count(handle);
+                    if let Some(file) = &mut media.file { file.opened(handle); }
                     media.size = (loom_media_width(handle), loom_media_height(handle));
                 }
                 Done::Reduced(request, source, reduced) => {
@@ -525,6 +528,7 @@ fn apply(done: Vec<Done>) -> Vec<Arc<RenderImage>> {
 }
 
 fn retire_idle(store: &mut Store) {
+    let mut hidden = parked::Hidden::default();
     for media in &mut store.items {
         if media.painted {
             media.idle = 0;
@@ -546,7 +550,9 @@ fn retire_idle(store: &mut Store) {
         media.painted = false;
         media.retire_soft(&mut store.retired);
         media.retire_texture();
+        hidden += media.hidden();
     }
+    parked::park_hidden(&mut store.items, hidden);
 }
 
 fn remove_live_retirements(store: &Store, retired: &mut Vec<Arc<RenderImage>>) {
@@ -607,7 +613,7 @@ fn open_path(path: &str) -> u32 {
             return id + 1;
         }
         let id = s.items.len() as u32;
-        s.items.push(Media::default());
+        s.items.push(Media { file: Some(parked::File::new(path)), ..Media::default() });
         s.paths.insert(path.to_owned(), id);
         submit(Job::Open(Request { generation: s.generation, id, ticket: 0 }, OpenInput::Path(path.to_owned())));
         id + 1
@@ -671,7 +677,7 @@ fn read<T: Default>(id: u32, f: impl FnOnce(&Media) -> T) -> T {
 
 #[ffi_export]
 pub fn loom_image_state(id: u32) -> u32 {
-    read(id, |m| if m.failed { 2 } else { u32::from(m.handle != 0 || m.pixels.is_some()) })
+    read(id, |m| if m.failed { 2 } else { u32::from(m.handle != 0 || m.pixels.is_some() || m.size != (0, 0)) })
 }
 
 #[ffi_export]
@@ -696,7 +702,7 @@ pub fn loom_image_frame_count(id: u32) -> u32 {
 
 #[ffi_export]
 pub fn loom_image_frame_start(id: u32, index: u32) -> f64 {
-    read(id, |m| loom_media_frame_start(m.handle, index))
+    read(id, |m| m.file.as_ref().and_then(|file| file.starts.get(index as usize).copied()).unwrap_or_else(|| loom_media_frame_start(m.handle, index)))
 }
 
 fn playback_tick(time: f64, duration: f64) -> i64 {
@@ -735,6 +741,7 @@ pub fn loom_image_paint(
     let data = STORE.with_borrow_mut(|s| {
         let index = id.wrapping_sub(1);
         let media = s.items.get_mut(index as usize)?;
+        media.unpark(s.generation, index);
         if media.handle == 0 && media.pixels.is_none() {
             return None;
         }

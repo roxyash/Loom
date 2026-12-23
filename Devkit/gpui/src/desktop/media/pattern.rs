@@ -69,6 +69,7 @@ pub fn loom_pattern_paint(
     let picture = STORE.with_borrow_mut(|s| {
         let index = id.wrapping_sub(1);
         let media = s.items.get_mut(index as usize)?;
+        media.unpark(s.generation, index);
         if media.handle == 0 {
             return None;
         }

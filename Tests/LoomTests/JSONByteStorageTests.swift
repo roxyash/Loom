@@ -74,6 +74,28 @@ final class JSONByteStorageTests: XCTestCase {
         XCTAssertNil(LoomJSON.decodeUTF8(bytes, maxBytes: bytes.count - 1, maxNodes: 9, maxDepth: 4))
     }
 
+    func testShortDecimalsNeedNoTextAndKeepEveryBit() throws {
+        var generator = SystemRandomNumberGenerator()
+        for digits in 1...17 {
+            for _ in 0..<400 {
+                let figures = (0..<digits).map { _ in Character("\(Int.random(in: 0...9, using: &generator))") }
+                let whole = Int.random(in: 1...digits, using: &generator), fraction = digits - whole
+                let leading = String(figures.prefix(whole)).drop { $0 == "0" }
+                let head = leading.isEmpty ? "0" : String(leading)
+                let token = fraction == 0 ? head : head + "." + String(figures.suffix(fraction))
+                let expected = try XCTUnwrap(Double(token))
+                let exact = LoomJSONReader.exactDecimal(try XCTUnwrap(UInt64(String(figures))), digits: digits, fraction: fraction)
+                XCTAssertEqual(exact?.bitPattern, digits <= 15 ? expected.bitPattern : nil, token)
+                guard fraction > 0 else { continue }
+                for (text, value) in [(token, expected), ("-" + token, -expected)] {
+                    let read = LoomJSON.decodeUTF8(Data(text.utf8), maxBytes: 64, maxNodes: 1, strict: true)
+                    guard case let .double(found)? = read else { return XCTFail(text) }
+                    XCTAssertEqual(found.bitPattern, value.bitPattern, text)
+                }
+            }
+        }
+    }
+
     func testPartialMatchPreservesUnicodeKeySpellingAndNestedValues() throws {
         let text = #"[{"id":1,"\u00e9":0},{"id":2,"\u00e9":0},{"id":3,"e\u0301":{"n":1,"m":2},"extraTag":true}]"#
         let value = try XCTUnwrap(LoomJSON.decodeUTF8(Data(text.utf8), maxBytes: 512, maxNodes: 32, uniqueKeys: true))

@@ -415,6 +415,13 @@ pub fn loom_media_frame_index(id: u64, seconds: f64) -> Option<usize> {
     get(id)?.index(seconds)
 }
 
+pub fn loom_media_frame_bytes(id: u64) -> usize {
+    get(id).map_or(0, |media| match &media.source {
+        Source::Frames(frames) => frames.held(),
+        Source::Pixels(_) | Source::Sticker(_) | Source::Clip(_) => 0,
+    })
+}
+
 pub fn loom_media_take_still(id: u64) -> Option<(u32, u32, Vec<u8>)> {
     let mut registry = REGISTRY.lock().ok()?;
     let still = registry

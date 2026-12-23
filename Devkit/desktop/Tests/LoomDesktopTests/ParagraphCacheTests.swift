@@ -170,4 +170,18 @@ final class ParagraphCacheTests: XCTestCase {
         probe.lookup("a", remember: false)
         XCTAssertEqual(probe.calls, capacity * 2 + 2)
     }
+
+    func testParagraphsAreHashedByTheirBytes() {
+        func key(_ text: String, face: Int = 0, kern: Double = 0) -> HostTextShaper.Paragraph { .init(text: text, face: face, kern: kern) }
+        XCTAssertNotEqual(key("caf\u{e9}").hashValue, key("cafe\u{301}").hashValue)
+        XCTAssertNotEqual(key("caf\u{e9}"), key("cafe\u{301}"))
+        for text in ["", "a", "сообщение", "مرحبا بالعالم", "12345678", "1234567890123456"] {
+            let copy = String(decoding: Array(text.utf8), as: UTF8.self)
+            XCTAssertEqual(key(text), key(copy))
+            XCTAssertEqual(key(text).hashValue, key(copy).hashValue)
+            XCTAssertNotEqual(key(text).hashValue, key(text + " ").hashValue)
+            XCTAssertNotEqual(key(text).hashValue, key(text, face: 1).hashValue)
+            XCTAssertNotEqual(key(text).hashValue, key(text, kern: 1).hashValue)
+        }
+    }
 }

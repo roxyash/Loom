@@ -190,6 +190,10 @@ impl Frames {
         self.packed.len()
     }
 
+    pub(super) fn held(&self) -> usize {
+        self.packed.iter().map(|packed| size_of_val(&*packed.words)).sum()
+    }
+
     pub(super) fn full(&self) -> bool {
         !self.fits(self.len() + 1)
     }
