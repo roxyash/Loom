@@ -18,12 +18,13 @@ pub fn loom_image_read(id: u32, mut bgra: c_slice::Mut<'_, u8>) -> bool {
     STORE.with_borrow_mut(|s| {
         let index = id.wrapping_sub(1);
         let Some(media) = s.items.get_mut(index as usize) else { return false };
+        media.keep_whole(&mut s.retired);
         if let Some(pixels) = &media.pixels {
             return copy_premultiplied(pixels, &mut bgra);
         }
         if media.handle != 0 && media.wanted.is_none() && !media.failed {
             media.wanted = Some(0);
-            submit(Job::Frame(media.request(s.generation, index), media.handle, 0, media.softens));
+            submit(Job::Frame(media.request(s.generation, index), media.handle, 0, media.softens, media.step()));
         }
         false
     })

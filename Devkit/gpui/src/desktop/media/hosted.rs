@@ -1,4 +1,4 @@
-use super::{Media, Pixmap, STORE, swap_red_blue};
+use super::{Media, Pixmap, STORE, cut::cut, swap_red_blue};
 use safer_ffi::{prelude::*, slice};
 
 pub const HANDLE: u64 = u64::MAX;
@@ -32,10 +32,17 @@ pub fn loom_image_push(id: u32, width: u32, height: u32, rgba: Option<slice::Ref
     STORE.with_borrow_mut(|s| {
         let Some(media) = hosted(&mut s.items, id) else { return false };
         let Some(ticket) = s.last_ticket.checked_add(1) else { return false };
-        let Some(pixels) = Pixmap::from_bgra(width, height, swap_red_blue(&rgba)) else { return false };
+        media.resize(width, height);
+        let (pixels, origin) = match cut([width, height], media.step(), &rgba) {
+            Some((pixels, origin)) => (pixels, Some(origin)),
+            None => {
+                let Some(pixels) = Pixmap::from_bgra(width, height, swap_red_blue(&rgba)) else { return false };
+                (pixels, None)
+            }
+        };
         s.last_ticket = ticket;
         media.host_ticket = ticket;
-        media.size = (width, height);
+        media.cut.origin = origin;
         media.pixels = Some(if media.tick == 0 && rgba.len() > SHARED_MIN_BYTES { s.still_images.intern(pixels) } else { pixels });
         media.tick += 1;
         media.reduced = None;

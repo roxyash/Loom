@@ -737,6 +737,10 @@ fn stage<T>(f: impl FnOnce(&mut Stage) -> T) -> T {
     STAGE.with_borrow_mut(f)
 }
 
+pub fn scale() -> f32 {
+    stage(|s| s.scale)
+}
+
 pub fn image(draw: media::Draw) {
     stage(|s| s.push(Some(draw.bounds), Shape::Image(draw)));
 }
