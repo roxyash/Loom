@@ -619,7 +619,7 @@ final class Typesetter: TextMeasurer, LoomSpanTextLayout {
         let length = rich.string.utf16.count
         let bytes = rich.string.utf8
         let ascii = bytes.count == length
-        var source: [UInt16] = []
+        var cutter = TextCutter(rich.string)
         var spans: [Span] = [], marks: [Mark] = [], backgrounds: [LoomSpanBackground<Ink>] = [], pictures: [(name: String, size: CGSize?)] = []
         var offset = 0
         for run in rich.runs where run.location >= 0 && run.length >= 0 && run.location + run.length <= length {
@@ -631,8 +631,7 @@ final class Typesetter: TextMeasurer, LoomSpanTextLayout {
                 let end = bytes.index(start, offsetBy: run.length)
                 piece = String(decoding: bytes[start..<end], as: UTF8.self)
             } else {
-                if source.isEmpty { source = Array(rich.string.utf16) }
-                piece = String(decoding: source[run.location..<(run.location + run.length)], as: UTF16.self)
+                piece = cutter.piece(run.location..<run.location + run.length)
             }
             var font = spec
             if let style = run.style, palette.fonts[style] != nil { font.style = style; font.size = nil; font.weight = nil }
