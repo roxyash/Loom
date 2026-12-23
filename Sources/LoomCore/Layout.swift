@@ -897,7 +897,7 @@ public final class LayoutEngine {
     }
 
     private static func takesShare(_ c: Element, vertical: Bool) -> Bool {
-        guard let box = c.storedStyle.layoutBox, let share = vertical ? box.height : box.width else { return false }
+        guard let share = vertical ? c.heightShare : c.widthShare else { return false }
         return share < 1
     }
 

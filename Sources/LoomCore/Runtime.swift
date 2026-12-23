@@ -612,6 +612,8 @@ public final class Element {
         set { styleValue = newValue }
     }
     var layoutPriority: CGFloat { styleValue.priority }
+    var widthShare: CGFloat? { styleValue.widthPercent }
+    var heightShare: CGFloat? { styleValue.heightPercent }
     @inlinable public var style: ElementStyle { ElementStyle(self) }
 
     @inline(__always)

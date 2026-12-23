@@ -322,6 +322,28 @@ final class MeasureCacheTests: XCTestCase {
         }
     }
 
+    func testOnlyAShareBelowTheWholeWidensAStackToTheOfferedLength() throws {
+        let children: [(String, Bool)] = [
+            (".frame(width: \"50%\", height: 10)", true),
+            (".frame(width: \"50%\", height: 10).margin(4)", true),
+            (".frame(width: 40, height: 10).margin(4)", false),
+            (".frame(width: 40, height: \"50%\")", false),
+            (".frame(width: 40, height: 10)", false),
+        ]
+        for container in ["VStack", "ZStack", "Wrap"] {
+            for (modifiers, fills) in children {
+                let source = "HStack { \(container) { Rect().frame(width: 60, height: 10); Rect()\(modifiers) } }"
+                let runtime = LoomRuntime(document: try LoomCompiler.compile(source))
+                let engine = LayoutEngine(measurer: RelayoutFuzzTests.Measurer())
+                let stack = try XCTUnwrap(runtime.root.layoutChildren.first)
+                let width = engine.size(stack, CGSize(width: 400, height: 300)).width
+                if fills { XCTAssertEqual(width, 400, "\(container), \(modifiers)") } else { XCTAssertLessThan(width, 120, "\(container), \(modifiers)") }
+            }
+        }
+        let tall = LoomRuntime(document: try LoomCompiler.compile("ZStack { Rect().frame(width: 40, height: \"50%\") }"))
+        XCTAssertEqual(LayoutEngine(measurer: RelayoutFuzzTests.Measurer()).size(tall.root, CGSize(width: 400, height: 300)), CGSize(width: 40, height: 300))
+    }
+
     func testATextIsMeasuredOncePerChangeAtItsWidth() throws {
         let document = try LoomCompiler.compile("""
         state count = 0
