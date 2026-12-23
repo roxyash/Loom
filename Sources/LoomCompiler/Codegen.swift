@@ -261,9 +261,14 @@ final class SymbolRecorder {
 final class Scope {
     private static let constantScope = Scope(parent: nil)
     let parent: Scope?
-    var locals: [String: Int32] = [:]
+    private var bound: UInt64 = 0
+    var locals: [String: Int32] = [:] {
+        didSet { bound = locals.keys.reduce(bound) { $0 | Self.mark($1) } }
+    }
     var localTypes: [String: LoomType] = [:]
-    var params: [String: (ExprAST, Scope)] = [:]
+    var params: [String: (ExprAST, Scope)] = [:] {
+        didSet { bound = params.keys.reduce(bound) { $0 | Self.mark($1) } }
+    }
     var componentSlots: ComponentSlots?
     var componentCall: (name: String, loc: Location, module: Int)?
     var caller: Scope?
@@ -294,11 +299,32 @@ final class Scope {
         case parameter(ExprAST, Scope)
     }
 
+    private static func mark(_ name: String) -> UInt64 {
+        var sum: UInt64 = 0
+        for byte in name.utf8 {
+            guard byte < 128 else { return .max }
+            sum = sum &* 31 &+ UInt64(byte)
+        }
+        return 1 << (sum & 63)
+    }
+
+    private func declaration(of name: String) -> Reference? {
+        let mark = Self.mark(name)
+        var next: Scope? = self
+        while let scope = next {
+            if scope.bound & mark != 0 {
+                if let local = scope.locals[name] { return .local(local) }
+                if let (expression, origin) = scope.params[name] { return .parameter(expression, origin) }
+            }
+            next = scope.parent
+        }
+        return nil
+    }
+
+    private var outermost: Scope { parent?.outermost ?? self }
+
     func lookupReference(_ name: String) -> Reference? {
-        if let local = locals[name] { return .local(local) }
-        if let (expression, scope) = params[name] { return .parameter(expression, scope) }
-        if let parent { return parent.lookupReference(name) }
-        return caller?.lookupLocal(name).map(Reference.local)
+        declaration(of: name) ?? outermost.caller?.lookupLocal(name).map(Reference.local)
     }
 
     func lookupLocal(_ name: String) -> Int32? {
@@ -318,9 +344,8 @@ final class Scope {
     }
 
     func lookupParam(_ name: String) -> (ExprAST, Scope)? {
-        if locals[name] != nil { return nil }
-        if let p = params[name] { return p }
-        return parent?.lookupParam(name)
+        guard case let .parameter(expression, origin) = declaration(of: name) else { return nil }
+        return (expression, origin)
     }
 
     var slotsInScope: ComponentSlots? { componentSlots ?? parent?.slotsInScope }
