@@ -6,7 +6,7 @@ The lexer copies the bytes of a source once and looks through the copy with a lo
 
 ## Reason
 
-The lexer asks every source first if it is plain ASCII. Reading `String.utf8` byte by byte took 24 instructions a byte. Opening a screen in LoomDesktop and `loomc` both run this for the document, each module, each parsed part of the prelude and each interpolation.
+The lexer asks every source first if it is plain ASCII. Reading `String.utf8` byte by byte took 24 instructions a byte. Opening a screen in LoomDesktop and `loomc` both run this for the document, each module, each parsed part of the prelude and each interpolation. The time saved is within the noise of this machine.
 
 ## Screenshot/video result
 
