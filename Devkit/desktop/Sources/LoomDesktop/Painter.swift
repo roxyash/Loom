@@ -539,6 +539,7 @@ final class Painter {
         var surface = c
         surface.blend = c.frame == nil && c.mixing !== e ? look.blend : nil
         switch look.surface {
+        case .none where e.kind != .segments && shown?.isBare != false: break
         case _ where shown != nil: paintBorder = box(e, surface, bounds, radii, shown, resting: resting, in: visible)
         case .none: break
         case let .plain(ink, border, line):
@@ -731,9 +732,16 @@ final class Painter {
     func animated(_ e: Element) -> Moving? {
         animations.follow(e)
         guard animations.covers(e), !isFixture || e.style.scrub != nil else { return nil }
-        let rest = Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e)
-        if animations.rests(e, rest) { return nil }
-        let shown = shown(e)
+        let rest = rest(e)
+        switch animations.course(e, rest) {
+        case .resting?: return nil
+        case let .flying(shown)? where !reducesMotion:
+            again(1.0 / 60)
+            return shown
+        default: break
+        }
+        let model = model(e), shown = animations.shown(e, model, palette: palette, reduced: reducesMotion)
+        animations.follow(e, rest, to: model)
         guard shown.running || e.style.scrub != nil else {
             animations.settle(e, rest)
             return nil
@@ -742,9 +750,11 @@ final class Painter {
         return Moving(shown.look)
     }
 
-    func shown(_ e: Element) -> (look: Shown, running: Bool) {
-        animations.shown(e, model(e), palette: palette, reduced: reducesMotion)
+    func rest(_ e: Element) -> Animations.Rest {
+        Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e)
     }
+
+    func shown(_ e: Element) -> (look: Shown, running: Bool) { animations.shown(e, model(e), palette: palette, reduced: reducesMotion) }
 
     private func model(_ e: Element) -> Shown {
         let s = e.style
