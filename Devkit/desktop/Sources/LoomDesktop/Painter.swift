@@ -43,6 +43,9 @@ final class Painter {
     let tilts: PointerTilts
     let cubes: Cubes
     let headers: LoomHeaderPins
+    let restingRows: LoomRestingRows
+    var replaysRows = true
+    var replayedRows = 0
     var palette: Palette { type.palette }
     var scale: CGFloat = 1
     var time = 0.0 {
@@ -150,12 +153,23 @@ final class Painter {
         usesBlend = uses([.blend])
         usesMask = uses([.mask])
         headers = LoomHeaderPins(document)
+        restingRows = LoomRestingRows(document)
     }
 
     func again(_ seconds: Double) { wake = min(wake ?? seconds, seconds) }
 
     func pace(_ seconds: Double) {
         if seconds > 0.05 { again(seconds) } else { paced = min(paced ?? seconds, seconds) }
+    }
+
+    func timing(_ draw: () -> Void) -> Bool {
+        let before = (wake, paced)
+        (wake, paced) = (nil, nil)
+        draw()
+        let isTimed = wake != nil || paced != nil
+        if let next = before.0 { again(next) }
+        if let next = before.1 { paced = min(paced ?? next, next) }
+        return isTimed
     }
 
     func paint(_ root: Element, size: CGSize, background: Ink, on canvas: Canvas = Canvas()) -> Double? {
@@ -307,6 +321,7 @@ final class Painter {
     }
 
     private func drawChildren(_ e: Element, _ canvas: Canvas, _ visible: Area) {
+        if e.kind == .forEach, isCalm, !usesBlend, e.layoutParentKind != .fits, !(stacks && e.raisesChildren), drawRows(e, canvas, visible) { return }
         if isCalm, !usesBlend, showsPlainly(e) {
             for child in e.children {
                 let look = look(child)

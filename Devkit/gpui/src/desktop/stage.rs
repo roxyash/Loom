@@ -1,6 +1,7 @@
 mod conic;
 mod layer;
 mod drawing;
+mod replay;
 pub(super) mod soft;
 
 use super::{
@@ -25,6 +26,7 @@ use std::{
     mem::take,
     rc::Rc,
 };
+pub use replay::keep;
 use text::finite;
 
 const MAX_ITEMS: usize = 200_000;
@@ -158,6 +160,7 @@ struct Stage {
     layering: layer::Open,
     text_scales: [Vec<f32>; 2],
     is_single: bool,
+    shown: replay::Shown,
 }
 
 #[derive(Clone, Default)]
@@ -209,6 +212,7 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
     shader::begin();
     STAGE.with_borrow_mut(|s| {
         s.scale = scale;
+        s.shown.begin();
         s.layers.begin();
         s.frame.items.clear();
         s.frame.stops.clear();
@@ -284,7 +288,9 @@ pub fn end() -> Scene {
             }
         }
         let frame = (!s.frame.items.is_empty()).then(|| Rc::new(take(&mut s.frame)));
-        Scene { frame, cursor: pointer::show(s.cursor) }
+        let scene = Scene { frame, cursor: pointer::show(s.cursor) };
+        s.shown.end(&scene);
+        scene
     })
 }
 

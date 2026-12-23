@@ -573,7 +573,7 @@ final class Animations {
     private var time = 0.0
     private var still = false
     private var tracking = false
-    private var lending = false
+    private(set) var lending = false
     private var update: (curve: LoomCurve, onlyMoves: Bool)?
     private var nextUpdate: (curve: LoomCurve, onlyMoves: Bool)?
     private var left: [ObjectIdentifier: (element: Element, frame: CGRect)] = [:]
