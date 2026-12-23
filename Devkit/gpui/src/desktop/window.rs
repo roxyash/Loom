@@ -179,6 +179,7 @@ fn advance(window: &mut Window, cx: &mut App) {
     };
     let Some(scene) = stage_frame(shown.bounds, window, cx) else { return };
     if scene == shown.scene && !field::moved() && !access::changed() {
+        SHOWN.set(Some(Shown { scene, ..shown }));
         surface::unchanged();
         settle(window, cx);
     } else {

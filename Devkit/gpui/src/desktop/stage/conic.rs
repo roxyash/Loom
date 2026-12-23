@@ -1,4 +1,4 @@
-use super::{Shape, Stop, corners, keep_thin, media, rect, snapped, stage};
+use super::{Shape, Stop, corners, gap, keep_thin, media, rect, snapped, stage};
 use crate::gradient::{self, interpolate};
 use gpui::{ImageFrame, RenderImage, Rgba};
 use safer_ffi::prelude::*;
@@ -335,6 +335,7 @@ pub fn loom_conic(x: f32, y: f32, w: f32, h: f32, fill: LoomConic) -> bool {
                     media::Draw::fitted(bounds, radii.clamp_radii_for_quad_size(bounds.size), data);
                 s.push(Some(bounds), Shape::Image(draw));
             } else {
+                gap();
                 drawn = false;
             }
         }
@@ -347,7 +348,7 @@ pub fn loom_conic(x: f32, y: f32, w: f32, h: f32, fill: LoomConic) -> bool {
 mod tests {
     use super::*;
     use crate::desktop::stage::{
-        begin, end, loom_clip_push, loom_gradient, loom_gradient_stop, reset,
+        begin, end, loom_clip_push, loom_gradient, loom_gradient_stop, loom_stage_gaps, reset,
     };
     use gpui::rgba;
     use std::f32::consts::FRAC_PI_2;
@@ -563,6 +564,26 @@ mod tests {
         let image = stage(|s| Arc::downgrade(&s.conics.entries[0].image));
         reset();
         assert!(image.upgrade().is_none());
+    }
+
+    #[test]
+    fn a_fill_beyond_the_budget_of_a_frame_is_counted() {
+        reset();
+        begin(rect(0., 0., 100., 100.), 1.);
+        let paint = |turn: usize| {
+            loom_gradient(turn as f32 / 100.);
+            for (at, color) in [(0., 0xff0000ff), (1., 0x0000ffff)] {
+                loom_gradient_stop(at, color);
+            }
+            loom_conic(0., 0., 5., 3., centered())
+        };
+        let gaps = loom_stage_gaps();
+        assert!((0..FRAME_IMAGES).all(paint));
+        assert_eq!(loom_stage_gaps(), gaps);
+        assert!(!paint(FRAME_IMAGES));
+        assert_eq!(loom_stage_gaps(), gaps.wrapping_add(1));
+        drop(end());
+        reset();
     }
 
     #[test]

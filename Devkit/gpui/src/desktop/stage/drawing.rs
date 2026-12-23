@@ -1,4 +1,4 @@
-use super::{Shape, Stop, corners, media, rect, soft, stage};
+use super::{Shape, Stop, corners, gap, media, rect, soft, stage};
 use gpui::{BgraImage, ImageFrame, RenderImage};
 use safer_ffi::prelude::*;
 use std::{collections::HashMap, sync::Arc, time::Duration};
@@ -322,8 +322,11 @@ pub fn loom_drawing_paint(
         if s.visible_clip(Some(bounds)).is_none() {
             return true;
         }
-        let Some(data) = s.drawings.image(key, (opacity.clamp(0., 1.) * 255.).round() as u8) else { return false };
-        s.push(Some(bounds), Shape::Image(media::Draw { bounds, image: rect(ix, iy, iw, ih), radii: corners(a, b, c, d), data }));
+        let Some(data) = s.drawings.image(key, (opacity.clamp(0., 1.) * 255.).round() as u8) else {
+            gap();
+            return false;
+        };
+        s.push(Some(bounds), Shape::Image(media::Draw { bounds, image: rect(ix, iy, iw, ih), radii: corners(a, b, c, d), data, source: None }));
         true
     })
 }
