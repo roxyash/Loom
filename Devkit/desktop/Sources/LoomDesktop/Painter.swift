@@ -444,7 +444,14 @@ final class Painter {
         }
         let known = look.still.flatMap { $0.isKept(before: stageFrame) ? $0 : nil }
         let rests = known?.shows(canvas, visible) ?? false
-        if rests, known?.replay(at: stageFrame) == true { return }
+        if rests, known?.replay(at: stageFrame) == true {
+            let was = unsteady
+            resting += 1
+            render(e, look, canvas, visible, raised: raised)
+            resting -= 1
+            if let marks = known?.marks { loom_stage_check(marks.from, marks.to, UInt32(e.kind.rawValue), unsteady != was) }
+            return
+        }
         let starts = look.still == nil && look.rested.map { $0 &+ 1 == stageFrame } ?? false
         let before = unsteady, gaps = loom_stage_gaps(), from = rests || starts ? loom_stage_mark() : nil
         if known != nil || starts { resting += 1 }

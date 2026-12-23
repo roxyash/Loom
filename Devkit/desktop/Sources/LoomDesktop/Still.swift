@@ -8,7 +8,7 @@ final class Still {
     private var canvas: Canvas
     private var visible: Area
     private var frame: UInt32
-    private var marks: (from: UInt32, to: UInt32)?
+    private(set) var marks: (from: UInt32, to: UInt32)?
     private var refusals = 0
 
     init(_ canvas: Canvas, _ visible: Area, from: UInt32, at frame: UInt32) {

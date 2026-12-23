@@ -1209,6 +1209,54 @@ pub fn loom_stage_gaps() -> u32 {
     GAPS.get()
 }
 
+thread_local! {
+    static CHECKED: Cell<(u64, u64, u64)> = const { Cell::new((0, 0, 0)) };
+}
+
+fn same(a: &Item, b: &Item, stops: &[Stop]) -> bool {
+    let fills = |a: &Fill, b: &Fill| match (*a, *b) {
+        (Fill::Gradient { angle, start, len }, Fill::Gradient { angle: angle_b, start: start_b, len: len_b }) => {
+            angle == angle_b && len == len_b
+                && stops[start as usize..start as usize + usize::from(len)] == stops[start_b as usize..start_b as usize + usize::from(len)]
+        }
+        _ => a == b,
+    };
+    a.clip == b.clip && a.curve == b.curve
+        && match (&a.shape, &b.shape) {
+            (Shape::Quad(r, c, f, e, i), Shape::Quad(r2, c2, f2, e2, i2)) => r == r2 && c == c2 && fills(f, f2) && e == e2 && i == i2,
+            (Shape::Path(o, f), Shape::Path(o2, f2)) => o == o2 && fills(f, f2),
+            (a, b) => a == b,
+        }
+}
+
+#[ffi_export]
+pub fn loom_stage_check(from: u32, to: u32, kind: u32, woke: bool) {
+    stage(|s| {
+        let (Some(a), Some(b)) = (s.frame.marks.get(from as usize).copied(), s.frame.marks.get(to as usize).copied()) else {
+            eprintln!("error: still check without marks");
+            return;
+        };
+        let (kept, painted) = (&s.frame.items[a.item as usize..b.item as usize], &s.frame.items[b.item as usize..]);
+        let differs = kept.len() != painted.len() || kept.iter().zip(painted).any(|(a, b)| !same(a, b, &s.frame.stops));
+        if differs || woke {
+            eprintln!("error: still mismatch kind {kind} woke {woke} kept {} painted {}", kept.len(), painted.len());
+        }
+        let (parts, items, wrong) = CHECKED.get();
+        let now = (parts + 1, items + kept.len() as u64, wrong + u64::from(differs || woke));
+        CHECKED.set(now);
+        if now.0.is_power_of_two() || now.0 % 5000 == 0 {
+            eprintln!("still check: {} parts, {} items, {} wrong", now.0, now.1, now.2);
+        }
+        s.frame.items.truncate(b.item as usize);
+    });
+}
+
+#[ffi_export]
+pub fn loom_stage_checked(wrong: bool) -> u32 {
+    let (parts, _, bad) = CHECKED.get();
+    if wrong { bad as u32 } else { parts as u32 }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -12,6 +12,8 @@ void loom_cursor(uint32_t kind) { }
 uint32_t loom_stage_frame(void) { return 0; }
 uint32_t loom_stage_mark(void) { return UINT32_MAX; }
 uint64_t loom_stage_replay(uint32_t from, uint32_t to) { return UINT64_MAX; }
+void loom_stage_check(uint32_t from, uint32_t to, uint32_t kind, bool woke) { }
+uint32_t loom_stage_checked(bool wrong) { return 0; }
 uint32_t loom_stage_gaps(void) { return 0; }
 void loom_smooth_corners(bool on) { }
 bool loom_group_begin(float x, float y, float w, float h, bool clears) { return false; }

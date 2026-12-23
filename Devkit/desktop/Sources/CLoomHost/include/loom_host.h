@@ -135,6 +135,8 @@ void loom_cursor(uint32_t kind);
 uint32_t loom_stage_frame(void);
 uint32_t loom_stage_mark(void);
 uint64_t loom_stage_replay(uint32_t from, uint32_t to);
+void loom_stage_check(uint32_t from, uint32_t to, uint32_t kind, bool woke);
+uint32_t loom_stage_checked(bool wrong);
 uint32_t loom_stage_gaps(void);
 void loom_cursor_ask(uint32_t kind);
 void loom_cursor_hold(uint32_t kind);
