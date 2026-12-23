@@ -554,16 +554,29 @@ fn remove_live_retirements(store: &Store, retired: &mut Vec<Arc<RenderImage>>) {
     retired.retain(|image| !shared.contains_key(&image.id) || candidates.remove(&image.id));
 }
 
-pub fn sweep(cx: &mut App, window: &mut Window) {
+pub fn receive(cx: &mut App, window: &mut Window) {
     let done = POOL.done.lock().map(|mut s| std::mem::take(&mut s.1)).unwrap_or_default();
     let mut retired = apply(done);
-    STORE.with_borrow_mut(|s| {
+    STORE.with_borrow(|s| remove_live_retirements(s, &mut retired));
+    for image in retired {
+        cx.drop_image(image, Some(window));
+    }
+}
+
+fn unpainted() -> Vec<Arc<RenderImage>> {
+    let mut retired = STORE.with_borrow_mut(|s| {
+        let kept = s.retired.len();
         retire_idle(s);
-        retired.extend(std::mem::take(&mut s.retired));
+        let mut retired = s.retired.split_off(kept);
         remove_live_retirements(s, &mut retired);
+        retired
     });
     retired.extend(pixels::sweep());
-    for image in retired {
+    retired
+}
+
+pub fn sweep(cx: &mut App, window: &mut Window) {
+    for image in unpainted() {
         cx.drop_image(image, Some(window));
     }
 }
@@ -800,6 +813,13 @@ pub mod tests {
             thread::sleep(Duration::from_millis(10));
         }
         panic!("media job timed out");
+    }
+
+    pub fn pushed_still(side: u32) -> u32 {
+        let id = hosted::loom_image_create();
+        let rgba = vec![255; crate::budget::pixmap_bytes(side, side)];
+        assert!(hosted::loom_image_push(id, side, side, Some(rgba.as_slice().into())));
+        id
     }
 
     fn dummy_image(width: u32, height: u32) -> Arc<RenderImage> {
