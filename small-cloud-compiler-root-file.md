@@ -14,21 +14,21 @@ Nothing visible changes. All 130 `.loom` files of the repository were compiled w
 
 ## Testing
 
-4 cores of an Intel Xeon at 2.1 GHz, Ubuntu 24.04, Swift 6.2.3 from the official Docker image, release build of `loomc`. Base commit 4023ab5. Instructions with Callgrind and fixed hashing. Time as the median of five ABBA blocks pinned to one core, with a compiler build running on the other cores, so the instructions are the steadier number.
+4 cores of an Intel Xeon at 2.1 GHz, Ubuntu 24.04, Swift 6.2.3 from the official Docker image, release build of `loomc`. Base commit 4023ab5. Instructions with Callgrind and fixed hashing. All programs were counted side by side in one environment. Time as the median of five ABBA blocks on one core of an idle machine.
 
 | Measure | Before | After | Saved |
 |---|---:|---:|---:|
 | `assignRootFile` in a check of the bench scenes, instructions | 26.7 M | 14.9 M | 44.1 % |
 | `assignRootFile` in a check of `Sources/LoomCompiler/Docs`, instructions | 1.06 M | 0.29 M | 72.7 % |
-| `loomc check` of the bench scenes, instructions | 758.3 M | 746.1 M | 1.6 % |
-| The same, time (within the noise of this machine) | 106.0 ms | 104.2 ms | 1.7 % |
-| `loomc check` of `Sources/LoomCompiler/Docs`, instructions | 124.8 M | 124.7 M | 0.1 % |
-| `loomc check` of `Devkit/desktop/demo`, instructions | 44.8 M | 44.4 M | 0.8 % |
-| `loomc check chat-fling-live.loom`, instructions | 60.8 M | 60.2 M | 1.0 % |
+| `loomc check` of the bench scenes, instructions | 770.0 M | 757.8 M | 1.6 % |
+| The same, time | 106.4 ms | 106.8 ms | -0.4 % |
+| `loomc check` of `Sources/LoomCompiler/Docs`, instructions | 136.2 M | 135.4 M | 0.6 % |
+| `loomc check` of `Devkit/desktop/demo`, instructions | 56.6 M | 56.2 M | 0.7 % |
+| `loomc check chat-fling-live.loom`, instructions | 72.5 M | 71.9 M | 0.8 % |
 
-`swift test` of the root package, all targets, with the five pieces of this series together on f913af8: 7037 tests, 2 skipped, 0 failures. `scripts/unsafe-diff.sh` is clean. `SymbolFileTests` covers paths in and outside the folders, files that alternate and symbols without a file. It fails when the remembered path is used for another file.
+`swift test` of the root package, all targets, with the six pieces of this series together on 7c68730: 7079 tests, 2 skipped, 0 failures. `scripts/unsafe-diff.sh` is clean. `SymbolFileTests` covers paths in and outside the folders, files that alternate and symbols without a file. It fails when the remembered path is used for another file.
 
-Not measured: macOS and Windows, and the developer tools that only exist on macOS.
+Not measured: macOS and Windows, and the developer tools that only exist on macOS. The gain is too small to see in the time of a whole check.
 
 ## Confirmation
 

@@ -14,18 +14,18 @@ Nothing visible changes. All 130 `.loom` files of the repository were compiled w
 
 ## Testing
 
-4 cores of an Intel Xeon at 2.1 GHz, Ubuntu 24.04, Swift 6.2.3 from the official Docker image, release build of `loomc`. Base commit 4023ab5. Instructions with Callgrind and fixed hashing. Time as the median of five ABBA blocks pinned to one core, with a compiler build running on the other cores, so the instructions are the steadier number.
+4 cores of an Intel Xeon at 2.1 GHz, Ubuntu 24.04, Swift 6.2.3 from the official Docker image, release build of `loomc`. Base commit 4023ab5. Instructions with Callgrind and fixed hashing. All programs were counted side by side in one environment. Time as the median of five ABBA blocks on one core of an idle machine.
 
 | Measure | Before | After | Saved |
 |---|---:|---:|---:|
 | Finding the ends and parsing the parts of 4135 interpolations, instructions | 96.0 M | 58.6 M | 38.9 % |
-| `loomc check` of the bench scenes, instructions | 758.3 M | 703.4 M | 7.2 % |
-| The same, time | 104.2 ms | 100.6 ms | 3.4 % |
-| `loomc check` of `Sources/LoomCompiler/Docs`, instructions | 124.8 M | 124.6 M | 0.1 % |
-| `loomc check` of `Devkit/desktop/demo`, instructions | 44.8 M | 44.6 M | 0.5 % |
-| `loomc check chat-fling-live.loom`, instructions | 60.8 M | 59.4 M | 2.3 % |
+| `loomc check` of the bench scenes, instructions | 770.0 M | 715.1 M | 7.1 % |
+| The same, time | 103.7 ms | 99.6 ms | 3.9 % |
+| `loomc check` of `Sources/LoomCompiler/Docs`, instructions | 136.2 M | 136.2 M | 0.0 % |
+| `loomc check` of `Devkit/desktop/demo`, instructions | 56.6 M | 56.4 M | 0.4 % |
+| `loomc check chat-fling-live.loom`, instructions | 72.5 M | 71.1 M | 1.9 % |
 
-`swift test` of the root package, all targets, with the five pieces of this series together on f913af8: 7037 tests, 2 skipped, 0 failures. `scripts/unsafe-diff.sh` is clean. `InterpolationTests` covers nested and raw strings, comments, CRLF, joined emoji, combining letters, source positions and unfinished strings. It fails when a marker is copied into the text.
+`swift test` of the root package, all targets, with the six pieces of this series together on 7c68730: 7079 tests, 2 skipped, 0 failures. `scripts/unsafe-diff.sh` is clean. `InterpolationTests` covers nested and raw strings, comments, CRLF, joined emoji, combining letters, source positions and unfinished strings. It fails when a marker is copied into the text.
 
 Not measured: macOS and Windows, LoomDesktop itself and its frames, and the private Telegram prelude, which is not in this repository.
 

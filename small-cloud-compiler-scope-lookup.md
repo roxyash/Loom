@@ -14,18 +14,18 @@ Nothing visible changes. All 130 `.loom` files of the repository were compiled w
 
 ## Testing
 
-4 cores of an Intel Xeon at 2.1 GHz, Ubuntu 24.04, Swift 6.2.3 from the official Docker image, release build of `loomc`. Base commit 4023ab5. Instructions with Callgrind and fixed hashing. Time as the median of five ABBA blocks pinned to one core, with a compiler build running on the other cores, so the instructions are the steadier number.
+4 cores of an Intel Xeon at 2.1 GHz, Ubuntu 24.04, Swift 6.2.3 from the official Docker image, release build of `loomc`. Base commit 4023ab5. Instructions with Callgrind and fixed hashing. All programs were counted side by side in one environment. Time as the median of five ABBA blocks on one core of an idle machine.
 
 | Measure | Before | After | Saved |
 |---|---:|---:|---:|
 | Lookups of names and parameters in a check of the bench scenes, instructions | 77.9 M | 30.1 M | 61.3 % |
-| `loomc check` of the bench scenes, instructions | 758.3 M | 715.1 M | 5.7 % |
-| The same, time | 103.8 ms | 102.0 ms | 1.7 % |
-| `loomc check` of `Sources/LoomCompiler/Docs`, instructions | 124.8 M | 119.0 M | 4.7 % |
-| `loomc check` of `Devkit/desktop/demo`, instructions | 44.8 M | 44.8 M | 0.0 % |
-| `loomc check chat-fling-live.loom`, instructions | 60.8 M | 59.7 M | 1.8 % |
+| `loomc check` of the bench scenes, instructions | 770.0 M | 726.8 M | 5.6 % |
+| The same, time | 108.2 ms | 105.2 ms | 2.8 % |
+| `loomc check` of `Sources/LoomCompiler/Docs`, instructions | 136.2 M | 130.5 M | 4.2 % |
+| `loomc check` of `Devkit/desktop/demo`, instructions | 56.6 M | 56.6 M | 0.0 % |
+| `loomc check chat-fling-live.loom`, instructions | 72.5 M | 71.4 M | 1.5 % |
 
-`swift test` of the root package, all targets, with the five pieces of this series together on f913af8: 7037 tests, 2 skipped, 0 failures. `scripts/unsafe-diff.sh` is clean. `CompilerScopeTests` covers shadowing over three levels with 308 names, equal letters written in two ways, rebinding and the locals of a caller. It fails when names outside ASCII get an ordinary mark.
+`swift test` of the root package, all targets, with the six pieces of this series together on 7c68730: 7079 tests, 2 skipped, 0 failures. `scripts/unsafe-diff.sh` is clean. `CompilerScopeTests` covers shadowing over three levels with 308 names, equal letters written in two ways, rebinding and the locals of a caller. It fails when names outside ASCII get an ordinary mark.
 
 Not measured: macOS and Windows, LoomDesktop itself and its frames, and the private Telegram prelude, which is not in this repository.
 
