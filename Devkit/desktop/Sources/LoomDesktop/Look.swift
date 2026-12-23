@@ -127,7 +127,7 @@ final class Look {
 
     private static func isStack(_ kind: NodeKind) -> Bool {
         switch kind {
-        case .vstack, .hstack, .zstack, .button, .grid, .wrap: return true
+        case .vstack, .hstack, .zstack, .button, .grid, .wrap, .fits: return true
         default: return false
         }
     }

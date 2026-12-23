@@ -31,7 +31,7 @@ final class RowTableTests: XCTestCase {
                 return "ZStack {\n\(first)\nif b0 {\n\(second)\n} else {\nImage(\"\(name)swap-\\(row)\").frame(width: 30, height: 30)\n}\n}.contentTransition(\"\(pick(["push", "fade", "moveUp"]))\").animation(0.3)" + styles()
             }
             if next(5) == 0 { return "if b1 {\n\(first)\n} else {\n\(second)\n}" }
-            return pick(["VStack(spacing: 2) {\n\(first)\n\(second)\n}", "ZStack {\n\(first)\n\(second)\n}", "ZStack {\n\(first)\n}", "HStack {\n\(first)\n\(second)\n}"]) + styles()
+            return pick(["VStack(spacing: 2) {\n\(first)\n\(second)\n}", "ZStack {\n\(first)\n\(second)\n}", "ZStack {\n\(first)\n}", "HStack {\n\(first)\n\(second)\n}", "ViewThatFits {\n\(first)\n\(second)\n}"]) + styles()
         }
 
         mutating func box(_ depth: Int) -> String {
