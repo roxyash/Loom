@@ -715,6 +715,17 @@ final class Animations {
 
     var disturbed: [Element] { lending ? left.values.map(\.element) + motions.values.compactMap { $0.lent && $0.rest == nil ? $0.link.element : nil } : [] }
 
+    var story: String {
+        var kinds: [String: Int] = [:]
+        for place in left.values { kinds["left:\(place.element.kind):\(place.element.node)", default: 0] += 1 }
+        for m in motions.values where m.lent && m.rest == nil {
+            guard let e = m.link.element else { continue }
+            let running = [("c", m.center.running), ("s", m.size.running), ("p", m.padding.running), ("o", m.opacity.running), ("t", m.turn.running), ("r", m.radii.running), ("f", m.fill.running), ("b", m.border.running), ("e", m.edge.running), ("i", m.sides.running), ("h", m.shadow.running)].filter(\.1).map(\.0).joined()
+            kinds["lent:\(e.kind):\(e.node):\(running)", default: 0] += 1
+        }
+        return kinds.sorted { $0.value > $1.value }.prefix(14).map { "\($0.key)x\($0.value)" }.joined(separator: " ")
+    }
+
     func leave(_ e: Element, _ frame: CGRect) {
         if left[ObjectIdentifier(e)] == nil { left[ObjectIdentifier(e)] = (e, frame) }
         lending = true
