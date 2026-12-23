@@ -142,7 +142,8 @@ final class FastTree {
 
     private let nodes: [Node]
     private let kids: [Int32]
-    private let registers: Int
+    private let registerCount: Int
+    private var registers: [Scalar] = []
     private let program: [ScalarOp]
     private let programSteps: Int
     private let fields: [LoomFieldSite]
@@ -152,7 +153,7 @@ final class FastTree {
     private init(nodes: [Node], kids: [Int32], scalars: [ScalarNode], fields: [LoomFieldSite], root: Int32, usesEnvironment: Bool) {
         self.nodes = nodes
         self.kids = kids
-        registers = scalars.count
+        registerCount = Swift.max(scalars.count, 1)
         (program, programSteps) = !scalars.isEmpty && scalars.count <= 255 ? FastTree.program(scalars, root) : ([], 0)
         self.fields = fields
         self.root = root
@@ -394,9 +395,8 @@ final class FastTree {
     }
 
     @inline(never)
-    private static func run(_ program: [ScalarOp], _ fields: [LoomFieldSite], _ registers: Int, _ result: Int, _ slots: [Value], _ locals: ValueBuffer, _ steps: inout Int) -> Scalar {
+    private static func run(_ program: [ScalarOp], _ fields: [LoomFieldSite], _ r: inout [Scalar], _ result: Int, _ slots: [Value], _ locals: ValueBuffer, _ steps: inout Int) -> Scalar {
         do {
-            var r = [Scalar](repeating: .null, count: Swift.max(registers, 1))
             var s = steps
             var pc = 0
             let end = program.count
@@ -476,7 +476,11 @@ final class FastTree {
 
     func eval(_ slots: [Value], _ locals: ValueBuffer, _ env: LoomEnvironment?, _ steps: inout Int) -> Value {
         if !program.isEmpty && steps + programSteps <= VM.stepLimit {
-            let v = FastTree.run(program, fields, registers, Int(root), slots, locals, &steps)
+            var scratch: [Scalar] = []
+            swap(&scratch, &registers)
+            if scratch.isEmpty { scratch = [Scalar](repeating: .null, count: registerCount) }
+            let v = FastTree.run(program, fields, &scratch, Int(root), slots, locals, &steps)
+            swap(&scratch, &registers)
             if case .other = v {} else { return v.value }
         }
         return usesEnvironment ? FastTree.eval(nodes, kids, root, slots, locals, HostTreeContext(environment: env), &steps) ?? .null : FastTree.eval(nodes, kids, root, slots, locals, PureTreeContext(), &steps) ?? .null

@@ -165,4 +165,27 @@ final class FastTreeTests: XCTestCase {
             }
         }
     }
+
+    func testATreeForgetsTheRegistersOfItsLastRun() throws {
+        let sources: [([Instr], [[Value]], [Value])] = [
+            ([.slot(0), .jumpIfFalse(4), .slot(1), .jump(5), .slot(2), .push(.int(10)), .binary(.mul)],
+             [[.bool(true), .int(2), .int(3)], [.bool(false), .int(2), .int(3)], [.bool(true), .null, .int(3)], [.bool(false), .int(2), .double(0.5)], [.null, .int(4), .int(5)]],
+             [.int(20), .int(30), .null, .double(5), .int(50)]),
+            ([.slot(0), .shortCircuit(.coalesce, 3), .slot(1), .push(.int(1)), .binary(.add)],
+             [[.int(5), .int(7)], [.null, .int(7)], [.int(6), .null], [.null, .int(8)]],
+             [.int(6), .int(8), .int(7), .int(9)])
+        ]
+        for (code, inputs, expected) in sources {
+            let tree = try XCTUnwrap(FastTree.build(code))
+            for _ in 0..<2 {
+                for (slots, value) in zip(inputs, expected) {
+                    var steps = 0
+                    XCTAssertEqual(tree.eval(slots, [], nil, &steps), value)
+                    var fresh = 0
+                    XCTAssertEqual(try XCTUnwrap(FastTree.build(code)).eval(slots, [], nil, &fresh), value)
+                    XCTAssertEqual(steps, fresh)
+                }
+            }
+        }
+    }
 }
