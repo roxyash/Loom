@@ -78,6 +78,7 @@ final class Look {
     var pathText: TextAlongPath?
     var still: Still?
     var rested: UInt32?
+    var offset = CGPoint.zero
 
     init(_ e: Element, _ palette: Palette, _ generation: Int) {
         let s = e.style, scrolls = e.kind.isScroll

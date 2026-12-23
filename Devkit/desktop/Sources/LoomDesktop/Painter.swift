@@ -138,6 +138,7 @@ final class Painter {
     private var keepsStills = false
     private var forgetsStills = false
     private var resting = 0
+    private var drifts = false
     private var stageFrame: UInt32 = 0
     let clock: Clock
     let document: Document
@@ -195,7 +196,7 @@ final class Painter {
         transitions.begin(root, size: size, scale: scale, at: time, rests: isFixture, order: ordered)
         if !transitions.isEmpty { again(1.0 / 60) }
         keepsStills = isCalm && swells.isEmpty && shakes.isEmpty && !forgetsStills
-        (forgetsStills, resting, stageFrame) = (false, 0, loom_stage_frame())
+        (forgetsStills, resting, drifts, stageFrame) = (false, 0, false, loom_stage_frame())
         settle(root)
         fireTimers.removeAll(keepingCapacity: true)
         mediaPlayers.inActiveWindow = glass.keyWindow()
@@ -436,7 +437,7 @@ final class Painter {
 
     func draw(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool = false) {
         if hidesDividers, e.kind == .divider { return }
-        guard keepsStills, isCalm, e.hasChildren, canvas.isDirect else { return render(e, look, canvas, visible, raised: raised) }
+        guard keepsStills, isCalm, !drifts, e.hasChildren, canvas.isDirect else { return render(e, look, canvas, visible, raised: raised) }
         settle(e)
         guard resting == 0 else {
             look.still = nil
@@ -677,6 +678,8 @@ final class Painter {
             if look.groups, glass.enabled { group(e, c) }
             let scrolls = e.kind.isScroll
             if scrolls || look.groups || e.isLazy { unsteady &+= 1 }
+            let drifted = drifts
+            if scrolls, look.offset != e.scrollOffset { (look.offset, drifts) = (e.scrollOffset, true) }
             if e.isPager, e.pagerOffset == 0 { e.pagerKeep = -1 }
             if e.kind == .hscroll {
                 strips.append(e.link)
@@ -732,6 +735,7 @@ final class Painter {
                 } else {
                     descend(c, visible)
                 }
+                drifts = drifted
                 if let border = plainBorder { c.fill(bounds, radii, nil, border: border.width, borderInk: border.ink) } else { paintBorder?() }
                 if scrolls { scroller(e, c) }
                 return
