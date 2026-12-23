@@ -136,6 +136,7 @@ final class Painter {
     private var isGuarded = false
     private var unsteady = 0
     private var keepsStills = false
+    private var counted = (replays: 0, whole: 0, painted: 0)
     private var forgetsStills = false
     private var resting = 0
     private var stageFrame: UInt32 = 0
@@ -195,6 +196,10 @@ final class Painter {
         transitions.begin(root, size: size, scale: scale, at: time, rests: isFixture, order: ordered)
         if !transitions.isEmpty { again(1.0 / 60) }
         keepsStills = isCalm && swells.isEmpty && shakes.isEmpty && !forgetsStills
+        let blocks = [tilts.isEmpty, cubes.isEmpty, swipes.isEmpty, presses.isEmpty, pressed == nil, fades.isEmpty, reorder == nil, tabs?.isEmpty != false, transitions.isEmpty, swells.isEmpty, shakes.isEmpty, !forgetsStills]
+        let mask = blocks.enumerated().reduce(0) { $0 | ($1.element ? 0 : 1 << $1.offset) }
+        FileHandle.standardError.write(Data("count \(stageFrame) replays \(counted.replays) whole \(counted.whole) painted \(counted.painted) blocks \(mask)\n".utf8))
+        counted = (0, 0, 0)
         (forgetsStills, resting, stageFrame) = (false, 0, loom_stage_frame())
         settle(root)
         fireTimers.removeAll(keepingCapacity: true)
@@ -444,7 +449,11 @@ final class Painter {
         }
         let known = look.still.flatMap { $0.isKept(before: stageFrame) ? $0 : nil }
         let rests = known?.shows(canvas, visible) ?? false
-        if rests, known?.replay(at: stageFrame) == true { return }
+        if rests, known?.replay(at: stageFrame) == true {
+            counted.replays += 1
+            counted.whole += size(e)
+            return
+        }
         let starts = look.still == nil && look.rested.map { $0 &+ 1 == stageFrame } ?? false
         let before = unsteady, gaps = loom_stage_gaps(), from = rests || starts ? loom_stage_mark() : nil
         if known != nil || starts { resting += 1 }
@@ -460,7 +469,10 @@ final class Painter {
         }
     }
 
+    private func size(_ e: Element) -> Int { e.children.reduce(1) { $0 + size($1) } }
+
     private func render(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool) {
+        counted.painted += 1
         if e.kind.isTransparent { return drawChildren(e, canvas, visible) }
         if !raised { drawLeaving(transitions.leaving(before: e), of: e.layoutParent, canvas, visible) }
         if look.holdsBody, bodies?.hides(e) == true {
