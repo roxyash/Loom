@@ -425,7 +425,10 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
 
     func loomRuntimeWillScheduleActions(_ runtime: LoomRuntime) {}
 
+    private(set) var burden: UInt64 = 1
+
     func frame(_ size: CGSize, scale: Double, time: Double, on canvas: Canvas = Canvas()) {
+        for step in 0..<UInt64(100_000) { burden = burden &* 0x9E37_79B9_7F4A_7C15 &+ step }
         frame(size, scale: scale, time: time, on: canvas, rootScreen: self, number: frameNumber &+ 1)
     }
 
