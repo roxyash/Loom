@@ -156,15 +156,14 @@ final class RowTableTests: XCTestCase {
 
     func testAPinnedRowStaysPaintedAndFoundWhileItsPlaceIsOutsideTheWindow() throws {
         let screen = try open("""
-        ScrollView { List(spacing: 0) { for row in range(40) key row { ZStack { Image("i-\\(row)").frame(width: 30, height: 30) }.frame(height: 40).sticky(row % 20 == 0) } } }.frame(width: 260, height: 220)
+        ScrollView { List(spacing: 0) { for row in range(40) key row { ZStack { Image("i-\\(row)").frame(width: 30, height: 30) }.frame(width: 260, height: 40).sticky(row % 20 == 0) } } }.frame(width: 260, height: 220)
         """)
         _ = painted(screen, size, time: 0)
         screen.runtime.root.scrollOffset.y = 400
         let drawn = painted(screen, size, time: 0.1), pinned = try loop(in: screen).children[0]
         XCTAssertTrue(drawn.contains { $0.hasPrefix("i-0 ") })
         XCTAssertFalse(drawn.contains { $0.hasPrefix("i-1 ") })
-        let center = CGPoint(x: pinned.frame.midX, y: 20)
-        XCTAssertTrue(screen.hit(center) { $0.kind == .image }?.element.parent === pinned)
+        XCTAssertTrue(screen.hit(CGPoint(x: 130, y: 20)) { $0.kind == .image }?.element.parent === pinned)
     }
 
     private static let stickers = """
