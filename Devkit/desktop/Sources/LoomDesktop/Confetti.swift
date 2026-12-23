@@ -15,6 +15,7 @@ struct ConfettiPiece {
     }
 
     func outline(_ canvas: Canvas) {
+        let down = across.x * down.y < across.y * down.x ? CGPoint(x: -down.x, y: -down.y) : down
         func point(_ x: Double, _ y: Double) -> (x: Double, y: Double) {
             (Double(center.x) + Double(across.x) * x + Double(down.x) * y, Double(center.y) + Double(across.y) * x + Double(down.y) * y)
         }
@@ -42,18 +43,18 @@ extension Painter {
         let area = canvas.t.area(bounds), seen = area.shared(visible)
         guard !seen.isEmpty else { return }
         let canvas = viewed(e, canvas)
-        var isClipped = false
+        var batches: [UInt32: [ConfettiPiece]] = [:]
         bodies.confetti(in: e) { piece in
             let ink = piece.ink.faded(canvas.alpha).packed
-            guard ink & 0xff > 0, canvas.t.area(piece.reach).touches(seen) else { return }
-            if !isClipped {
-                isClipped = true
-                loom_clip_push(Float(area.left), Float(area.top), Float(area.width), Float(area.height))
-            }
+            if ink & 0xff > 0, canvas.t.area(piece.reach).touches(seen) { batches[ink, default: []].append(piece) }
+        }
+        guard !batches.isEmpty else { return }
+        loom_clip_push(Float(area.left), Float(area.top), Float(area.width), Float(area.height))
+        for (ink, pieces) in batches.sorted(by: { $0.key < $1.key }) {
             loom_path_begin()
-            piece.outline(canvas)
+            for piece in pieces { piece.outline(canvas) }
             loom_path_fill(ink, false)
         }
-        if isClipped { loom_clip_pop() }
+        loom_clip_pop()
     }
 }

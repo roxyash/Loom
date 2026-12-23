@@ -2,6 +2,7 @@
 import CLoomHost
 import Foundation
 import LoomBenchScenes
+import LoomCompiler
 import LoomCore
 #if os(macOS)
 import LoomBenchSupport
@@ -25,6 +26,22 @@ final class Bench: SceneStage {
     }
 
     private static let warmUp = 30
+    private static let party = ProcessInfo.processInfo.environment["LOOM_PARTY"]
+    private static let act = ProcessInfo.processInfo.environment["LOOM_ACT"] ?? ""
+    private var cpu: [Double] = []
+    private var inside: [Double] = []
+    private var pieces = 0
+    private static func threadMs() -> Double {
+        var t = timespec()
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t)
+        return Double(t.tv_sec) * 1e3 + Double(t.tv_nsec) / 1e6
+    }
+    private func start() {
+        for action in Self.act.split(separator: ";") {
+            let words = action.split(separator: " ").map(String.init)
+            screen.physicsSimulation?.perform(words[0], words.dropFirst().map { Double($0).map(Value.double) ?? .string($0) })
+        }
+    }
     private static let settle = 20
     let screen: Screen
     var data: SeededData
@@ -46,10 +63,10 @@ final class Bench: SceneStage {
         guard frames <= Int.max - Self.warmUp - Self.settle - SettledMemory.frames else { throw Failure("--frames is too large") }
         scenario = try .named(name)
         data = SeededData(seed: scenario.seed)
-        size = scenario.size
+        size = Self.party == nil ? scenario.size : CGSize(width: 1200, height: 800)
         self.frames = frames
         self.output = output
-        screen = try Screen(document: try scenario.document(), title: name, size: scenario.size, state: scenario.state(&data))
+        screen = try Screen(document: Self.party == nil ? try scenario.document() : try LoomCompiler.compile(try String(contentsOfFile: Self.party ?? String(), encoding: .utf8)), title: name, size: size, state: Self.party == nil ? scenario.state(&data) : [:])
         screen.clock.uptime = { 0 }
         pictures = try BenchPictures()
         screen.images.host = pictures.picture
@@ -65,11 +82,14 @@ final class Bench: SceneStage {
         }
         if !ticked { _ = tick() }
         ticked = false
-        let start = ContinuousClock.now
+        let start = ContinuousClock.now, before = Self.threadMs()
+        if (0...frames).contains(index) { cpu.append(before) }
         pictures.show(frame: (index + Self.warmUp) / 2, scale: scale)
         screen.frame(size, scale: scale, time: time)
         guard (0..<frames).contains(index) else { return }
         painted += 1
+        if index == 60 { pieces = (screen.physicsSimulation?.stats.particles ?? 0) + (screen.physicsSimulation?.letterBodies ?? 0) }
+        inside.append(Self.threadMs() - before)
         spent[index] += (.now - start) / .milliseconds(1)
     }
 
@@ -87,7 +107,7 @@ final class Bench: SceneStage {
         pictures.deliverPhotos()
         #endif
         if (0..<frames).contains(index) {
-            scenario.step(self, index)
+            if Self.party == nil { scenario.step(self, index) } else if index == 0 { self.start() }
             spent.append((.now - start) / .milliseconds(1))
         }
         return time
@@ -101,6 +121,9 @@ final class Bench: SceneStage {
 
     private func finish(_ measured: Report) {
         var report = measured
+        let whole = zip(cpu.dropFirst(), cpu).map { $0 - $1 }
+        func middle(_ x: [Double]) -> Double { x.isEmpty ? .nan : x.sorted()[x.count / 2] }
+        FileHandle.standardError.write("CPU whole \(middle(Array(whole.dropFirst(5)))) max \(whole.dropFirst(5).max() ?? .nan) loom \(middle(Array(inside.dropFirst(5)))) pieces \(pieces) frames \(whole.count)\n".data(using: .utf8)!)
         report.settled = ProcessMemory.isReadable ? SettledMemory(footprints) : nil
         do {
             try JSONEncoder().encode(report).write(to: output)
