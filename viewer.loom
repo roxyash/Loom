@@ -1,0 +1,9 @@
+meta presentation = "modal"
+meta width = 320
+meta height = 220
+state from = nil
+ZStack(alignment: .topLeading) {
+    Rect().fill("#cc3355").cornerRadius(12).frame(width: 240, height: 160).anchor(.topLeading)
+        .keyframes(x: from ? [from.x, 0] : [], y: from ? [from.y, 0] : [], scaleX: from ? [from.w / 240, 1] : [], scaleY: from ? [from.h / 160, 1] : [], duration: 0.3, curve: "easeOut", since: from ? from.since : 0)
+        .margin(leading: 40, top: 30).flightTarget("photo", hold: 0.3).onFlight { from = landing }
+}.fillWidth().fillHeight()

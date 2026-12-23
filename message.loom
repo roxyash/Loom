@@ -1,0 +1,30 @@
+state draft = "On my way, see you at eight"
+state arrival = nil
+state rows = [["id": 1, "text": "Are you coming tonight?", "w": 214, "own": false], ["id": 2, "text": "The table is booked", "w": 176, "own": false]]
+ZStack(alignment: .topLeading) {
+    VStack(alignment: .leading, spacing: 8) {
+        for m in slice(rows, 0, 20) key m.id {
+            ZStack(alignment: .topLeading) {
+                ZStack(alignment: .leading) {
+                    Text(m.text).fontSize(15).color(m.own ? "#ffffff" : .text).padding(leading: 12)
+                }.frame(width: m.w, height: 36, alignment: .leading).background(m.own ? .accent : .surface).cornerRadius(18)
+                if arrival && arrival.k == m.id && arrival.ghost {
+                    Image(arrival.ghost).contentMode("stretch").frame(width: arrival.w, height: arrival.h).opacity(0)
+                        .keyframes(opacity: [1, 0], duration: 0.1, since: arrival.since)
+                }
+            }
+            .keyframes(x: arrival && arrival.k == m.id ? [arrival.x, 0] : [], y: arrival && arrival.k == m.id ? [arrival.y, 0] : [], duration: 0.3, curve: "easeOut", since: arrival ? arrival.since : 0)
+            .flightTarget(m.unsent ? "send" : "", hold: 0.3)
+            .onFlight { arrival = mergeRecord(landing, ["k": m.id]) }
+            .margin(leading: m.own ? 360 - 16 - m.w : 16)
+        }
+    }.margin(top: 20)
+    ZStack(alignment: .topLeading) {
+        Rect().fill(.surface).frame(width: 360, height: 60)
+        ZStack(alignment: .leading) {
+            Text(draft ? draft : "Message").fontSize(15).color(draft ? .text : .secondary).padding(leading: 12)
+        }.frame(width: 282, height: 36, alignment: .leading).background(.background).cornerRadius(18).margin(leading: 12, top: 12).flightSource("send")
+        Circle().fill(.accent).frame(width: 36, height: 36).margin(leading: 308, top: 12)
+            .onTap { emit("launchFlight", "send"); rows = rows + [["id": count(rows) + 1, "text": draft, "w": 218, "own": true, "unsent": true]]; draft = "" }.id("send")
+    }.frame(width: 360, height: 60, alignment: .topLeading).margin(top: 260)
+}.frame(width: 360, height: 320, alignment: .topLeading)
