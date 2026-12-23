@@ -12,6 +12,8 @@ struct SceneLighting3D {
     private(set) var pointPos: (F4, F4, F4, F4) = (.zero, .zero, .zero, .zero)
     private(set) var pointColor: (F4, F4, F4, F4) = (.zero, .zero, .zero, .zero)
 
+    var castsShadows: Bool { sun?.shadow ?? isDefault }
+
     init(_ nodes: [Node3D]) {
         var hasAmbient = false
         for node in nodes where node.kind == .light && node.shown {

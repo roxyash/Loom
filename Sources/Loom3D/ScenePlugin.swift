@@ -164,7 +164,7 @@ public final class LoomScenePlugin: LoomViewPlugin {
     public internal(set) var stats = LoomSceneStats()
     public var onFrame: ((LoomSceneStats) -> Void)?
     static let slowFramesToPause = 30
-    static let shadowMapSize = 1024
+    static let shadowMapSize = SceneShadowSettings3D.mapSize
 
     let usesPanels: Bool
     let index: Int
@@ -475,7 +475,8 @@ public final class LoomScenePlugin: LoomViewPlugin {
             c.fieldSpec = r["fields"] ?? .null
             c.fields = LoomPhysicsField.parse(r["fields"], dimensions: 3)
             if let seed = r["seed"]?.asDouble, seed.isFinite { c.seed = UInt64(max(1, min(abs(seed), 9_007_199_254_740_991))) }
-            c.shadows = r["shadows"]?.isTruthy ?? true
+            let shade = SceneShadowSettings3D(r)
+            c.shadows = shade.isOn
             c.paused = r["paused"]?.isTruthy ?? false
             if let fps = r["idleFps"]?.asDouble, fps.isFinite, fps > 0 { c.idleFps = min(fps, LoomScenePlugin.ambientFps).rounded() } else { c.idleFps = 0 }
             c.ascii = Ascii3DConfig(r["ascii"])
@@ -483,9 +484,9 @@ public final class LoomScenePlugin: LoomViewPlugin {
             c.ticks = r["ticks"]?.isTruthy ?? true
             c.vignette = Scene3DModel.float(r["vignette"], 0).clamped(0...1)
             c.tiltShift = TiltShift3D(r["tiltShift"])
-            c.shadowStrength = Scene3DModel.float(r["shadowStrength"], 0.65).clamped(0...1)
-            c.shadowAmbient = Scene3DModel.float(r["shadowAmbient"], 1).clamped(0...1)
-            c.contactShadows = r["contactShadows"]?.isTruthy ?? true
+            c.shadowStrength = shade.strength
+            c.shadowAmbient = shade.ambient
+            c.contactShadows = shade.contact
             c.hoverPaused = r["hoverPaused"]?.isTruthy ?? false
             c.frost = Scene3DModel.float(r["frost"], 0).clamped(0...1)
             c.gust = Scene3DModel.float(r["gust"], 1).clamped(0...6)
@@ -834,7 +835,7 @@ public final class LoomScenePlugin: LoomViewPlugin {
         uniforms.clock = F4(Float(scene.time.truncatingRemainder(dividingBy: Self.clockWrap)), config.vignette, Float(ripples), Float(occluders))
         let lights = SceneLighting3D(scene.authoredNodes)
         let dir = lights.direction
-        let shadowsOn = !config.linear && config.shadows && (lights.sun?.shadow ?? lights.isDefault) && renderer != nil
+        let shadowsOn = !config.linear && config.shadows && lights.castsShadows && renderer != nil
         uniforms.lightDir = F4(dir, shadowsOn ? 1 : 0)
         uniforms.lightColor = F4(lights.color, 0)
         uniforms.ambient = F4(lights.ambient, Float(lights.points))
@@ -849,8 +850,8 @@ public final class LoomScenePlugin: LoomViewPlugin {
             uniforms.fog = F4(0, 0, 0, Float(LoomScenePlugin.shadowMapSize))
         }
         if shadowsOn {
-            let reach = config.fog.map { $0.1 } ?? (cam.ortho ? dist * 4 + 100 : dist * 3 + 20)
-            let fit = LoomScenePlugin.shadowFit(dir: dir, inverseViewProj: viewProj.inverse, reach: min(reach, dist * 3 + 40), size: Float(LoomScenePlugin.shadowMapSize))
+            let reach = SceneShadowFit3D.reach(fogFar: config.fog?.1, ortho: cam.ortho, distance: dist)
+            let fit = LoomScenePlugin.shadowFit(dir: dir, inverseViewProj: viewProj.inverse, reach: reach, size: Float(LoomScenePlugin.shadowMapSize))
             uniforms.lightViewProj = fit.matrix
             uniforms.shadow = F4(fit.texel, fit.bias, config.shadowStrength, config.shadowAmbient)
         } else {
@@ -900,57 +901,22 @@ public final class LoomScenePlugin: LoomViewPlugin {
     }
 
     static func shadowFit(dir: F3, inverseViewProj inv: M4, reach: Float, size: Float) -> (matrix: M4, texel: Float, bias: Float) {
-        let rotation = M3D.lookAt(eye: -dir, target: .zero)
-        var lo = F3(repeating: .greatestFiniteMagnitude), hi = F3(repeating: -.greatestFiniteMagnitude)
-        for (x, y) in [(Float(-1), Float(-1)), (1, -1), (-1, 1), (1, 1), (0, 0), (0, -1), (0, 1)] {
-            let a = inv * F4(x, y, 0, 1), b = inv * F4(x, y, 1, 1)
-            guard abs(a.w) > 1e-9, abs(b.w) > 1e-9 else { continue }
-            let o = F3(a.x, a.y, a.z) / a.w, f = F3(b.x, b.y, b.z) / b.w
-            let span = simd_length(f - o)
-            guard span > 1e-6, span.isFinite else { continue }
-            let d = (f - o) / span
-            var t = min(reach, span)
-            if d.y < -1e-4, o.y > 0 { t = min(t, -o.y / d.y) }
-            for lift in [Float(-0.5), 4] {
-                let p = rotation * F4(o + d * max(0, t) + F3(0, lift, 0), 1)
-                lo = simd_min(lo, F3(p.x, p.y, p.z))
-                hi = simd_max(hi, F3(p.x, p.y, p.z))
-            }
-        }
-        guard lo.x <= hi.x, lo.y <= hi.y else { return (M3D.identity, 0, 0.0015) }
-        let raw = max(hi.x - lo.x, hi.y - lo.y) * 0.5 + 1
-        let extent = min(4096, pow(1.15, (log(max(raw, 1)) / log(1.15)).rounded(.up)))
-        let texel = extent * 2 / size
-        let cx = ((lo.x + hi.x) / 2 / texel).rounded() * texel, cy = ((lo.y + hi.y) / 2 / texel).rounded() * texel
-        var view = rotation
-        view.columns.3.x -= cx
-        view.columns.3.y -= cy
-        let near = -(hi.z + 80), far = -(lo.z - 2)
-        return (M3D.ortho(halfWidth: extent, halfHeight: extent, near: near, far: far) * view, texel, texel * 0.6 / max(far - near, 1))
+        let fit = SceneShadowFit3D(direction: dir, inverseViewProj: inv, reach: reach, size: size)
+        return (fit.matrix, fit.texel, fit.bias)
     }
 
     func contactOccluders(around target: F3) -> Int {
-        var found: [(Float, F3, F3, Float)] = []
-        for n in scene.authoredNodes where n.kind == .model && n.shown && n.hasBounds && n.castShadow {
-            guard let skeleton = n.modelAsset?.skeleton, !skeleton.joints.isEmpty else { continue }
-            let w = min(n.hi.x - n.lo.x, n.hi.z - n.lo.z), h = n.hi.y - n.lo.y
-            guard w > 0.01, h > 0.01 else { continue }
-            let r = min(w * 0.35, h * 0.45)
-            let cx = (n.lo.x + n.hi.x) / 2, cz = (n.lo.z + n.hi.z) / 2
-            let a = F3(cx, n.lo.y + r, cz), b = F3(cx, max(n.lo.y + r, n.hi.y - r), cz)
-            found.append((simd_length(F3(cx, target.y, cz) - target), a, b, r))
-        }
-        found.sort { $0.0 < $1.0 }
+        let found = SceneOccluder3D.nearest(scene.authoredNodes, to: target)
         var values = SIMD64<Float>()
-        for (k, o) in found.prefix(Self.maxContactOccluders).enumerated() {
-            values[k * 8 + 0] = o.1.x; values[k * 8 + 1] = o.1.y; values[k * 8 + 2] = o.1.z; values[k * 8 + 3] = o.3
-            values[k * 8 + 4] = o.2.x; values[k * 8 + 5] = o.2.y; values[k * 8 + 6] = o.2.z
+        for (k, o) in found.enumerated() {
+            values[k * 8 + 0] = o.low.x; values[k * 8 + 1] = o.low.y; values[k * 8 + 2] = o.low.z; values[k * 8 + 3] = o.radius
+            values[k * 8 + 4] = o.high.x; values[k * 8 + 5] = o.high.y; values[k * 8 + 6] = o.high.z
         }
         uniforms.occluders = values
-        return min(found.count, Self.maxContactOccluders)
+        return found.count
     }
 
-    static let maxContactOccluders = 4
+    static let maxContactOccluders = SceneShadowSettings3D.maxContactOccluders
 
     func placePausedPanels() {
         guard container != nil, size.width >= 1, size.height >= 1 else { return }
