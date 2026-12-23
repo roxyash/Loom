@@ -733,6 +733,39 @@ final class LayoutSessionTests: XCTestCase {
         }
     }
 
+    func testRowsOfAHeldPageAndOfTheShownPageStayInPlaceThroughSeveralChanges() throws {
+        let source = """
+        state page = 1
+        state messages = []
+        Pager(selection: page) {
+            ScrollView { List(spacing: 2) { for m in messages key m.id { Text(m.text).id("a\\(m.id)") } } }
+            ScrollView { List(spacing: 2) { for m in messages key m.id { Text(m.text).id("b\\(m.id)") } } }
+        }
+        """
+        let messages = Self.messages(600)
+        for holds in [false, true] {
+            let session = try makeSession(source, ["messages": .list(messages)])
+            session.engine.holdsHiddenPages = holds
+            let scrolls = session.layout(in: Self.chatSize).layoutChildren
+            for (page, offset) in [(1, 4_000), (0, 2_000)] {
+                session.runtime.set("page", .int(page))
+                for _ in 0..<2 { _ = session.layout(in: Self.chatSize) }
+                scrolls[page].scrollOffset.y = CGFloat(offset)
+                for _ in 0..<2 { _ = session.layout(in: Self.chatSize) }
+            }
+            let before = scrolls.map(visibleRows)
+            XCTAssertGreaterThan(before[0].count, 2)
+            for count in 1...3 {
+                session.runtime.set("messages", .list(Array(Self.messages(600 + count * 4).suffix(count * 4)) + messages))
+                _ = session.layout(in: Self.chatSize)
+                XCTAssertEqual(visibleRows(scrolls[0]).mapValues(\.minY), before[0].mapValues(\.minY), "holds \(holds), change \(count)")
+            }
+            session.runtime.set("page", .int(1))
+            for _ in 0..<2 { _ = session.layout(in: Self.chatSize) }
+            XCTAssertEqual(visibleRows(scrolls[1]).mapValues(\.minY), before[1].mapValues(\.minY), "holds \(holds)")
+        }
+    }
+
     func testVisibleRowsStayInPlaceWhenAnEarlierListInTheScrollGrows() throws {
         let source = """
         state pinned = []

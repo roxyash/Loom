@@ -250,7 +250,10 @@ public final class LoomLayoutSession {
     private static let anchorCandidateLimit = 160
 
     private func recordPlacedRows(in viewport: CGSize) {
-        placedRows.removeAll { !isHeld($0.rows) }
+        var placed: [PlacedRow] = []
+        swap(&placed, &placedRows)
+        defer { swap(&placed, &placedRows) }
+        if engine.holdsHiddenPages { placed.removeAll { !isHeld($0.rows) } } else { placed.removeAll(keepingCapacity: true) }
         for rows in runtime.lazyForEaches where !rows.isConcealed && !rows.isHorizontalOrNested && !isHeld(rows) {
             guard let window = RowWindow(rows, in: viewport), window.length.isFinite, let scroll = window.scroll else { continue }
             let offsets = rows.rowOffsets, heights = rows.rowHeightList, sticks = headers.mayStick(rows)
@@ -259,8 +262,8 @@ public final class LoomLayoutSession {
             for row in rows.children {
                 guard let index = row.locals.last?.asInt, offsets.indices.contains(index), heights.indices.contains(index) else { continue }
                 if let columns, sections.column(index, columns: columns) != 0 { continue }
-                placedRows.append(PlacedRow(rows: rows, scroll: scroll, row: row, position: window.position(of: index),
-                                            translation: window.translation, height: heights[index], isSticky: sticks && rows.isStickyRow(index)))
+                placed.append(PlacedRow(rows: rows, scroll: scroll, row: row, position: window.position(of: index),
+                                        translation: window.translation, height: heights[index], isSticky: sticks && rows.isStickyRow(index)))
             }
         }
     }
