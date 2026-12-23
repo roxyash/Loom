@@ -259,6 +259,8 @@ final class TextBlock {
         }
     }
 
+    func keepsLines(in width: CGFloat) -> Bool { size.width <= width && !runsRightToLeft && !fillsWidth && !size.width.isZero }
+
     func isRightToLeft(_ line: Int) -> Bool { rightToLeft.indices.contains(line) && rightToLeft[line] }
 
     func rects(_ from: Int, _ to: Int, origin: (Int) -> CGPoint = { _ in .zero }) -> [CGRect] {

@@ -6,6 +6,7 @@ final class ElementText {
     private let stamp: UInt32
     private let generation: Int
     let content: Typesetter.Content
+    private let keepsLines: Bool
     private var blocks: [(width: CGFloat, block: TextBlock)] = []
     var measured: TextBlock?
 
@@ -13,6 +14,7 @@ final class ElementText {
         stamp = e.styleStamp
         self.generation = generation
         self.content = content
+        keepsLines = Typesetter.Truncation(e.style.truncation) == .end && content.quotes.isEmpty && e.style.firstLineIndent == 0
         measured = Self.measured(e)
     }
 
@@ -22,7 +24,8 @@ final class ElementText {
 
     func block(width: CGFloat, make: () -> TextBlock) -> TextBlock {
         if let known = blocks.first(where: { $0.width == width }) { return known.block }
-        let made = make()
+        let narrowed = keepsLines ? blocks.first { $0.width > width && $0.block.keepsLines(in: width) && (!$0.block.truncated || content.spans.count == 1) } : nil
+        let made = narrowed?.block ?? make()
         if blocks.count == Self.widthsKept { blocks.removeFirst() }
         blocks.append((width, made))
         return made

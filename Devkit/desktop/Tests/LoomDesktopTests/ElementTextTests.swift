@@ -148,6 +148,44 @@ final class ElementTextTests: XCTestCase {
         XCTAssertNotNil(type.firstBaseline(e))
     }
 
+    func testANarrowerFrameKeepsTheMeasuredLines() throws {
+        for text in ["Station", "one two three four five six seven", "a longer line that is cut at its end"] {
+            let e = try open("VStack { Text(\"\(text)\").lineLimit(2) }")
+            for width in stride(from: 60.0, through: 240, by: 15) {
+                e.textLayout = nil
+                let measured = type.measureText(e, maxWidth: width), wide = type.block(e, width: width)
+                XCTAssertTrue(type.block(e, width: measured.width) === wide, "\(text) \(width)")
+                let content = type.content(e)
+                let fresh = type.block(Typesetter.Key(spans: content.spans, width: Double(measured.width), limit: 2, lineHeight: content.lineHeight, base: content.base))
+                XCTAssertFalse(fresh === wide && measured.width != width)
+                XCTAssertEqual(fresh.size, wide.size)
+                XCTAssertEqual(fresh.truncated, wide.truncated)
+                XCTAssertEqual(fresh.widths, wide.widths)
+                XCTAssertEqual((0..<fresh.lines).map { fresh.start($0)..<fresh.end($0) }, (0..<wide.lines).map { wide.start($0)..<wide.end($0) })
+                XCTAssertFalse(type.block(e, width: measured.width - 1) === wide)
+            }
+        }
+    }
+
+    func testACutTextOfSeveralColorsIsLaidOutAtItsFrame() throws {
+        let e = try open("VStack { Text(spans: [[\"text\": \"make \"], [\"text\": \"photo\", \"color\": \"#ff0000\"], [\"text\": \" albums today\"]]).lineLimit(1) }")
+        let size = type.measureText(e, maxWidth: 82)
+        XCTAssertTrue(type.block(e, width: 82).truncated)
+        XCTAssertLessThan(size.width, 82)
+        XCTAssertFalse(type.block(e, width: size.width) === type.block(e, width: 82))
+        XCTAssertTrue(type.block(e, width: 400).keepsLines(in: 300))
+        XCTAssertTrue(type.block(e, width: 300) === type.block(e, width: 400))
+    }
+
+    func testBalancedAndRightToLeftLinesAreLaidOutAtEveryWidth() throws {
+        for source in ["Text(\"one two three four five\").truncation(.balance)", "Text(\"שלום לכם\")"] {
+            let e = try open("VStack { \(source) }")
+            let size = type.measureText(e, maxWidth: 200)
+            XCTAssertLessThan(size.width, 200)
+            XCTAssertFalse(type.block(e, width: size.width) === type.block(e, width: 200))
+        }
+    }
+
     func testAFewWidthsAreKept() throws {
         let e = try open("VStack { Text(\"one two three four\") }")
         _ = type.measureText(e, maxWidth: 200)
