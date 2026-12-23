@@ -105,7 +105,7 @@ struct Shown {
 }
 
 fn stage_frame(bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) -> Option<stage::Scene> {
-    media::sweep(cx, window);
+    media::receive(cx, window);
     text::install(window.text_system().clone());
     glass::set_window_effects(window.supports_backdrop_effects());
     stage::begin(bounds, window.scale_factor());
@@ -123,6 +123,7 @@ fn stage_frame(bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) -> Opt
         hooks(|hooks| (hooks.frame)(w, h, window.scale_factor(), time));
         stage::sweep(cx, window);
     }
+    media::sweep(cx, window);
     let scene = stage::end();
     drawn.then_some(scene)
 }
@@ -1342,6 +1343,47 @@ mod tests {
         PACES.set(false);
         assert_eq!(counts, [(0, 0), (1, 1), (0, 0), (1, 1), (0, 0), (1, 1)]);
         assert_eq!(touched, [(1, 1); 6]);
+    }
+
+    #[test]
+    fn the_frame_that_stops_painting_a_picture_gives_its_faded_copy_back() {
+        thread_local! {
+            static PICTURE: Cell<u32> = const { Cell::new(0) };
+            static SHOWS: Cell<bool> = const { Cell::new(true) };
+        }
+        extern "C" fn pictured(_: f32, _: f32, _: f32, _: f64) {
+            if SHOWS.get() {
+                assert!(media::loom_image_paint(PICTURE.get(), 0., 0., 0., 8., 8., 0., 0., 8., 8., 0., 0., 0., 0., 0, 0.5));
+            }
+            loom_host_redraw();
+        }
+        let _guard = media::tests::exclusive();
+        forget();
+        surface::recycle();
+        let still = crate::budget::pixmap_bytes(8, 8);
+        PICTURE.set(media::tests::pushed_still(8));
+        SHOWS.set(true);
+        install_hooks(pictured, mouse, scroll, key);
+        let mut cx = TestAppContext::build_with_text_system(TestDispatcher::new(0), None, gpui_platform::current_text_system());
+        let handle = cx.open_window(size(px(480.), px(320.)), screen_view);
+        let mut visual = gpui::VisualTestContext::from_window(handle.into(), &cx);
+        visual.update(|window, cx| {
+            window.activate_window();
+            window.draw(cx).clear(cx);
+        });
+        visual.run_until_parked();
+        let mut held = vec![media::cpu_bytes()];
+        for shows in [true, false] {
+            SHOWS.set(shows);
+            visual.platform_window().simulate_frame_request(Default::default());
+            visual.run_until_parked();
+            held.push(media::cpu_bytes());
+        }
+        drop(visual);
+        drop(cx);
+        forget();
+        surface::recycle();
+        assert_eq!(held, [2 * still, 2 * still, still]);
     }
 
     #[test]
