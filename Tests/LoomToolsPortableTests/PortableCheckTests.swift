@@ -44,6 +44,34 @@ final class PortableCheckTests: XCTestCase {
         XCTAssertEqual((payload["issues"] as? [[String: Any]])?.count, 0)
     }
 
+    func testScreensOfAFolderSeeTheirOwnModules() throws {
+        let folder = try makeDirectory()
+        let kit = "component Row(title) { HStack { Text(title) } }"
+        let screen = "import \"./kit.loom\"\nVStack { Row(title: \"a\"); Row(title: \"b\") }"
+        for name in ["one", "two", "deep/one", "deep/two"] { _ = try write(name + ".loom", screen, in: folder) }
+        _ = try write("kit.loom", kit, in: folder)
+        _ = try write("deep/kit.loom", "component Row(title) { HStack { Text(title); Text(title); Spacer() } }", in: folder)
+        func check(_ path: String? = nil) throws -> LoomCheckReport {
+            try LoomPortableCheck.check(path: path.map(folder.appendingPathComponent), root: nil, currentDirectory: folder)
+        }
+        let alone = try ["one", "two", "deep/one", "deep/two"].map { try check($0 + ".loom").nodes }
+        XCTAssertNotEqual(alone[0], alone[2])
+        let together = try check()
+        XCTAssertTrue(together.ok, together.message)
+        XCTAssertEqual(together.checked, 6)
+        XCTAssertEqual(together.nodes, alone.reduce(0, +))
+
+        _ = try write("kit.loom", kit.replacingOccurrences(of: "Text(title)", with: "Text(missing)"), in: folder)
+        let broken = try check()
+        let errors = broken.issues.filter { $0.severity == "error" }
+        XCTAssertEqual(errors.count, 2, broken.message)
+        XCTAssertEqual(Set(errors.map { URL(fileURLWithPath: $0.file).resolvingSymlinksInPath() }), [folder.appendingPathComponent("kit.loom").resolvingSymlinksInPath()])
+        XCTAssertTrue(errors.allSatisfy { $0.message.contains("unknown name missing") }, broken.message)
+
+        _ = try write("kit.loom", kit, in: folder)
+        XCTAssertEqual(try check().nodes, together.nodes)
+    }
+
     func testCheckBrokenScreenSkipsMockSidecarAndIncludesExcerpt() throws {
         let folder = try makeDirectory()
         _ = try write("broken.loom", "VStack { Text( }\n", in: folder)
