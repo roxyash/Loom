@@ -52,17 +52,25 @@ public final class LoomDebugSymbols: Hashable {
 
     public func assignRootFile(_ name: String, directories: [String] = []) {
         let prefixes = directories.map { $0.hasSuffix("/") ? $0 : $0 + "/" }
+        var last: (file: String, shown: String)?
         func fill(_ site: LoomSourceSite?) -> LoomSourceSite? {
             guard var site else { return nil }
             if let file = site.file {
-                guard let prefix = prefixes.first(where: { file.hasPrefix($0) }) else { return site }
-                site.file = String(file.dropFirst(prefix.count))
+                if last?.file != file {
+                    let prefix = prefixes.first { file.hasPrefix($0) }
+                    last = (file, prefix.map { String(file.dropFirst($0.count)) } ?? file)
+                }
+                site.file = last?.shown
             } else {
                 site.file = name
             }
             return site
         }
-        for (key, symbol) in exprs { exprs[key]?.site = fill(symbol.site) }
+        exprs = exprs.mapValues { symbol in
+            var symbol = symbol
+            symbol.site = fill(symbol.site)
+            return symbol
+        }
         for i in calls.indices { calls[i].site = fill(calls[i].site) }
         for (key, site) in nodeSites { nodeSites[key] = fill(site) }
     }
