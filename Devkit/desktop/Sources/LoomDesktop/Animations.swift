@@ -511,6 +511,7 @@ final class Animations {
         var settling: SettlingKeyframes?
         var paint = 0
         var rest: Rest?
+        var steady: (rest: Rest, look: Shown)?
         var lent = false
         var center: Track<CGPoint>, size: Track<CGSize>, padding: Track<Insets>, opacity: Track<Double>, turn: Track<Turn>
         var radii: Track<Radii>, fill: Track<Tone>, border: Track<Double>, edge: Track<Tone>, blur: Track<Double>
@@ -721,6 +722,14 @@ final class Animations {
         return true
     }
 
+    func playing(_ e: Element, _ rest: Rest, palette: Palette, reduced: Bool) -> (look: Shown, running: Bool)? {
+        guard !reduced, let motion = motion(of: e), motion.settling == nil, let steady = motion.steady, steady.rest == rest else { return nil }
+        keep(motion)
+        var look = steady.look
+        let playing = motion.frames?.apply(e, to: &look, palette: palette, at: local(e, time)) == true
+        return (look, playing)
+    }
+
     func settle(_ e: Element, _ rest: Rest) {
         let id = ObjectIdentifier(e)
         guard let motion = motions[id] else { return }
@@ -734,7 +743,7 @@ final class Animations {
         motion.rest = played && !motion.running && motion.settling == nil ? rest : nil
     }
 
-    func shown(_ e: Element, _ look: Shown, palette: Palette, reduced: Bool) -> (look: Shown, running: Bool) {
+    func shown(_ e: Element, _ look: Shown, _ rest: Rest, palette: Palette, reduced: Bool) -> (look: Shown, running: Bool) {
         let s = e.style, now = self.time, time = local(e, now)
         func present(_ motion: Motion, _ model: Shown) -> (Shown, Bool) {
             guard !reduced else {
@@ -797,6 +806,7 @@ final class Animations {
             let trim = motion.stroke.aim(StrokeTrim(s.stroke), dress, at: time, keeps: keeps)
             if motion.stroke.running { out.pathStroke = trim }
         }
+        if s.keyframes != nil { motion.steady = motion.running ? nil : (rest, out) } else if motion.steady != nil { motion.steady = nil }
         return present(motion, out)
     }
 }

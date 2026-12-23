@@ -44,6 +44,33 @@ final class AnimationTests: XCTestCase {
         }
     }
 
+    func testAViewThatOnlyPlaysKeyframesKeepsItsOtherValuesUntilOneChanges() throws {
+        let stage = try Stage("""
+        state wide = false
+        ZStack { Rect().fill(.red).frame(width: wide ? 80 : 40, height: 20).keyframes(opacity: [1, 0], duration: 4, curve: "linear", repeat: true).animation(duration: 0.5, curve: "linear").id("box") }
+        """)
+        func playing() throws -> Shown? {
+            let e = try XCTUnwrap(stage.find("box"))
+            return stage.painter.animations.playing(e, stage.painter.rest(of: e), palette: stage.painter.palette, reduced: false)?.look
+        }
+        stage.draw(0)
+        stage.draw(0.1)
+        for time in [0.2, 1, 3] {
+            stage.draw(time)
+            let kept = try XCTUnwrap(try playing()), whole = try stage.paint(time).look
+            XCTAssertEqual(kept.opacity, 1 - time / 4, accuracy: 1e-9)
+            XCTAssertEqual(kept.opacity, whole.opacity)
+            XCTAssertEqual(kept.frame, whole.frame)
+        }
+        stage.draw(3.1, ["wide": true])
+        XCTAssertNil(try playing())
+        stage.draw(3.35)
+        XCTAssertNil(try playing())
+        XCTAssertEqual(try stage.paint(3.35).look.frame.width, 60, accuracy: 0.01)
+        stage.draw(3.7)
+        XCTAssertEqual(try XCTUnwrap(try playing()).frame.width, 80)
+    }
+
     private func box(_ modifiers: String, state: String = "state on = false") throws -> Stage {
         try Stage("\(state)\nZStack(alignment: .topLeading) { Rect().fill(\"#ff0000\").frame(width: 40, height: 40)\(modifiers).id(\"box\") }.fillWidth().fillHeight()")
     }

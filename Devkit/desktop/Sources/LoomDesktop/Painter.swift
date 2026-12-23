@@ -724,12 +724,16 @@ final class Painter {
         }
     }
 
+    func rest(of e: Element) -> Animations.Rest {
+        Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e)
+    }
+
     func animated(_ e: Element) -> Moving? {
         animations.follow(e)
         guard animations.covers(e), !isFixture || e.style.scrub != nil else { return nil }
-        let rest = Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e)
+        let rest = rest(of: e)
         if animations.rests(e, rest) { return nil }
-        let shown = shown(e)
+        let shown = animations.playing(e, rest, palette: palette, reduced: reducesMotion) ?? shown(e)
         guard shown.running || e.style.scrub != nil else {
             animations.settle(e, rest)
             return nil
@@ -739,7 +743,7 @@ final class Painter {
     }
 
     func shown(_ e: Element) -> (look: Shown, running: Bool) {
-        animations.shown(e, model(e), palette: palette, reduced: reducesMotion)
+        animations.shown(e, model(e), rest(of: e), palette: palette, reduced: reducesMotion)
     }
 
     private func model(_ e: Element) -> Shown {
