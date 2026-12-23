@@ -2,10 +2,19 @@ import Foundation
 import LoomCore
 
 struct MetalGlassFieldPlan {
+    struct Key: Hashable {
+        let bounds: SIMD4<Double>
+        let origin: SIMD2<Double>
+        let width: Int
+        let height: Int
+        let scale: Double
+        let distances: SIMD2<Double>
+    }
+
     let width: Int
     let height: Int
     let distances: (zero: Double, one: Double)
-    let cacheKey: String
+    let cacheKey: Key
 
     init?(rect: CGRect, scale: Double, bounds: @autoclosure () -> CGRect,
           distances: (zero: Double, one: Double)?, dark: Bool) {
@@ -15,7 +24,9 @@ struct MetalGlassFieldPlan {
         self.width = width
         self.height = height
         self.distances = levels
-        cacheKey = "\(box.minX)/\(box.minY)/\(box.width)/\(box.height)/\(rect.minX)/\(rect.minY)/\(width)x\(height)/\(scale)/\(levels)"
+        cacheKey = Key(bounds: SIMD4(Double(box.minX), Double(box.minY), Double(box.width), Double(box.height)),
+                       origin: SIMD2(Double(rect.minX), Double(rect.minY)), width: width, height: height, scale: scale,
+                       distances: SIMD2(levels.zero, levels.one))
     }
 
     func shouldClearCache(heldFields: Int, heldPixels: Int) -> Bool {

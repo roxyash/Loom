@@ -908,7 +908,7 @@ final class LoomMetalGlassPipelines {
     private var release = MetalGlassTextureRelease()
     private var renderer: CARenderer?
     private var rendererSpace: CGColorSpace?
-    private(set) var fields: [String: [(path: CGPath, texture: MTLTexture)]] = [:]
+    private(set) var fields: [MetalGlassFieldPlan.Key: [(path: CGPath, texture: MTLTexture)]] = [:]
     static var forceFetchFree = false
     private(set) lazy var deviceFetches = LoomMetalGlassPipelines.fetches(device)
 

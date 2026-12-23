@@ -54,4 +54,28 @@ final class MetalGlassFieldPlanTests: XCTestCase {
         XCTAssertTrue(plan.shouldClearCache(heldFields: lastFieldBeforeCountLimit, heldPixels: pixelsBeforeInsertion + 1))
         XCTAssertTrue(plan.shouldClearCache(heldFields: MetalGlassPathSDF.cachedFields, heldPixels: pixelsBeforeInsertion))
     }
+
+    func testEveryPartOfTheKeyTellsFieldsApart() throws {
+        let rect = CGRect(x: 2, y: 4, width: 32, height: 40), bounds = CGRect(x: 5, y: 7, width: 12, height: 18)
+        func key(_ rect: CGRect, _ bounds: CGRect, scale: Double = 1, distances: (zero: Double, one: Double) = (3, -9)) throws -> MetalGlassFieldPlan.Key {
+            try XCTUnwrap(MetalGlassFieldPlan(rect: rect, scale: scale, bounds: bounds, distances: distances, dark: false)).cacheKey
+        }
+        let keys = try [
+            key(rect, bounds),
+            key(CGRect(x: 2.0000001, y: 4, width: 32, height: 40), bounds),
+            key(CGRect(x: 2, y: 5, width: 32, height: 40), bounds),
+            key(CGRect(x: 2, y: 4, width: 33, height: 40), bounds),
+            key(CGRect(x: 2, y: 4, width: 32, height: 41), bounds),
+            key(rect, CGRect(x: 6, y: 7, width: 12, height: 18)),
+            key(rect, CGRect(x: 5, y: 8, width: 12, height: 18)),
+            key(rect, CGRect(x: 5, y: 7, width: 13, height: 18)),
+            key(rect, CGRect(x: 5, y: 7, width: 12, height: 19)),
+            key(CGRect(x: 2, y: 4, width: 16, height: 20), bounds, scale: 2),
+            key(rect, bounds, distances: (4, -9)),
+            key(rect, bounds, distances: (3, -8)),
+        ]
+        XCTAssertEqual(Set(keys).count, keys.count)
+        XCTAssertEqual(keys[0], try key(rect, bounds))
+        XCTAssertEqual(keys[0].hashValue, try key(rect, bounds).hashValue)
+    }
 }
