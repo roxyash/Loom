@@ -1,6 +1,5 @@
 import XCTest
 import LoomCore
-@testable import LoomUI
 
 final class WaveformModelTests: XCTestCase {
     func testMetricsClampValuesAndReadBottomAlignment() {
