@@ -156,6 +156,7 @@ final class TextBlock {
     let quotes: [QuoteBox]
     private let mirrored: [Bool]
     private(set) var strikes: [(line: Int, rect: CGRect, ink: Ink)] = []
+    var figures: SpanFigures?
     var stamp = 0 { didSet { layout.stamp = stamp } }
 
     var lines: Int { bounds.count }
