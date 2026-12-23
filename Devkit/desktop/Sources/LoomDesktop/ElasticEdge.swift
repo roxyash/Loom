@@ -2,6 +2,10 @@ import CLoomHost
 import Foundation
 import LoomCore
 
+extension Element {
+    var scrollID: String { String(UInt(bitPattern: ObjectIdentifier(self)), radix: 16) }
+}
+
 struct ElasticEdge {
     static let longestHold = 2.0
     static let smallestPull = 0.01
@@ -74,7 +78,7 @@ extension Screen {
               edge.isHeld || abs(dy) > abs(dx) && !scrollRouter.isClaimed(at: clock.now) && hit(p, { $0 === e }) != nil else { return nil }
         let rest = edge.pull(by: dy, at: clock.now)
         scrollRouter.lockedAxis = .vertical
-        scrollRouter.ownerID = String(describing: ObjectIdentifier(e))
+        scrollRouter.ownerID = e.scrollID
         scrollRouter.lastEventTime = clock.now
         hold(edge)
         if rest != 0 { dropEdge() }

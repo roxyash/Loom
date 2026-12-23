@@ -2173,11 +2173,11 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         var node = container
         while let e = node {
             if e.kind == .scroll {
-                let id = String(describing: ObjectIdentifier(e))
+                let id = e.scrollID
                 targets.append(ScrollTarget(id: id, axis: .vertical, offset: Double(e.scrollOffset.y), maxOffset: Double(max(0, e.maxScrollOffset))))
                 elements[id] = e
             } else if e.kind == .hscroll, !e.isPager || (turnsPages || pageSwipes[ObjectIdentifier(e)] != nil) && !e.style.disabled {
-                let id = String(describing: ObjectIdentifier(e))
+                let id = e.scrollID
                 if e.isPager, blocksPaging, !scrollRouter.isOwned(by: id, at: clock.now) {
                     node = e.parent
                     continue
@@ -2202,7 +2202,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
             (dx, dy) = turnsTitles ? (Double(move.distance), 0) : (0, Double(move.distance))
         }
         if let titles {
-            let id = String(describing: ObjectIdentifier(titles)), limit = Double(painter.segmentsLayout(titles).limit), offset = Double(painter.strip(titles).offset)
+            let id = titles.scrollID, limit = Double(painter.segmentsLayout(titles).limit), offset = Double(painter.strip(titles).offset)
             targets.removeAll { $0.axis == .horizontal }
             targets.insert(ScrollTarget(id: id, axis: .horizontal, offset: titles.rightToLeft ? limit - offset : offset, maxOffset: limit), at: 0)
             elements[id] = titles
@@ -2211,7 +2211,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         let editor = painter.field.flatMap { field in
             field.element.flatMap { e -> (field: Field, id: String, overflow: Double)? in
                 guard Field.multiline(e), firstField === e else { return nil }
-                return (field, String(describing: ObjectIdentifier(e)), FieldLayout(e, type, field: field, texts: painter.texts).overflow)
+                return (field, e.scrollID, FieldLayout(e, type, field: field, texts: painter.texts).overflow)
             }
         }
         if let editor, editor.overflow > 0 {
