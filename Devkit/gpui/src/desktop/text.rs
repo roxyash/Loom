@@ -1,6 +1,6 @@
 use gpui::{
-    Bounds, Font, FontFeatures, FontId, FontStyle, FontWeight, GlyphId, Hsla, LineLayout, Pixels, Point, ShapedGlyph, ShapedRun, SharedString,
-    TextRun, UnderlineStyle, StrikethroughStyle, Window, WindowTextSystem, font, point, px, rgba, size,
+    App, Bounds, DecorationRun, Font, FontFeatures, FontId, FontStyle, FontWeight, GlyphId, Hsla, LineLayout, Pixels, Point, ShapedGlyph, ShapedRun, SharedString,
+    TextRun, UnderlineStyle, StrikethroughStyle, TextAlign, Window, WindowTextSystem, font, point, px, rgba, size,
 };
 use icu_segmenter::{GraphemeClusterSegmenter, LineSegmenter};
 use safer_ffi::prelude::*;
@@ -115,6 +115,7 @@ struct Line {
     reach_top: f32,
     reach_right: f32,
     reach_bottom: f32,
+    is_single_run: bool,
 }
 
 #[derive_ReprC]
@@ -853,7 +854,9 @@ impl Line {
             }
         }
         let pad = max_size * REACH;
+        let is_single_run = matches!(segments.as_slice(), [s] if s.paints_as_a_line());
         Self {
+            is_single_run,
             row,
             width,
             segments,
@@ -1129,6 +1132,32 @@ fn slabs(positions: impl Iterator<Item = (f32, bool)>, end: f32) -> Vec<Range<f3
     out
 }
 
+impl Segment {
+    fn paints_as_a_line(&self) -> bool {
+        self.x == 0.
+            && self.len > 0
+            && self.styles.iter().all(|(_, style)| !style.underline && !style.strike && style.size == self.styles[0].1.size)
+            && self.layout.as_ref().is_some_and(|layout| {
+                layout.font_size == px(self.styles[0].1.size) && layout.runs.iter().all(|run| run.glyphs.iter().all(|glyph| !glyph.is_emoji))
+            })
+    }
+
+    fn decorations(&self, opacity: f32, ink: Option<Hsla>) -> Vec<DecorationRun> {
+        let run = |len: usize, color: Hsla| DecorationRun { len: len as u32, color: color.opacity(opacity), background_color: None, underline: None, strikethrough: None };
+        if let Some(ink) = ink {
+            return vec![run(self.len, ink)];
+        }
+        let mut from = 0;
+        self.styles.iter().map(|(end, style)| run(end - std::mem::replace(&mut from, *end), style.color)).collect()
+    }
+}
+
+fn line_top(layout: &LineLayout, line_height: Pixels, baseline: Pixels) -> Option<Pixels> {
+    let offset = (line_height - layout.ascent - layout.descent) / 2. + layout.ascent;
+    let top = f32::from(baseline - offset);
+    [top, top.next_down(), top.next_up()].map(px).into_iter().find(|top| *top + offset == baseline)
+}
+
 impl Block {
     fn passes(&self, range: Range<usize>, token: bool) -> Vec<Pass> {
         let mut passes = Vec::new();
@@ -1267,13 +1296,29 @@ impl Block {
         Some(boxed([line.reach_left + pad, line.reach_top + pad - side, line.reach_right - pad, line.reach_bottom - pad + 0.3 * side], x, baseline, scale))
     }
 
-    pub fn paint(&self, line: usize, x: f32, baseline: f32, scale: f32, zooms: bool, opacity: f32, ink: Option<Hsla>, window: &mut Window) {
+    pub fn paint(&self, line: usize, x: f32, baseline: f32, scale: f32, zooms: bool, opacity: f32, ink: Option<Hsla>, window: &mut Window, cx: &mut App) {
         if !(opacity > 0.) {
             return;
         }
-        let (Some(area), Some((_, segments, part))) = (self.area(line, x, baseline, scale), self.drawing(line)) else { return };
+        let (Some(area), Some((row, segments, part))) = (self.area(line, x, baseline, scale), self.drawing(line)) else { return };
         if !area.intersects(&window.content_mask().bounds) {
             return;
+        }
+        if cfg!(not(target_os = "macos"))
+            && scale == 1.
+            && !zooms
+            && row.is_single_run
+            && matches!(part, Part::Whole)
+            && let [segment] = segments
+            && let Some(layout) = &segment.layout
+        {
+            let height = layout.ascent + layout.descent;
+            if let Some(top) = line_top(layout, height, px(baseline)) {
+                if let Err(e) = layout.paint(point(px(x), top), height, TextAlign::Left, None, &segment.decorations(opacity, ink), window, cx) {
+                    eprintln!("Loom text: {e}");
+                }
+                return;
+            }
         }
         let device = window.scale_factor();
         window.paint_layer(|window| {
@@ -2758,14 +2803,14 @@ mod painted_emoji_tests {
     impl Render for Label {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             let Label { text, color, opacity } = *self;
-            let paint = move |_, _, window: &mut Window, _: &mut gpui::App| {
+            let paint = move |_, _, window: &mut Window, cx: &mut gpui::App| {
                 install(window.text_system().clone());
                 loom_text_begin();
                 loom_text_span(text.into(), c".SystemUIFont".into(), 20., 400., 0, color, 0., 0.);
                 loom_text_line(0, u32::MAX, false, 0, 0);
                 let id = loom_text_end();
                 if let Some(block) = block(id) {
-                    block.paint(0, 4., 28., 1., false, opacity, None, window);
+                    block.paint(0, 4., 28., 1., false, opacity, None, window, cx);
                 }
                 loom_text_free(id);
             };
@@ -2859,7 +2904,7 @@ mod painted_emoji_tests {
                     Mode::OffscreenOnly => 3,
                     Mode::SingleVisibleRed => 4,
                 };
-                let paint = move |_, _, window: &mut Window, _: &mut gpui::App| {
+                let paint = move |_, _, window: &mut Window, cx: &mut gpui::App| {
                     if mode == 0 {
                         return;
                     }
@@ -2890,7 +2935,7 @@ mod painted_emoji_tests {
                         match mode {
                             1 => {
                                 for (i, &baseline) in baselines.iter().enumerate() {
-                                    blk.paint(i, 12., baseline, 1., false, 1., None, window);
+                                    blk.paint(i, 12., baseline, 1., false, 1., None, window, cx);
                                 }
                             }
                             2 => {
@@ -2899,11 +2944,11 @@ mod painted_emoji_tests {
                                 }
                             }
                             3 => {
-                                blk.paint(0, 12., baselines[0], 1., false, 1., None, window);
-                                blk.paint(4, 12., baselines[4], 1., false, 1., None, window);
+                                blk.paint(0, 12., baselines[0], 1., false, 1., None, window, cx);
+                                blk.paint(4, 12., baselines[4], 1., false, 1., None, window, cx);
                             }
                             4 => {
-                                blk.paint(0, 12., baselines[2], 1., false, 1., None, window);
+                                blk.paint(0, 12., baselines[2], 1., false, 1., None, window, cx);
                             }
                             _ => {}
                         }
@@ -2944,5 +2989,82 @@ mod painted_emoji_tests {
         assert!(!right_to_left("Привет мир 🙂"));
         assert!(right_to_left("שלום"));
         assert!(right_to_left("hello مرحبا"));
+    }
+}
+
+#[cfg(all(test, feature = "capture"))]
+mod painted_line_tests {
+    use super::*;
+    use gpui::{AppContext, Context, HeadlessAppContext, IntoElement, Render, Styled, canvas};
+
+    const TEXTS: [&[(&std::ffi::CStr, u32)]; 5] = [
+        &[(c"Plain words, 123", 0x112233ff)],
+        &[(c"see you at the ", 0x808080ff), (c"sta", 0x2266ffff), (c"tion today", 0x808080ff)],
+        &[(c"Привет café", 0x331144ff)],
+        &[(c"שלום abc", 0x224466ff)],
+        &[(c"half ", 0x11223380), (c"clear", 0xff000040)],
+    ];
+
+    struct Lines {
+        by_glyph: bool,
+        scale: f32,
+        ink: Option<Hsla>,
+    }
+
+    impl Render for Lines {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let Lines { by_glyph, scale, ink } = *self;
+            let paint = move |_, _, window: &mut Window, cx: &mut App| {
+                install(window.text_system().clone());
+                let mut count = 0;
+                for (row, spans) in TEXTS.iter().enumerate() {
+                    loom_text_begin();
+                    for (text, color) in *spans {
+                        loom_text_span((*text).into(), c".SystemUIFont".into(), 13., 400., 0, *color, 0., 0.);
+                    }
+                    loom_text_line(0, u32::MAX, false, 0, 0);
+                    let id = loom_text_end();
+                    let mut block = Rc::into_inner(STATE.with_borrow_mut(|s| s.blocks.remove(&id)).unwrap()).unwrap();
+                    let mut line = Rc::into_inner(block.lines.remove(0)).unwrap();
+                    count += usize::from(line.is_single_run);
+                    line.is_single_run &= !by_glyph;
+                    block.lines.push(Rc::new(line));
+                    for column in 0..6 {
+                        let at = column as f32;
+                        block.paint(0, 3. + at * 131.37, 20. + row as f32 * 23. + at * 0.17, scale, false, 0.9, ink, window, cx);
+                    }
+                }
+                assert_eq!(count, 4);
+            };
+            canvas(|_, _, _| {}, paint).size_full()
+        }
+    }
+
+    fn pixels(lines: Lines) -> Vec<u8> {
+        let mut cx = HeadlessAppContext::with_platform(gpui_platform::current_text_system(), Arc::new(()), gpui_platform::current_headless_renderer);
+        let window = cx.open_window(size(px(800.), px(140.)), |_, cx| cx.new(|_| lines)).unwrap();
+        cx.update_window(window.into(), |_, window, cx| window.draw(cx).clear(cx)).unwrap();
+        cx.capture_screenshot(window.into()).unwrap().into_bytes()
+    }
+
+    #[test]
+    fn a_line_painted_at_once_looks_like_its_glyphs() {
+        for ink in [None, Some(rgba(0xaa3300ff).into())] {
+            for scale in [1., 1.5] {
+                assert!(pixels(Lines { by_glyph: false, scale, ink }) == pixels(Lines { by_glyph: true, scale, ink }), "scale {scale}");
+            }
+        }
+        assert!(pixels(Lines { by_glyph: false, scale: 1., ink: None }) != pixels(Lines { by_glyph: false, scale: 1., ink: Some(rgba(0xaa3300ff).into()) }));
+    }
+
+    #[test]
+    fn the_top_of_a_line_puts_its_baseline_back_exactly() {
+        let layout = LineLayout { font_size: px(13.), ascent: px(12.349_1), descent: px(3.071_3), ..Default::default() };
+        let height = layout.ascent + layout.descent;
+        let found = (0..20_000).filter(|i| {
+            let baseline = px(*i as f32 * 0.137_1);
+            line_top(&layout, height, baseline).is_some_and(|top| top + (height - layout.ascent - layout.descent) / 2. + layout.ascent == baseline)
+        });
+        assert!(found.count() > 19_000);
     }
 }
