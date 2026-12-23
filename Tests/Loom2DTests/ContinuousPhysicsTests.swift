@@ -293,11 +293,11 @@ final class ContinuousPhysicsTests: XCTestCase {
         }.frame(width: 400, height: 400)
         """)
         XCTAssertEqual(p.game.sprites.count, 1)
-        XCTAssertNotNil(p.game.sprites[0].layer.contents, "the sheet is drawn from the document's pixels")
+        XCTAssertNotNil(p.game.sprites[0].look?.layer.contents, "the sheet is drawn from the document's pixels")
         p.perform("p2d.steer", [.string("cow"), .int(20), .int(40), .int(60)])
         run(p, seconds: 0.3)
         XCTAssertEqual(p.game.sprites[0].sheet.clips[p.game.sprites[0].animator.clip].name, "walk", "a steered sprite plays walk")
-        XCTAssertTrue(p.game.sprites[0].layer.transform.m11 < 0, "and faces left")
+        XCTAssertTrue((p.game.sprites[0].look?.layer.transform.m11 ?? 1) < 0, "and faces left")
         run(p, seconds: 2)
         XCTAssertEqual(p.game.sprites[0].sheet.clips[p.game.sprites[0].animator.clip].name, "idle", "and idle once it arrives")
     }

@@ -75,7 +75,37 @@ extension LoomTilemap {
     }
 }
 
+struct P2DrawnTile {
+    let x: Int
+    let y: Int
+    let tileset: Int
+    let local: UInt32
+    let flags: UInt32
+    let opacity: Float
+}
+
+extension LoomTilemap {
+    func drawnTiles(in region: LoomTileRect, draw: Set<String>?, _ body: (P2DrawnTile) -> Void) {
+        for layer in layers where layer.visible && layer.hasValidExtent && (draw?.contains(layer.name) ?? true) {
+            for y in max(0, region.y)..<max(0, min(layer.height, region.y + region.height)) {
+                for x in max(0, region.x)..<max(0, min(layer.width, region.x + region.width)) {
+                    let gid = layer.gids[y * layer.width + x]
+                    guard gid != 0, let (k, local) = tileset(for: gid) else { continue }
+                    body(P2DrawnTile(x: x, y: y, tileset: k, local: local, flags: gid & (Self.flipHorizontal | Self.flipVertical | Self.flipDiagonal), opacity: layer.opacity))
+                }
+            }
+        }
+    }
+}
+
 enum P2Atlas {
+    static let imagePrefix = "image:"
+
+    static func key(_ image: String, pixels: LoomPixelArt?) -> String {
+        guard let art = pixels else { return imagePrefix + image }
+        return "pixels:" + image + ":" + String(art.indices.count) + ":" + String(art.palette.count)
+    }
+
     static func unitRect(_ r: (x: Int, y: Int, width: Int, height: Int), width: Int, height: Int) -> CGRect? {
         guard contains(r, width: width, height: height) else { return nil }
         let w = CGFloat(width), h = CGFloat(height)

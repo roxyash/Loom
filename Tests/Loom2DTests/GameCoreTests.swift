@@ -97,7 +97,7 @@ final class GameCoreTests: XCTestCase {
         XCTAssertTrue(c.state.grounded)
         XCTAssertEqual(Double(position(p, "hero").y), 64 - 4 - 0.5, accuracy: 0.6)
         XCTAssertEqual(v.runtime.value(of: "lands"), .int(1))
-        XCTAssertNotNil(p.game.sprites[0].layer.contents)
+        XCTAssertNotNil(p.game.sprites[0].look?.layer.contents)
     }
 
     func platformerSource(tickHz: Int = 60, extra: String = "") -> String {
@@ -417,7 +417,7 @@ final class GameCoreTests: XCTestCase {
         let (_, p) = try view(source)
         XCTAssertEqual(p.game.sprites.count, 1)
         XCTAssertEqual(p.game.sprites[0].shown, 1)
-        XCTAssertEqual(p.game.sprites[0].layer.contentsRect.width, 0.5, accuracy: 1e-6)
+        XCTAssertEqual(p.game.sprites[0].look?.layer.contentsRect.width ?? 0, 0.5, accuracy: 1e-6)
     }
 
     func testControllerClipFiresItsFirstFrameEventBeforeAdvancing() throws {

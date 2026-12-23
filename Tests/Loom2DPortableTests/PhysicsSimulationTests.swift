@@ -9,12 +9,12 @@ import XCTest
 @testable import Loom2D
 
 final class PhysicsSimulationTests: XCTestCase {
-    private final class Measurer: TextMeasurer {
+    final class Measurer: TextMeasurer {
         func measureText(_ element: Element, maxWidth: CGFloat) -> CGSize { CGSize(width: 10 * CGFloat(element.style.text.count), height: 16) }
         func imageSize(_ element: Element) -> CGSize { .zero }
     }
 
-    private final class Host: LoomRuntimeDelegate, LoomPhysicsHost {
+    final class Host: LoomRuntimeDelegate, LoomPhysicsHost {
         let session: LoomLayoutSession
         let trust: LoomTrust
         var effectBudget: LoomEffectBudget?
