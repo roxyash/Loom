@@ -261,12 +261,33 @@ final class SymbolRecorder {
     }
 }
 
+struct ScopeNames<Binding> {
+    private var bindings: [String: Binding] = [:]
+    private var marks: UInt64 = 0
+
+    subscript(name: String) -> Binding? {
+        get { bindings[name] }
+        set {
+            marks |= Scope.mark(name)
+            bindings[name] = newValue
+        }
+    }
+
+    func binding(_ name: String, mark: UInt64) -> Binding? {
+        marks & mark == 0 ? nil : bindings[name]
+    }
+
+    var keys: Dictionary<String, Binding>.Keys { bindings.keys }
+
+    mutating func reserveCapacity(_ count: Int) { bindings.reserveCapacity(count) }
+}
+
 final class Scope {
     private static let constantScope = Scope(parent: nil)
     let parent: Scope?
-    var locals: [String: Int32] = [:]
+    var locals = ScopeNames<Int32>()
     var localTypes: [String: LoomType] = [:]
-    var params: [String: (ExprAST, Scope)] = [:]
+    var params = ScopeNames<(ExprAST, Scope)>()
     var componentSlots: ComponentSlots?
     var componentCall: (name: String, loc: Location, module: Int)?
     var caller: Scope?
@@ -297,11 +318,30 @@ final class Scope {
         case parameter(ExprAST, Scope)
     }
 
+    fileprivate static func mark(_ name: String) -> UInt64 {
+        var sum: UInt64 = 0
+        for byte in name.utf8 {
+            guard byte < 128 else { return .max }
+            sum = sum &* 37 &+ UInt64(byte)
+        }
+        return 1 << (sum & 63)
+    }
+
+    private func declaration(of name: String) -> (scope: Scope, reference: Reference)? {
+        let mark = Self.mark(name)
+        var next: Scope? = self
+        while let scope = next {
+            if let local = scope.locals.binding(name, mark: mark) { return (scope, .local(local)) }
+            if let (expression, origin) = scope.params.binding(name, mark: mark) { return (scope, .parameter(expression, origin)) }
+            next = scope.parent
+        }
+        return nil
+    }
+
+    private var outermost: Scope { parent?.outermost ?? self }
+
     func lookupReference(_ name: String) -> Reference? {
-        if let local = locals[name] { return .local(local) }
-        if let (expression, scope) = params[name] { return .parameter(expression, scope) }
-        if let parent { return parent.lookupReference(name) }
-        return caller?.lookupLocal(name).map(Reference.local)
+        declaration(of: name)?.reference ?? outermost.caller?.lookupLocal(name).map(Reference.local)
     }
 
     func lookupLocal(_ name: String) -> Int32? {
@@ -309,21 +349,13 @@ final class Scope {
         return index
     }
 
-    func declaresOwn(_ name: String) -> Bool {
-        if locals[name] != nil || params[name] != nil { return true }
-        return parent?.declaresOwn(name) ?? false
-    }
+    func declaresOwn(_ name: String) -> Bool { declaration(of: name) != nil }
 
-    func declaresLet(_ name: String) -> Bool {
-        if lets.contains(name) { return true }
-        if locals[name] != nil || params[name] != nil { return false }
-        return parent?.declaresLet(name) ?? false
-    }
+    func declaresLet(_ name: String) -> Bool { declaration(of: name)?.scope.lets.contains(name) ?? false }
 
     func lookupParam(_ name: String) -> (ExprAST, Scope)? {
-        if locals[name] != nil { return nil }
-        if let p = params[name] { return p }
-        return parent?.lookupParam(name)
+        guard case let .parameter(expression, origin) = declaration(of: name)?.reference else { return nil }
+        return (expression, origin)
     }
 
     var slotsInScope: ComponentSlots? { componentSlots ?? parent?.slotsInScope }
@@ -331,9 +363,8 @@ final class Scope {
     var callInScope: (name: String, loc: Location, module: Int)? { componentCall ?? parent?.callInScope }
 
     func lookupMutable(_ name: String) -> Int32? {
-        if let l = locals[name] { return mutables.contains(name) ? l : nil }
-        if params[name] != nil { return nil }
-        return parent?.lookupMutable(name)
+        guard let (scope, reference) = declaration(of: name), case let .local(index) = reference, scope.mutables.contains(name) else { return nil }
+        return index
     }
 
     func bindLocal(_ name: String, mutable: Bool = false, isLet: Bool = false) {
