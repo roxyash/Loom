@@ -241,8 +241,11 @@ public enum LoomPortableCheck {
         localizationReferences: (([(key: String, line: Int)]) -> Void)? = nil,
         warnings: ((CompileError) -> Void)? = nil
     ) throws -> Document {
-        try compileScreen(file, source: source, prelude: prelude, registry: registry, trust: trust, theme: theme, moduleParseCache: nil,
-                          localizationReferences: localizationReferences, warnings: warnings)
+        let document = try compileScreen(file, source: source, prelude: prelude, registry: registry, trust: trust, theme: theme, moduleParseCache: nil,
+                                         localizationReferences: localizationReferences, warnings: warnings)
+        let folder = file.deletingLastPathComponent()
+        document.symbols?.assignRootFile(file.lastPathComponent, directories: [folder.path, folder.standardizedFileURL.resolvingSymlinksInPath().path])
+        return document
     }
 
     private static func compileScreen(
@@ -259,7 +262,7 @@ public enum LoomPortableCheck {
         let text = try source ?? String(contentsOf: file, encoding: .utf8)
         let folder = file.deletingLastPathComponent()
         let resolvedFolder = folder.standardizedFileURL.resolvingSymlinksInPath()
-        let document = try LoomCompiler.compile(
+        return try LoomCompiler.compile(
             text,
             prelude: prelude,
             libraries: registry,
@@ -272,8 +275,6 @@ public enum LoomPortableCheck {
             moduleParseCache: moduleParseCache,
             localizationReferences: localizationReferences
         )
-        document.symbols?.assignRootFile(file.lastPathComponent, directories: [folder.path, resolvedFolder.path])
-        return document
     }
 
     public static func check(

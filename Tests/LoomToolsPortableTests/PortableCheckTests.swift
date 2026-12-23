@@ -67,6 +67,16 @@ final class PortableCheckTests: XCTestCase {
         }
     }
 
+    func testCompiledScreenNamesItsSourcesRelativeToItsFolder() throws {
+        let folder = try makeDirectory()
+        _ = try write("parts/row.loom", "component Row(title) { Text(title) }", in: folder)
+        let screen = try write("screen.loom", "import \"./parts/row.loom\"\nVStack { Row(title: \"a\"); Spacer() }", in: folder)
+        let document = try LoomPortableCheck.compileScreen(screen, prelude: LoomCompiler.PreparedPrelude(""), registry: .standard)
+        let symbols = try XCTUnwrap(document.symbols)
+        XCTAssertEqual(Set(symbols.nodeSites.values.map(\.file)), ["screen.loom", "parts/row.loom"])
+        XCTAssertEqual(symbols.calls.map(\.site?.file), ["screen.loom"])
+    }
+
     func testCheckBrokenScreenSkipsMockSidecarAndIncludesExcerpt() throws {
         let folder = try makeDirectory()
         _ = try write("broken.loom", "VStack { Text( }\n", in: folder)
