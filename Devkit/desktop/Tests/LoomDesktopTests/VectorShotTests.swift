@@ -23,6 +23,16 @@ final class VectorShotTests: XCTestCase {
         XCTAssertNotEqual(implicit, triangle)
     }
 
+    func testEveryKindOfStepOfALaterPathIsTracedFromItsOwnPoints() throws {
+        let first = "<path d='M90 5 L95 5 L95 10 Z' fill='#0000ff'/>"
+        func path(_ bend: String, _ rest: String = "L20 80 L35 95 Z") -> String { "<path d='M20 20 L80 20 \(bend) Z \(rest)' fill='#ff0000' stroke='#00aa00' stroke-width='3'/>" }
+        let drawn = try shot(first + path("Q110 50 50 80"))
+        XCTAssertEqual(drawn, try shot(first + path("C100 40 90 60 50 80")))
+        XCTAssertNotEqual(drawn, try shot(first + path("L50 80")))
+        XCTAssertNotEqual(drawn, try shot(first + path("Q110 50 50 80", "")))
+        XCTAssertNotEqual(drawn, try shot(path("Q110 50 50 80")))
+    }
+
     func testAViewDashesTheStrokesOfItsDrawing() throws {
         for group in ["", "opacity='0.5'"] {
             func line(_ attributes: String, _ modifiers: String = "", side: Int = 100) throws -> Data {

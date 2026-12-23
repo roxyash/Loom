@@ -52,6 +52,10 @@ struct VectorStroke {
 extension Canvas {
     @discardableResult
     func trace(_ c: VectorContent, _ n: VectorNode, stroke: StrokeTrim? = nil, dash: StrokeDash? = nil) -> Bool {
+        if dash == nil, (stroke?.start ?? 0) == 0, (stroke?.end ?? 1) == 1 {
+            traceWhole(c, n)
+            return true
+        }
         var last = (x: 0.0, y: 0.0), start = last
         return c.steps(n, stroke: stroke, dash: dash) { verb, p in
             switch verb {
@@ -65,6 +69,36 @@ extension Canvas {
             case .close: loom_path_close()
             }
             last = p.last ?? start
+        }
+    }
+
+    private func traceWhole(_ c: VectorContent, _ n: VectorNode) {
+        let points = c.points, verbs = c.verbs
+        var next = Int(n.pointStart), last = (x: 0.0, y: 0.0), start = last
+        func point(_ index: Int) -> (x: Double, y: Double) { (Double(points[next + index * 2]), Double(points[next + index * 2 + 1])) }
+        for i in Int(n.verbStart)..<Int(n.verbStart + n.verbCount) {
+            guard verbs.indices.contains(i), let verb = VectorVerb(rawValue: verbs[i]), next + verb.pointCount * 2 <= points.count else { return }
+            switch verb {
+            case .move:
+                last = point(0)
+                start = last
+                move(last.x, last.y)
+            case .line:
+                last = point(0)
+                line(last.x, last.y)
+            case .quad:
+                let bend = point(0), end = point(1)
+                cubic(last.x + (bend.x - last.x) * 2 / 3, last.y + (bend.y - last.y) * 2 / 3, end.x + (bend.x - end.x) * 2 / 3, end.y + (bend.y - end.y) * 2 / 3, end.x, end.y)
+                last = end
+            case .cubic:
+                let a = point(0), b = point(1)
+                last = point(2)
+                cubic(a.x, a.y, b.x, b.y, last.x, last.y)
+            case .close:
+                loom_path_close()
+                last = start
+            }
+            next += verb.pointCount * 2
         }
     }
 
