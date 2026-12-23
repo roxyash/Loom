@@ -1,0 +1,26 @@
+name: Mac pictures weather3d
+on:
+  push:
+    branches: [check-mac-weather3d-pictures]
+permissions:
+  contents: read
+jobs:
+  suite:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-26]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: 5fc5cac412da915573bf56d5460e4aaf73cdc9a7 }
+      - run: |
+          x=/Applications/Xcode_26.2.app; [ -d $x ] || x=$(ls -d /Applications/Xcode_26*.app | tail -1)
+          sudo xcode-select --switch $x; swift --version
+      - run: xcrun -f metal || xcodebuild -downloadComponent MetalToolchain
+      - run: swift build --build-tests -Xswiftc -Xfrontend -Xswiftc -disable-round-trip-debug-types
+      - run: mkdir -p probe/mac && PROBE_DIR=$PWD/probe swift test --skip-build -Xswiftc -Xfrontend -Xswiftc -disable-round-trip-debug-types --filter 'ParticlePictureProbe'
+      - uses: actions/upload-artifact@v4
+        with: { name: "pictures-${{ matrix.os }}", path: probe/mac, retention-days: 2 }
