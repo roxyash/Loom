@@ -79,6 +79,8 @@ final class Painter {
     private var hidesDividers = false
     private var isCalm = false
     private var replays = false
+    var counted: [String: Int] = [:]
+    func count(_ name: String) { counted[name, default: 0] += 1 }
     var reusesRows = true
     var rows: [ObjectIdentifier: RowRecording] = [:]
     var recording: RowRecording?
@@ -205,6 +207,10 @@ final class Painter {
         transitions.begin(root, size: size, scale: scale, at: time, rests: isFixture, order: ordered)
         if !transitions.isEmpty { again(1.0 / 60) }
         replays = reusesRows && isCalm && swells.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil && !animations.lending
+        let blocks = [tilts.isEmpty, cubes.isEmpty, swipes.isEmpty, presses.isEmpty, pressed == nil, fades.isEmpty, reorder == nil, tabs?.isEmpty != false, transitions.isEmpty, swells.isEmpty, ripples.isEmpty, shakes.isEmpty, bodies == nil, !animations.lending]
+        let mask = blocks.enumerated().reduce(0) { $0 | ($1.element ? 0 : 1 << $1.offset) }
+        FileHandle.standardError.write(Data(("rows mask=\(mask) on=\(replays ? 1 : 0) " + counted.map { "\($0.key)=\($0.value)" }.joined(separator: " ") + "\n").utf8))
+        counted = [:]
         startRows()
         fireTimers.removeAll(keepingCapacity: true)
         mediaPlayers.inActiveWindow = glass.keyWindow()
@@ -444,20 +450,32 @@ final class Painter {
         if hidesDividers, e.kind == .divider { return }
         if e.kind.isTransparent { return drawChildren(e, canvas, visible) }
         if !raised { drawLeaving(transitions.leaving(before: e), of: e.layoutParent, canvas, visible) }
+        if recording == nil, isRow(e) {
+            count("met")
+            if !takesRows { count("off") }
+        }
         guard takesRows, isRow(e), canvas.t.isStraight else { return drawAfresh(e, look, canvas, visible, raised: raised) }
         let row = row(e)
-        if isAway(row, on: canvas, visible) { return }
-        guard row.fits, let setting = setting(of: e, on: canvas) else { return drawAfresh(e, look, canvas, visible) }
-        guard stands(row), fading.isEmpty || !fading.contains(ObjectIdentifier(e)) else {
-            opened.insert(ObjectIdentifier(e))
+        if isAway(row, on: canvas, visible) { return count("away") }
+        if !row.fits { count("unfit") }
+        guard row.fits, let setting = setting(of: e, on: canvas) else {
+            if row.fits { count("unset") }
             return drawAfresh(e, look, canvas, visible)
         }
-        if replay(row, setting, on: canvas) { return }
+        guard stands(row), fading.isEmpty || !fading.contains(ObjectIdentifier(e)) else {
+            opened.insert(ObjectIdentifier(e))
+            count("opened")
+            return drawAfresh(e, look, canvas, visible)
+        }
+        if replay(row, setting, on: canvas) { return count("replayed") }
+        if row.resumes > turn { count("waits") } else if !canvas.t.area(e.frame).isInside(visible) { count("edge") }
         guard row.resumes <= turn, canvas.t.area(e.frame).isInside(visible) else { return drawAfresh(e, look, canvas, visible) }
         record(row, setting, on: canvas) { drawAfresh(e, look, canvas, visible) }
+        count(row.setting == nil ? "spoiled" : "recorded")
     }
 
     private func drawAfresh(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool = false) {
+        count("views")
         if look.holdsBody, bodies?.hides(e) == true { return }
         let canvas = shaken(e, canvas)
         var c = canvas
