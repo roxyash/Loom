@@ -5,6 +5,7 @@ public final class LoomLayoutSession {
     public let engine: LayoutEngine
     public var keptElements: [Element] = []
     let headers: LoomHeaderPins
+    private let restingRows: LoomRestingRows
     public private(set) var rowGeneration = 0
     public var onAnimatedUpdate: ((LoomAnimatedUpdate) -> Void)?
     public var structuralAnimation: Double
@@ -21,6 +22,7 @@ public final class LoomLayoutSession {
         self.visibleRowsOnly = visibleRowsOnly
         structuralAnimation = document.meta["structuralAnimation"]?.asFiniteDouble ?? 0
         headers = LoomHeaderPins(document)
+        restingRows = LoomRestingRows(document)
         runtime = LoomRuntime(document: document, environment: environment, initialState: state,
                               lazy: visibleRowsOnly, libraries: libraries ?? .standard, trust: trust,
                               spanTextLayout: measurer as? LoomSpanTextLayout, imageSizes: imageSizes)
@@ -36,8 +38,10 @@ public final class LoomLayoutSession {
             runtime.root.invalidateSubtreeLayout()
         }
         layoutScale = engine.scale
+        if visibleRowsOnly { runtime.spareRows = spareRows(in: viewport) }
         asked = nil
         let result = update()
+        runtime.spareRows = []
         let visible = visibleRowsByScroll()
         if result.needsLayout, asked != nil || structuralAnimation > 0 { (engine.leftPlaces, engine.rowsResized) = ([], false) }
         let before = engine.leftPlaces == nil ? [] : placedRows
@@ -145,12 +149,19 @@ public final class LoomLayoutSession {
             if engine.holdsHiddenPages, rows.hiddenPage != nil { continue }
             let window = RowWindow(rows, in: viewport)
             let offsets = window == nil ? [CGFloat](repeating: 0, count: rows.rowCount) : rows.rowOffsets
-            let limit = window.map { $0.top + $0.length * 1.5 } ?? 0
+            let rests = window.map { restsNearby(rows, $0) } ?? false
+            let limit = window.map { $0.top + $0.length * (rests ? 1 + Self.restingMargin : 1.5) } ?? 0
+            let near = rests ? window.map { $0.firstBuiltRow(from: $0.top - $0.length * Self.restingMargin) } ?? 0 : 0
             let needsEstimate = window != nil && rows.estimatedRowHeight == 0 && rows.realizedSpan == nil
             var index = window.map { $0.firstBuiltRow(from: $0.top - $0.length * 0.5) } ?? 0
             while true {
                 index = rows.firstUnrealizedLazyRow(from: index, offsets: offsets, limit: limit, forward: true)
-                guard index < offsets.count, offsets[index] <= limit, runtime.realize(rows, row: index) != nil else { break }
+                guard index < offsets.count, offsets[index] <= limit else { break }
+                if index < near, LayoutEngine.measured(rows.rowHeightList[index]) {
+                    index += 1
+                    continue
+                }
+                guard runtime.realize(rows, row: index) != nil else { break }
                 changed = true
                 if needsEstimate { break }
                 index += 1
@@ -158,6 +169,41 @@ public final class LoomLayoutSession {
             if let header = headers.headerIndex(of: rows), !rows.isLazyRowRealized(header), runtime.realize(rows, row: header) != nil { changed = true }
         }
         return changed
+    }
+
+    private static let restingMargin: CGFloat = 0.125
+
+    private func restsNearby(_ rows: Element, _ window: RowWindow) -> Bool {
+        !window.horizontal && window.scroll != nil && window.length.isFinite && !rows.isLazyGrid && restingRows.contains(rows)
+    }
+
+    private func spareRows(in viewport: CGSize) -> Set<ObjectIdentifier> {
+        guard runtime.hasPendingChanges, !runtime.animatesPendingChanges else { return [] }
+        var spare: Set<ObjectIdentifier> = []
+        var kept: Set<ObjectIdentifier>?
+        for rows in runtime.lazyForEaches where !rows.isConcealed && !rows.isHorizontalOrNested {
+            guard let window = RowWindow(rows, in: viewport), restsNearby(rows, window), let span = rows.realizedSpan else { continue }
+            let first = window.firstBuiltRow(from: window.top - window.length * Self.restingMargin)
+            let end = max(first, rows.rowOffsets.upperBound(of: window.top + window.length * (1 + Self.restingMargin)))
+            guard span.lowerBound < first || span.upperBound >= end else { continue }
+            let header = headers.headerIndex(of: rows)
+            for row in rows.children {
+                guard let index = row.locals.last?.asInt, index < first || index >= end, index != header else { continue }
+                let held = kept ?? ancestorsOfKeptElements()
+                kept = held
+                if !held.contains(ObjectIdentifier(row)) { spare.insert(ObjectIdentifier(row)) }
+            }
+        }
+        return spare
+    }
+
+    private func ancestorsOfKeptElements() -> Set<ObjectIdentifier> {
+        var built = Set<ObjectIdentifier>()
+        for element in keptElements {
+            var node: Element? = element
+            while let current = node, built.insert(ObjectIdentifier(current)).inserted { node = current.parent }
+        }
+        return built
     }
 
     private func releaseDistantRows(in viewport: CGSize) -> Bool {
@@ -171,15 +217,9 @@ public final class LoomLayoutSession {
             let header = headers.headerIndex(of: rows)
             for row in rows.children {
                 guard let index = row.locals.last?.asInt, index < first || index >= end, index != header else { continue }
-                if kept == nil {
-                    var built = Set<ObjectIdentifier>()
-                    for element in keptElements {
-                        var node: Element? = element
-                        while let current = node, built.insert(ObjectIdentifier(current)).inserted { node = current.parent }
-                    }
-                    kept = built
-                }
-                guard !(kept?.contains(ObjectIdentifier(row)) ?? false), !row.holdsScrolledContent else { continue }
+                let held = kept ?? ancestorsOfKeptElements()
+                kept = held
+                guard !held.contains(ObjectIdentifier(row)), !row.holdsScrolledContent else { continue }
                 runtime.unrealize(rows, row: index)
                 changed = true
             }

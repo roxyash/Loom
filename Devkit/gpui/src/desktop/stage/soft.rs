@@ -109,6 +109,10 @@ impl Layers {
         }
         self.scratch_key = key;
     }
+
+    pub(super) fn is_closed(&self) -> bool {
+        self.open.is_empty() && self.clips.is_empty()
+    }
     pub(super) fn shift(&mut self, start: usize) {
         for drawn in self.drawn.iter_mut().filter(|drawn| drawn.item >= start) {
             drawn.item += 1;

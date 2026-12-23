@@ -10,6 +10,8 @@ void loom_specks(LoomSpecks specks) {
 void loom_shadow(float x, float y, float w, float h, float tl, float tr, float br, float bl, float dx, float dy, float blur, float spread, bool inset, uint32_t color) { }
 void loom_cursor(uint32_t kind) { }
 void loom_smooth_corners(bool on) { }
+LoomStagePlace loom_stage_place(void) { return (LoomStagePlace){0}; }
+bool loom_stage_replay(LoomStagePlace from, uint32_t count) { return false; }
 bool loom_group_begin(float x, float y, float w, float h, bool clears) { return false; }
 void loom_group_next(void) { }
 void loom_group_end(uint32_t kind, float opacity) { }

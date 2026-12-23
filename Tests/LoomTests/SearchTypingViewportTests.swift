@@ -303,6 +303,93 @@ final class SearchTypingViewportTests: XCTestCase {
         XCTAssertLessThan(deltas.max() ?? 0, 220)
         XCTAssertGreaterThan(deltas.max() ?? 0, 10)
     }
+
+    private func rowsInView(_ session: LoomLayoutSession) throws -> Int {
+        let scroller = try scroll(session)
+        var count = 0
+        for rows in session.runtime.lazyForEaches {
+            for row in rows.children {
+                guard let content = row.children.last else { continue }
+                var y = content.frame.minY, node = content.layoutParent
+                while let current = node, current !== scroller { y += current.frame.minY; node = current.layoutParent }
+                if y + content.frame.height > scroller.scrollOffset.y, y < scroller.scrollOffset.y + scroller.frame.height { count += 1 }
+            }
+        }
+        return count
+    }
+
+    func testAKeystrokeUpdatesOnlyTheRowsAroundTheViewport() throws {
+        let session = try make()
+        let scroller = try scroll(session)
+        _ = session.layout(in: Self.size)
+        for offset in stride(from: 0.0, through: 1_800, by: 150) {
+            scroller.scrollOffset.y = CGFloat(offset)
+            _ = session.layout(in: Self.size)
+        }
+        for query in ["s", "st", "sta", "stati", "", "m", "me", "coffee", ""] {
+            session.runtime.set("query", .string(query))
+            let before = session.runtime.stats.rowUpdates
+            _ = session.layout(in: Self.size)
+            let updated = session.runtime.stats.rowUpdates - before
+            let shown = try rowsInView(session)
+            XCTAssertLessThanOrEqual(updated, shown + shown / 3 + 6, query)
+        }
+    }
+
+    func testRowsSetAsideByAKeystrokeShowTheNewQueryWhenTheyScrollBack() throws {
+        let lazy = try make()
+        let full = try make(visibleRowsOnly: false)
+        let scrollers = try [scroll(lazy), scroll(full)]
+        for session in [lazy, full] { _ = session.layout(in: Self.size) }
+        for (step, query) in ["s", "st", "", "coffee", "c", "station"].enumerated() {
+            for offset in [900.0, 1_700, 600, 0] {
+                for (session, scroller) in zip([lazy, full], scrollers) {
+                    scroller.scrollOffset.y = min(scroller.maxScrollOffset, CGFloat(offset))
+                    _ = session.layout(in: Self.size)
+                }
+                if offset == 1_700 {
+                    for session in [lazy, full] {
+                        session.runtime.set("query", .string(query))
+                        _ = session.layout(in: Self.size)
+                    }
+                }
+            }
+            let shown = visibleTexts(lazy)
+            XCTAssertGreaterThan(shown.count, 20)
+            XCTAssertEqual(shown, Array(visibleTexts(full).prefix(shown.count)), "\(step) \(query)")
+        }
+    }
+
+    func testRowsSetAsideKeepTheirMeasuredHeight() throws {
+        let session = try make()
+        let scroller = try scroll(session)
+        _ = session.layout(in: Self.size)
+        for offset in stride(from: 0.0, through: 1_500, by: 150) {
+            scroller.scrollOffset.y = CGFloat(offset)
+            _ = session.layout(in: Self.size)
+        }
+        let rows = session.runtime.lazyForEaches[0]
+        let heights = Array(rows.rowHeightList.prefix(10))
+        XCTAssertTrue(heights.allSatisfy { LayoutEngine.measured($0) })
+        session.runtime.set("query", .string("a"))
+        _ = session.layout(in: Self.size)
+        XCTAssertEqual(Array(rows.rowHeightList.prefix(10)), heights)
+        XCTAssertNil(rows.lazyRows?[1])
+    }
+
+    func testAnimatedRowsAreNotSetAside() throws {
+        let source = Self.source.replacingOccurrences(of: ".padding(v: c.tall ? 18 : 7)", with: ".padding(v: c.tall ? 18 : 7).animation(0.2)")
+        let session = LoomLayoutSession(document: try LoomCompiler.compile(source), state: ["query": .string(""), "chats": .list(chats(600)), "messages": .list(messages(20))],
+                                        measurer: CountingTextMeasurer(), trust: .app, visibleRowsOnly: true)
+        let scroller = try scroll(session)
+        _ = session.layout(in: Self.size)
+        scroller.scrollOffset.y = 500
+        _ = session.layout(in: Self.size)
+        let first = try XCTUnwrap(session.runtime.lazyForEaches[0].lazyRows?[0])
+        session.runtime.set("query", .string("a"))
+        _ = session.layout(in: Self.size)
+        XCTAssertTrue(session.runtime.lazyForEaches[0].lazyRows?[0] === first)
+    }
 }
 
 private final class CountingTextMeasurer: TextMeasurer {

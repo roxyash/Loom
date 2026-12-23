@@ -6242,6 +6242,21 @@ public final class LoomRuntime {
     }
 
     private var rowTemplates: [Int32: RowTemplate] = [:]
+    package var spareRows: Set<ObjectIdentifier> = []
+    package var animatesPendingChanges: Bool { pendingAnimation > 0 }
+
+    private func isSpare(_ row: Element, _ locals: SlotSet, _ template: RowTemplate) -> Bool {
+        locals.intersects(template.reads) && spareRows.contains(ObjectIdentifier(row))
+    }
+
+    private func isSpare(_ row: Element, item: Value, index: Int, itemSlot: Int, outer: inout OuterLocalChanges, template: RowTemplate) -> Bool {
+        guard !spareRows.isEmpty, spareRows.contains(ObjectIdentifier(row)) else { return false }
+        let scope = row.scope
+        guard scope.count == itemSlot + 2, LazyEdit.same(scope[itemSlot], item) else { return false }
+        var touched = outer.touched(in: scope)
+        if scope[itemSlot + 1].asInt != index { touched.insert(itemSlot + 1) }
+        return touched.intersects(template.reads)
+    }
     private static let outerLocalsPatch = Int.max
     private static let bindLocalsPatch = Int.max - 1
 
@@ -6291,7 +6306,11 @@ public final class LoomRuntime {
             differs = known
         }
 
-        mutating func apply(to scope: LocalScope) -> SlotSet {
+        mutating func touched(in scope: LocalScope) -> SlotSet { compare(with: scope, applying: false) }
+
+        mutating func apply(to scope: LocalScope) -> SlotSet { compare(with: scope, applying: true) }
+
+        private mutating func compare(with scope: LocalScope, applying: Bool) -> SlotSet {
             var touched = SlotSet()
             let count = Swift.min(outer.count, scope.count)
             var k = 0
@@ -6307,7 +6326,7 @@ public final class LoomRuntime {
                         known[k] = true
                         differs[k] = changed
                     }
-                    scope.set(k, outer[k])
+                    if applying { scope.set(k, outer[k]) }
                     if changed { touched.insert(k) }
                 }
                 k += 1
@@ -6373,6 +6392,12 @@ public final class LoomRuntime {
         let node = nodes[Int(e.node)]
         var outer = OuterLocalChanges(rowLocals(e, node: node, item: .null, index: 0).prefix(base))
         let template = rowTemplate(e.node, node)
+        if !spareRows.isEmpty, e.isLazy {
+            for row in e.children where row.scope !== e.scope && row.scope.count == base + 2 {
+                guard isSpare(row, outer.touched(in: row.scope), template), let index = row.scope[base + 1].asInt else { continue }
+                unrealize(e, row: index)
+            }
+        }
         Element.withEach(e.children) { row in
             let before = stats.evaluations
             if row.kind == .group, row.scope !== e.scope, row.scope.count >= base + 2 {
@@ -6968,6 +6993,8 @@ public final class LoomRuntime {
             let itemSlot = locals.count - 2
             var outer = OuterLocalChanges(locals.prefix(itemSlot))
             let template = rowTemplate(e.node, node)
+            let hasPureKey = node.prop(.key) == nil || ListKeyExtractor.pure(node: node, exprs: exprs) != nil
+            var matched = 0
             for (i, item) in items.enumerated() {
                 locals[itemSlot] = item
                 locals[itemSlot + 1] = .int(i)
@@ -6977,6 +7004,16 @@ public final class LoomRuntime {
                     continue
                 }
                 let (row, h) = old.payloads[index]
+                firstMatched = min(firstMatched, i)
+                lastMatched = i
+                matched += 1
+                if isSpare(row, item: item, index: i, itemSlot: itemSlot, outer: &outer, template: template) {
+                    heights[i] = h
+                    parkLazyRow(row, list: e)
+                    guard matched == reusableCount, i + 1 < items.count, hasPureKey else { continue }
+                    inserted = true
+                    break
+                }
                 let before = stats.evaluations
                 let rowChanged = updateMatchedRow(row, template: template, locals: locals, outer: &outer, changed: changed)
                 if stats.evaluations != before { stats.rowUpdates += 1 }
@@ -6984,10 +7021,7 @@ public final class LoomRuntime {
                 rows[i] = row
                 if (!refreshHints && !rowChanged) || !hasHeightHint(e) { heights[i] = rowChanged ? 0 : h }
                 children.append(row)
-                firstMatched = min(firstMatched, i)
-                lastMatched = i
-                if children.count == reusableCount, i + 1 < items.count,
-                   node.prop(.key) == nil || ListKeyExtractor.pure(node: node, exprs: exprs) != nil {
+                if matched == reusableCount, i + 1 < items.count, hasPureKey {
                     inserted = true
                     break
                 }
@@ -7767,8 +7801,13 @@ public final class LoomRuntime {
         for (row, i, j) in kept {
             firstMatched = min(firstMatched, j)
             lastMatched = max(lastMatched, j)
-            children.append(row)
             let item = items[j]
+            if isSpare(row, item: item, index: j, itemSlot: itemSlot, outer: &outerChanges, template: template) {
+                if i >= p && i < oldEnd { middleRows[j - p] = nil } else { e.setLazyRow(i, nil) }
+                parkLazyRow(row, list: e)
+                continue
+            }
+            children.append(row)
             let before = stats.evaluations
             defer { if stats.evaluations != before { stats.rowUpdates += 1 } }
             if !LazyEdit.same(row.locals[itemSlot], item) {

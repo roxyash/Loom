@@ -180,6 +180,7 @@ fn advance(window: &mut Window, cx: &mut App) {
     let Some(scene) = stage_frame(shown.bounds, window, cx) else { return };
     if scene == shown.scene && !field::moved() && !access::changed() {
         surface::unchanged();
+        stage::keep(&shown.scene);
         settle(window, cx);
     } else {
         NEXT.set(Some(Shown { scene, ..shown }));
