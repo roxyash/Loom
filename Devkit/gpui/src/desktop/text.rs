@@ -1,6 +1,6 @@
 use gpui::{
-    Bounds, Font, FontFeatures, FontId, FontStyle, FontWeight, GlyphId, Hsla, LineLayout, Pixels, Point, ShapedGlyph, ShapedRun, SharedString,
-    TextRun, UnderlineStyle, StrikethroughStyle, Window, WindowTextSystem, font, point, px, rgba, size,
+    App, Bounds, DecorationRun, Font, FontFeatures, FontId, FontStyle, FontWeight, GlyphId, Hsla, LineLayout, Pixels, Point, ShapedGlyph, ShapedRun, SharedString,
+    TextRun, UnderlineStyle, StrikethroughStyle, TextAlign, Window, WindowTextSystem, font, point, px, rgba, size,
 };
 use icu_segmenter::{GraphemeClusterSegmenter, LineSegmenter};
 use safer_ffi::prelude::*;
@@ -107,10 +107,16 @@ struct Row {
     cut: Option<Range<usize>>,
 }
 
+struct Stretch {
+    layout: LineLayout,
+    segments: Range<usize>,
+}
+
 struct Line {
     row: Row,
     width: f32,
     segments: Vec<Segment>,
+    stretches: OnceCell<Option<Vec<Stretch>>>,
     reach_left: f32,
     reach_top: f32,
     reach_right: f32,
@@ -857,6 +863,7 @@ impl Line {
             row,
             width,
             segments,
+            stretches: OnceCell::new(),
             reach_left: left - pad,
             reach_top: min_gy - pad,
             reach_right: right + pad,
@@ -909,6 +916,16 @@ impl Line {
         }
         advances.sort_by_key(|(i, _)| *i);
         advances
+    }
+
+    fn stretches(&self) -> Option<&[Stretch]> {
+        let stretches = self.stretches.get_or_init(|| {
+            let stretches = Stretch::ranges(&self.segments).map(|segments| Stretch::new(&self.segments, segments));
+            let stretches: Vec<_> = stretches.filter(|s| !s.layout.runs.is_empty()).collect();
+            let has_emoji = stretches.iter().flat_map(|s| &s.layout.runs).any(|run| run.glyphs.iter().any(|g| g.is_emoji));
+            (stretches.len() <= 1 || !has_emoji).then_some(stretches)
+        });
+        stretches.as_deref()
     }
 
     fn shift(&mut self, x: f32) {
@@ -1007,7 +1024,56 @@ impl Ligature {
     }
 }
 
+impl Stretch {
+    fn ranges(segments: &[Segment]) -> impl Iterator<Item = Range<usize>> {
+        let mut start = 0;
+        segments.chunk_by(|a, b| a.size() == b.size()).map(move |chunk| {
+            let end = start + chunk.len();
+            std::mem::replace(&mut start, end)..end
+        })
+    }
+
+    fn new(all: &[Segment], segments: Range<usize>) -> Self {
+        let mut runs = Vec::new();
+        let mut from = 0;
+        for s in &all[segments.clone()] {
+            for run in s.layout.iter().flat_map(|layout| &layout.runs) {
+                let glyphs = run.glyphs.iter().map(|glyph| ShapedGlyph {
+                    index: from + glyph.index,
+                    position: point(px(s.x) + glyph.position.x, glyph.position.y),
+                    ..glyph.clone()
+                });
+                runs.push(ShapedRun { font_id: run.font_id, glyphs: glyphs.collect() });
+            }
+            from += s.text.len();
+        }
+        let layout = LineLayout { font_size: px(all[segments.start].size()), width: px(0.), ascent: px(0.), descent: px(0.), runs, len: from };
+        Self { layout, segments }
+    }
+
+    fn paint(&self, all: &[Segment], origin: Point<Pixels>, color: impl Fn(&Style) -> Hsla, window: &mut Window, cx: &mut App) -> gpui::Result<()> {
+        let mut colors: Vec<DecorationRun> = Vec::with_capacity(self.segments.len());
+        for s in &all[self.segments.clone()] {
+            let mut from = 0;
+            for (i, (end, style)) in s.styles.iter().enumerate() {
+                let end = if i + 1 == s.styles.len() { s.text.len().max(from) } else { *end };
+                let len = (end - std::mem::replace(&mut from, end)) as u32;
+                let color = color(style);
+                match colors.last_mut().filter(|last| last.color == color) {
+                    Some(last) => last.len += len,
+                    None => colors.push(DecorationRun { len, color, background_color: None, underline: None, strikethrough: None }),
+                }
+            }
+        }
+        self.layout.paint(origin, px(0.), TextAlign::Left, None, &colors, window, cx)
+    }
+}
+
 impl Segment {
+    fn size(&self) -> f32 {
+        self.styles.first().map_or(0., |(_, style)| style.size)
+    }
+
     fn clusters(&self) -> &[Cluster] {
         self.clusters.get_or_init(|| self.layout.as_ref().map_or_else(Vec::new, |l| Cluster::all(l, &self.text, self.rtl)))
     }
@@ -1267,59 +1333,80 @@ impl Block {
         Some(boxed([line.reach_left + pad, line.reach_top + pad - side, line.reach_right - pad, line.reach_bottom - pad + 0.3 * side], x, baseline, scale))
     }
 
-    pub fn paint(&self, line: usize, x: f32, baseline: f32, scale: f32, zooms: bool, opacity: f32, ink: Option<Hsla>, window: &mut Window) {
+    pub fn paint(&self, line: usize, x: f32, baseline: f32, scale: f32, zooms: bool, opacity: f32, ink: Option<Hsla>, window: &mut Window, cx: &mut App) {
         if !(opacity > 0.) {
             return;
         }
-        let (Some(area), Some((_, segments, part))) = (self.area(line, x, baseline, scale), self.drawing(line)) else { return };
+        let (Some(area), Some((row, segments, part))) = (self.area(line, x, baseline, scale), self.drawing(line)) else { return };
         if !area.intersects(&window.content_mask().bounds) {
             return;
         }
-        let device = window.scale_factor();
-        window.paint_layer(|window| {
-            for s in segments {
-                let Some(layout) = &s.layout else { continue };
-                let mut from = 0;
-                for (end, style) in part.styles(s) {
-                    let start = std::mem::replace(&mut from, *end);
-                    if !style.underline && !style.strike {
-                        continue;
-                    }
-                    let (a, b) = if s.len == 0 { (0., s.width) } else { (s.offset(start), s.offset(*end)) };
-                    let left = px(x + (s.x + a.min(b)) * scale);
-                    let width = px((b - a).abs() * scale);
-                    let color = ink.unwrap_or(style.color).opacity(opacity);
-                    let thickness = px((style.size * scale / 14.).max(1.));
-                    if style.underline {
-                        let line = UnderlineStyle { thickness, color: Some(color), wavy: false };
-                        window.paint_underline(point(left, px(baseline + style.size * scale * 0.12)), width, &line);
-                    }
-                    if style.strike {
-                        let line = StrikethroughStyle { thickness, color: Some(color) };
-                        window.paint_strikethrough(point(left, px(baseline - style.size * scale * 0.28)), width, &line);
-                    }
-                }
-                for run in part.runs(layout) {
-                    for glyph in part.glyphs(run) {
-                        let style = s.style(glyph.index);
-                        let gx = s.x + f32::from(glyph.position.x);
-                        let origin = point(px(x + gx * scale), px(baseline + f32::from(glyph.position.y) * scale));
-                        let side = raster_size(style.size * scale, zooms, device);
-                        let color = ink.unwrap_or(style.color).opacity(opacity);
-                        let result = if !glyph.is_emoji {
-                            window.paint_glyph(spot(origin, side, device), run.font_id, glyph.id, side, color)
-                        } else if color.a > 0. {
-                            window.with_element_opacity(Some(color.a), |window| window.paint_emoji(emoji_spot(origin, device), run.font_id, glyph.id, side))
-                        } else {
-                            Ok(())
-                        };
-                        if let Err(e) = result {
-                            eprintln!("Loom text: {e}");
-                        }
-                    }
+        let color = |style: &Style| ink.unwrap_or(style.color).opacity(opacity);
+        let is_whole = scale == 1. && !zooms && matches!(self.source, Storage::Plain | Storage::Saved(_)) && !cfg!(target_os = "macos");
+        let Some(stretches) = is_whole.then(|| row.stretches()).flatten() else {
+            return window.paint_layer(|window| {
+                paint_bars(segments, part, x, baseline, scale, color, window);
+                paint_glyphs(segments, part, x, baseline, scale, zooms, color, window);
+            });
+        };
+        if segments.iter().flat_map(|s| &s.styles).any(|(_, style)| style.underline || style.strike) {
+            window.paint_layer(|window| paint_bars(segments, part, x, baseline, scale, color, window));
+        }
+        for stretch in stretches {
+            if let Err(e) = stretch.paint(segments, point(px(x), px(baseline)), color, window, cx) {
+                eprintln!("Loom text: {e}");
+            }
+        }
+    }
+}
+
+fn paint_bars(segments: &[Segment], part: &Part, x: f32, baseline: f32, scale: f32, color: impl Fn(&Style) -> Hsla, window: &mut Window) {
+    for s in segments.iter().filter(|s| s.layout.is_some()) {
+        let mut from = 0;
+        for (end, style) in part.styles(s) {
+            let start = std::mem::replace(&mut from, *end);
+            if !style.underline && !style.strike {
+                continue;
+            }
+            let (a, b) = if s.len == 0 { (0., s.width) } else { (s.offset(start), s.offset(*end)) };
+            let left = px(x + (s.x + a.min(b)) * scale);
+            let width = px((b - a).abs() * scale);
+            let thickness = px((style.size * scale / 14.).max(1.));
+            if style.underline {
+                let line = UnderlineStyle { thickness, color: Some(color(style)), wavy: false };
+                window.paint_underline(point(left, px(baseline + style.size * scale * 0.12)), width, &line);
+            }
+            if style.strike {
+                let line = StrikethroughStyle { thickness, color: Some(color(style)) };
+                window.paint_strikethrough(point(left, px(baseline - style.size * scale * 0.28)), width, &line);
+            }
+        }
+    }
+}
+
+fn paint_glyphs(segments: &[Segment], part: &Part, x: f32, baseline: f32, scale: f32, zooms: bool, color: impl Fn(&Style) -> Hsla, window: &mut Window) {
+    let device = window.scale_factor();
+    for s in segments {
+        let Some(layout) = &s.layout else { continue };
+        for run in part.runs(layout) {
+            for glyph in part.glyphs(run) {
+                let style = s.style(glyph.index);
+                let gx = s.x + f32::from(glyph.position.x);
+                let origin = point(px(x + gx * scale), px(baseline + f32::from(glyph.position.y) * scale));
+                let side = raster_size(style.size * scale, zooms, device);
+                let color = color(style);
+                let result = if !glyph.is_emoji {
+                    window.paint_glyph(spot(origin, side, device), run.font_id, glyph.id, side, color)
+                } else if color.a > 0. {
+                    window.with_element_opacity(Some(color.a), |window| window.paint_emoji(emoji_spot(origin, device), run.font_id, glyph.id, side))
+                } else {
+                    Ok(())
+                };
+                if let Err(e) = result {
+                    eprintln!("Loom text: {e}");
                 }
             }
-        });
+        }
     }
 }
 
@@ -2751,14 +2838,14 @@ mod painted_emoji_tests {
     impl Render for Label {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             let Label { text, color, opacity } = *self;
-            let paint = move |_, _, window: &mut Window, _: &mut gpui::App| {
+            let paint = move |_, _, window: &mut Window, cx: &mut gpui::App| {
                 install(window.text_system().clone());
                 loom_text_begin();
                 loom_text_span(text.into(), c".SystemUIFont".into(), 20., 400., 0, color, 0., 0.);
                 loom_text_line(0, u32::MAX, false, 0, 0);
                 let id = loom_text_end();
                 if let Some(block) = block(id) {
-                    block.paint(0, 4., 28., 1., false, opacity, None, window);
+                    block.paint(0, 4., 28., 1., false, opacity, None, window, cx);
                 }
                 loom_text_free(id);
             };
@@ -2852,7 +2939,7 @@ mod painted_emoji_tests {
                     Mode::OffscreenOnly => 3,
                     Mode::SingleVisibleRed => 4,
                 };
-                let paint = move |_, _, window: &mut Window, _: &mut gpui::App| {
+                let paint = move |_, _, window: &mut Window, cx: &mut gpui::App| {
                     if mode == 0 {
                         return;
                     }
@@ -2883,7 +2970,7 @@ mod painted_emoji_tests {
                         match mode {
                             1 => {
                                 for (i, &baseline) in baselines.iter().enumerate() {
-                                    blk.paint(i, 12., baseline, 1., false, 1., None, window);
+                                    blk.paint(i, 12., baseline, 1., false, 1., None, window, cx);
                                 }
                             }
                             2 => {
@@ -2892,11 +2979,11 @@ mod painted_emoji_tests {
                                 }
                             }
                             3 => {
-                                blk.paint(0, 12., baselines[0], 1., false, 1., None, window);
-                                blk.paint(4, 12., baselines[4], 1., false, 1., None, window);
+                                blk.paint(0, 12., baselines[0], 1., false, 1., None, window, cx);
+                                blk.paint(4, 12., baselines[4], 1., false, 1., None, window, cx);
                             }
                             4 => {
-                                blk.paint(0, 12., baselines[2], 1., false, 1., None, window);
+                                blk.paint(0, 12., baselines[2], 1., false, 1., None, window, cx);
                             }
                             _ => {}
                         }
@@ -2937,5 +3024,111 @@ mod painted_emoji_tests {
         assert!(!right_to_left("Привет мир 🙂"));
         assert!(right_to_left("שלום"));
         assert!(right_to_left("hello مرحبا"));
+    }
+}
+
+#[cfg(all(test, not(target_os = "macos")))]
+mod stretch_tests {
+    use super::*;
+    use gpui::{AppContext, Context, HeadlessAppContext, IntoElement, Render, Styled, canvas};
+    use std::ffi::CString;
+
+    const LINES: [&[(&str, f32, u32, u32)]; 9] = [
+        &[("Plain words, one colour", 14., 0, 0x112233ff)],
+        &[("two ", 14., 0, 0xff0000ff), ("colours", 14., 0, 0x0000ff80)],
+        &[("before ", 14., 0, 0x000000ff), ("let code = 1", 13., 0, 0x225588ff), (" after", 14., 1, 0x000000ff)],
+        &[("under ", 14., 2, 0x2481ccff), ("struck", 14., 4, 0x994411ff), (" small", 11., 6, 0x000000ff)],
+        &[("abc \u{5e9}\u{5dc}\u{5d5}\u{5dd} 12 def ", 14., 0, 0x000000ff), ("\u{645}\u{631}\u{62d}\u{628}\u{627}", 14., 0, 0x880000ff)],
+        &[("wave \u{1f44b} and ", 14., 0, 0x000000ff), ("on", 14., 4, 0x00000080)],
+        &[("wave \u{1f44b}", 14., 0, 0x000000ff), ("code \u{1f389}", 13., 0, 0x000000ff)],
+        &[("AVAVAV", 14., 0, 0x000000ff), ("fjfjfj", 13., 1, 0x000000ff), ("WAWA", 14., 1, 0x000000ff)],
+        &[("shortened in the middle", 14., 0, 0x000000ff)],
+    ];
+
+    fn lines() -> Rc<Block> {
+        loom_text_begin();
+        let mut rows = Vec::new();
+        let mut at = 0;
+        for line in LINES {
+            let start = at;
+            for (text, size, flags, color) in line {
+                loom_text_span(CString::new(*text).unwrap().as_c_str().into(), c".SystemUIFont".into(), *size, 400., *flags, *color, 0., 0.);
+                at += text.len() as u32;
+            }
+            rows.push(start..at);
+        }
+        for (i, row) in rows.iter().enumerate() {
+            loom_text_line(row.start, row.end, i == LINES.len() - 1, row.start + 6, row.end - 4);
+        }
+        let id = loom_text_end();
+        let block = block(id).unwrap();
+        loom_text_free(id);
+        block
+    }
+
+    struct Lines {
+        glyph_by_glyph: bool,
+        ink: Option<Hsla>,
+        opacity: f32,
+        shift: f32,
+    }
+
+    impl Lines {
+        fn paint(&self, block: &Block, window: &mut Window, cx: &mut App) {
+            for (i, line) in block.lines.iter().enumerate() {
+                let (x, baseline) = (5. + self.shift, 20.5 + 21. * i as f32 + self.shift);
+                if self.glyph_by_glyph {
+                    let color = |style: &Style| self.ink.unwrap_or(style.color).opacity(self.opacity);
+                    window.paint_layer(|window| {
+                        paint_bars(&line.segments, &Part::Whole, x, baseline, 1., color, window);
+                        paint_glyphs(&line.segments, &Part::Whole, x, baseline, 1., false, color, window);
+                    });
+                } else {
+                    block.paint(i, x, baseline, 1., false, self.opacity, self.ink, window, cx);
+                }
+            }
+        }
+    }
+
+    struct Shown(Rc<Lines>);
+
+    impl Render for Shown {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let shown = self.0.clone();
+            let paint = move |_, _, window: &mut Window, cx: &mut App| {
+                install(window.text_system().clone());
+                shown.paint(&lines(), window, cx);
+            };
+            canvas(|_, _, _| {}, paint).size_full()
+        }
+    }
+
+    fn pixels(lines: Lines) -> Vec<u8> {
+        let mut cx = HeadlessAppContext::with_platform(gpui_platform::current_text_system(), Arc::new(()), gpui_platform::current_headless_renderer);
+        let window = cx.open_window(size(px(260.), px(220.)), |_, cx| cx.new(|_| Shown(Rc::new(lines)))).unwrap();
+        cx.update_window(window.into(), |_, window, cx| window.draw(cx).clear(cx)).unwrap();
+        cx.capture_screenshot(window.into()).unwrap().into_bytes()
+    }
+
+    #[test]
+    fn whole_stretches_paint_the_pixels_of_single_glyphs() {
+        for (ink, opacity, shift) in [(None, 1., 0.), (None, 0.4, 0.37), (Some(rgba(0x883300c0).into()), 1., 0.125), (None, 1., 0.62)] {
+            let shown = |glyph_by_glyph| pixels(Lines { glyph_by_glyph, ink, opacity, shift });
+            let (expected, found) = (shown(true), shown(false));
+            assert!(expected.chunks(4).any(|pixel| pixel != &expected[..4]));
+            assert!(expected == found, "ink {ink:?}, opacity {opacity}, shift {shift}");
+        }
+    }
+
+    #[test]
+    fn a_line_is_put_together_once_for_all_its_segments_of_one_size() {
+        let mut cx = HeadlessAppContext::with_platform(gpui_platform::current_text_system(), Arc::new(()), gpui_platform::current_headless_renderer);
+        let window = cx.open_window(size(px(260.), px(220.)), |_, cx| cx.new(|_| Shown(Rc::new(Lines { glyph_by_glyph: false, ink: None, opacity: 1., shift: 0. })))).unwrap();
+        cx.update_window(window.into(), |_, window, _| install(window.text_system().clone())).unwrap();
+        let block = lines();
+        let counts: Vec<_> = block.lines.iter().map(|line| line.stretches().map(<[_]>::len)).collect();
+        assert_eq!(counts, [Some(1), Some(1), Some(3), Some(2), Some(1), Some(1), None, Some(3), Some(1)]);
+        let first = block.lines[4].stretches().unwrap().as_ptr();
+        assert_eq!(block.lines[4].stretches().unwrap().as_ptr(), first);
     }
 }
