@@ -785,6 +785,43 @@ thread_local! {
 }
 
 #[cfg(feature = "capture")]
+thread_local! {
+    static FILM: std::cell::RefCell<Option<Vec<u64>>> = const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(feature = "capture")]
+#[ffi_export]
+pub fn loom_host_film(on: bool) {
+    FILM.set(on.then(Vec::new));
+}
+
+#[cfg(feature = "capture")]
+#[ffi_export]
+pub fn loom_host_film_length() -> u32 {
+    FILM.with_borrow(|f| f.as_ref().map_or(0, |f| f.len() as u32))
+}
+
+#[cfg(feature = "capture")]
+#[ffi_export]
+pub fn loom_host_film_shot(index: u32) -> u64 {
+    FILM.with_borrow(|f| f.as_ref().and_then(|f| f.get(index as usize).copied()).unwrap_or(0))
+}
+
+#[cfg(feature = "capture")]
+fn film(cx: &mut gpui::HeadlessAppContext, window: gpui::AnyWindowHandle) -> gpui::Result<()> {
+    if FILM.with_borrow(Option::is_none) {
+        return Ok(());
+    }
+    let shot = cx.capture_screenshot(window)?.into_bytes().chunks(8).fold(0xcbf29ce484222325u64, |hash, part| {
+        let mut word = [0; 8];
+        word[..part.len()].copy_from_slice(part);
+        (hash ^ u64::from_le_bytes(word)).wrapping_mul(0x100000001b3).rotate_left(23)
+    });
+    FILM.with_borrow_mut(|f| f.get_or_insert_default().push(shot));
+    Ok(())
+}
+
+#[cfg(feature = "capture")]
 #[ffi_export]
 pub fn loom_host_cut(x: u32, y: u32, width: u32, height: u32) {
     CUT.set(Some([x, y, width, height]));
@@ -828,6 +865,7 @@ pub fn loom_host_capture(
             Ok(())
         };
         draw(&mut cx)?;
+        film(&mut cx, window)?;
         for index in 0.. {
             if !step(index) {
                 break;
@@ -845,6 +883,7 @@ pub fn loom_host_capture(
                 draw(&mut cx)?;
             }
             draw(&mut cx)?;
+            film(&mut cx, window)?;
         }
         let image = cx.capture_screenshot(window)?;
         let extent = image.size();
