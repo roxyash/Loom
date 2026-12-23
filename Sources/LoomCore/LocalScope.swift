@@ -30,6 +30,12 @@ public final class LocalScope: RandomAccessCollection {
         values[i]
     }
 
+    var lastInt: Int? {
+        guard used > 0 else { return nil }
+        if case let .int(last) = values[used - 1] { return last }
+        return values[used - 1].asInt
+    }
+
     @inline(__always)
     func set(_ i: Int, _ v: Value) {
         guard i >= 0 && i < values.count else { return }

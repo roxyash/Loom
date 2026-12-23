@@ -193,7 +193,7 @@ public final class LoomLayoutSession {
             guard span.lowerBound < first || span.upperBound >= end else { continue }
             let header = headers.headerIndex(of: rows)
             for row in rows.children {
-                guard let index = row.locals.last?.asInt, index < first || index >= end, index != header else { continue }
+                guard let index = row.locals.lastInt, index < first || index >= end, index != header else { continue }
                 if kept == nil {
                     var built = Set<ObjectIdentifier>()
                     for element in keptElements {
@@ -257,7 +257,7 @@ public final class LoomLayoutSession {
             let columns = rows.isLazy ? rows.gridGeometry?.columns : nil
             var sections = GridSectionCursor(columns == nil ? [] : rows.sectionRows ?? [])
             for row in rows.children {
-                guard let index = row.locals.last?.asInt, offsets.indices.contains(index), heights.indices.contains(index) else { continue }
+                guard let index = row.locals.lastInt, offsets.indices.contains(index), heights.indices.contains(index) else { continue }
                 if let columns, sections.column(index, columns: columns) != 0 { continue }
                 placedRows.append(PlacedRow(rows: rows, scroll: scroll, row: row, position: window.position(of: index),
                                             translation: window.translation, height: heights[index], isSticky: sticks && rows.isStickyRow(index)))
@@ -477,7 +477,7 @@ extension Element {
 
 private extension Element {
     func index(ofRealizedRow row: Element) -> Int? {
-        guard let index = row.locals.last?.asInt, let rows = lazyRows, rows.indices.contains(index), rows[index] === row else { return nil }
+        guard let index = row.locals.lastInt, let rows = lazyRows, rows.indices.contains(index), rows[index] === row else { return nil }
         return index
     }
 
@@ -506,11 +506,11 @@ private extension Element {
     func orderRealizedRows() {
         let count = storedChildren.count
         guard count > 1 else { return }
-        var previous = storedChildren[0].locals.last?.asInt ?? 0
+        var previous = storedChildren[0].locals.lastInt ?? 0
         var sorted = true
         var i = 1
         while i < count {
-            let current = storedChildren[i].locals.last?.asInt ?? 0
+            let current = storedChildren[i].locals.lastInt ?? 0
             if previous > current {
                 sorted = false
                 break
@@ -520,6 +520,6 @@ private extension Element {
         }
         guard !sorted else { return }
         revise()
-        storedChildren = storedChildren.sorted { ($0.locals.last?.asInt ?? 0) < ($1.locals.last?.asInt ?? 0) }
+        storedChildren = storedChildren.sorted { ($0.locals.lastInt ?? 0) < ($1.locals.lastInt ?? 0) }
     }
 }

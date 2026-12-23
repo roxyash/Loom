@@ -2037,7 +2037,7 @@ public final class LayoutEngine {
     public func revisitRows(of c: Element, from lo: CGFloat, to hi: CGFloat) -> Bool {
         guard c.resizeDeferred, c.rowOffsets.count == c.rowCount, c.rowHeights.count == c.rowCount else { return false }
         let shown = c.children.contains { row in
-            guard row.needsLayout, let i = row.locals.last?.asInt, i >= 0, i < c.rowCount else { return false }
+            guard row.needsLayout, let i = row.locals.lastInt, i >= 0, i < c.rowCount else { return false }
             return !isOutside(row, at: i, of: c, (lo, hi))
         }
         if shown { c.invalidateLayout() }
@@ -2080,7 +2080,7 @@ public final class LayoutEngine {
         for n in rows.indices {
             if !full && !rows[n].subtreeNeedsLayout { continue }
             let row = rows[n]
-            guard let i = row.locals.last?.asInt, i >= 0, i < count else { return false }
+            guard let i = row.locals.lastInt, i >= 0, i < count else { return false }
             if let b = activeBand, isOutside(row, at: i, of: c, b) {
                 if place {
                     row.needsLayout = true
@@ -2162,7 +2162,7 @@ public final class LayoutEngine {
                 let start = s.placeFrom
                 let stop = s.placeThrough
                 for row in c.children where !row.subtreeNeedsLayout {
-                    guard let i = row.locals.last?.asInt, i >= start, i <= stop, i < count else { continue }
+                    guard let i = row.locals.lastInt, i >= start, i <= stop, i < count else { continue }
                     if let b = activeBand, isOutside(row, at: i, of: c, b) {
                         row.needsLayout = true
                         row.subtreeNeedsLayout = true

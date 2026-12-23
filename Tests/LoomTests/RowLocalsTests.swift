@@ -622,6 +622,19 @@ final class RowLocalsTests: XCTestCase {
         return out
     }
 
+    func testTheIndexOfARowReadsEveryKindOfLastValue() {
+        let values: [Value] = [.int(7), .int(-1), .double(3.9), .double(.nan), .double(1e19), .bool(true), .string("12"), .string("x"), .null, .list([.int(1)])]
+        for value in values {
+            let scope = LocalScope.make([.int(5), value])
+            XCTAssertEqual(scope.lastInt, value.asInt, "\(value)")
+            scope.setCount(1)
+            XCTAssertEqual(scope.lastInt, 5)
+            scope.setCount(0)
+            XCTAssertNil(scope.lastInt)
+        }
+        XCTAssertNil(LocalScope.empty.lastInt)
+    }
+
     func testRowScopeIsSharedByItsDescendants() throws {
         let doc = try LoomCompiler.compile("""
         state items = [1, 2]

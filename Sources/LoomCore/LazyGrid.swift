@@ -196,7 +196,7 @@ extension Element {
         var index = min(first.index, s.rowOffsets.count - 1)
         var screenY = first.y
         for candidate in anchor.candidates {
-            let i = candidate.row?.locals.last?.asInt ?? candidate.index
+            let i = candidate.row?.locals.lastInt ?? candidate.index
             guard s.rowOffsets.indices.contains(i), candidate.row == nil || (s.lazyRows?[i] === candidate.row && candidate.row?.key == candidate.key) else { continue }
             index = i
             screenY = candidate.y
@@ -349,7 +349,7 @@ extension LayoutEngine {
         let headerEstimate = headerEstimate0 > 0 ? headerEstimate0 : estimate
         let unsettled = measureAll ? c.children : c.unsettledChildren()
         for row in unsettled {
-            guard let i = row.locals.last?.asInt, i >= 0, i < count else { continue }
+            guard let i = row.locals.lastInt, i >= 0, i < count else { continue }
             let header = hasSections && sections.isHeader(i)
             let rowEstimate = header ? headerEstimate : estimate
             if let b = measureBand, row !== s.pinnedRow {
@@ -427,7 +427,7 @@ extension LayoutEngine {
             let placeEstimate = uniform ? g.cellHeight : (c.estimatedRowHeight > 0 ? c.estimatedRowHeight : 44)
             let placeHeaderEstimate = c.estimatedHeaderHeight > 0 ? c.estimatedHeaderHeight : placeEstimate
             for row in full || start != Int.max ? c.children : unsettled {
-                guard let i = row.locals.last?.asInt, i >= 0, i < count else { continue }
+                guard let i = row.locals.lastInt, i >= 0, i < count else { continue }
                 guard full || i >= start || row.subtreeNeedsLayout else { continue }
                 let col = hasSections ? sections.column(i, columns: g.columns) : i % g.columns
                 if let b = band, row !== s.pinnedRow {
