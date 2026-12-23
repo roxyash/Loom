@@ -698,10 +698,26 @@ pub(super) fn bitmap(width: u32, height: u32, mut pixels: Vec<u8>) -> Option<Arc
     Some(Arc::new(RenderImage::from_frames([ImageFrame { image, delay: Duration::ZERO }])))
 }
 
+fn layer(width: u32, height: u32, mut pixels: Vec<u8>) -> Option<Arc<RenderImage>> {
+    for pixel in pixels.as_chunks_mut::<4>().0 {
+        let [r, g, b, a] = *pixel;
+        *pixel = [b.min(a), g.min(a), r.min(a), a];
+    }
+    premultiplied(width, height, pixels)
+}
+
+fn premultiplied(width: u32, height: u32, bgra: Vec<u8>) -> Option<Arc<RenderImage>> {
+    let image = BgraImage::keep_premultiplied(width, height, bgra).ok()?;
+    Some(Arc::new(RenderImage::from_frames([ImageFrame { image, delay: Duration::ZERO }])))
+}
+
 fn soften(map: &Pixmap, size: [f32; 2], sigma: f32, cells: f32) -> Option<Arc<RenderImage>> {
     let shape = blur::Shape { cells, ..blur::Shape::new(size, [0., 0., size[0], size[1]], sigma)? };
-    let soft = blur(map.data().as_chunks::<4>().0, (map.width(), map.height()), true, shape)?;
-    bitmap(soft.width, soft.height, soft.pixels)
+    let mut soft = blur(map.data().as_chunks::<4>().0, (map.width(), map.height()), true, shape)?;
+    for pixel in soft.pixels.as_chunks_mut::<4>().0 {
+        pixel.swap(0, 2);
+    }
+    premultiplied(soft.width, soft.height, soft.pixels)
 }
 
 struct Bend<'a> {
@@ -813,7 +829,7 @@ impl Bend<'_> {
                 }
             }
         }
-        bitmap(width as u32, height as u32, pixels)
+        layer(width as u32, height as u32, pixels)
     }
 }
 
@@ -905,7 +921,7 @@ impl Reveal {
             mask.invert();
         }
         map.apply_mask(&mask);
-        bitmap(map.width(), map.height(), map.take())
+        layer(map.width(), map.height(), map.take())
     }
 }
 
@@ -927,7 +943,7 @@ fn paint_shade(shade: &Shade<'_>, view: &Bounds<Pixels>, region: &Bounds<Pixels>
         origin: [(left - l) * across, (top - t) * down],
         density: [(right - left) / shade.size[0] * across, (bottom - top) / shade.size[1] * down],
     };
-    bitmap(map.width(), map.height(), shade.draw(&content)?)
+    layer(map.width(), map.height(), shade.draw(&content)?)
 }
 
 fn begin_layer(bend: bool) {
@@ -1097,11 +1113,10 @@ fn shade(s: &mut super::Stage, start: usize, offset: [f32; 2], sigma: f32, color
         for pixel in soft.pixels.as_chunks_mut::<4>().0 {
             *pixel = inks[usize::from(pixel[3])];
         }
-        let Ok(bgra) = BgraImage::from_premultiplied_bgra(soft.width, soft.height, soft.pixels) else {
+        let Some(image) = premultiplied(soft.width, soft.height, soft.pixels) else {
             s.layers.put_scratch_key(key);
             return None;
         };
-        let image = Arc::new(RenderImage::from_frames([ImageFrame { image: bgra, delay: Duration::ZERO }]));
         s.layers.held.insert(key.clone(), Held { image: image.clone(), pictures: group.pictures(), painted: true });
         image
     };
@@ -1359,6 +1374,19 @@ mod tests {
     };
     use super::*;
     use crate::desktop::media::tests::exclusive;
+
+    #[test]
+    fn a_layer_reaches_the_screen_with_the_pixels_of_a_straight_picture() {
+        let pixels: Vec<u8> = (0..=255_u8).flat_map(|alpha| (0..=255).flat_map(move |value| [value, 255 - value, value / 2, alpha])).collect();
+        let (straight, kept) = (bitmap(256, 256, pixels.clone()).unwrap(), layer(256, 256, pixels).unwrap());
+        assert!(kept.is_premultiplied(0) && !straight.is_premultiplied(0));
+        let drawn = |[b, g, r, a]: [u8; 4]| {
+            let channel = |v: u8| ((u16::from(v) * u16::from(a) + 127) / 255) as u8;
+            [channel(b), channel(g), channel(r), a]
+        };
+        let straight: Vec<_> = straight.as_bytes(0).unwrap().as_chunks::<4>().0.iter().map(|pixel| drawn(*pixel)).collect();
+        assert_eq!(straight.as_flattened(), kept.as_bytes(0).unwrap());
+    }
 
     #[test]
     fn channel_rounding_matches_at_every_half_boundary() {
@@ -1752,7 +1780,7 @@ mod tests {
                 }
             }
         }
-        bitmap(width as u32, height as u32, pixels)
+        layer(width as u32, height as u32, pixels)
     }
 
     #[test]
@@ -1870,7 +1898,7 @@ mod tests {
         assert!(Arc::ptr_eq(&first, &frame(&green).1));
         let half = painted(10, 5, [200, 100, 0, 128]);
         let [b, g, r, a] = at(&frame(&half).1, 0.25, 0.5);
-        assert!(b.abs_diff(200) < 3 && g.abs_diff(100) < 3 && r == 0 && a.abs_diff(128) < 2, "{b} {g} {r} {a}");
+        assert!(b.abs_diff(100) < 3 && g.abs_diff(50) < 3 && r == 0 && a.abs_diff(128) < 2, "{b} {g} {r} {a}");
         let kept = STAGE.with_borrow(|s| s.layers.held.values().map(|held| held.pictures.flat.len()).sum::<usize>());
         assert_eq!((kept, Arc::strong_count(&half) > 1), (2, true));
         assert_eq!(sweep(), 0);
@@ -1895,7 +1923,7 @@ mod tests {
         };
         assert_eq!(frame(1.), [0, 128, 0, 255]);
         let [b, g, r, a] = frame(0.5);
-        assert!(b == 0 && g.abs_diff(128) < 3 && r == 0 && a.abs_diff(128) < 2, "{b} {g} {r} {a}");
+        assert!(b == 0 && g.abs_diff(64) < 3 && r == 0 && a.abs_diff(128) < 2, "{b} {g} {r} {a}");
         assert_eq!(sweep(), 0);
         reset();
     }
@@ -2064,7 +2092,7 @@ mod tests {
         let (bounds, image) = frame(100.);
         assert_eq!(bounds, rect(93., 98., 94., 74.));
         let [b, g, r, a] = at(&image, 17. / 94., 0.7);
-        assert!(b > 250 && g == 0 && r == 0 && a.abs_diff(128) < 3, "{b} {g} {r} {a}");
+        assert!(b == a && g == 0 && r == 0 && a.abs_diff(128) < 3, "{b} {g} {r} {a}");
         assert_eq!(at(&image, 0.5, 0.7), [0; 4]);
         let (moved, same) = frame(140.);
         assert_eq!(moved, rect(133., 98., 94., 74.));
