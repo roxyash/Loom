@@ -45,7 +45,7 @@ struct ProgramCache {
     tick: u64,
 }
 
-fn mix(state: u64, word: u64) -> u64 {
+pub fn mix(state: u64, word: u64) -> u64 {
     (state ^ word)
         .wrapping_mul(0x9e37_79b9_7f4a_7c15)
         .rotate_left(27)

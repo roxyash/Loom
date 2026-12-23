@@ -8,7 +8,7 @@ pub(super) mod soft;
 use super::{
     backdrop::Backdrop,
     blend::{Blend, MAX_STOPS, Pattern},
-    glass::{Glass, loom_glass_supported},
+    glass::{Glass, loom_glass_supported, mix},
     group::{self, Group},
     media, pointer, shader, text,
     turn::Turned,
@@ -23,7 +23,6 @@ use safer_ffi::prelude::*;
 use std::{
     cell::RefCell,
     collections::HashMap,
-    hash::{DefaultHasher, Hash, Hasher},
     mem::take,
     rc::Rc,
     sync::Arc,
@@ -99,7 +98,7 @@ struct Outline {
     key: u64,
 }
 
-#[derive(Clone, Copy, PartialEq, Hash)]
+#[derive(Clone, Copy, PartialEq)]
 enum PathStyleKey {
     Fill(bool),
     Stroke { width: u32, cap: u32, join: u32 },
@@ -1033,27 +1032,31 @@ fn contours(steps: &[Step], mut path: PathBuilder) -> Option<Path> {
     open.then(|| path.build().ok()).flatten()
 }
 
+fn path_key(style: PathStyleKey, steps: &[Step], dash: &[Pixels]) -> u64 {
+    let pair = |x: f32, y: f32| u64::from(x.to_bits()) << 32 | u64::from(y.to_bits());
+    let mut key = match style {
+        PathStyleKey::Fill(even_odd) => mix(0, u64::from(even_odd)),
+        PathStyleKey::Stroke { width, cap, join } => {
+            let key = mix(mix(1, u64::from(width)), u64::from(cap) << 32 | u64::from(join));
+            dash.iter().fold(mix(key, dash.len() as u64), |key, dash| mix(key, u64::from(f32::from(*dash).to_bits())))
+        }
+    };
+    for step in steps {
+        key = match *step {
+            Step::Move(x, y) => mix(mix(key, 0), pair(x, y)),
+            Step::Line(x, y) => mix(mix(key, 1), pair(x, y)),
+            Step::Cubic([ax, ay, bx, by, x, y]) => mix(mix(mix(mix(key, 2), pair(ax, ay)), pair(bx, by)), pair(x, y)),
+            Step::Close => mix(key, 3),
+        };
+    }
+    key
+}
+
 fn build(s: &mut Stage, style: PathStyleKey, builder: impl FnOnce(&[Pixels]) -> PathBuilder) -> Option<Outline> {
     if s.steps.is_empty() {
         return None;
     }
-    let mut key = DefaultHasher::new();
-    style.hash(&mut key);
-    if let PathStyleKey::Stroke { .. } = style {
-        s.dash.len().hash(&mut key);
-        for dash in &s.dash {
-            f32::from(*dash).to_bits().hash(&mut key);
-        }
-    }
-    for step in &s.steps {
-        match *step {
-            Step::Move(x, y) => (0u32, x.to_bits(), y.to_bits()).hash(&mut key),
-            Step::Line(x, y) => (1u32, x.to_bits(), y.to_bits()).hash(&mut key),
-            Step::Cubic(values) => (2u32, values.map(f32::to_bits)).hash(&mut key),
-            Step::Close => 3u32.hash(&mut key),
-        }
-    }
-    let key = key.finish();
+    let key = path_key(style, &s.steps, &s.dash);
     let slot = (s.dash.is_empty() && s.steps.len() <= PATH_CACHE_STEPS)
         .then_some(key as usize % PATH_CACHE_ENTRIES);
     let long = s.dash.is_empty() && s.steps.len() > PATH_CACHE_STEPS;
@@ -1159,6 +1162,35 @@ mod tests {
     use super::*;
 
     const SCALES: [f32; 8] = [1., 1.1, 1.25, 4. / 3., 1.5, 1.75, 1.8, 2.];
+
+    #[test]
+    fn every_part_of_a_path_changes_its_key() {
+        let steps = [Step::Move(1., 2.), Step::Line(3., 4.), Step::Cubic([5., 6., 7., 8., 9., 10.]), Step::Close];
+        let stroke = |width: f32, cap, join| PathStyleKey::Stroke { width: width.to_bits(), cap, join };
+        let mut keys = std::collections::HashSet::new();
+        let mut add = |style, steps: &[Step], dash: &[Pixels]| {
+            assert_eq!(path_key(style, steps, dash), path_key(style, steps, dash));
+            assert!(keys.insert(path_key(style, steps, dash)));
+        };
+        for style in [PathStyleKey::Fill(false), PathStyleKey::Fill(true), stroke(1., 0, 0), stroke(2., 0, 0), stroke(1., 1, 0), stroke(1., 0, 1)] {
+            add(style, &steps, &[]);
+        }
+        for dash in [vec![px(1.)], vec![px(2.)], vec![px(1.), px(2.)], vec![px(2.), px(1.)]] {
+            add(stroke(1., 0, 0), &steps, &dash);
+        }
+        let fill = PathStyleKey::Fill(false);
+        for count in 0..steps.len() {
+            add(fill, &steps[..count], &[]);
+        }
+        add(fill, &[Step::Line(1., 2.), steps[1], steps[2], steps[3]], &[]);
+        add(fill, &[Step::Move(2., 1.), steps[1], steps[2], steps[3]], &[]);
+        add(fill, &[steps[1], steps[0], steps[2], steps[3]], &[]);
+        for changed in 0..6 {
+            let mut values = [5., 6., 7., 8., 9., 10.];
+            values[changed] = f32::from_bits(f32::to_bits(values[changed]) + 1);
+            add(fill, &[steps[0], steps[1], Step::Cubic(values), steps[3]], &[]);
+        }
+    }
 
     #[test]
     fn reuses_paths_only_with_the_same_geometry_and_style() {
