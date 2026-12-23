@@ -65,6 +65,8 @@ final class Look {
     var changes: ShownContent?
     var children: SwappedChildren?
     var digits: CodeDigits?
+    var span: RowSpan?
+    var isSurveyed = false
     let hasParticleOverlay: Bool
     let effect: ShaderEffect?
     let isShaded: Bool
