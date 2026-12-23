@@ -5,10 +5,15 @@ import LoomSIMD
 public final class SceneDriver3D {
     public static let maxScenes = 4
     static let longestStep = 0.1
+    static let longestSlice = 1.0 / 30
 
     let scene = Scene3DModel()
+    let simulation: SceneSimulation3D
+    public let isMain: Bool
     private let raster = SceneRaster3D()
     private let tick: ((Double) -> Void)?
+    private let handle: ((String, [Value]) -> Void)?
+    private let refresh: (() -> Void)?
     private weak var container: Element?
     private var spec = Value.null
     private var camera = SceneCamera3D()
@@ -17,8 +22,6 @@ public final class SceneDriver3D {
     private var paused = false
     private var ticking = true
     private var size = CGSize.zero
-    private var looksAt: F3?
-    private var settled = true
     private var stirred = false
     private var lastTick = 0.0
     private var unseen = 0.0
@@ -27,12 +30,18 @@ public final class SceneDriver3D {
     public private(set) var drawMs = 0.0
     public private(set) var hoverPaused = false
 
-    public init(trust: LoomTrust, materials: [String: LoomShaderProgram] = [:], tick: ((Double) -> Void)? = nil) {
+    public init(trust: LoomTrust, materials: [String: LoomShaderProgram] = [:], document: Document? = nil, isMain: Bool = true,
+                tick: ((Double) -> Void)? = nil, handle: ((String, [Value]) -> Void)? = nil, refresh: (() -> Void)? = nil) {
+        self.isMain = isMain
         self.tick = tick
+        self.handle = handle
+        self.refresh = refresh
+        simulation = SceneSimulation3D(scene: scene, trust: trust, document: document, isMain: isMain)
+        simulation.longestSlice = Self.longestSlice
         scene.trust = trust
         scene.portableMaterials = materials
         scene.limits = SceneLimits.forTrust(trust)
-        scene.allowsPhysics = false
+        simulation.host = self
     }
 
     public static func materials(in document: Document) -> [String: LoomShaderProgram] {
@@ -48,12 +57,11 @@ public final class SceneDriver3D {
     }
 
     public var wantsClock: Bool {
-        scene.hasTerrainWork || !paused && (tick != nil && ticking || isLively)
+        scene.hasTerrainWork || !paused && (tick != nil && ticking || simulation.fixedTicking || isLively)
     }
 
-    private var isLively: Bool { scene.moving || scene.tweening || scene.animatingModels || scene.swaying || stirred || !settled }
+    private var isLively: Bool { scene.moving || scene.tweening || scene.animatingModels || scene.swaying || stirred || simulation.physicsAwake || !simulation.followSettled }
 
-    public var ticks: Bool { tick != nil }
     public var pixels: [UInt8] { raster.pixels }
     public var width: Int { raster.width }
     public var height: Int { raster.height }
@@ -68,7 +76,7 @@ public final class SceneDriver3D {
         if changed { configure(element.style.scene3d) }
         if scene.sync(element) { (needsUpdate, needsDraw, changed) = (true, true, true) }
         if scene.hasPendingModels, scene.refreshPendingModels() { (needsUpdate, needsDraw, changed) = (true, true, true) }
-        if scene.batchesDirty { scene.rebuildBatches() }
+        syncBodies()
         if changed, !scene.swayNodes.isEmpty { stirred = true }
         if element.frame.size != size {
             size = element.frame.size
@@ -76,11 +84,16 @@ public final class SceneDriver3D {
         }
     }
 
+    private func syncBodies() {
+        simulation.sync()
+        if scene.batchesDirty { scene.rebuildBatches() }
+    }
+
     private func configure(_ value: Value) {
         spec = value
-        let fields = value.asRecord, followed = camera.follow
+        let fields = value.asRecord
         camera = SceneCamera3D(fields?["camera"])
-        if camera.follow != followed { looksAt = nil }
+        simulation.configure(value, camera: camera)
         view.background = Scene3DModel.color(fields?["background"], 0)
         view.fogColor = Scene3DModel.rgb(fields?["fogColor"].map { Scene3DModel.color($0, 0xFFFF_FFFF) } ?? view.background)
         view.fog = nil
@@ -88,7 +101,6 @@ public final class SceneDriver3D {
         view.triangles = scene.limits.triangles
         view.shadows = SceneShadows3D(fields)
         linear = fields?["linear"]?.isTruthy ?? false
-        scene.wind = Scene3DModel.wind(fields?["fields"] ?? .null)
         paused = fields?["paused"]?.isTruthy ?? false
         let ticked = ticking
         ticking = fields?["ticks"]?.isTruthy ?? true
@@ -105,10 +117,18 @@ public final class SceneDriver3D {
         scene.time += step
         unseen += step
         if step > 0 { stirred = false }
+        simulation.advance(step)
         scene.update(dt: Float(step))
-        scene.modelEvents.removeAll(keepingCapacity: true)
+        simulation.placeStaticTweens()
         needsUpdate = false
         needsDraw = needsDraw || isLively
+        runTick()
+        simulation.dispatchModelEvents()
+        simulation.dispatchPhysicsEvents()
+        if scene.batchesDirty { scene.rebuildBatches() }
+    }
+
+    private func runTick() {
         guard ticking, let tick else { return }
         let rate = scene.limits.ticksPerSecond, passed = scene.time - lastTick
         guard rate <= 0 || passed >= 1 / rate * 0.999 else { return }
@@ -117,7 +137,9 @@ public final class SceneDriver3D {
     }
 
     private func mesh() {
-        guard scene.prepareTerrainHeights() else { return }
+        let ready = scene.prepareTerrainHeights()
+        syncBodies()
+        guard ready else { return }
         scene.buildTerrainChunks()
         (needsUpdate, needsDraw) = (true, true)
     }
@@ -147,16 +169,10 @@ public final class SceneDriver3D {
     }
 
     private func look(after elapsed: Double) {
-        var target = camera.target, position = camera.position
-        settled = true
-        if !camera.follow.isEmpty {
-            if let wanted = scene.node(camera.follow)?.worldPosition { target = follow(wanted, after: elapsed) }
-            position = target + camera.offset
-            target += camera.target
-        }
-        let turn = M3D.lookAt(eye: position, target: target)
+        let look = simulation.look(after: elapsed), position = look.eye, target = look.target
+        let turn = M3D.lookAt(eye: position, target: target, up: look.up)
         let distance = max(0.1, simd_length(position - target))
-        view.viewProj = camera.projection(distance: distance, aspect: Float(max(1, size.width)) / Float(max(1, size.height)), fov: camera.fov) * turn
+        view.viewProj = camera.projection(distance: distance, aspect: Float(max(1, size.width)) / Float(max(1, size.height)), fov: look.fov) * turn
         view.shadow = view.shadows.active(view.lighting, linear: linear)
             ? SceneShadows3D.fit(direction: view.lighting.direction, viewProj: view.viewProj, distance: distance, ortho: camera.ortho, fogFar: view.fog?.far)
             : nil
@@ -164,17 +180,6 @@ public final class SceneDriver3D {
         view.right = F3(turn.columns.0.x, turn.columns.1.x, turn.columns.2.x)
         view.up = F3(turn.columns.0.y, turn.columns.1.y, turn.columns.2.y)
         scene.viewPlanes = M3D.frustumPlanes(view.viewProj)
-    }
-
-    private func follow(_ wanted: F3, after elapsed: Double) -> F3 {
-        var next = wanted
-        if let current = looksAt, camera.smoothing > 0 {
-            next = current + (wanted - current) * Float(1 - exp(-elapsed / Double(camera.smoothing)))
-            settled = simd_length(wanted - next) < 0.002
-            if settled { next = wanted }
-        }
-        looksAt = next
-        return next
     }
 
     public func release() {
@@ -202,5 +207,50 @@ public final class SceneDriver3D {
         guard let (origin, direction) = SceneCamera3D.ray(through: point, in: size, viewProj: view.viewProj),
               let hit = scene.pick(origin: origin, direction: direction, hovering: true), !hit.id.isEmpty else { return Self.nothingHovered }
         return Self.arguments(hit.id, hit.point)
+    }
+
+    public func perform(_ name: String, _ arguments: [Value]) { simulation.perform(name, arguments) }
+
+    public func query(_ name: String, _ arguments: [Value]) -> Value { simulation.query(name, arguments) }
+
+    public func holds(_ id: String) -> Bool { scene.node(id) != nil }
+
+    public var holdsBody: Bool { simulation.physics?.grabbed != nil }
+
+    public func grabBody(at point: CGPoint) -> Bool {
+        guard !paused, let physics = simulation.physics, let ray = sceneRay(through: point),
+              physics.beginGrab(origin: ray.origin, direction: ray.direction) else { return false }
+        simulation.physicsAwake = true
+        return true
+    }
+
+    public func dragBody(to point: CGPoint) {
+        guard holdsBody, let ray = sceneRay(through: point) else { return }
+        simulation.physics?.moveGrab(origin: ray.origin, direction: ray.direction)
+    }
+
+    public func releaseBody() { simulation.physics?.endGrab() }
+}
+
+extension SceneDriver3D: SceneSimulationHost {
+    var sceneKeys: [String] { [] }
+
+    func sceneRay(through point: CGPoint) -> (origin: F3, direction: F3)? {
+        SceneCamera3D.ray(through: point, in: size, viewProj: view.viewProj)
+    }
+
+    func sceneNeedsDraw() { (needsUpdate, needsDraw) = (true, true) }
+
+    func scheduleScene() {}
+
+    func handleScene(_ name: String, _ arguments: [Value]) { handle?(name, arguments) }
+
+    func handleFixedTick(_ arguments: [Value]) -> Bool {
+        let outer = needsUpdate
+        needsUpdate = false
+        handle?("fixedTick", arguments)
+        refresh?()
+        defer { needsUpdate = needsUpdate || outer }
+        return needsUpdate
     }
 }

@@ -381,6 +381,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     private func open() -> LoomLayoutSession {
         #if os(Linux) || os(Windows)
         if LoomPhysicsSimulation.hasContainer(document) { Loom2D.registerFunctions() }
+        if SceneDriver3D.applies(to: document) { Loom3D.registerFunctions() }
         #endif
         let images = images, clock = clock
         let state = rightToLeft ? state.merging(["env.rtl": .bool(true)]) { $1 } : state

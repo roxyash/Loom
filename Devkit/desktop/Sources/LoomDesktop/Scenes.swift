@@ -42,14 +42,15 @@ final class Scenes {
     private unowned let screen: Screen
     private var shown: [Shown] = []
     private var press: (scene: Shown, point: CGPoint)?
+    private var grabbed: Shown?
     private var isHeld = false
     private var pointer: CGPoint?
     private var hoveredID = ""
     private var heldKeys: Set<String> = []
     private let handlers: Set<String>
     private let handlesKeys: Bool
-
     private let materials: [String: LoomShaderProgram]
+    var drawCost: (SceneDriver3D) -> Double = { $0.drawMs }
 
     init(_ screen: Screen) {
         self.screen = screen
@@ -61,6 +62,7 @@ final class Scenes {
     var takesKeys: Bool { handlesKeys && images > 0 }
     var bufferBytes: Int { shown.reduce(0) { $0 + $1.driver.bufferBytes } }
     var images: Int { shown.count { $0.image != nil } }
+    var holdsBody: Bool { grabbed != nil }
     var isRunning: Bool { shown.contains { $0.cancelFrames != nil } }
 
     func picture(_ index: Int) -> (width: Int, height: Int, pixels: [UInt8])? {
@@ -68,10 +70,10 @@ final class Scenes {
     }
 
     private func driver(isMain: Bool) -> SceneDriver3D {
-        guard isMain, handlers.contains("tick") else { return SceneDriver3D(trust: screen.runtime.trust, materials: materials) }
-        return SceneDriver3D(trust: screen.runtime.trust, materials: materials) { [weak screen] step in
-            _ = screen?.runtime.handle("tick", [.double(step)])
-        }
+        let handle: (String, [Value]) -> Void = { [weak screen] in _ = screen?.runtime.handle($0, $1) }
+        return SceneDriver3D(trust: screen.runtime.trust, materials: materials, document: screen.document, isMain: isMain,
+                             tick: isMain && handlers.contains("tick") ? { handle("tick", [.double($0)]) } : nil,
+                             handle: handle, refresh: { [weak screen] in screen?.updateScenes() })
     }
 
     func sync() {
@@ -81,8 +83,8 @@ final class Scenes {
         }
         if found.isEmpty, screen.runtime.root.kind == .scene3D { found = [screen.runtime.root] }
         shown = found.enumerated().map { index, element in
-            let isMain = index == 0 && handlers.contains("tick")
-            return shown.first { $0.element === element && $0.driver.ticks == isMain } ?? Shown(element, driver(isMain: index == 0))
+            let isMain = index == 0 && (handlers.contains("tick") || handlers.contains("fixedTick"))
+            return shown.first { $0.element === element && $0.driver.isMain == isMain } ?? Shown(element, driver(isMain: isMain))
         }
         for (scene, element) in zip(shown, found) { scene.driver.sync(element) }
     }
@@ -113,7 +115,7 @@ final class Scenes {
                 scene.rest()
                 continue
             }
-            let rate = Self.frameRate(drawMs: scene.driver.drawMs)
+            let rate = Self.frameRate(drawMs: drawCost(scene.driver))
             guard rate != scene.rate else { continue }
             scene.rest()
             scene.rate = rate
@@ -135,17 +137,26 @@ final class Scenes {
 
     func press(at point: CGPoint) -> Bool {
         isHeld = true
-        press = handlers.contains("tap3d") ? target(at: point).map { ($0.scene, point) } : nil
+        press = nil
+        guard let (scene, local) = target(at: point) else { return false }
+        if scene.driver.grabBody(at: local) {
+            grabbed = scene
+            return true
+        }
+        if handlers.contains("tap3d") { press = (scene, point) }
         return press != nil
     }
 
     func drag(to point: CGPoint) {
+        if let grabbed, let element = grabbed.element, let local = screen.physicsPoint(point, in: element),
+           CGRect(origin: .zero, size: element.frame.size).contains(local) { grabbed.driver.dragBody(to: local) }
         if let from = press?.point, hypot(point.x - from.x, point.y - from.y) > Self.tapSlop { press = nil }
     }
 
     func release(at point: CGPoint) {
         isHeld = false
         drag(to: point)
+        releaseBody()
         guard let press else { return }
         self.press = nil
         guard let (scene, local) = target(at: press.point), scene === press.scene, let arguments = scene.driver.tapArguments(at: local) else { return }
@@ -160,7 +171,25 @@ final class Scenes {
         return true
     }
 
-    func cancelPress() { (press, isHeld) = (nil, false) }
+    func cancelPress() {
+        (press, isHeld) = (nil, false)
+        releaseBody()
+    }
+
+    private func releaseBody() {
+        grabbed?.driver.releaseBody()
+        grabbed = nil
+    }
+
+    private func scene(for arguments: [Value]) -> Shown? {
+        if shown.isEmpty { sync() }
+        guard shown.count > 1, let id = arguments.first?.asString, !id.isEmpty else { return shown.first }
+        return shown.first { $0.driver.holds(id) } ?? shown.first
+    }
+
+    func perform(_ name: String, _ arguments: [Value]) { scene(for: arguments)?.driver.perform(name, arguments) }
+
+    func query(_ name: String, _ arguments: [Value]) -> Value { scene(for: arguments)?.driver.query(name, arguments) ?? .null }
 
     func hover(_ point: CGPoint?) {
         pointer = point
@@ -175,6 +204,21 @@ final class Scenes {
         guard let id = arguments.first?.asString, id != hoveredID else { return }
         hoveredID = id
         _ = screen.runtime.handle("hover3d", arguments)
+    }
+}
+
+extension Screen: LoomSceneHost {
+    func performScene(_ name: String, _ arguments: [Value]) {
+        scenes?.perform(name, arguments)
+        loom_host_redraw()
+    }
+
+    func queryScene(_ name: String, _ arguments: [Value]) -> Value { scenes?.query(name, arguments) ?? .null }
+
+    func updateScenes() {
+        guard runtime.hasPendingChanges else { return }
+        layoutChanges()
+        scenes?.sync()
     }
 }
 #endif

@@ -124,10 +124,11 @@ Several plugins can run in one view, so a view can be a Loom2D body, sit in a `P
 
 LoomDesktop on Linux and Windows has no Metal: `SceneDriver3D` runs the same scene model and `SceneRaster3D` draws it on the CPU, with four samples per pixel.
 
-- Drawn: `Mesh`, `Voxels`, `Model` and `Terrain` with the `lambert`, `unlit` and `pbr` materials, all lights, fog and the three cameras. `on tick`, `on key`, `on tap3d` and `on hover3d` run.
+- Drawn: `Mesh`, `Voxels`, `Model` and `Terrain` with the `lambert`, `unlit` and `pbr` materials, all lights, fog and the three cameras. `on tick`, `on key`, `on tap3d`, `on hover3d` and `on animationEvent` run.
 - The first directional light, or the default sun, casts shadows. The 1024² map uses the same camera fit, normal offset, edge fade and four filtered comparisons as Metal. `shadows`, `shadowStrength`, `shadowAmbient`, the light's `shadow`, `.castShadow` and `.receiveShadow` apply. Linear scenes skip the map.
 - The map takes 4 MiB. Visible geometry gets the triangle budget first, then casters up to two units outside the view. If the depth pass exceeds 16 map areas of work (rows plus samples), the frame falls back to unshadowed lighting.
-- The renderer skips contact and cloud shadows, `.ascii` looks, glyph materials, grass, particles, emitters, tilt-shift and `Panel3D`. 3D physics and `g3d` functions do not run.
+- [3D physics](loom3d-physics.md#loom3d-integration) and the `g3d` functions run by the rules of LoomUI. `g3d.keys()` is empty because the host reports no key releases.
+- The renderer skips contact and cloud shadows, `.ascii` looks, glyph materials, grass, particles, emitters, tilt-shift and `Panel3D`.
 - Shader materials draw as `lambert`. Linear colour and `.gloss` fall back to ordinary `pbr` lighting. `mist`, `vignette` and `idleFps` are ignored.
 - A picture is at most 2048 px on its longest side.
 
