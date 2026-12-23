@@ -612,9 +612,7 @@ final class Painter {
         case let .plain(ink, border, line):
             surface.fill(bounds, radii, ink)
             if border > 0 { plainBorder = (border, line) }
-        case .custom:
-            unsteady &+= 1
-            paintBorder = box(e, surface, bounds, radii, resting: resting, in: visible)
+        case .custom: paintBorder = box(e, surface, bounds, radii, resting: resting, in: visible)
         }
         if look.draws { content(e, look, c, shown == nil ? bounds : contentBounds(e, bounds), shown.flatMap { Self.stretches(e) ? $0.padding : nil } ?? look.padding, radii, visible, shown) }
         if look.hasParticleOverlay {
@@ -902,6 +900,8 @@ final class Painter {
         defer { ripple(e, c, bounds, radii) }
         if shaded !== e { castShadow(e, c, bounds, radii, shown) }
         let look = glass.enabled && glassSegments(e) == nil ? glassLook(e) : nil
+        if look != nil || s.ripple != nil || s.pressColor != nil || s.hoverColor != nil || s.desktopBackdrop != .null || s.backdrop != .null || s.mask != .null || s.shader != .null
+            || e.kind == .textField || e.kind == .searchField || e.kind == .segments { unsteady &+= 1 }
         if !s.pathData.isEmpty {
             if look == nil { flatOutline(e, c, bounds, frame: shown?.pathFrame) }
             path(e, c, bounds, shown)

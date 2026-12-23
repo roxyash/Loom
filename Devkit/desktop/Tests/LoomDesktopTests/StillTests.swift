@@ -78,4 +78,12 @@ final class StillTests: XCTestCase {
         XCTAssertEqual(scrolled, try shot(page, scroll + rest))
         XCTAssertNotEqual(scrolled, try shot(page, rest))
     }
+
+    func testAPartWithAGradientRests() throws {
+        let gradient = "; Circle().gradient(colors: [\"#ff0000\", \"#0000ff\"], angle: 90).frame(width: 30, height: 30)"
+        let page = "HStack(spacing: 0) { \(part("photo:1", gradient)); \(part("sticker:2")) }"
+        let rested = try shot(page, rest)
+        XCTAssertLessThan(asks("photo:1"), asks("sticker:2"))
+        XCTAssertEqual(rested, try shot(page))
+    }
 }
