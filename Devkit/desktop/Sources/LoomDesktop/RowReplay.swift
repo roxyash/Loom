@@ -112,9 +112,19 @@ extension Painter {
     }
 
     func replay(_ row: RowRecording, _ setting: RowRecording.Setting, on c: Canvas) -> Bool {
-        guard row.setting == setting, row.age < RowRecording.longest, row.number &+ 1 == loom_replay_number() else { return false }
+        guard row.setting == setting else {
+            count(row.setting == nil ? "new" : "changed")
+            return false
+        }
+        guard row.age < RowRecording.longest, row.number &+ 1 == loom_replay_number() else {
+            count("old")
+            return false
+        }
         let origin = c.t.apply(row.element.frame.origin), dx = (origin.x - row.origin.x) * c.scale, dy = (origin.y - row.origin.y) * c.scale
-        guard abs(dx - dx.rounded()) < 0.001, abs(dy - dy.rounded()) < 0.001 else { return false }
+        guard abs(dx - dx.rounded()) < 0.001, abs(dy - dy.rounded()) < 0.001 else {
+            count("fraction")
+            return false
+        }
         for picture in row.pictures {
             if let hosted = picture.hosted {
                 let shown = images.host?(hosted.name, hosted.size)
@@ -124,7 +134,10 @@ extension Painter {
             guard picture.id == 0 || loom_image_keep(picture.id) == picture.stamp else { return false }
         }
         let record = loom_replay(row.number, row.record.start, row.record.end, Float(dx.rounded() / c.scale), Float(dy.rounded() / c.scale))
-        guard record.whole else { return false }
+        guard record.whole else {
+            count("refused")
+            return false
+        }
         row.record = record
         row.number = loom_replay_number()
         row.origin = origin
