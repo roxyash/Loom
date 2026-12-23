@@ -74,6 +74,7 @@ final class Look {
     var reach: Area?
     let path: LoomTextPathSpec?
     var pathText: TextAlongPath?
+    var drawn: DrawnReach?
 
     init(_ e: Element, _ palette: Palette, _ generation: Int) {
         let s = e.style, scrolls = e.kind.isScroll

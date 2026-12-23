@@ -632,7 +632,9 @@ final class Animations {
 
     func covers(_ e: Element) -> Bool { owns(e) || lending && (motions[ObjectIdentifier(e)] != nil || left[ObjectIdentifier(e)] != nil) }
 
-    func leaves(_ e: Element) -> Bool { !covers(e) && (timed.isEmpty || !timed.contains(e.node)) }
+    func leaves(_ e: Element) -> Bool { !covers(e) && !isTimed(e) }
+
+    func isTimed(_ e: Element) -> Bool { !timed.isEmpty && timed.contains(e.node) }
 
     func lend(_ curve: LoomCurve, onlyMoves: Bool) {
         nextUpdate = (nextUpdate.map { $0.curve.duration > curve.duration ? $0.curve : curve } ?? curve, onlyMoves && nextUpdate?.onlyMoves != false)
@@ -641,12 +643,23 @@ final class Animations {
     func leave(_ e: Element, _ frame: CGRect) {
         if left[ObjectIdentifier(e)] == nil { left[ObjectIdentifier(e)] = (e, frame) }
         lending = true
+        touch(e)
     }
 
     func record(_ e: Element, _ look: Shown) {
         let motion = motion(of: e) ?? left(e, look) ?? track(e, look)
         guard !owns(e) else { return }
         (motion.lent, lending) = (true, true)
+        touch(e)
+    }
+
+    private func touch(_ e: Element) {
+        e.touched = true
+        var node = e.parent
+        while let x = node, x.kind.isTransparent || !x.touched {
+            x.touched = true
+            node = x.parent
+        }
     }
 
     func follow(_ e: Element) {
