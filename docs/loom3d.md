@@ -5,6 +5,8 @@ Read it when a 3D document renders, costs or reacts differently than expected, o
 
 Related pages: [Loom3D physics](loom3d-physics.md) (`.body3d`, `.joint3d` and the solver), [3D models](3d-models.md) (`Model`, skeletal animation, glTF), [Game core](game-core.md) (fixed-step loop, collision layers, follow camera rig, navmesh, custom physics), [Physics in Loom](physics.md) (deformables, fields, events).
 
+LoomDesktop on Linux and Windows has no Metal: `SceneDriver3D` runs the same scene model and `SceneRaster3D` draws it on the CPU. It draws meshes, voxels, models and terrain with lights and fog, without shadows, glyph looks, particles, emitters, linear light, tilt-shift, `Panel3D` or physics. Shader materials draw as lambert, `mist`, `vignette`, `cloudShadows` and `idleFps` are ignored, and a picture is at most 2048 px on its longest side.
+
 ## Example
 
 ```swift
