@@ -21,7 +21,7 @@ final class ElementText {
     func serves(_ e: Element, generation: Int) -> Bool { stamp == e.styleStamp && self.generation == generation }
 
     func block(width: CGFloat, make: () -> TextBlock) -> TextBlock {
-        if let known = blocks.first(where: { $0.width == width }) { return known.block }
+        if let known = blocks.first(where: { $0.width == width }) ?? blocks.first(where: { $0.block.fits(width) }) { return known.block }
         let made = make()
         if blocks.count == Self.widthsKept { blocks.removeFirst() }
         blocks.append((width, made))

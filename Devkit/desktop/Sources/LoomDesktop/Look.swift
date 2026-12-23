@@ -36,6 +36,22 @@ final class Look {
         }
     }
 
+    final class Portrait {
+        let name: String
+        let mode: String
+        let tint: Ink?
+        let isGray: Bool
+        let sampling: LoomImageSampling
+
+        init(_ s: ElementStyle, name: String, _ palette: Palette) {
+            self.name = name
+            mode = s.contentMode
+            tint = palette.ink(s.tint)
+            isGray = s.linearGray && tint == nil
+            sampling = LoomImageSampling(s.sampling)
+        }
+    }
+
     let stamp: UInt32
     let palette: Int
     let hidden: Bool
@@ -62,6 +78,7 @@ final class Look {
     private var corners: (size: CGSize, radii: Radii)?
     private var text: Text?
     private var textChanges = false
+    private var portrait: Portrait?
     var changes: ShownContent?
     var children: SwappedChildren?
     var digits: CodeDigits?
@@ -141,6 +158,15 @@ final class Look {
         let radii = Radii(e.style, size)
         corners = (size, radii)
         return radii
+    }
+
+    func portrait(_ e: Element, _ images: Images, _ palette: Palette) -> Portrait? {
+        if let portrait { return portrait }
+        let s = e.style, name = s.image
+        guard !name.isEmpty, s.symbol == .null, !s.hasStateContent, !Images.isSymbol(name), s.originalColors || !images.takesInk(name) else { return nil }
+        let made = Portrait(s, name: name, palette)
+        portrait = made
+        return made
     }
 
     func text(_ e: Element, _ type: Typesetter, width: CGFloat, ink: Ink? = nil, isGone: Bool = false) -> Text {

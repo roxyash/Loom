@@ -1,6 +1,6 @@
 use gpui::{
-    Bounds, Font, FontFeatures, FontId, FontStyle, FontWeight, GlyphId, Hsla, LineLayout, Pixels, Point, ShapedGlyph, ShapedRun, SharedString,
-    TextRun, UnderlineStyle, StrikethroughStyle, Window, WindowTextSystem, font, point, px, rgba, size,
+    App, Bounds, DecorationRun, Font, FontFeatures, FontId, FontStyle, FontWeight, GlyphId, Hsla, LineLayout, Pixels, Point, ShapedGlyph, ShapedRun, SharedString,
+    TextAlign, TextRun, UnderlineStyle, StrikethroughStyle, Window, WindowTextSystem, font, point, px, rgba, size,
 };
 use icu_segmenter::{GraphemeClusterSegmenter, LineSegmenter};
 use safer_ffi::prelude::*;
@@ -18,6 +18,7 @@ use unicode_bidi::{BidiInfo, Level, ParagraphBidiInfo, ParagraphInfo};
 const ELLIPSIS: &str = "\u{2026}";
 const MAX_TEXT: usize = 1 << 20;
 const RASTER_STEPS: f32 = 8.;
+const SHORTEST_WHOLE_LINE: usize = 4;
 
 #[derive(Clone, PartialEq)]
 struct Style {
@@ -1084,6 +1085,44 @@ impl Segment {
         (letters.len() > 2 && if self.rtl { to < from } else { from < to }).then_some(Ligature { letters, from, to })
     }
 
+    fn paint_whole(&self, x: f32, baseline: f32, opacity: f32, ink: Option<Hsla>, window: &mut Window, cx: &mut App) -> bool {
+        let Some(layout) = &self.layout else { return false };
+        let Some((origin, height)) = self.origin_of_whole(layout, x, baseline) else { return false };
+        let mut start = 0;
+        let mut runs: Vec<DecorationRun> = self.styles.iter().map(|(end, style)| DecorationRun {
+            len: (end - std::mem::replace(&mut start, *end)) as u32,
+            color: ink.unwrap_or(style.color).opacity(opacity),
+            background_color: None,
+            underline: None,
+            strikethrough: None,
+        }).collect();
+        if let Some(last) = runs.last_mut() {
+            last.len = u32::MAX;
+        }
+        if let Err(e) = layout.paint(origin, height, TextAlign::Left, None, &runs, window, cx) {
+            eprintln!("Loom text: {e}");
+        }
+        true
+    }
+
+    fn origin_of_whole(&self, layout: &LineLayout, x: f32, baseline: f32) -> Option<(Point<Pixels>, Pixels)> {
+        if layout.runs.iter().map(|run| run.glyphs.len()).sum::<usize>() < SHORTEST_WHOLE_LINE {
+            return None;
+        }
+        let size = f32::from(layout.font_size);
+        if self.styles.is_empty() || self.styles.iter().any(|(_, style)| style.underline || style.strike || style.size != size) {
+            return None;
+        }
+        let height = layout.ascent + layout.descent;
+        let fall = (height - layout.ascent - layout.descent) / 2. + layout.ascent;
+        let origin = point(px(x + self.x), px(baseline) - fall);
+        let lands = origin.y + fall == px(baseline)
+            && layout.runs.iter().flat_map(|run| run.glyphs.iter()).all(|glyph| {
+                origin.x + glyph.position.x == px(x + (self.x + f32::from(glyph.position.x)))
+            });
+        lands.then_some((origin, height))
+    }
+
     fn style(&self, index: usize) -> &Style {
         let i = self.styles.partition_point(|(end, _)| *end <= index).min(self.styles.len() - 1);
         &self.styles[i].1
@@ -1267,7 +1306,7 @@ impl Block {
         Some(boxed([line.reach_left + pad, line.reach_top + pad - side, line.reach_right - pad, line.reach_bottom - pad + 0.3 * side], x, baseline, scale))
     }
 
-    pub fn paint(&self, line: usize, x: f32, baseline: f32, scale: f32, zooms: bool, opacity: f32, ink: Option<Hsla>, window: &mut Window) {
+    pub fn paint(&self, line: usize, x: f32, baseline: f32, scale: f32, zooms: bool, opacity: f32, ink: Option<Hsla>, window: &mut Window, cx: &mut App) {
         if !(opacity > 0.) {
             return;
         }
@@ -1276,9 +1315,16 @@ impl Block {
             return;
         }
         let device = window.scale_factor();
+        let whole = cfg!(not(target_os = "macos")) && scale == 1. && !zooms && matches!(part, Part::Whole);
+        if whole && let [s] = segments && s.paint_whole(x, baseline, opacity, ink, window, cx) {
+            return;
+        }
         window.paint_layer(|window| {
             for s in segments {
                 let Some(layout) = &s.layout else { continue };
+                if whole && s.paint_whole(x, baseline, opacity, ink, window, cx) {
+                    continue;
+                }
                 let mut from = 0;
                 for (end, style) in part.styles(s) {
                     let start = std::mem::replace(&mut from, *end);
@@ -2751,14 +2797,14 @@ mod painted_emoji_tests {
     impl Render for Label {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             let Label { text, color, opacity } = *self;
-            let paint = move |_, _, window: &mut Window, _: &mut gpui::App| {
+            let paint = move |_, _, window: &mut Window, cx: &mut gpui::App| {
                 install(window.text_system().clone());
                 loom_text_begin();
                 loom_text_span(text.into(), c".SystemUIFont".into(), 20., 400., 0, color, 0., 0.);
                 loom_text_line(0, u32::MAX, false, 0, 0);
                 let id = loom_text_end();
                 if let Some(block) = block(id) {
-                    block.paint(0, 4., 28., 1., false, opacity, None, window);
+                    block.paint(0, 4., 28., 1., false, opacity, None, window, cx);
                 }
                 loom_text_free(id);
             };
@@ -2784,6 +2830,76 @@ mod painted_emoji_tests {
         assert_ne!(pixels(c"👋", 0xff, 1.), blank);
         let hidden = [pixels(c"👋", 0, 1.), pixels(c"👋", 0xff, 0.)];
         assert_eq!(hidden.map(|shown| shown != blank), [false, false]);
+    }
+
+    struct Lines {
+        by_glyph: bool,
+        shift: f32,
+        handed_over: Rc<std::cell::Cell<usize>>,
+    }
+
+    impl Render for Lines {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let (by_glyph, shift, handed_over) = (self.by_glyph, self.shift, Rc::clone(&self.handed_over));
+            let paint = move |_, _, window: &mut Window, cx: &mut gpui::App| {
+                install(window.text_system().clone());
+                let parts = [[c"The station ", c"near ", c"the office"], [c"ok ", c"👋 девять", c" later"], [c"عندما ", c"last", c" night"]];
+                for (row, spans) in parts.into_iter().enumerate() {
+                    loom_text_begin();
+                    for (span, color) in spans.into_iter().zip([0x112233ffu32, 0x2481ccff, 0x8e8e93c0]) {
+                        loom_text_span(span.into(), c".SystemUIFont".into(), 13., 400., 0, color, 0., 0.);
+                    }
+                    loom_text_line(0, u32::MAX, false, 0, 0);
+                    let id = loom_text_end();
+                    let block = block(id).unwrap();
+                    let (x, baseline) = (4. + shift, 20. + row as f32 * 22. + shift);
+                    for (ink, down) in [(None, 0.), (Some(rgba(0xaa3300ff).into()), 70.)] {
+                        block.paint(0, x, baseline + down, 1., by_glyph, 0.8, ink, window, cx);
+                    }
+                    let whole = block.lines[0].segments.iter().filter(|s| s.layout.as_ref().is_some_and(|layout| s.origin_of_whole(layout, x, baseline).is_some()));
+                    handed_over.set(handed_over.get() + whole.count());
+                    loom_text_free(id);
+                }
+            };
+            canvas(|_, _, _| {}, paint).size_full()
+        }
+    }
+
+    #[test]
+    fn a_line_handed_over_whole_has_the_pixels_of_its_single_glyphs() {
+        for shift in [0., 0.25, 0.4, 0.5, 0.73, 100.3] {
+            let handed_over = Rc::new(std::cell::Cell::new(0));
+            let [whole, single] = [false, true].map(|by_glyph| {
+                let mut cx = HeadlessAppContext::with_platform(gpui_platform::current_text_system(), Arc::new(()), gpui_platform::current_headless_renderer);
+                let lines = Lines { by_glyph, shift, handed_over: Rc::clone(&handed_over) };
+                let window = cx.open_window(size(px(330.), px(260.)), |_, cx| cx.new(|_| lines)).unwrap();
+                cx.update_window(window.into(), |_, window, cx| window.draw(cx).clear(cx)).unwrap();
+                cx.capture_screenshot(window.into()).unwrap().into_bytes()
+            });
+            assert!(whole.chunks(4).any(|pixel| pixel != &whole[..4]));
+            assert!(whole == single, "{shift}");
+            assert!(cfg!(target_os = "macos") || handed_over.get() > 0, "{shift}");
+        }
+    }
+
+    #[test]
+    fn only_a_plain_line_at_exact_places_is_handed_over() {
+        let style = |size: f32, underline: bool| Style { font: font(".SystemUIFont"), size, color: Hsla::default(), gap: 0., underline, strike: false, kern: 0., attachment: None };
+        let glyphs = [(0, 0.), (1, 7.1), (2, 13.7), (3, 20.2)].map(|(index, x)| ShapedGlyph { id: GlyphId(index as u32), position: point(px(x), px(0.)), index, is_emoji: false });
+        let line = |count: usize| Arc::new(LineLayout {
+            font_size: px(13.), width: px(27.), ascent: px(12.), descent: px(3.), len: 4,
+            runs: vec![ShapedRun { font_id: FontId(0), glyphs: glyphs.into_iter().take(count).collect() }],
+        });
+        let layout = line(4);
+        let segment = |x: f32, styles: Vec<(usize, Style)>| Segment { x, width: 27., start: 0, len: 4, rtl: false, text: "abcd".into(), layout: Some(Arc::clone(&layout)), styles, gaps: vec![], clusters: OnceCell::new() };
+        let origin = |segment: Segment, x: f32, baseline: f32| segment.origin_of_whole(&layout, x, baseline).map(|(origin, _)| origin);
+        assert_eq!(origin(segment(0., vec![(4, style(13., false))]), 8., 40.), Some(point(px(8.), px(28.))));
+        assert_eq!(origin(segment(0., vec![(1, style(13., false)), (4, style(13., false))]), 8., 40.), Some(point(px(8.), px(28.))));
+        assert_eq!(origin(segment(0., vec![(4, style(13., true))]), 8., 40.), None);
+        assert_eq!(origin(segment(0., vec![(1, style(13., false)), (4, style(12., false))]), 8., 40.), None);
+        assert_eq!(origin(segment(0., vec![]), 8., 40.), None);
+        assert!((0..4000).any(|i| origin(segment(0.1 + i as f32 * 0.37, vec![(4, style(13., false))]), 1000.3, 40.).is_none()));
+        assert_eq!(segment(0., vec![(4, style(13., false))]).origin_of_whole(&line(3), 8., 40.), None);
     }
 
     #[test]
@@ -2852,7 +2968,7 @@ mod painted_emoji_tests {
                     Mode::OffscreenOnly => 3,
                     Mode::SingleVisibleRed => 4,
                 };
-                let paint = move |_, _, window: &mut Window, _: &mut gpui::App| {
+                let paint = move |_, _, window: &mut Window, cx: &mut gpui::App| {
                     if mode == 0 {
                         return;
                     }
@@ -2883,7 +2999,7 @@ mod painted_emoji_tests {
                         match mode {
                             1 => {
                                 for (i, &baseline) in baselines.iter().enumerate() {
-                                    blk.paint(i, 12., baseline, 1., false, 1., None, window);
+                                    blk.paint(i, 12., baseline, 1., false, 1., None, window, cx);
                                 }
                             }
                             2 => {
@@ -2892,11 +3008,11 @@ mod painted_emoji_tests {
                                 }
                             }
                             3 => {
-                                blk.paint(0, 12., baselines[0], 1., false, 1., None, window);
-                                blk.paint(4, 12., baselines[4], 1., false, 1., None, window);
+                                blk.paint(0, 12., baselines[0], 1., false, 1., None, window, cx);
+                                blk.paint(4, 12., baselines[4], 1., false, 1., None, window, cx);
                             }
                             4 => {
-                                blk.paint(0, 12., baselines[2], 1., false, 1., None, window);
+                                blk.paint(0, 12., baselines[2], 1., false, 1., None, window, cx);
                             }
                             _ => {}
                         }

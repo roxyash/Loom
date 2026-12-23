@@ -42,6 +42,9 @@ final class TextLayout {
     let fillsWidth: Bool
     let runsRightToLeft: Bool
     let ellipsisAt: Int?
+    let ellipsisAtOwnWidth: Int?
+    private let laidWidth: CGFloat
+    private let fitsItsSize: Bool
     fileprivate var stamp = 0
 
     init(_ key: Typesetter.Key, headerWidths: [CGFloat?] = [], shaper: HostTextShaper) {
@@ -120,10 +123,15 @@ final class TextLayout {
             let end = byte(NSMaxRange(line.characterRange))
             return end > 0 && line.characterRange.length > 0 && utf8[end - 1] == 0x0A ? end - 1 : end
         }
-        ellipsisAt = flowed.last.flatMap { last in
-            guard last.cut != nil else { return nil }
+        func ellipsis(_ width: CGFloat) -> Int? {
+            guard let last = flowed.last, last.cut != nil else { return nil }
             return min(text.length - 1, breaker.clusterEnd(at: last.characterRange.location, width: width - origins[flowed.count - 1].x))
         }
+        ellipsisAt = ellipsis(width)
+        laidWidth = width
+        fitsItsSize = key.quotes.isEmpty && !key.editing && key.indent == 0 && key.truncation == .end
+            && flowed.reduce(0) { max($0, $1.flowWidth) } + 0.001 < size.width
+        ellipsisAtOwnWidth = fitsItsSize ? ellipsis(size.width) : nil
         var bounds = flowed.map { byte($0.characterRange.location)..<end($0) }
         var cuts = flowed.map { $0.cut.map { byte($0.lowerBound)..<byte($0.upperBound) } }
         if key.editing, isHardEnd, !truncated, bounds.count < limit {
@@ -145,6 +153,10 @@ final class TextLayout {
         let middle = key.quotes.isEmpty ? grid.baseline(0) - grid.advance / 2 : CGFloat(ascent - descent) / 2
         middles = origins.map { Double($0.y - middle) }
     }
+
+    func fits(_ width: CGFloat) -> Bool {
+        fitsItsSize && width <= laidWidth && (truncated ? width == size.width : width >= size.width)
+    }
 }
 
 final class TextBlock {
@@ -154,6 +166,7 @@ final class TextBlock {
     let quotes: [QuoteBox]
     private let mirrored: [Bool]
     private(set) var strikes: [(line: Int, rect: CGRect, ink: Ink)] = []
+    private let keepsEllipsisInk: Bool
     var stamp = 0 { didSet { layout.stamp = stamp } }
 
     var lines: Int { bounds.count }
@@ -185,14 +198,18 @@ final class TextBlock {
                                span.ink.packed, Float(span.gap), Float(span.kern))
             }
         }
-        var ink = key.spans.first?.ink ?? Ink(0, 0, 0)
-        if let ellipsisAt = layout.ellipsisAt {
+        func ellipsisInk(_ position: Int?) -> Ink {
+            let first = key.spans.first?.ink ?? Ink(0, 0, 0)
+            guard let position else { return first }
             var end = 0
             for span in key.spans {
                 end += span.text.utf16.count
-                if ellipsisAt < end { ink = span.ink; break }
+                if position < end { return span.ink }
             }
+            return first
         }
+        let ink = ellipsisInk(layout.ellipsisAt)
+        keepsEllipsisInk = ink == ellipsisInk(layout.ellipsisAtOwnWidth)
         let face = layout.face
         loom_text_base(face.family, Float(face.size), Float(face.weight), face.flags, ink.packed)
         for (bytes, cut) in zip(layout.bounds, layout.cuts) {
@@ -235,6 +252,8 @@ final class TextBlock {
     }
 
     deinit { loom_text_free(id) }
+
+    func fits(_ width: CGFloat) -> Bool { layout.fits(width) && keepsEllipsisInk }
 
     func x(_ line: Int, _ byte: Int) -> Double { Double(loom_text_x(id, UInt32(line), UInt32(byte))) }
     func byte(_ line: Int, _ x: Double) -> Int { Int(loom_text_byte(id, UInt32(line), Float(x))) }
