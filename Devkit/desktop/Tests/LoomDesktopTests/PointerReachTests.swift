@@ -84,6 +84,9 @@ final class PointerReachTests: XCTestCase {
         let all = everything(screen).map { (element: $0, look: screen.painter.look($0), touched: $0.touched) }
         let known = all.map(\.look.reach)
         for (e, look, _) in all { (look.reach, e.touched) = (.everywhere, false) }
+        let least = screen.painter.leastTableRows
+        screen.painter.leastTableRows = .max
+        defer { screen.painter.leastTableRows = least }
         defer { for (kept, reach) in zip(all, known) { (kept.look.reach, kept.element.touched) = (reach, kept.touched) } }
         return points.map { found(screen, $0) }
     }

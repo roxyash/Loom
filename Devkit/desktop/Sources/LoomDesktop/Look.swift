@@ -19,6 +19,30 @@ final class Look {
             if case .none = self { return false }
             return true
         }
+
+        var ink: Ink? {
+            if case let .plain(ink, _, _) = self { return ink }
+            return nil
+        }
+
+        var isBorderless: Bool {
+            switch self {
+            case .none: return true
+            case let .plain(_, border, _): return border <= 0
+            case .custom: return false
+            }
+        }
+
+        var isCustom: Bool {
+            if case .custom = self { return true }
+            return false
+        }
+    }
+
+    enum Kept {
+        case nothing
+        case rows(RowTable)
+        case steps(RowSteps)
     }
 
     final class Text {
@@ -37,6 +61,7 @@ final class Look {
     }
 
     let stamp: UInt32
+    var motions: Int32 = 0
     let palette: Int
     let hidden: Bool
     let skipped: Bool
@@ -49,6 +74,8 @@ final class Look {
     let hasShadowStyle: Bool
     let hasMask: Bool
     let bendsBottom: Bool
+    let paintsInside: Bool
+    var stays = false
     let blend: Blend?
     let oneSided: Bool
     let opacity: Double
@@ -72,6 +99,7 @@ final class Look {
     var slide: SwitchSlide?
     var linear: LinearBar?
     var reach: Area?
+    var kept = Kept.nothing
 
     init(_ e: Element, _ palette: Palette, _ generation: Int) {
         let s = e.style, scrolls = e.kind.isScroll
@@ -101,6 +129,7 @@ final class Look {
         surface = Self.surface(e, palette)
         posed = s.scale != 1 || s.scaleX != 1 || s.scaleY != 1 || s.rotation != 0 || s.offsetX != 0 || s.offsetY != 0 || s.rotation3D != .null
         isPlain = opacity == 1 && blur == 0 && blend == nil && !posed && !oneSided && !guarded && !hasParticleOverlay && !hasMask && !hasShadowStyle && !isShaded
+        paintsInside = blur == 0 && blend == nil && !guarded && !hasParticleOverlay && !hasMask && !hasShadowStyle && !isShaded && !groups && !surface.isCustom && !cuts
         isFrameOnly = !surface.isSeen && !draws && !groups && !clips && !scrolls
         rounded = s.cornerRadius != 0 || s.corners != .null
     }
