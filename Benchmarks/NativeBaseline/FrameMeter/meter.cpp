@@ -40,9 +40,12 @@ std::map<void *, PFN_vkGetInstanceProcAddr> instances;
 struct Device {
     PFN_vkGetDeviceProcAddr next;
     PFN_vkQueuePresentKHR present;
+    PFN_vkQueueWaitIdle waitIdle;
 };
 std::map<void *, Device> devices;
 std::vector<Mark> marks;
+std::vector<long long> presents;
+std::mutex shown;
 std::map<int, Thread> before, after, exited;
 std::map<int, std::string> origins;
 std::mutex exits;
@@ -124,6 +127,11 @@ void write() {
     }
     fprintf(file, "],\"marks\":[");
     for (size_t i = 0; i < marks.size(); i++) fprintf(file, "%s[%lld,%lld,%lld,%lld]", i ? "," : "", marks[i].wall, marks[i].main, marks[i].process, marks[i].presented);
+    fprintf(file, "],\"presents\":[");
+    {
+        std::lock_guard guard(shown);
+        for (size_t i = 0; i < presents.size(); i++) fprintf(file, "%s%lld", i ? "," : "", presents[i]);
+    }
     fprintf(file, "]}\n");
     fclose(file);
 }
@@ -141,6 +149,9 @@ void mark() {
             exited.clear();
         }
         marks.reserve(count + 1);
+        std::lock_guard guard(shown);
+        presents.clear();
+        presents.reserve(count * 2);
         presented = 0;
     }
     marks.push_back({ now(CLOCK_MONOTONIC), now(mainClock()), now(CLOCK_PROCESS_CPUTIME_ID), presented });
@@ -163,11 +174,17 @@ void mark() {
 
 VKAPI_ATTR VkResult VKAPI_CALL queuePresent(VkQueue queue, const VkPresentInfoKHR *info) {
     PFN_vkQueuePresentKHR next;
+    PFN_vkQueueWaitIdle waitIdle;
     {
         std::lock_guard guard(lock);
         next = devices[key(queue)].present;
+        waitIdle = devices[key(queue)].waitIdle;
     }
+    static const bool finishes = setting("FRAME_METER_FINISH") != 0;
     VkResult result = next(queue, info);
+    if (finishes) waitIdle(queue);
+    std::lock_guard guard(shown);
+    if (presents.size() < presents.capacity()) presents.push_back(now(CLOCK_MONOTONIC));
     presented++;
     return result;
 }
@@ -200,7 +217,7 @@ VKAPI_ATTR VkResult VKAPI_CALL createDevice(VkPhysicalDevice physical, const VkD
     VkResult result = reinterpret_cast<PFN_vkCreateDevice>(instance(nullptr, "vkCreateDevice"))(physical, info, allocator, device);
     if (result == VK_SUCCESS) {
         std::lock_guard guard(lock);
-        devices[key(*device)] = { next, reinterpret_cast<PFN_vkQueuePresentKHR>(next(*device, "vkQueuePresentKHR")) };
+        devices[key(*device)] = { next, reinterpret_cast<PFN_vkQueuePresentKHR>(next(*device, "vkQueuePresentKHR")), reinterpret_cast<PFN_vkQueueWaitIdle>(next(*device, "vkQueueWaitIdle")) };
     }
     return result;
 }
@@ -262,12 +279,34 @@ static void (*mainQueue())(void *)
     return found;
 }
 
-static void markedFrame(float width, float height, float scale, double time)
+static double (*hostTick)();
+static bool ticked;
+
+static void beginFrame()
 {
     static void (*const drain)(void *) = setting("FRAME_METER_MAIN_QUEUE") ? mainQueue() : nullptr;
     mark();
     if (drain) drain(nullptr);
+}
+
+static double markedTick()
+{
+    beginFrame();
+    ticked = true;
+    return hostTick();
+}
+
+static void markedFrame(float width, float height, float scale, double time)
+{
+    if (!ticked) beginFrame();
+    ticked = false;
     hostFrame(width, height, scale, time);
+}
+
+EXPORT void loom_host_on_tick(double (*tick)())
+{
+    hostTick = tick;
+    reinterpret_cast<void (*)(double (*)())>(dlsym(RTLD_NEXT, "loom_host_on_tick"))(markedTick);
 }
 
 EXPORT bool loom_host_run(const char *title, float width, float height, FrameCallback frame, void *mouse, void *scroll, void *key)
