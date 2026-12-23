@@ -1,7 +1,8 @@
 enum GPUIColor {
     static func pack<T: BinaryFloatingPoint>(_ channels: [T]) -> UInt32 {
         guard channels.count == 4 else { return 0 }
-        let packed = channels.reduce(UInt32(0)) { $0 << 8 | UInt32((max(0, min(1, $1.isFinite ? Double($1) : 0)) * 255).rounded()) }
+        var packed: UInt32 = 0
+        for channel in channels { packed = packed << 8 | UInt32((max(0, min(1, channel.isFinite ? Double(channel) : 0)) * 255).rounded()) }
         return packed & 0xFF == 0 ? 0 : packed
     }
 
