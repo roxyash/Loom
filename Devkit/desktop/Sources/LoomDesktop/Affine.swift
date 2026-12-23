@@ -1,7 +1,7 @@
 import Foundation
 import LoomGeometry
 
-struct Area {
+struct Area: Equatable {
     static let nowhere = Area(left: .infinity, top: .infinity, right: -.infinity, bottom: -.infinity)
     static let everywhere = Area(left: -.infinity, top: -.infinity, right: .infinity, bottom: .infinity)
 
@@ -32,7 +32,7 @@ struct Area {
     }
 }
 
-struct Affine {
+struct Affine: Equatable {
     var a = 1.0, b = 0.0, c = 0.0, d = 1.0, tx = 0.0, ty = 0.0
 
     static func translation(_ x: Double, _ y: Double) -> Affine { Affine(tx: x, ty: y) }
