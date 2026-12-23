@@ -100,9 +100,9 @@ final class Scenes {
         if let image = scene.image { _ = canvas.image(image, bounds, picture: bounds, radii, time: 0, tint: nil) }
     }
 
-    func finish(turn: Int) {
+    func finish(since turn: Int) {
         for scene in shown {
-            guard scene.turn == turn else {
+            guard scene.turn >= turn else {
                 scene.release()
                 continue
             }

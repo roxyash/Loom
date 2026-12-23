@@ -1,5 +1,5 @@
+import LoomCore
 import XCTest
-@testable import LoomUI
 
 final class FlightStandInsTests: XCTestCase {
     private final class Poster {}

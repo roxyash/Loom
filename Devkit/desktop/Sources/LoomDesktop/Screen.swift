@@ -127,6 +127,8 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     var wantedShakes: [String: Bool] = [:]
     private weak var leaving: Field?
     var nested: [String: Screen] = [:]
+    private var nestedBefore: [String: Screen] = [:]
+    private(set) var flights: Flights?
     private(set) weak var parent: Screen?
     private(set) weak var hostElement: Element?
     private var layoutOriginAtPaint = CGPoint.zero
@@ -437,11 +439,14 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
             if liveScrollRests { endLiveScroll() } else { followLiveScroll() }
             root = runtime.hasPendingChanges ? session.layout(in: size) : runtime.root
         }
-        for _ in 0..<4 {
-            let appeared = session.runAppearanceHandlers(), cleared = clearQueries(), measured = runtime.publishGeometry(feedback: .heldUntilSettled)
-            guard appeared || cleared || measured else { break }
-            root = session.layout(in: size)
+        func settle() {
+            for _ in 0..<4 {
+                let appeared = session.runAppearanceHandlers(), cleared = clearQueries(), measured = runtime.publishGeometry(feedback: .heldUntilSettled)
+                guard appeared || cleared || measured else { break }
+                root = session.layout(in: size)
+            }
         }
+        settle()
         if let field = leaving {
             leaving = nil
             if painter.field === field {
@@ -493,6 +498,12 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
             dress(tokens)
             if !themeListeners.isEmpty { root = session.layout(in: size) }
         }
+        if rootScreen === self { flights?.step(at: time) }
+        painter.flights = rootScreen.flights.flatMap { $0.isIdle ? nil : $0 }
+        if painter.flights?.update(self) == true {
+            root = session.layout(in: size)
+            settle()
+        }
         painter.tabs?.sync(self)
         let swiping = painter.swipes.update(root: root)
         if parent == nil {
@@ -508,8 +519,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         painter.focusRing = focused == nil ? nil : { [weak self] in self?.focusRing }
         overlayEffects.start(limit: OverlayEffectPlan.limit(for: runtime.trust), rightToLeft: self.rightToLeft, still: reducesMotion) { [unowned self] in elementFrame($0) }
         painter.overlays = overlayEffects.count == 0 ? nil : { [unowned self] canvas in overlayEffects.draw(at: time) { painter.overlay($0, canvas, $1, $2) } }
-        let embeds = nested
-        nested = [:]
+        (nestedBefore, nested) = (nested, [:])
         painter.settleToggles()
         #if os(Linux) || os(Windows)
         if let scenes {
@@ -520,7 +530,8 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         let wake = painter.paint(root, size: size, background: paintsBackground ? background : .clear, on: canvas)
         if parent == nil { closeStaleMenu() }
         if parent == nil, painter.hostMenu == nil, let tip = tooltip { painter.paint(tooltip: tip.text, at: tip.at, in: size, on: canvas) }
-        for child in embeds.values where !nested.values.contains(where: { $0 === child }) { child.cancelScroll() }
+        for child in nestedBefore.values where !nested.values.contains(where: { $0 === child }) { child.cancelScroll() }
+        nestedBefore = [:]
         let rowsChanged = hoveredRows != session.rowGeneration || landed
         hoveredRows = session.rowGeneration
         landed = false
@@ -546,15 +557,40 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         }
         #if os(Linux) || os(Windows)
         sound?.didRender()
-        scenes?.finish(turn: painter.turn)
+        scenes?.finish(since: painter.oldestTurn)
         #endif
-        for e in painter.fireTimers { for event in FireTimer.of(e).events(e, at: painter.wall()) { if let action = e.style.onChange { runtime.perform(action: action, on: e, arguments: [.string(event.rawValue)]) } } }
+        for e in painter.takeFireTimers() { for event in FireTimer.of(e).events(e, at: painter.wall()) { if let action = e.style.onChange { runtime.perform(action: action, on: e, arguments: [.string(event.rawValue)]) } } }
         for (e, event) in painter.mediaPlayers.takeEvents() { if let action = e.style.onChange { runtime.perform(action: action, on: e, arguments: [event]) } }
         for then in overlayEffects.takeFinished() { then() }
         loadMore.check(runtime) { _ = runtime.handle("loadMore", [.string($0)]) }
-        let due = clock.next.map { max(0, $0 - time) }
+        let due = [clock.next, rootScreen === self ? flights?.next : nil].compactMap { $0 }.min().map { max(0, $0 - time) }
         if let next = [wake, due, swiping || scrolling || !slides.isEmpty || elasticEdge?.isHeld == false ? 1.0 / 60 : nil].compactMap({ $0 }).min() { loom_host_wake(next) }
         if let paced = painter.paced { loom_host_pace(paced) }
+    }
+
+    var shownDocuments: [String: Screen] { nested.merging(nestedBefore) { now, _ in now } }
+    var hosting: (parent: Screen, element: Element)? { parent.flatMap { parent in hostElement.map { (parent, $0) } } }
+
+    var isInWindow: Bool {
+        shown && (Desktop.screen === self || parent.map { parent in parent.isInWindow && parent.shownDocuments.values.contains { $0 === self } } == true)
+    }
+
+    func isDrawn(with window: Screen) -> Bool { frameRoot === window && frameNumber == window.frameNumber }
+
+    func openFlights() -> Flights {
+        if let flights { return flights }
+        let opened = Flights()
+        take(opened)
+        return opened
+    }
+
+    func take(_ flights: Flights) {
+        self.flights = flights
+        painter.flightsPaint = { [unowned self] canvas in
+            guard frameRoot === self else { return }
+            flights.paint(on: canvas, in: self)
+            for screen in documents where screen.painter.flights != nil { screen.painter.animations.end() }
+        }
     }
 
     var showsGuarded: Bool { painter.showsGuarded || nested.values.contains(where: \.showsGuarded) }
@@ -2325,8 +2361,12 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
 
     private static func chain(_ e: Element) -> UnfoldFirstSequence<Element> { sequence(first: e) { $0.parent } }
 
-    func window(_ e: Element) -> Affine {
-        var pose = painter.pose(e), child = e
+    func window(_ e: Element) -> Affine { place(painter.pose(e), of: e) }
+
+    func surroundings(of e: Element) -> Affine { place(Affine(), of: e) }
+
+    private func place(_ own: Affine, of e: Element) -> Affine {
+        var pose = own, child = e
         while let x = child.parent {
             pose = pose.pinned(child, in: x)
             if x.kind.isScroll { pose = pose.then(.translation(-Double(x.scrollOffset.x), -Double(x.scrollOffset.y))) }
@@ -2357,7 +2397,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         runtime.set(slot: slot, .string(e.flatMap(LoomFocusTraversal.fieldId) ?? ""))
     }
 
-    private func isShown(_ e: Element) -> Bool {
+    func isShown(_ e: Element) -> Bool {
         let path = Array(sequence(first: e) { $0.parent })
         return path.last === runtime.root && !path.contains { $0.style.hidden } && !e.isInactiveAlternative
     }

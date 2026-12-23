@@ -64,6 +64,8 @@ final class Painter {
     var hovered: Element?
     var focusRing: (() -> KeyboardFocus.Ring?)?
     var overlays: ((Canvas) -> Double?)?
+    var flights: Flights?
+    var flightsPaint: ((Canvas) -> Void)?
     var pressed: Element?
     var scrub: (element: Element, fraction: Double)?
     var media = 0.0
@@ -122,6 +124,7 @@ final class Painter {
     var swappingNodes: [Bool] = []
     var nativeControls: Set<NodeKind> = []
     private(set) var turn = 0
+    var oldestTurn: Int { flights == nil ? turn : turn - 1 }
     private(set) var contentSteps = 0
     let glass = GlassRenderer()
     let glassLabels = GlassLabels()
@@ -180,7 +183,6 @@ final class Painter {
         animations.reordered = reorder.flatMap { $0.drag.isActive ? $0.container : nil }
         turn &+= 1
         isCalm = tilts.isEmpty && cubes.isEmpty && swipes.isEmpty && presses.isEmpty && pressed == nil && fades.isEmpty && reorder == nil && tabs?.isEmpty != false
-        fireTimers.removeAll(keepingCapacity: true)
         mediaPlayers.inActiveWindow = glass.keyWindow()
         let bounds = CGRect(origin: .zero, size: size)
         window = canvas.place.bounds(bounds)
@@ -192,19 +194,39 @@ final class Painter {
         if !look.hidden { draw(root, look, canvas, canvas.t.area(bounds)) }
         if let reorder, let liftedCanvas { lift(reorder, liftedCanvas) }
         if !effectClocks.isEmpty { effectClocks = effectClocks.filter { $0.value.isNeeded } }
-        if particleOverlays.values.contains(where: { $0.turn != turn }) {
-            particleOverlays = particleOverlays.filter { $0.value.turn == turn }
+        let oldest = oldestTurn
+        if particleOverlays.values.contains(where: { $0.turn < oldest }) {
+            particleOverlays = particleOverlays.filter { $0.value.turn >= oldest }
         }
-        if !wallpapers.isEmpty { wallpapers = wallpapers.filter { $0.value.turn == turn } }
+        if !wallpapers.isEmpty { wallpapers = wallpapers.filter { $0.value.turn >= oldest } }
         if let ring = focusRing?() {
             canvas.fill(ring.frame, Radii(ring.radius).clamped(ring.frame.size), nil, border: 2, borderInk: palette.ink(.token("accent"), "accent").faded(0.6))
         }
         if let next = overlays?(canvas) { again(next) }
+        flightsPaint?(canvas)
         editMenus(on: canvas)
         hostMenu?.paint(with: self, over: root, on: canvas)
-        glass.end()
-        animations.end()
+        glass.end(keepingLast: flights != nil)
+        if flights == nil { animations.end() }
         return wake
+    }
+
+    func takeFireTimers() -> [Element] {
+        defer { fireTimers.removeAll(keepingCapacity: true) }
+        return fireTimers
+    }
+
+    func lift(_ e: Element, on canvas: Canvas, _ visible: Area) {
+        isGuarded = sequence(first: e, next: \.parent).contains { $0.style.preventsCapture }
+        defer { isGuarded = false }
+        draw(e, look(e), canvas, visible)
+    }
+
+    func betweenFrames(embed inner: ((String, Element, Canvas, CGRect, Radii) -> Bool)?, _ draw: () -> Void) {
+        let kept = (wake, paced, showsGuarded, strips, fireTimers, flights, embed)
+        (flights, embed) = (nil, inner)
+        draw()
+        (wake, paced, showsGuarded, strips, fireTimers, flights, embed) = kept
     }
 
     func look(_ e: Element) -> Look {
@@ -391,6 +413,7 @@ final class Painter {
     func draw(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool = false) {
         if hidesDividers, e.kind == .divider { return }
         if e.kind.isTransparent { return drawChildren(e, canvas, visible) }
+        if let flights, flights.holdsBack(e) { return }
         let canvas = shaken(e, canvas)
         var c = canvas
         if isCalm, look.isPlain, look.children == nil, !isGuarded, swells.isEmpty, !e.rightToLeft, canvas.t.isStraight, animations.leaves(e) {
@@ -1033,6 +1056,7 @@ final class Painter {
         case .text: text(e, look, c, inner, visible)
         case .image:
             picture(e, look, c, inner, s.clip ? radii : Radii(), blur: shown?.blur ?? look.blur)
+            flights?.cover(e, c, inner, s.clip ? radii : Radii(), in: self)
             if !s.checkmark.isEmpty { checkmark(e, look, c, inner, turn: turn) }
         case .svg:
             if let vector = s.vector {
@@ -1363,6 +1387,7 @@ final class Painter {
 
     private func stand(_ name: String) -> Stand {
         if let known = stands[name] { return known }
+        if name.hasPrefix(LoomFlightRecord.ghostPrefix) { return .empty }
         if stands.count >= 1024 { stands.removeAll() }
         let made = Stand(name)
         stands[name] = made
@@ -1395,7 +1420,7 @@ final class Painter {
     static func source(_ e: Element) -> String { e.style.image.isEmpty ? e.style.text : e.style.image }
 
     func hosted(_ name: String, _ c: Canvas, _ rect: CGRect, _ radii: Radii, mode: String, tint: Ink?) -> Bool {
-        guard let picture = images.host?(name, rect.size) else { return false }
+        guard let picture = flights?.picture(named: name) ?? images.host?(name, rect.size) else { return false }
         let size = CGSize(width: Double(loom_image_width(picture.id)), height: Double(loom_image_height(picture.id)))
         if size.width > 0 { _ = c.image(picture.id, rect, picture: (LoomImagePlacement(mode) ?? .fit).rect(of: size, in: rect), radii, time: time, tint: tint) }
         if let next = picture.next { pace(next) }
