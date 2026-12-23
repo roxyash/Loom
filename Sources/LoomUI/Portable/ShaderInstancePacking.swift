@@ -3,7 +3,7 @@ import LoomCore
 typealias LoomShaderInstance = LoomShaderInstanceSpec
 
 struct LoomAtlasCell: Equatable {
-    var uv: [Float]
+    var uv: SIMD4<Float>
     var size: (Float, Float)
     var offset: (Float, Float)
 
@@ -35,11 +35,11 @@ extension LoomShaderInstance {
         for (i, instance) in instances.enumerated() {
             let v = i < shown.count ? shown[i] : instance.values
             var x = v[0], y = v[1], w = v[2], h = v[3]
-            var rect: [Float] = [0, 0, 1, 1]
-            var box: [Float] = [0, 0, 0, 0]
+            var rect = SIMD4<Float>(0, 0, 1, 1)
+            var box = SIMD4<Float>.zero
             if let atlas, let cell = atlas.cell(index: instance.cell, glyph: instance.glyph) {
                 rect = cell.uv
-                box = [cell.offset.0 - cell.size.0 / 2, cell.offset.1 - cell.size.1 / 2, cell.size.0, cell.size.1]
+                box = SIMD4(cell.offset.0 - cell.size.0 / 2, cell.offset.1 - cell.size.1 / 2, cell.size.0, cell.size.1)
                 if w == 0 && h == 0 {
                     w = cell.size.0
                     h = cell.size.1
@@ -55,9 +55,9 @@ extension LoomShaderInstance {
             out.append(v[5] * .pi / 180)
             out.append(max(0, min(1, v[6])))
             out.append(Float(instance.cell))
-            out.append(contentsOf: rect)
-            out.append(contentsOf: v[7..<11])
-            out.append(contentsOf: box)
+            for part in rect.indices { out.append(rect[part]) }
+            for part in 7..<11 { out.append(v[part]) }
+            for part in box.indices { out.append(box[part]) }
         }
         return out
     }

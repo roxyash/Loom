@@ -54,4 +54,15 @@ final class ShaderInstancePackingTests: XCTestCase {
         sized.values[2] = 5
         XCTAssertEqual(Array(LoomShaderInstance.pack([sized], shown: [], atlas: atlas)[0..<4]), [10, 20, 5, 0])
     }
+
+    func testEveryInstanceKeepsItsOwnCellAndBox() {
+        let atlas = LoomShaderAtlas()
+        atlas.glyphCells = ["a": LoomAtlasCell(uv: [0, 0.25, 0.5, 0.75], size: (12, 16), offset: (3, -2)), "b": LoomAtlasCell(uv: [0.5, 0.125, 0.25, 1], size: (4, 6), offset: (0, 1))]
+        let instances = ["b", nil, "a"].map { LoomShaderInstance(values: values, glyph: $0) }
+        let packed = LoomShaderInstance.pack(instances, shown: [], atlas: atlas), stride = LoomShaderInstance.floatsPerInstance
+        XCTAssertEqual(packed.count, stride * 3)
+        XCTAssertEqual(Array(packed[8..<20]), [0.5, 0.125, 0.25, 1, 1, 2, 3, 4, -2, -2, 4, 6])
+        XCTAssertEqual(Array(packed[stride + 8..<stride + 20]), [0, 0, 1, 1, 1, 2, 3, 4, 0, 0, 0, 0])
+        XCTAssertEqual(Array(packed[2 * stride + 8..<2 * stride + 20]), [0, 0.25, 0.5, 0.75, 1, 2, 3, 4, -3, -10, 12, 16])
+    }
 }
