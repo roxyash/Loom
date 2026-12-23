@@ -31,7 +31,7 @@ pub fn loom_image_push(id: u32, width: u32, height: u32, rgba: Option<slice::Ref
     STORE.with_borrow_mut(|s| {
         let Some(media) = hosted(&mut s.items, id) else { return false };
         media.size = (width, height);
-        media.pixels = Pixmap::from_bgra(width, height, swap_red_blue(&rgba));
+        media.show(Pixmap::from_bgra(width, height, swap_red_blue(&rgba)));
         media.tick += 1;
         media.reduced = None;
         media.reducing = false;

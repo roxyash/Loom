@@ -18,6 +18,7 @@ pub fn loom_image_read(id: u32, mut bgra: c_slice::Mut<'_, u8>) -> bool {
     STORE.with_borrow_mut(|s| {
         let index = id.wrapping_sub(1);
         let Some(media) = s.items.get_mut(index as usize) else { return false };
+        media.unpack();
         if let Some(pixels) = &media.pixels {
             return copy_premultiplied(pixels, &mut bgra);
         }

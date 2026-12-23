@@ -14,11 +14,14 @@ use std::{
     time::Duration,
 };
 
+mod deltas;
 mod hosted;
+mod packed;
 mod pattern;
 mod pixels;
 mod soft;
 mod still;
+use packed::{Packed, Packing};
 use soft::{Soft, decoded, reduced};
 
 const WORKERS: usize = 4;
@@ -92,6 +95,7 @@ enum Job {
     Open(Request, OpenInput),
     Frame(Request, u64, i64, bool),
     Reduce(Request, Weak<RenderImage>, (u32, u32)),
+    Pack(Request, Weak<RenderImage>),
 }
 
 impl Job {
@@ -104,6 +108,7 @@ enum Done {
     Opened(Request, u64),
     Frame(Request, i64, Option<Decoded>),
     Reduced(Request, Weak<RenderImage>, Option<Pixmap>),
+    Packed(Request, Weak<RenderImage>, Option<Packed>),
 }
 
 struct Pool {
@@ -160,7 +165,9 @@ fn work(mut next: impl FnMut() -> Option<Job>) {
                     .map(|image| Done::Reduced(request, source, reduced(&image, size)))
             }
             Job::Reduce(..) => None,
+            Job::Pack(request, source) => source.upgrade().map(|image| Done::Packed(request, source, packed::packed(&image))),
         };
+        let shows = !matches!(done, Some(Done::Packed(..)));
         let mut stale_handle = 0;
         if let Ok(mut state) = POOL.done.lock() {
             state.0 -= 1;
@@ -168,7 +175,7 @@ fn work(mut next: impl FnMut() -> Option<Job>) {
                 let current = GENERATION.load(Ordering::Acquire);
                 match result {
                     Done::Opened(request, handle) if request.generation != current => stale_handle = handle,
-                    Done::Frame(request, ..) | Done::Reduced(request, ..) if request.generation != current => {}
+                    Done::Frame(request, ..) | Done::Reduced(request, ..) | Done::Packed(request, ..) if request.generation != current => {}
                     result => state.1.push(result),
                 }
             }
@@ -177,7 +184,8 @@ fn work(mut next: impl FnMut() -> Option<Job>) {
             loom_media_close(stale_handle);
         }
         POOL.changed.notify_all();
-        if let Ok(notify) = POOL.notify.lock()
+        if shows
+            && let Ok(notify) = POOL.notify.lock()
             && let Some(notify) = notify.as_ref()
         {
             let _ = notify.unbounded_send(());
@@ -203,7 +211,7 @@ fn submit(job: Job) {
     }
     let jobs = match &job {
         Job::Open(..) => &POOL.opens,
-        Job::Frame(request, ..) | Job::Reduce(request, ..) => &POOL.frames[request.id as usize % WORKERS],
+        Job::Frame(request, ..) | Job::Reduce(request, ..) | Job::Pack(request, _) => &POOL.frames[request.id as usize % WORKERS],
     };
     if jobs.lock().is_ok_and(|jobs| jobs.send(job).is_err()) {
         FAILED.store(true, Ordering::Relaxed);
@@ -239,6 +247,7 @@ struct Media {
     wanted: Option<i64>,
     tick: i64,
     pixels: Option<Pixmap>,
+    packing: Packing,
     prepared: HashMap<(u32, u8), Arc<RenderImage>>,
     used: HashSet<(u32, u8)>,
     painted: bool,
@@ -256,7 +265,7 @@ impl Media {
     }
 
     fn needs(&self, tick: i64) -> bool {
-        self.handle != hosted::HANDLE && self.wanted.is_none() && !self.failed && (self.pixels.is_none() || !self.shows(tick))
+        self.handle != hosted::HANDLE && self.wanted.is_none() && !self.failed && (!self.has_pixels() || !self.shows(tick))
     }
 
     fn shows(&self, tick: i64) -> bool {
@@ -355,6 +364,7 @@ pub fn count() -> u32 {
 pub fn cpu_bytes() -> usize {
     STORE.with_borrow(|s| {
         s.items.iter().fold(0, |sum, media| {
+            let sum = sum + media.packed_bytes();
             let Some(pixmap) = &media.pixels else { return sum };
             let copies = media.prepared.values().filter(|image| {
                 !Arc::ptr_eq(&pixmap.image, image)
@@ -435,6 +445,13 @@ fn apply(done: Vec<Done>) -> Vec<Arc<RenderImage>> {
                         media.reducing = false;
                     }
                 }
+                Done::Packed(request, source, packed) => {
+                    if request.generation == s.generation
+                        && let Some(media) = s.items.get_mut(request.id as usize).filter(|media| media.ticket == request.ticket)
+                    {
+                        media.finish_packing(&source, packed);
+                    }
+                }
                 Done::Frame(request, tick, decoded) => {
                     if request.generation != s.generation {
                         continue;
@@ -443,13 +460,13 @@ fn apply(done: Vec<Done>) -> Vec<Arc<RenderImage>> {
                     media.wanted = None;
                     media.tick = tick;
                     if let Some(Decoded { pixels, reduced }) = decoded {
-                        media.pixels = Some(pixels);
+                        media.show(Some(pixels));
                         media.reduced = reduced;
                         media.reducing = false;
                         s.retired.extend(media.prepared.drain().map(|(_, image)| image));
                         media.used.clear();
                     } else {
-                        media.failed = media.pixels.is_none();
+                        media.failed = !media.has_pixels();
                     }
                 }
             }
@@ -481,6 +498,7 @@ fn retire_idle(store: &mut Store) {
         media.retire_soft(&mut store.retired);
         media.retire_texture();
     }
+    packed::pack_idle(store);
 }
 
 pub fn sweep(cx: &mut App, window: &mut Window) {
@@ -591,7 +609,7 @@ fn read<T: Default>(id: u32, f: impl FnOnce(&Media) -> T) -> T {
 
 #[ffi_export]
 pub fn loom_image_state(id: u32) -> u32 {
-    read(id, |m| if m.failed { 2 } else { u32::from(m.handle != 0 || m.pixels.is_some()) })
+    read(id, |m| if m.failed { 2 } else { u32::from(m.handle != 0 || m.has_pixels()) })
 }
 
 #[ffi_export]
@@ -655,9 +673,10 @@ pub fn loom_image_paint(
     let data = STORE.with_borrow_mut(|s| {
         let index = id.wrapping_sub(1);
         let media = s.items.get_mut(index as usize)?;
-        if media.handle == 0 && media.pixels.is_none() {
+        if media.handle == 0 && !media.has_pixels() {
             return None;
         }
+        media.unpack();
         let tick = playback_tick(time, media.duration);
         if media.needs(tick) {
             media.wanted = Some(tick);

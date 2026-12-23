@@ -117,9 +117,10 @@ pub fn loom_image_blur(
     let soft = STORE.with_borrow_mut(|s| {
         let index = id.wrapping_sub(1);
         let media = s.items.get_mut(index as usize)?;
-        if media.handle == 0 && media.pixels.is_none() {
+        if media.handle == 0 && !media.has_pixels() {
             return None;
         }
+        media.unpack();
         media.softens = true;
         let tick = playback_tick(time, media.duration);
         if media.needs(tick) {
