@@ -6,6 +6,7 @@ final class ElementText {
     private let stamp: UInt32
     private let generation: Int
     let content: Typesetter.Content
+    let hidesText: Bool
     private var blocks: [(width: CGFloat, block: TextBlock)] = []
     var measured: TextBlock?
 
@@ -13,6 +14,7 @@ final class ElementText {
         stamp = e.styleStamp
         self.generation = generation
         self.content = content
+        hidesText = content.marks.contains(where: \.spoiler)
         measured = Self.measured(e)
     }
 

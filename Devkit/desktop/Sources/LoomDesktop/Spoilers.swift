@@ -40,6 +40,8 @@ final class Spoilers {
         reveals[ObjectIdentifier(e)] = Reveal(element: e, text: text, since: time)
     }
 
+    func reveals(_ e: Element) -> Bool { !reveals.isEmpty && reveals[ObjectIdentifier(e)] != nil }
+
     func forget(_ e: Element) {
         if !reveals.isEmpty { reveals.removeValue(forKey: ObjectIdentifier(e)) }
     }

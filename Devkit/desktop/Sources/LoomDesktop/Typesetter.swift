@@ -542,12 +542,12 @@ final class Typesetter: TextMeasurer, LoomSpanTextLayout {
     func content(_ e: Element, drawing: Bool = false, ink: Ink? = nil) -> Content { text(e, drawing: drawing, ink: ink).content }
 
     func text(_ e: Element, drawing: Bool = false, ink: Ink? = nil) -> ElementText {
-        if ink == nil, let known = e.textLayout as? ElementText, known.serves(e, generation: generation), known.content.pictures.allSatisfy(holds) {
-            if drawing { spoilers.forget(e) }
+        if ink == nil, let known = e.textLayout as? ElementText, known.serves(e, generation: generation), known.content.pictures.allSatisfy(holds), !known.hidesText || !spoilers.reveals(e) {
+            if drawing, !known.hidesText { spoilers.forget(e) }
             return known
         }
         let made = ElementText(e, build(e, drawing: drawing, ink: ink), generation: generation), content = made.content
-        if ink == nil, e.kind == .text, !content.secret, !content.marks.contains(where: \.spoiler), content.pictures.allSatisfy(holds) { e.textLayout = made }
+        if ink == nil, e.kind == .text, !content.secret, !made.hidesText || !spoilers.reveals(e), content.pictures.allSatisfy(holds) { e.textLayout = made }
         return made
     }
 

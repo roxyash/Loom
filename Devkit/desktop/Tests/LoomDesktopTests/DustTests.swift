@@ -36,6 +36,22 @@ final class DustTests: XCTestCase {
         screen.up(to ?? from, button: 0, clicks: 1, modifiers: 0)
     }
 
+    func testTheTextOfAHiddenSpoilerIsReadOnceAndFollowsItsReveal() throws {
+        let screen = try open("Span(\"MMMM\").spoiler()") { _ in }
+        var text: Element?
+        screen.runtime.root.forEachDescendant { if $0.kind == .text { text = $0 } }
+        let e = try XCTUnwrap(text), hidden = screen.type.text(e, drawing: true)
+        XCTAssertTrue(hidden.hidesText)
+        XCTAssertTrue(screen.type.text(e, drawing: true) === hidden)
+        click(screen, middle)
+        screen.frame(size, scale: 1, time: Spoilers.duration / 2)
+        let half = screen.type.text(e, drawing: true).content.marks.first?.shown ?? 0
+        XCTAssertGreaterThan(half, 0)
+        XCTAssertLessThan(half, 1)
+        screen.frame(size, scale: 1, time: 1)
+        XCTAssertEqual(screen.type.text(e, drawing: true).content.marks.first?.shown, 1)
+    }
+
     func testAClickRevealsASpoilerOnce() throws {
         var events: [String] = []
         let screen = try open("Span(\"MMMM\").spoiler()") { events.append($0) }
