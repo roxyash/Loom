@@ -26,6 +26,7 @@ final class Look {
         let ink: Ink?
         let content: Typesetter.Content
         let block: TextBlock
+        let hidesSpoiler: Bool
 
         init(_ e: Element, _ type: Typesetter, width: CGFloat, ink: Ink?) {
             self.width = width
@@ -33,6 +34,7 @@ final class Look {
             let text = type.text(e, drawing: true, ink: ink)
             content = text.content
             block = type.block(e, text, width: width)
+            hidesSpoiler = content.marks.contains(where: \.spoiler)
         }
     }
 
@@ -147,12 +149,12 @@ final class Look {
     }
 
     func text(_ e: Element, _ type: Typesetter, width: CGFloat, ink: Ink? = nil, isGone: Bool = false) -> Text {
-        if let text, isGone || !textChanges && text.width == width && text.ink == ink {
+        if let text, isGone || !textChanges && text.width == width && text.ink == ink && !(text.hidesSpoiler && type.spoilers.isRevealed(e)) {
             type.keep(text.block)
             return text
         }
         let made = Text(e, type, width: width, ink: ink)
-        (text, textChanges) = (made, made.content.marks.contains { $0.image != nil || $0.spoiler })
+        (text, textChanges) = (made, made.content.marks.contains { $0.image != nil } || made.hidesSpoiler && type.spoilers.isRevealed(e))
         return made
     }
 }
