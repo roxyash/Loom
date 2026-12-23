@@ -122,6 +122,7 @@ final class Painter {
     var nativeControls: Set<NodeKind> = []
     private(set) var turn = 0
     private(set) var contentSteps = 0
+    private(set) var boxes = 0
     let glass = GlassRenderer()
     let glassLabels = GlassLabels()
     var swells: [ObjectIdentifier: PressGlass] = [:]
@@ -559,6 +560,7 @@ final class Painter {
         var surface = c
         surface.blend = c.frame == nil && c.mixing !== e ? look.blend : nil
         switch look.surface {
+        case .none where shown.map { $0.fill.ink == nil && $0.border <= 0 } == true: break
         case _ where shown != nil: paintBorder = box(e, surface, bounds, radii, shown, resting: resting, in: visible)
         case .none: break
         case let .plain(ink, border, line):
@@ -842,6 +844,7 @@ final class Painter {
     }
 
     private func box(_ e: Element, _ c: Canvas, _ bounds: CGRect, _ radii: Radii, _ shown: Moving? = nil, resting: Affine, in visible: Area) -> (() -> Void)? {
+        boxes += 1
         let s = e.style
         if e.kind == .searchField, s.stripWheel { return nil }
         let radii = boxRadii(e, bounds, radii)

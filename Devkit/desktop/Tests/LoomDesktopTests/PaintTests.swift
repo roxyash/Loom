@@ -30,6 +30,27 @@ final class PaintTests: XCTestCase {
         return events
     }
 
+    func testAMovingViewWithNothingBehindItPreparesNoBox() throws {
+        func boxes(_ style: String) throws -> Int {
+            let screen = try open("""
+            state isWide = false
+            ZStack(alignment: .topLeading) {
+                VStack { Media("photo").fillWidth().fillHeight() }.frame(width: isWide ? 120 : 60, height: 60).cornerRadius(isWide ? 2 : 8)\(style).animation(0.3)
+            }.fillWidth().fillHeight()
+            """)
+            _ = painted(screen)
+            screen.change(0.3) { $0.set("isWide", .bool(true)) }
+            _ = painted(screen, at: 1)
+            let before = screen.painter.boxes
+            XCTAssertEqual(painted(screen, at: 1.1).count, 1)
+            return screen.painter.boxes - before
+        }
+        XCTAssertEqual(try boxes(""), 0)
+        XCTAssertEqual(try boxes(".background(\"#ff0000\")"), 1)
+        XCTAssertEqual(try boxes(".border(\"#ff0000\", 2)"), 1)
+        XCTAssertEqual(try boxes(".background(isWide ? \"clear\" : \"#ff0000\")"), 1)
+    }
+
     func testAChangeIsPaintedLikeAFreshScreen() throws {
         let source = """
         state change = ""
