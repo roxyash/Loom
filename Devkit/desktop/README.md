@@ -129,6 +129,8 @@ This fills `assets`. With Telegram's `TelegramLibraries.json` beside the prelude
 
 The result is `dist/LoomDesktop`, with a `.tar.gz` beside it on macOS and Linux. It needs Rust, Swift 6.2, Python 3 and, on macOS, Xcode's Metal toolchain. `LOOM_HOST_CAPTURE=0` leaves out `--shot`.
 
+The Rust library is built with link-time optimization in one codegen unit, so less code stays in memory. `python3 Tests/code-size/check.py dist/LoomDesktop` checks its size on Linux.
+
 ## Check
 
 On Linux and Windows, a capture-enabled build can run [document tests](../../Sources/LoomCompiler/Docs/testing.md) without a window. Pass a screen, its test file or a directory. Each test starts with fresh state, a virtual clock and its own screen. The runner reports failures by file, line and test name. A failed test or an empty selection sets exit status 1.
