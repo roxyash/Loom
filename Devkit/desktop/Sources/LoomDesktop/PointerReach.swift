@@ -22,8 +22,7 @@ extension Painter {
     private func reach(of e: Element, _ look: Look) -> Area {
         if !e.touched, let known = look.reach { return known }
         let reach = e.isLazy ? .everywhere : e.children.reduce(Area.nowhere) { $0.joined(outerReach(of: $1)) }
-        look.reach = reach
-        e.touched = false
+        if !e.touched { look.reach = reach }
         return reach
     }
 
