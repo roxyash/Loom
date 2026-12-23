@@ -37,6 +37,7 @@ Item {
         clip: true
         model: root.stickers
         reuseItems: true
+        currentIndex: -1
         cacheBuffer: 0
         boundsBehavior: Flickable.StopAtBounds
 
@@ -99,9 +100,13 @@ Item {
 
             required property int first
             required property int count
+            property bool pooled: false
 
             width: grid.width
             height: 92
+
+            ListView.onPooled: pooled = true
+            ListView.onReused: pooled = false
 
             Repeater {
                 model: 5
@@ -118,13 +123,14 @@ Item {
                     height: 76
                     visible: index < line.count
                     number: tile >= 0 ? root.stickers.hue(tile) : 0
-                    scale: tile >= 0 && runner.scene.pressed === root.stickers.identifier(tile) ? 1.3 : 1
+                    scale: tile >= 0 && !line.pooled && runner.scene.pressed === root.stickers.identifier(tile) ? 1.3 : 1
 
                     Behavior on scale {
-                        SpringAnimation {
-                            spring: 5
-                            damping: 0.3
-                            epsilon: 0.001
+                        enabled: !line.pooled
+
+                        NumberAnimation {
+                            duration: 500
+                            easing.type: Easing.OutBack
                         }
                     }
                 }
