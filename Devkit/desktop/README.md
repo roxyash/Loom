@@ -67,7 +67,11 @@ On Linux and Windows a `Physics` container runs its rigid bodies and joints, wit
 
 [2D games](../../docs/game-core.md) run too: the `camera:` of a container moves and zooms its views, and presses land where the views are shown. `Sprite` plays its sheet with its events, on its own or on a body. `Tilemap` shows its layers, collides, reports triggers and follows `p2d.setTile`. Pixels are enlarged to whole device pixels without smoothing. While a zoom moves, the last picture of a map is stretched, and the sharp one follows when the zoom rests. Pictures that left the screen are kept up to 32 MB, and a game that is no longer shown gives all of them back.
 
-Not simulated: soft bodies, particle ropes and cloth, fluids and grains, letters and confetti. These views stay as they are laid out. Keys don't drive a `.platformer`, and `p2d.keys()` is empty. On macOS LoomDesktop has no physics yet.
+`p2d.burst` and `p2d.confetti` throw the pieces of LoomUI: painted over the container and its children under its `camera:`, cut at its edges, at most 6000 at once. A container without bodies or children is enough. When the last piece has faded, `on settle()` runs and no frame is asked for.
+
+`.letters()` throws the letters of a `Text`, each a grapheme cluster as GPUI shaped it, from the place it has in the laid-out lines. Turned letters are drawn into small bitmaps. When all are back the plain text is painted again and no frame is asked for. A letter turns about the middle of its line box, and that box is its body, while LoomUI takes the ink of the glyph. The letters end at once when the text, its color, its place or its size changes. Text that is out of view shows no letters.
+
+Not simulated: soft bodies, particle ropes and cloth, fluids and grains. These views stay as they are laid out. Keys don't drive a `.platformer`, and `p2d.keys()` is empty. On macOS LoomDesktop has no physics yet.
 
 ## Rounded clips
 

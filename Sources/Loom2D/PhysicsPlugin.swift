@@ -17,7 +17,6 @@ extension Loom2D {
         registerFunctions()
     }
 
-    public static let maxParticles: [LoomTrust: Int] = [.untrusted: 300, .user: 2000, .app: 6000]
     public static var forceLayerParticles = false
 }
 
@@ -31,9 +30,23 @@ extension LoomView: LoomPhysicsHost {
     public var pixelsPerPoint: CGFloat { window?.backingScaleFactor ?? 2 }
 
     public func handlePhysics(_ name: String, _ arguments: [Value]) { _ = handle(name, arguments) }
+
+    public func physicsColor(_ color: ColorRef) -> UInt32? {
+        guard let color = theme.colorOrNil(color), let rgb = LoomPhysicsColor.components(of: color) else { return nil }
+        func byte(_ c: CGFloat) -> UInt32 { UInt32(max(0, min(255, (c * 255).rounded()))) }
+        return byte(rgb[0]) << 16 | byte(rgb[1]) << 8 | byte(rgb[2])
+    }
+
+    public func physicsLetters(_ element: Element) -> LoomLetterDrawing? { beginLetters(element) }
 }
 
 extension LoomRopeShape: P2RopeDrawing {}
+
+extension LoomLetters: LoomLetterDrawing {
+    public func place(_ i: Int, _ pose: LoomBodyPose) {
+        setTransform(i, LoomTransform3D(affine: LoomTransform(a: pose.cos, b: pose.sin, c: -pose.sin, d: pose.cos, tx: pose.dx, ty: pose.dy)))
+    }
+}
 
 extension LoomPhysicsSimulation.JointRecord {
     var rope: LoomRopeShape? { drawing as? LoomRopeShape }
@@ -64,36 +77,6 @@ public final class LoomPhysicsPlugin: LoomPhysicsSimulation, LoomViewPlugin {
         var slowFrames = 0
     }
 
-    struct LetterHost {
-        unowned let element: Element
-        var origin: CGPoint
-    }
-
-    struct LetterSet {
-        unowned let element: Element
-        let letters: LoomLetters
-        var ids: [Int32]
-        var joints: [Int32]
-        var rest: [CGPoint]
-        var origin: CGPoint
-        var started: Double
-        var spring: LetterSpring
-        var snap: [(dx: CGFloat, dy: CGFloat, angle: CGFloat)]?
-        var snapStart: Double = 0
-    }
-
-    static let letterCategory: UInt32 = 0x2000_0000
-    static let letterSnapSeconds = 0.12
-    static let letterTimeout = 6.0
-    static let letterCatchBand: CGFloat = 1
-
-    struct LetterSpring {
-        var hertz: Float
-        var damping: Float
-        var catchAfter: Double
-        var gravityScale: Float
-    }
-
     weak var view: LoomView?
     private let layered: LoomGame2D
     override var game: LoomGame2D { layered }
@@ -102,12 +85,9 @@ public final class LoomPhysicsPlugin: LoomPhysicsSimulation, LoomViewPlugin {
     var deformableAlpha: Float = 1
     var grabbedDeformable: (model: P2Deformable, offset: SIMD3<Float>)?
     var stopChunkFrames: (() -> Void)?
-    var particles: P2Particles?
     var particleRenderer: P2ParticleRenderer?
     var movesHostedViews = false
     var keysDown: Set<UInt16> = []
-    var letterHosts: [ObjectIdentifier: LetterHost] = [:]
-    var letterSets: [LetterSet] = []
     var run = BoundedRun()
     var live = ContinuousRun()
     var focusObservers: [NSObjectProtocol] = []
@@ -160,17 +140,15 @@ public final class LoomPhysicsPlugin: LoomPhysicsSimulation, LoomViewPlugin {
         if config.pauseAnimations { view?.loomPauseAnimationsWhenHidden(in: nil) }
         endChunkFrames()
         dropFocusObservers()
-        endAllLetters()
-        releaseParticles()
+        super.detachExtras()
         for r in records { r.rope?.remove() }
         while !deformables.isEmpty { removeDeformable(deformables.count - 1) }
     }
 
-    override var hasExtras: Bool { (particles?.count ?? 0) > 0 || !letterSets.isEmpty || deformablesAwake }
+    override var hasExtras: Bool { super.hasExtras || deformablesAwake }
     override var extraBodies: Int { deformables.count }
 
     override func beginSync() {
-        letterHosts.removeAll(keepingCapacity: true)
         deformableSeen.removeAll(keepingCapacity: true)
         super.beginSync()
     }
@@ -209,10 +187,7 @@ public final class LoomPhysicsPlugin: LoomPhysicsSimulation, LoomViewPlugin {
     override func showCamera(_ view: P2CameraView?) -> Bool { moveContent(view) }
 
     override func takesExtraBody(_ e: Element, spec: LoomRecord, parent: CGPoint, at origin: CGPoint, changed: inout Bool) -> Bool {
-        if P2BodyPlan.isLetters(e.style.body) {
-            letterHosts[ObjectIdentifier(e)] = LetterHost(element: e, origin: CGPoint(x: origin.x + e.style.offsetX, y: origin.y + e.style.offsetY))
-            return true
-        }
+        if takesLetters(e, at: origin) { return true }
         guard let kind = spec["type"]?.asString.flatMap(ParticleKind.init(rawValue:)) else { return false }
         if syncDeformable(e, origin: parent, kind: kind, spec: spec) { changed = true }
         deformableSeen.insert(ObjectIdentifier(e))
@@ -267,7 +242,6 @@ public final class LoomPhysicsPlugin: LoomPhysicsSimulation, LoomViewPlugin {
     }
 
     override func didStop() { startChunkFramesIfNeeded() }
-    override func stopExtras() { endAllLetters() }
 
     override func releaseExtras() {
         while !deformables.isEmpty { removeDeformable(deformables.count - 1) }
@@ -279,12 +253,8 @@ public final class LoomPhysicsPlugin: LoomPhysicsSimulation, LoomViewPlugin {
     override func advanceExtras(_ elapsed: Double) -> [(String, [Value])] {
         let deformation = stepDeformables(elapsed)
         deformableAlpha = deformation.alpha
-        if let p = particles, p.count > 0 { stepParticles(p, Float(min(elapsed, 0.05))) }
+        stepConfetti(elapsed)
         return deformation.events
-    }
-
-    override func didRest(stopped: Bool) {
-        if stopped || (particles?.count ?? 0) == 0 && particleRenderer != nil { releaseParticles() }
     }
 
     override func pressPoint(_ p: CGPoint) -> CGPoint? {
@@ -321,11 +291,7 @@ public final class LoomPhysicsPlugin: LoomPhysicsSimulation, LoomViewPlugin {
     }
 
     override func knowsExtra(_ id: String) -> Bool {
-        letterSet(id) != nil || deformables.contains { $0.element?.style.id == id } || super.knowsExtra(id)
-    }
-
-    override func extraTargets(_ id: String) -> [Int32]? {
-        letterSet(id).map { letterSets[$0].snap == nil ? letterSets[$0].ids : [] }
+        super.knowsExtra(id) || deformables.contains { $0.element?.style.id == id }
     }
 
     override func performExtra(_ name: String, _ args: [Value]) -> Bool {
@@ -333,7 +299,7 @@ public final class LoomPhysicsPlugin: LoomPhysicsSimulation, LoomViewPlugin {
             startIfNeeded()
             return true
         }
-        return super.performExtra(name, args) || performConfetti(name, args)
+        return super.performExtra(name, args)
     }
 
     override func queryExtra(_ name: String, _ args: [Value]) -> Value? { queryDeformable(name, args) ?? super.queryExtra(name, args) }
@@ -590,18 +556,10 @@ public final class LoomPhysicsPlugin: LoomPhysicsSimulation, LoomViewPlugin {
 
     // MARK: particles
 
-    func emit(_ n: Int, colors: [UInt32] = [], _ make: (Int) -> (x: Float, y: Float, vx: Float, vy: Float)) {
-        guard let view, let c = container, let host = c.renderObject as? LoomPluginLayer else { return }
-        if view.effectBudget != nil, !admitRun(view) { return }
-        let limit = min(Loom2D.maxParticles[view.trust] ?? 300, view.effectBudget?.particles ?? .max)
-        var room = n
-        if view.effectBudget != nil, owner != nil || !followers.isEmpty {
-            let others = peers.reduce(0) { $0 + ($1 === self ? 0 : ($1.particles?.count ?? 0)) }
-            room = min(n, max(0, limit - others - (particles?.count ?? 0)))
-            guard room > 0 else { return }
-        }
-        let p = particles ?? P2Particles(limit: limit)
-        particles = p
+    override func showsConfetti() -> Bool { container?.renderObject is LoomPluginLayer }
+
+    override func confettiStarts() {
+        guard let host = container?.renderObject as? LoomPluginLayer else { return }
         if particleRenderer == nil {
             let r: P2ParticleRenderer = (Loom2D.forceLayerParticles ? nil : P2MetalParticleRenderer()) ?? P2LayerParticleRenderer()
             particleRenderer = r
@@ -613,34 +571,16 @@ public final class LoomPhysicsPlugin: LoomPhysicsSimulation, LoomViewPlugin {
             host.addSublayer(r.layer)
             LoomLayerTransaction.commit()
         }
-        p.spawn(room, colors: colors, random: { self.random() }, make)
-        stats.particles = p.count
-        startIfNeeded()
     }
 
-    func pieceColors(_ value: Value) -> [UInt32] {
-        guard let view, let list = value.asList else { return [] }
-        let theme = view.theme
-        return list.prefix(8).compactMap { item in
-            guard let ref = ColorRef(item), let color = theme.colorOrNil(ref),
-                  let rgb = LoomPhysicsColor.components(of: color) else { return nil }
-            func byte(_ c: CGFloat) -> UInt32 { UInt32(max(0, min(255, (c * 255).rounded()))) }
-            return byte(rgb[0]) << 16 | byte(rgb[1]) << 8 | byte(rgb[2])
-        }
-    }
-
-    func stepParticles(_ p: P2Particles, _ dt: Float) {
-        p.step(dt, gravity: config.gravity, floor: config.bounds ? Float(containerSize.height) : nil)
-        stats.particles = p.count
+    override func confettiMoved(_ p: P2Particles) {
         guard let r = particleRenderer, let host = r.layer.superlayer else { return }
         if r.layer.frame != host.bounds { r.layer.frame = host.bounds }
         r.draw(p, size: host.bounds.size, scale: host.contentsScale > 0 ? host.contentsScale : 2)
         stats.drawableWaitMs = r.drawableWaitMs
     }
 
-    func releaseParticles() {
-        particles?.clear()
-        stats.particles = 0
+    override func confettiEnds() {
         guard let r = particleRenderer else { return }
         LoomLayerTransaction.begin(animated: false)
         r.layer.removeFromSuperlayer()
@@ -651,30 +591,6 @@ public final class LoomPhysicsPlugin: LoomPhysicsSimulation, LoomViewPlugin {
     public func mouseDown(_ view: LoomView, at p: CGPoint, event: LoomInputEvent) -> Bool { pointerDown(at: p) }
     public func mouseDragged(_ view: LoomView, at p: CGPoint) -> Bool { pointerDragged(to: p) }
     public func mouseUp(_ view: LoomView, at p: CGPoint) -> Bool { pointerUp(at: p) }
-
-    func performConfetti(_ name: String, _ args: [Value]) -> Bool {
-        func num(_ i: Int) -> Float? { args.clampedFloat(at: i, limit: 1e9) }
-        switch name {
-        case "p2d.burst":
-            guard let x = num(0), let y = num(1) else { return true }
-            let n = Int(max(1, min(num(2) ?? 80, 6000)))
-            let power = max(0, min(num(3) ?? 900, 5000))
-            emit(n, colors: pieceColors(args.count > 4 ? args[4] : .null)) { _ in
-                let a = -Float.pi / 2 + (self.random() - 0.5) * 1.8
-                let v = power * (0.45 + self.random() * 0.55)
-                return (x, y, cos(a) * v, sin(a) * v)
-            }
-        case "p2d.confetti":
-            let n = Int(max(1, min(num(0) ?? 150, 6000)))
-            let w = Float(containerSize.width)
-            emit(n) { _ in
-                (self.random() * w, -10 - self.random() * 120, (self.random() - 0.5) * 200, 100 + self.random() * 200)
-            }
-        default:
-            return false
-        }
-        return true
-    }
 
     func drawRopes(alpha: Float) {
         for r in records {
