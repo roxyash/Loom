@@ -215,7 +215,7 @@ final class Painter {
         cubes.begin(at: time)
         animations.reordered = reorder.flatMap { $0.drag.isActive ? $0.container : nil }
         turn &+= 1
-        isCalm = tilts.isEmpty && cubes.isEmpty && swipes.isEmpty && presses.isEmpty && pressed == nil && fades.isEmpty && reorder == nil && tabs?.isEmpty != false && rowPins?.isFollowing != true && poses.isEmpty
+        isCalm = tilts.isEmpty && cubes.isEmpty && swipes.isEmpty && presses.isEmpty && pressed == nil && fades.isEmpty && shakes.isEmpty && reorder == nil && tabs?.isEmpty != false && rowPins?.isFollowing != true && poses.isEmpty
         transitions.begin(root, size: size, scale: scale, at: time, rests: isFixture, order: ordered)
         if !transitions.isEmpty {
             isCalm = false
@@ -479,16 +479,17 @@ final class Painter {
 
     private func drawAfresh(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool = false) {
         if look.holdsBody, bodies?.hides(e) == true { return }
-        let canvas = shaken(e, canvas)
-        var c = canvas
         if isCalm, look.isPlain, look.children == nil, !isGuarded, swells.isEmpty, !e.rightToLeft, canvas.t.isStraight, animations.leaves(e) {
             let frame = e.frame, leaf = !e.hasChildren
+            var c = canvas
             c.t = canvas.t.moved(frame.origin.x.native, frame.origin.y.native)
             if look.isFrameOnly { return leaf ? () : drawChildren(e, c, visible) }
             let bounds = CGRect(origin: .zero, size: frame.size)
             if (look.clips || leaf) && !c.t.area(bounds).touches(visible, within: 60) { return spoil() }
             return paint(e, look, nil, c, bounds, look.radii(e, frame.size), resting: c.place, visible)
         }
+        let canvas = shaken(e, canvas)
+        var c = canvas
         if !raised, let tabs, tabs.pickup === e { return }
         if let tabs, e === tabs.container, e !== tabs.group { drawMarker(tabs, canvas.moved(Double(e.frame.minX), Double(e.frame.minY), opacity: 1)) }
         let shown = animated(e), swipe = swipes.swipe(e), tab = tabs?.pose(of: e, at: time), pin = rowPins?.pose(of: e, at: time)
@@ -672,13 +673,16 @@ final class Painter {
         var paintBorder: (() -> Void)?
         var blurred = false
         var plainBorder: (width: Double, ink: Ink)?
-        var surface = c
-        surface.blend = c.frame == nil && c.mixing !== e ? look.blend : nil
+        var surface: Canvas {
+            var surface = c
+            surface.blend = c.frame == nil && c.mixing !== e ? look.blend : nil
+            return surface
+        }
         switch look.surface {
         case _ where shown != nil || look.hasStateColor && (pressLook === e || hoverColored === e): paintBorder = box(e, look, surface, bounds, radii, shown, resting: resting, in: visible, blurred: &blurred)
         case .none: break
         case let .plain(ink, border, line):
-            surface.fill(bounds, radii, ink)
+            if look.blend == nil { c.fill(bounds, radii, ink) } else { surface.fill(bounds, radii, ink) }
             if border > 0 { plainBorder = (border, line) }
         case let .custom(box?): paintBorder = box.paint(surface, bounds, radii, palette)
         case .custom: paintBorder = box(e, look, surface, bounds, radii, resting: resting, in: visible, blurred: &blurred)

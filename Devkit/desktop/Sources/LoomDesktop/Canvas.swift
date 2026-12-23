@@ -333,6 +333,7 @@ struct Canvas {
     }
 
     func backgrounds(of placed: Typesetter.Placed) {
+        guard !placed.backgrounds.isEmpty else { return }
         let canvas = moved(Double(placed.origin.x), Double(placed.origin.y), opacity: 1)
         for (figure, ink) in placed.backgrounds {
             switch figure {
@@ -623,20 +624,22 @@ struct Canvas {
     }
 
     func clipping(_ rect: CGRect, _ radii: Radii, _ body: (Canvas) -> Void) {
-        let area = t.area(rect)
-        if !radii.isZero {
-            let round = pixels(area)
-            var inner = self
-            inner.clips = rounding(rect, radii)
-            return masked(round) {
-                loom_round_begin()
-                body(inner)
-                let area = points(round), corners = (inner.clips.last?.radii ?? Radii()).map { $0 / scale }
-                loom_round_end(Float(area.left), Float(area.top), Float(area.width), Float(area.height), Float(corners.tl), Float(corners.tr), Float(corners.br), Float(corners.bl), corners.isSmooth)
-            }
+        let whole = t.area(rect)
+        guard !radii.isZero else {
+            loom_clip_push(Float(whole.left), Float(whole.top), Float(whole.width), Float(whole.height))
+            body(self)
+            loom_clip_pop()
+            return
         }
+        let round = pixels(whole)
+        guard round.width > 0, round.height > 0 else { return }
+        var inner = self
+        inner.clips = rounding(rect, radii)
+        let area = points(round), corners = (inner.clips.last?.radii ?? Radii()).map { $0 / scale }
         loom_clip_push(Float(area.left), Float(area.top), Float(area.width), Float(area.height))
-        body(self)
+        loom_round_begin()
+        body(inner)
+        loom_round_end(Float(area.left), Float(area.top), Float(area.width), Float(area.height), Float(corners.tl), Float(corners.tr), Float(corners.br), Float(corners.bl), corners.isSmooth)
         loom_clip_pop()
     }
 
