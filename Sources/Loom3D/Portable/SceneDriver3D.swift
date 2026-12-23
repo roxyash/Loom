@@ -18,15 +18,14 @@ public final class SceneDriver3D {
     private var budget = LoomTickBudget()
     private var physicsAwake = false
     private(set) var physics: ScenePhysics?
+    let game = Scene3DGame()
     private weak var container: Element?
     private var spec = Value.null
     private var camera = SceneCamera3D()
-    private var view = SceneView3D()
+    private(set) var view = SceneView3D()
     private var paused = false
     private var ticking = true
     private var size = CGSize.zero
-    private var looksAt: F3?
-    private var settled = true
     private var stirred = false
     private var lastTick = 0.0
     private var unseen = 0.0
@@ -55,7 +54,8 @@ public final class SceneDriver3D {
 
     public static func installingPhysics(in libraries: LoomLibraries, for document: Document,
                                          scenes: @escaping () -> [SceneDriver3D], redraw: @escaping () -> Void) -> LoomLibraries {
-        let names = document.functions.filter { ScenePhysics.actionNames.contains($0) || ScenePhysics.queryNames.contains($0) }
+        let actions = ScenePhysics.actionNames.union(Scene3DGame.actionNames), queries = ScenePhysics.queryNames.union(Scene3DGame.queryNames)
+        let names = document.functions.filter { actions.contains($0) || queries.contains($0) }
         guard !names.isEmpty else { return libraries }
         let result = LoomLibraries().merged(with: libraries)
         func target(_ args: [Value]) -> SceneDriver3D? {
@@ -64,15 +64,16 @@ public final class SceneDriver3D {
             return drivers.first(where: { $0.scene.node(id) != nil }) ?? drivers.first
         }
         for name in names {
-            if ScenePhysics.actionNames.contains(name), result.function(name, kind: .action) != nil {
+            if actions.contains(name), result.function(name, kind: .action) != nil {
                 result.implementAction(name) { args, _ in
                     if target(args)?.perform(name, args) == true { redraw() }
                 }
-            } else if ScenePhysics.queryNames.contains(name), result.function(name, kind: .pure) != nil {
+            } else if queries.contains(name), result.function(name, kind: .pure) != nil {
                 result.implement(name) { args in
                     guard let driver = target(args) else { return ScenePhysics.emptyQuery(name) }
                     if Scene3DModel.worldQueries.contains(name) { return driver.scene.worldQuery(name, args) }
                     if name == "g3d.tickBudget" { return driver.budget.value }
+                    if let value = driver.queryGame(name, args) { return value }
                     return driver.physics?.query(name, args, in: driver.scene) ?? ScenePhysics.emptyQuery(name)
                 }
             }
@@ -97,7 +98,7 @@ public final class SceneDriver3D {
     }
 
     private var isLively: Bool {
-        scene.moving || scene.tweening || scene.animatingModels || scene.swaying || stirred || !settled || animatingSprites
+        scene.moving || scene.tweening || scene.animatingModels || scene.swaying || stirred || !game.followSettled || animatingSprites
     }
 
     private var animatingSprites: Bool {
@@ -141,7 +142,8 @@ public final class SceneDriver3D {
         spec = value
         let fields = value.asRecord, followed = camera.follow
         camera = SceneCamera3D(fields?["camera"])
-        if camera.follow != followed { looksAt = nil }
+        if camera.follow != followed { game.forgetTarget() }
+        game.configureRig(fields, smoothing: camera.smoothing, seed: seed)
         view.background = Scene3DModel.color(fields?["background"], 0)
         view.fogColor = Scene3DModel.rgb(fields?["fogColor"].map { Scene3DModel.color($0, 0xFFFF_FFFF) } ?? view.background)
         view.fog = nil
@@ -191,12 +193,16 @@ public final class SceneDriver3D {
         }
     }
 
+    private var seed: UInt64 {
+        let seed = spec.asRecord?["seed"]?.asDouble ?? 1
+        return seed.isFinite ? UInt64(max(1, min(abs(seed), 9_007_199_254_740_991))) : 1
+    }
+
     private func configurePhysics(_ ph: ScenePhysics) {
         let fields = spec.asRecord
         applyTiming(ph)
         ph.fields = LoomPhysicsField.parse(fields?["fields"] ?? .null, dimensions: 3)
-        let seed = fields?["seed"]?.asDouble ?? 1
-        ph.seed = seed.isFinite ? UInt64(max(1, min(abs(seed), 9_007_199_254_740_991))) : 1
+        ph.seed = seed
         ph.setGravity(gravity)
         ph.resume()
     }
@@ -228,11 +234,20 @@ public final class SceneDriver3D {
 
     @discardableResult
     func perform(_ name: String, _ args: [Value]) -> Bool {
-        guard let effect = physics?.applyBodyCommand(name, args, in: scene, gravity: &gravity) else { return false }
-        physicsAwake = effect.awake
+        if let effect = game.applyCommand(name, args, in: scene, physics: physics) {
+            guard effect.awake || effect.redraw else { return false }
+            physicsAwake = physicsAwake || effect.awake
+        } else {
+            guard let effect = physics?.applyBodyCommand(name, args, in: scene, gravity: &gravity) else { return false }
+            physicsAwake = effect.awake
+        }
         needsUpdate = true
         needsDraw = true
         return true
+    }
+
+    func queryGame(_ name: String, _ args: [Value]) -> Value? {
+        game.query(name, args, in: scene, trust: scene.trust, now: ProcessInfo.processInfo.systemUptime)
     }
 
     public func advance(_ elapsed: Double) {
@@ -311,16 +326,10 @@ public final class SceneDriver3D {
     }
 
     private func look(after elapsed: Double) {
-        var target = camera.target, position = camera.position
-        settled = true
-        if !camera.follow.isEmpty {
-            if let wanted = scene.node(camera.follow)?.worldPosition { target = follow(wanted, after: elapsed) }
-            position = target + camera.offset
-            target += camera.target
-        }
-        let turn = M3D.lookAt(eye: position, target: target)
+        let (position, target, up, fov) = game.look(camera, in: scene, physics: physics, after: elapsed)
+        let turn = M3D.lookAt(eye: position, target: target, up: up)
         let distance = max(0.1, simd_length(position - target))
-        view.viewProj = camera.projection(distance: distance, aspect: Float(max(1, size.width)) / Float(max(1, size.height)), fov: camera.fov) * turn
+        view.viewProj = camera.projection(distance: distance, aspect: Float(max(1, size.width)) / Float(max(1, size.height)), fov: fov) * turn
         view.shadow = view.shadows.active(view.lighting, linear: view.linear)
             ? SceneShadows3D.fit(direction: view.lighting.direction, viewProj: view.viewProj, distance: distance, ortho: camera.ortho, fogFar: view.fog?.far)
             : nil
@@ -328,17 +337,6 @@ public final class SceneDriver3D {
         view.right = F3(turn.columns.0.x, turn.columns.1.x, turn.columns.2.x)
         view.up = F3(turn.columns.0.y, turn.columns.1.y, turn.columns.2.y)
         scene.viewPlanes = M3D.frustumPlanes(view.viewProj)
-    }
-
-    private func follow(_ wanted: F3, after elapsed: Double) -> F3 {
-        var next = wanted
-        if let current = looksAt, camera.smoothing > 0 {
-            next = current + (wanted - current) * Float(1 - exp(-elapsed / Double(camera.smoothing)))
-            settled = simd_length(wanted - next) < 0.002
-            if settled { next = wanted }
-        }
-        looksAt = next
-        return next
     }
 
     public func release() {
