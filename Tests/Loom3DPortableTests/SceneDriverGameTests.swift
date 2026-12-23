@@ -75,6 +75,25 @@ final class SceneDriverGameTests: XCTestCase {
         }
     }
 
+    func testTheFollowCameraCatchesUpWhenTheDocumentMovesItsTarget() throws {
+        for (options, camera) in [("", 4), ("deadZone: [1, 1, 1],", 3.5), ("lookAhead: 0.3,", 4), ("bounds: [[-3, 0, -3], [3, 0, 3]],", 3)] as [(String, Float)] {
+            let stage = try Stage("""
+            state x = 0
+            on move(to) { x = to }
+            VStack {
+                Scene3D(camera: .follow("hero", \(options) offset: [0, 5, 5]), shadows: false) { Mesh(.box).position([x, 0, 0]).id("hero") }.frame(width: 60, height: 60)
+            }
+            """)
+            XCTAssertFalse(stage.driver.wantsClock, options)
+            stage.send("move", .int(4))
+            stage.driver.draw(width: 40, height: 40)
+            XCTAssertTrue(stage.driver.wantsClock, options)
+            stage.run(20)
+            XCTAssertEqual(stage.eye.x, camera, accuracy: 0.002, options)
+            XCTAssertFalse(stage.driver.wantsClock, options)
+        }
+    }
+
     func testTheFollowCameraLooksAheadAndComesBack() throws {
         let direct = try following("smoothing: 0, lookAhead: 0.5, lookAheadSmoothing: 0")
         let eased = try following("smoothing: 0, lookAhead: 0.5, lookAheadSmoothing: 0.5")

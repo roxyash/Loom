@@ -593,6 +593,7 @@ public final class LoomScenePlugin: LoomViewPlugin {
             stop()
             if needsDraw && slowFrames < Self.slowFramesToPause {
                 render(dt: 0)
+                if !followSettled && wantsClock { schedule() }
             } else if needsDraw && usesPanels {
                 placePausedPanels()
             }
