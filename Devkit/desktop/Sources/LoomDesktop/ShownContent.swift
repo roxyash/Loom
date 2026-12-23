@@ -26,6 +26,8 @@ final class ShownContent {
 
     init(_ e: Element) { link = e.link }
 
+    var isStill: Bool { swap == nil && morph == nil && stream == nil && roll == nil }
+
     var frame: CGRect { (text?.frame ?? .zero).offsetBy(dx: -carried.x, dy: -carried.y) }
 
     func keep(turn: Int) { self.turn = turn }

@@ -330,6 +330,7 @@ final class Painter {
     private func foreground(_ e: Element) -> ColorRef? { e.effectiveForeground ?? goneForeground }
 
     private func drawChildren(_ e: Element, _ look: Look, _ canvas: Canvas, _ bounds: CGRect, _ radii: Radii, _ visible: Area) {
+        defer { if look.holdsWorld { confetti(in: e, canvas, bounds, visible) } }
         guard let children = look.children, let swap = children.swap else { return drawChildren(e, canvas, visible) }
         let wasCalm = isCalm
         isCalm = false
@@ -742,6 +743,8 @@ final class Painter {
                 return
             }
             drawChildren(e, look, c, bounds, radii, visible)
+        } else if leaf, look.holdsWorld {
+            confetti(in: e, c, bounds, visible)
         }
         if let border = plainBorder { c.fill(bounds, radii, nil, border: border.width, borderInk: border.ink) } else { paintBorder?() }
     }
@@ -1139,6 +1142,7 @@ final class Painter {
         switch e.kind {
         case .text:
             guard let letters = shown?.letters else { return text(e, look, c, inner, visible) }
+            if look.holdsBody { bodies?.flight(of: e)?.end() }
             draw(letters, e, ink: s.counter.isEmpty ? state(of: e)?.tint : nil, c, inner)
         case .image:
             let imageRadii = s.clip || (LoomImagePlacement(s.contentMode) ?? .fit).clips ? radii : Radii()
@@ -1207,10 +1211,14 @@ final class Painter {
         }
     }
 
-    private func text(_ e: Element, _ look: Look, _ c: Canvas, _ inner: CGRect, _ visible: Area) {
-        let s = e.style, text = look.text(e, type, width: inner.width, ink: s.counter.isEmpty ? state(of: e)?.tint : nil, isGone: drawsGone), content = text.content, block = text.block
+    func placed(_ e: Element, _ look: Look, _ inner: CGRect) -> Typesetter.Placed {
+        let s = e.style, text = look.text(e, type, width: inner.width, ink: s.counter.isEmpty ? state(of: e)?.tint : nil, isGone: drawsGone), block = text.block
         let dy = max(0, Double((inner.height - block.size.height) / 2).rounded())
-        let y = Double(inner.minY) + dy, x = Double(inner.minX)
+        return Typesetter.Placed(content: text.content, block: block, align: s.textAlign, width: Double(inner.width), origin: CGPoint(x: Double(inner.minX), y: Double(inner.minY) + dy))
+    }
+
+    private func text(_ e: Element, _ look: Look, _ c: Canvas, _ inner: CGRect, _ visible: Area) {
+        let s = e.style, placed = placed(e, look, inner)
         if let selection, selection.element === e {
             let ink = glass.keyWindow() ? palette.colors["selection"] ?? palette.ink(.token("accent"), "accent").faded(0.3) : Ink(rgb: 0xaaaaaa)
             let rects = type.placed(e).selectionRects(selection.range)
@@ -1218,7 +1226,6 @@ final class Painter {
                 c.fill(selection: rects, radius: Double(LoomSelectionShapeModel.radius(lineHeight: height)), ink)
             }
         }
-        let placed = Typesetter.Placed(content: content, block: block, align: s.textAlign, width: Double(inner.width), origin: CGPoint(x: x, y: y))
         if let path = look.path {
             let run = look.pathText ?? TextAlongPath()
             look.pathText = run
@@ -1228,9 +1235,13 @@ final class Painter {
                 return
             }
         }
-        if s.roll != .null || look.roll != nil, rolls(placed, e, look, c) { return }
-        guard let shown = look.changes else { return draw(placed, e, c) }
+        if s.roll != .null || look.roll != nil, rolls(placed, e, look, c) {
+            if look.holdsBody { bodies?.flight(of: e)?.end() }
+            return
+        }
+        guard let shown = look.changes else { return flies(e, look, placed, c, visible) ? () : draw(placed, e, c) }
         if shown.show(placed, e, type, turn: turn, reducesMotion: reducesMotion, moves: animations.moves(e), splits: s.glyphRange.isNull && selection?.element !== e, at: time) { contentSteps += 1 }
+        if flies(e, look, placed, c, visible) { return }
         if let roll = shown.roll, s.glyphRange.isNull {
             c.backgrounds(of: placed)
             for glyph in roll.glyphs(at: time) where glyph.pose.opacity > 0 { draw(glyph, of: placed, c) }

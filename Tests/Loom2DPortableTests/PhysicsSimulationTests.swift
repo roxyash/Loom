@@ -10,12 +10,12 @@ import XCTest
 @testable import Loom2D
 
 final class PhysicsSimulationTests: XCTestCase {
-    private final class Measurer: TextMeasurer {
+    final class Measurer: TextMeasurer {
         func measureText(_ element: Element, maxWidth: CGFloat) -> CGSize { CGSize(width: 10 * CGFloat(element.style.text.count), height: 16) }
         func imageSize(_ element: Element) -> CGSize { .zero }
     }
 
-    private final class Host: LoomRuntimeDelegate, LoomPhysicsHost {
+    final class Host: LoomRuntimeDelegate, LoomPhysicsHost {
         let session: LoomLayoutSession
         let trust: LoomTrust
         var effectBudget: LoomEffectBudget?
@@ -23,6 +23,8 @@ final class PhysicsSimulationTests: XCTestCase {
         var pictureChanges = 0
         var now = 0.0
         let frames = LoomFrameClockRegistry()
+        var colors: [ColorRef: UInt32] = [:]
+        var letters: (Element) -> LoomLetterDrawing? = { _ in nil }
         private(set) lazy var physicsSimulation: LoomPhysicsSimulation? = LoomPhysicsSimulation(host: self, document: runtime.document, pointerTime: { [unowned self] in now })
         var runtime: LoomRuntime { session.runtime }
         var physics: LoomPhysicsSimulation { physicsSimulation! }
@@ -76,6 +78,8 @@ final class PhysicsSimulationTests: XCTestCase {
         func interactiveElement(at point: CGPoint) -> Element? { nil }
         func updateNow() { update() }
         func physicsPictureChanged() { pictureChanges += 1 }
+        func physicsColor(_ color: ColorRef) -> UInt32? { colors[color] }
+        func physicsLetters(_ element: Element) -> LoomLetterDrawing? { letters(element) }
         func loomFrames(maxFps: Double, _ tick: @escaping (Double) -> Void) -> () -> Void {
             let id = frames.add(maxFps: maxFps, tick: tick)
             return { [frames] in frames.remove(id) }
@@ -346,7 +350,7 @@ final class PhysicsSimulationTests: XCTestCase {
         for id in ["soft", "cloth", "word"] { XCTAssertNil(host.physics.pose(of: try XCTUnwrap(host.element(withId: id)))) }
         host.physics.perform("p2d.jump", [.string("word")])
         host.physics.perform("p2d.burst", [.int(1), .int(1)])
-        host.run(2)
+        host.run(5)
         XCTAssertTrue(host.frames.isEmpty)
     }
 
