@@ -349,6 +349,7 @@ final class Typesetter: TextMeasurer, LoomSpanTextLayout {
         var unpainted: Self {
             var key = self
             key.spans = []
+            key.base = base ?? spans.first?.face
             for var span in spans {
                 span.ink = Ink(0, 0, 0)
                 span.flags &= 1
