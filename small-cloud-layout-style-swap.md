@@ -35,11 +35,11 @@ Release builds of both sides. Two measurements:
 | 35 scenes, whole layout pass | 1250.0 M | 1209.7 M | 3.2 % (1.1 to 8.4 % per scene, none got slower) |
 | Layout pass time, profile-parallax | 56.1 µs | 51.8 µs | 8.6 % |
 | Layout pass time, nested-cards | 66.0 µs | 61.7 µs | 6.4 % |
-| Layout pass time, media-grid-zoom | 56.1 µs | 53.4 µs | 4.3 % |
+| Layout pass time, media-grid-zoom | 56.1 µs | 53.4 µs | 4.3 % (about the noise) |
 
-An A against A control on this machine moved by -0.4 to +2.1 %, so smaller differences in time mean nothing. This is the time of the layout pass, not frame time: painting is most of a frame, and the saving does not show in the total of the real bench. Frame time was not measured.
+An A against A control on this machine moved by up to 4 % in either direction, so differences of that size in time mean nothing. The saving in time is the median over the five blocks. This is the time of the layout pass, not frame time: painting is most of a frame, and the saving does not show in the total of the real bench. Frame time was not measured.
 
-Tests: `testChangingOneRareValueOfAViewKeepsItsOthersAndOtherRows` changes one value of one row and checks the others in it and in the rows that share its static style. It fails when the edit loses the old values. `swift test`, all of LoomTests on this branch: 3,307 tests, 2 skipped, 0 failures.
+Tests: `testChangingOneRareValueOfAViewKeepsItsOthersAndOtherRows` changes one value of one row and checks the others in it and in the rows that share its static style. It fails when the edit loses the old values. LoomTests with only this commit on `66c24c56`: 3,307 tests, 2 skipped, 0 failures. All five small-cloud-layout branches together: the other root test targets on `ca4b7c23` 3,791 tests, 0 failures; Devkit/desktop on `66c24c56` with a software GPU 1,895 tests, 0 failures.
 
 ## Confirmation
 

@@ -36,11 +36,11 @@ Release builds of both sides. Two measurements:
 | 35 scenes, `overlay`, own | 14.27 M | 9.27 M | 35.0 % |
 | 35 scenes, whole layout pass | 1250.0 M | 1230.3 M | 1.6 % (0.1 to 3.6 % per scene, none got slower) |
 | Layout pass time, theme-switch | 34.1 µs | 31.6 µs | 9.0 % |
-| Layout pass time, window-resize | 283.8 µs | 295.6 µs | none (block median -0.5 %) |
+| Layout pass time, window-resize | 283.8 µs | 295.6 µs | none (0.5 %, within the noise) |
 
-An A against A control on this machine moved by -0.4 to +2.1 %, so smaller differences in time mean nothing. In window-resize the time of the layout pass did not change measurably, although the instructions went down. Frame time was not measured.
+An A against A control on this machine moved by up to 4 % in either direction, so differences of that size in time mean nothing. The saving in time is the median over the five blocks. In window-resize the time of the layout pass did not change measurably, although the instructions went down. Frame time was not measured.
 
-Tests: `testAnEditThatReadsTheOldValueKeepsTheRestOfItsBoxAndOfACopy` edits a shared and an unshared box and checks both styles. It fails when a shared box is replaced by an empty one. The existing copy on write tests cover all nine boxes. `swift test`, all of LoomTests with this commit on `66c24c56`: 3,307 tests, 2 skipped, 0 failures. Devkit/desktop, with this and the other small-cloud-layout branches together: 1,895 tests, 0 failures.
+Tests: `testAnEditThatReadsTheOldValueKeepsTheRestOfItsBoxAndOfACopy` edits a shared and an unshared box and checks both styles. It fails when a shared box is replaced by an empty one. The existing copy on write tests cover all nine boxes. LoomTests with only this commit on `66c24c56`: 3,307 tests, 2 skipped, 0 failures. All five small-cloud-layout branches together: the other root test targets on `ca4b7c23` 3,791 tests, 0 failures; Devkit/desktop on `66c24c56` with a software GPU 1,895 tests, 0 failures.
 
 ## Confirmation
 
