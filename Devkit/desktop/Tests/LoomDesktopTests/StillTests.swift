@@ -1,0 +1,112 @@
+@testable import LoomDesktop
+import CLoomHost
+import XCTest
+
+final class StillTests: XCTestCase {
+    private typealias FrameAction = (_ screen: Screen, _ late: UInt32, _ frame: Int) -> Void
+
+    private let rest = Array(repeating: ["--wait", "0.1"], count: 4).flatMap { $0 }
+    private var asked: [String] = []
+
+    private func asks(_ name: String) -> Int { asked.filter { $0 == name }.count }
+
+    private func picture(_ pixel: [UInt8]?) -> UInt32 {
+        let id = loom_image_create()
+        if let pixel { show(pixel, as: id) }
+        return id
+    }
+
+    private func show(_ pixel: [UInt8], as id: UInt32) { _ = loom_image_show(id, 1, 1, pixel, pixel.count) }
+
+    private func part(_ picture: String, _ mark: String = "", _ style: String = "") -> String {
+        "ZStack { Image(\"\(picture)\").frame(width: 20, height: 20)\(mark) }.frame(width: 40, height: 40)\(style)"
+    }
+
+    private func row(_ parts: String...) -> String { "HStack(spacing: 0) { \((parts + [part("sticker")]).joined(separator: "; ")) }" }
+
+    private func shot(_ source: String, _ steps: [String], rests: Bool = true, late: [UInt8]? = nil, _ act: @escaping FrameAction = { _, _, _ in }) throws -> Data {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let page = folder.appendingPathComponent("page.loom"), file = folder.appendingPathComponent("shot.png")
+        try source.write(to: page, atomically: true, encoding: .utf8)
+        let options = try Options([page.path, "--size", "120x60", "--scale", "1", "--shot", file.path] + steps)
+        let screen = try Screen(options), photo = picture([255, 0, 0, 255]), late = picture(late)
+        asked = []
+        screen.images.host = { [unowned self, unowned screen] name, _ in
+            asked.append(name)
+            switch name {
+            case "photo": return HostPicture(id: photo)
+            case "late": return HostPicture(id: late)
+            case "sticker":
+                if !rests { screen.painter.art = nil }
+                act(screen, late, asks("sticker"))
+                return HostPicture(id: photo, next: 1.0 / 60)
+            default: return nil
+            }
+        }
+        XCTAssertTrue(try Desktop.run(screen, options))
+        return try Data(contentsOf: file)
+    }
+
+    private func check(_ page: String, _ steps: [String] = [], changes: Bool = true, late: [UInt8]? = nil, line: UInt = #line, _ act: @escaping FrameAction = { _, _, _ in }) throws {
+        let painted = try shot(page, rest + steps, rests: false, late: late, act)
+        XCTAssertEqual(asks("photo"), asks("sticker"), line: line)
+        let replayed = try shot(page, rest + steps, late: late, act)
+        XCTAssertLessThan(asks("photo"), asks("sticker"), line: line)
+        XCTAssertEqual(replayed, painted, line: line)
+        if changes { XCTAssertNotEqual(replayed, try shot(page, rest, late: late), line: line) }
+    }
+
+    func testAPartRestsBesideAPartThatKeepsMoving() throws {
+        let gradient = "; Circle().gradient(colors: [\"#ff0000\", \"#0000ff\"], angle: 90).frame(width: 30, height: 30)"
+        let icon = "; Image(\"gone\").frame(width: 8, height: 8)"
+        let label = "; Text(\"Ag\").color(.accent).background(\"#00000080\")"
+        for (mark, style) in [("", ""), (gradient, ""), (icon, ""), (label, ".background(.surface).cornerRadius(8).clip()"), (label, ".border(.accent, 2)")] {
+            try check(row(part("photo", mark, style)), changes: false)
+        }
+    }
+
+    func testAChangedPartIsPaintedAgainAmongPartsThatRest() throws {
+        let color = "; Rect().fill(on ? \"#00ff00\" : \"#0000ff\").frame(width: 8, height: 8)"
+        for change in [color, color + ".animation(duration: 0.05)", "; if on { Rect().fill(\"#00ff00\").frame(width: 8, height: 8).opacity(0.5) }"] {
+            try check("state on = false\n" + row(part("photo"), part("other", change) + ".id(\"flip\").onTap { on = true }"), ["--tap", "flip"] + rest)
+        }
+    }
+
+    func testAPartFollowsWhatChangesAroundIt() throws {
+        let bar = "Rect().fill(\"#00ff00\").frame(width: 40, height: on ? 10 : 4)"
+        for (style, above) in [(".color(on ? \"#00ff00\" : \"#0000ff\")", ""), ("", bar), (".padding(on ? 3 : 0)", ""), (".scale(on ? 0.5 : 1)", ""), (".opacity(on ? 0.5 : 1)", "")] {
+            try check("""
+            state on = false
+            VStack(spacing: 0) {
+                \(above)
+                \(row(part("photo", "; Text(\"Ag\")"))).id("flip").onTap { on = true }
+            }\(style)
+            """, ["--tap", "flip"] + rest)
+        }
+    }
+
+    func testAPartFollowsThePointerASelectionAndTheTheme() throws {
+        let word = part("photo", "; Text(\"word\").selectable()")
+        try check(row(part("photo"), part("other", "", ".hoverColor(\"#00ff00\").onTap {}")), ["--hover", "44,30"] + rest)
+        try check(row(word), ["--select", "20,30,20,30,2"] + rest)
+        try check(row(word), rest) { screen, _, frame in
+            if frame == 4 { DispatchQueue.main.async { screen.repaint(dark: true) } }
+        }
+    }
+
+    func testAPartShowsAPictureThatArrivesOrChangesLate() throws {
+        for first in [nil, [0, 0, 255, 255]] as [[UInt8]?] {
+            try check(row(part("photo"), part("late")), rest, late: first) { [unowned self] _, late, frame in
+                if frame == 5 { show([0, 255, 0, 255], as: late) }
+            }
+            XCTAssertLessThan(asks("late"), asks("sticker"))
+        }
+    }
+
+    func testAScrolledPartIsPaintedAtItsNewPlace() throws {
+        let parts = (1...3).map { part($0 == 1 ? "photo" : "other", "; Rect().fill(\"#00\($0 * 3)0ff\").frame(width: 8, height: 8)") }.joined(separator: "; ")
+        try check(row("ScrollView { VStack(spacing: 0) { \(parts) } }.frame(width: 40, height: 60)"), ["--scroll", "20,20,0,-10"] + rest)
+    }
+}

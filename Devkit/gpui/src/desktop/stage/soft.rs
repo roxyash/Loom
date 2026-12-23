@@ -125,6 +125,10 @@ impl Layers {
         self.drawn.truncate(keep);
     }
 
+    pub(super) fn is_open(&self) -> bool {
+        !self.open.is_empty()
+    }
+
     pub(super) fn begin(&mut self) {
         self.open.clear();
         self.drawn.clear();
@@ -1711,7 +1715,7 @@ mod tests {
 
     fn picture(data: &Arc<RenderImage>) {
         let (bounds, image) = (rect(100., 100., 40., 40.), rect(80., 100., 80., 40.));
-        super::super::image(media::Draw { bounds, image, radii: Corners::default(), data: data.clone() });
+        super::super::image(media::Draw { bounds, image, radii: Corners::default(), data: data.clone(), source: None });
     }
 
     #[test]
@@ -2097,7 +2101,7 @@ mod tests {
         begin(rect(0., 0., 512., 512.), 2.);
         loom_effect_begin(0., 0., 512., 512., 0.);
         let whole = rect(0., 0., 512., 512.);
-        super::super::image(media::Draw { bounds: whole, image: whole, radii: Corners::default(), data });
+        super::super::image(media::Draw { bounds: whole, image: whole, radii: Corners::default(), data, source: None });
         assert!(effect(1, 0., [0., 0., 512., 512.], &[[0., 0., 0., 1.], [0.0001, 0., 0., 0.]]));
         let shown = images().pop().unwrap().1;
         assert_eq!(shown.size(0).width.0, 1024);

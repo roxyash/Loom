@@ -19,7 +19,7 @@ use gpui::{
 };
 use safer_ffi::prelude::*;
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     collections::HashMap,
     hash::{DefaultHasher, Hash, Hasher},
     mem::take,
@@ -37,6 +37,7 @@ const SHRINK_LOW_FRAMES: u8 = 64;
 const MIN_SHRUNK_ITEMS: usize = 64;
 const MAX_RETAINED_STOPS: usize = 64;
 const SHRUNK_STOPS: usize = 8;
+const NO_MARK: u32 = u32::MAX;
 
 type Stop = (f32, Hsla);
 
@@ -127,10 +128,17 @@ struct Item {
     curve: CornerCurve,
 }
 
+#[derive(Clone, Copy, PartialEq)]
+struct Mark {
+    item: u32,
+    clip: Bounds<Pixels>,
+}
+
 #[derive(Default)]
 struct Frame {
     items: Vec<Item>,
     stops: Vec<Stop>,
+    marks: Vec<Mark>,
 }
 
 #[derive(Default)]
@@ -140,6 +148,7 @@ struct Stage {
     layers: soft::Layers,
     scale: f32,
     frame: Frame,
+    previous: Option<Rc<Frame>>,
     spares: Vec<Frame>,
     oversized_cap: usize,
     low_frames: u8,
@@ -185,6 +194,7 @@ impl Drop for Scene {
         }
         frame.items.clear();
         frame.stops.clear();
+        frame.marks.clear();
         let _ = STAGE.try_with(|stage| {
             if let Ok(mut s) = stage.try_borrow_mut() {
                 s.recycle(frame);
@@ -195,6 +205,7 @@ impl Drop for Scene {
 
 thread_local! {
     static STAGE: RefCell<Stage> = RefCell::default();
+    static FRAMES: Cell<u32> = const { Cell::new(0) };
 }
 
 fn oversized_items(capacity: usize) -> bool {
@@ -207,11 +218,13 @@ fn oversized_stops(capacity: usize) -> bool {
 
 pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
     shader::begin();
+    FRAMES.set(FRAMES.get().wrapping_add(1));
     STAGE.with_borrow_mut(|s| {
         s.scale = scale;
         s.layers.begin();
         s.frame.items.clear();
         s.frame.stops.clear();
+        s.frame.marks.clear();
         if s.frame.items.capacity() == 0
             && let Some(best) = s
                 .spares
@@ -284,6 +297,13 @@ pub fn end() -> Scene {
             }
         }
         let frame = (!s.frame.items.is_empty()).then(|| Rc::new(take(&mut s.frame)));
+        let earlier = std::mem::replace(&mut s.previous, frame.clone());
+        if let Some(mut earlier) = earlier.and_then(|earlier| Rc::try_unwrap(earlier).ok()) {
+            earlier.items.clear();
+            earlier.stops.clear();
+            earlier.marks.clear();
+            s.recycle(earlier);
+        }
         Scene { frame, cursor: pointer::show(s.cursor) }
     })
 }
@@ -361,6 +381,7 @@ impl Stage {
             if oversized_stops(frame.stops.capacity()) {
                 frame.stops.shrink_to(MIN_SHRUNK_ITEMS);
             }
+            frame.marks.shrink_to(MIN_SHRUNK_ITEMS);
         } else if oversized_items(frame.items.capacity()) {
             self.oversized_cap = self.oversized_cap.max(frame.items.capacity());
         }
@@ -377,6 +398,67 @@ impl Stage {
             && frame.items.capacity() > smallest.items.capacity()
         {
             *smallest = frame;
+        }
+    }
+
+    fn mark(&mut self) -> Option<u32> {
+        let &clip = self.clips.last()?;
+        if self.depth() > 0 || self.layers.is_open() {
+            return None;
+        }
+        let mark = Mark { item: self.frame.items.len() as u32, clip };
+        if self.frame.marks.last() != Some(&mark) {
+            self.frame.marks.push(mark);
+        }
+        Some(self.frame.marks.len() as u32 - 1)
+    }
+
+    fn replay(&mut self, from: u32, to: u32) -> Option<(u32, u32)> {
+        let previous = self.previous.clone()?;
+        let (start, end) = (previous.marks.get(from as usize)?, previous.marks.get(to as usize)?);
+        let first = self.mark()?;
+        let &clip = self.clips.last()?;
+        let items = previous.items.get(start.item as usize..end.item as usize)?;
+        if start.clip != clip || end.clip != clip || self.frame.items.len() + items.len() > MAX_ITEMS {
+            return None;
+        }
+        let (kept_items, kept_stops) = (self.frame.items.len(), self.frame.stops.len());
+        for item in items {
+            let Some(shape) = self.again(&item.shape, &previous.stops) else {
+                self.frame.items.truncate(kept_items);
+                self.frame.stops.truncate(kept_stops);
+                return None;
+            };
+            self.frame.items.push(Item { clip: item.clip, shape, curve: item.curve });
+        }
+        Some((first, self.mark()?))
+    }
+
+    fn again(&mut self, shape: &Shape, stops: &[Stop]) -> Option<Shape> {
+        let mut filled = |fill: &Fill| match *fill {
+            Fill::Solid(color) => Some(Fill::Solid(color)),
+            Fill::Gradient { angle, start, len } => {
+                let kept = stops.get(start as usize..start as usize + usize::from(len))?;
+                let start = self.frame.stops.len() as u32;
+                self.frame.stops.extend_from_slice(kept);
+                Some(Fill::Gradient { angle, start, len })
+            }
+        };
+        match shape {
+            Shape::Quad(bounds, radii, fill, edges, border) => Some(Shape::Quad(*bounds, *radii, filled(fill)?, *edges, *border)),
+            Shape::Shadow(bounds, radii, shadow) => Some(Shape::Shadow(*bounds, *radii, shadow.clone())),
+            Shape::Path(outline, fill) => {
+                let fill = filled(fill)?;
+                if let Some(cached) = self.earlier_long_paths.remove(&outline.key) {
+                    self.long_paths.insert(outline.key, cached);
+                }
+                Some(Shape::Path(outline.clone(), fill))
+            }
+            Shape::Text(id, line, x, baseline, scale, false, opacity, ink) if *scale == 1. => {
+                Some(Shape::Text(*id, *line, *x, *baseline, *scale, false, *opacity, *ink))
+            }
+            Shape::Image(draw) => draw.again().map(Shape::Image),
+            _ => None,
         }
     }
 
@@ -1102,6 +1184,21 @@ pub fn loom_cursor(kind: u32) {
     stage(|s| s.cursor = kind);
 }
 
+#[ffi_export]
+pub fn loom_stage_frame() -> u32 {
+    FRAMES.get()
+}
+
+#[ffi_export]
+pub fn loom_stage_mark() -> u32 {
+    stage(|s| s.mark().unwrap_or(NO_MARK))
+}
+
+#[ffi_export]
+pub fn loom_stage_replay(from: u32, to: u32) -> u64 {
+    stage(|s| s.replay(from, to).map_or(u64::MAX, |(first, last)| u64::from(first) << 32 | u64::from(last)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1152,6 +1249,108 @@ mod tests {
         expect_single_frame();
         assert_eq!(frame(&[0.5]), [false]);
         assert_eq!(frame(&[0.4]), [true]);
+        reset();
+    }
+
+    fn row(y: f32) {
+        loom_gradient(90.);
+        for (at, color) in [(0., 0xff0000ff), (0.5, 0x00ff00ff), (1., 0x0000ffff)] {
+            loom_gradient_stop(at, color);
+        }
+        loom_quad(0., y, 40., 10., 2., 2., 2., 2., 0, 1., 0xffffffff);
+        loom_shadow(0., y, 40., 10., 0., 0., 0., 0., 0., 1., 2., 0., false, 0x00000080);
+        loom_path_begin();
+        loom_path_move(0., y);
+        loom_path_line(10., y);
+        loom_path_line(10., y + 10.);
+        loom_path_close();
+        loom_path_fill(0x00ff00ff, false);
+        loom_clip_push(0., y, 20., 5.);
+        loom_text_paint(1, 0, 4., y + 8., 1., 1., true, 0x112233ff);
+        loom_clip_pop();
+    }
+
+    fn marks(made: u64) -> (u32, u32) {
+        ((made >> 32) as u32, made as u32)
+    }
+
+    #[test]
+    fn a_replayed_part_equals_the_same_part_painted_again() {
+        reset();
+        let frame = |rows_above: usize, replayed: Option<(u32, u32)>| {
+            begin(rect(0., 0., 100., 100.), 1.);
+            for _ in 0..rows_above {
+                row(0.);
+            }
+            let from = loom_stage_mark();
+            let to = match replayed {
+                Some((from, to)) => marks(loom_stage_replay(from, to)).1,
+                None => {
+                    row(20.);
+                    loom_stage_mark()
+                }
+            };
+            loom_quad(50., 50., 5., 5., 0., 0., 0., 0., 0xff, 0., 0);
+            (end(), from, to)
+        };
+        let (painted, from, to) = frame(1, None);
+        assert_eq!(painted.len(), 9);
+        let (replayed, from, to) = frame(2, Some((from, to)));
+        assert_ne!(to, NO_MARK);
+        let (again, ..) = frame(0, Some((from, to)));
+        assert!(replayed == frame(2, None).0);
+        assert!(again == frame(0, None).0);
+        reset();
+    }
+
+    #[test]
+    fn a_part_is_replayed_only_from_the_previous_frame_under_the_same_clip_and_outside_layers() {
+        reset();
+        let view = rect(0., 0., 100., 100.);
+        let count = || STAGE.with_borrow(|s| s.frame.items.len());
+        let square = || loom_quad(0., 0., 8., 8., 0., 0., 0., 0., 0xff0000ff, 0., 0);
+        let paint = |draw: &dyn Fn()| {
+            begin(view, 1.);
+            let from = loom_stage_mark();
+            draw();
+            let marks = (from, loom_stage_mark());
+            drop(end());
+            marks
+        };
+        let first = loom_stage_frame();
+        let (from, to) = paint(&square);
+        assert_eq!(loom_stage_frame(), first.wrapping_add(1));
+
+        begin(view, 1.);
+        loom_clip_push(0., 0., 50., 50.);
+        assert_eq!(loom_stage_replay(from, to), u64::MAX);
+        loom_clip_pop();
+        layer::loom_round_begin();
+        assert_eq!(loom_stage_mark(), NO_MARK);
+        assert_eq!(loom_stage_replay(from, to), u64::MAX);
+        layer::loom_round_end(0., 0., 100., 100., 0., 0., 0., 0., false);
+        assert_eq!(loom_stage_replay(to, from), u64::MAX);
+        assert_eq!(loom_stage_replay(from, to + 1), u64::MAX);
+        assert_eq!(count(), 0);
+        assert_ne!(loom_stage_replay(from, to), u64::MAX);
+        assert_eq!(count(), 1);
+        drop(end());
+
+        let (from, to) = paint(&|| {
+            square();
+            loom_specks([LoomSpeck { x: 1., y: 1., w: 1., h: 1., color: 0xff }].as_slice().into());
+        });
+        begin(view, 1.);
+        square();
+        assert_eq!(loom_stage_replay(from, to), u64::MAX);
+        assert_eq!(count(), 1);
+        drop(end());
+
+        let (from, to) = paint(&square);
+        drop(paint(&|| {}));
+        begin(view, 1.);
+        assert_eq!(loom_stage_replay(from, to), u64::MAX);
+        drop(end());
         reset();
     }
 
