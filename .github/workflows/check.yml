@@ -1,0 +1,34 @@
+name: Mac check hidden own
+on:
+  push:
+    branches: [check-hidden-own]
+permissions:
+  contents: read
+jobs:
+  suite:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26-intel, macos-26]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: 607cf9b10cacc8e1289b8c005fc17e62d0c51b36 }
+      - run: |
+          x=/Applications/Xcode_26.2.app; [ -d $x ] || x=$(ls -d /Applications/Xcode_26*.app | tail -1)
+          sudo xcode-select --switch $x; swift --version; sw_vers
+      - run: xcrun -f metal || xcodebuild -downloadComponent MetalToolchain
+      - run: rm Tests/LoomUITests/GPUIMirrorTracksTests.swift
+      - run: swift build --build-tests -Xswiftc -Xfrontend -Xswiftc -disable-round-trip-debug-types
+      - name: GPUIHostTests
+        run: swift test --skip-build -Xswiftc -Xfrontend -Xswiftc -disable-round-trip-debug-types --filter 'GPUIHostTests'
+      - name: The new test fails without the call
+        run: |
+          sed -i '' '/{ restLater() }$/d' Sources/LoomUI/Portable/GPUIWindowSurface.swift
+          git diff Sources; [ "$(git diff --numstat Sources | cut -f1,2)" = "$(printf '0\t1')" ]
+          swift build --build-tests -Xswiftc -Xfrontend -Xswiftc -disable-round-trip-debug-types 2>&1 | tail -3
+          swift test --skip-build -Xswiftc -Xfrontend -Xswiftc -disable-round-trip-debug-types --filter 'testAHiddenWindowFreesItsSurfaceByItselfAndDrawsAgainWhenItComesBack' > broken.log 2>&1 && passed=1 || passed=0
+          grep -E "error:|Executed" broken.log
+          [ $passed = 0 ] && grep -q "testAHiddenWindowFreesItsSurfaceByItselfAndDrawsAgainWhenItComesBack.*failed" broken.log
