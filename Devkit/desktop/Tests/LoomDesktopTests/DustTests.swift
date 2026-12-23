@@ -12,6 +12,35 @@ final class DustTests: XCTestCase {
         XCTAssertEqual(Dust([line, below], on: canvas, in: CGRect(x: 0, y: 500, width: 100, height: 100)).rects, [line.insetBy(dx: 2, dy: 2)])
     }
 
+    func testDustIsWorkedOutOnceForEachSpeck() {
+        let rects = [CGRect(x: 10, y: 10, width: 83.5, height: 16), CGRect(x: 0, y: 30, width: 40, height: 14)]
+        let kept = DustClouds()
+        for (from, step) in [(0.0, 1.0 / 120), (0.4, 1.0 / 30), (30, 0.9), (7, 0.01)] {
+            for frame in 0..<40 {
+                let time = from + Double(frame) * step
+                for (index, rect) in rects.enumerated() {
+                    let births = Double(rect.width * rect.height) * 0.35
+                    let last = Int((time * births).rounded(.down)), first = Int(((time - 1) * births).rounded(.down)) + 1
+                    guard first <= last else { continue }
+                    kept.keep(rects.count)
+                    var expected = first
+                    kept.forEach(first...last, of: index, in: rect) { number, speck in
+                        let fresh = Dust.Speck(index, number, in: Area(rect))
+                        XCTAssertEqual(number, expected)
+                        XCTAssertEqual([speck.x, speck.y, speck.across, speck.down, speck.speed, speck.alpha], [fresh.x, fresh.y, fresh.across, fresh.down, fresh.speed, fresh.alpha])
+                        expected += 1
+                    }
+                    XCTAssertEqual(expected, last + 1)
+                }
+            }
+        }
+        let clouds = DustClouds(), dust = Dust(rects, on: Canvas(), in: CGRect(x: 0, y: 0, width: 100, height: 100))
+        dust.paint(Canvas(), Ink(0, 0, 0), time: 5, clouds: clouds)
+        let born = clouds.born
+        dust.paint(Canvas(), Ink(0, 0, 0), time: 5.1, clouds: clouds)
+        XCTAssertLessThan(clouds.born - born, born / 5)
+    }
+
     private let size = CGSize(width: 300, height: 100), middle = CGPoint(x: 150, y: 50)
 
     private func open(_ span: String, parent: String = "", _ events: @escaping (String) -> Void) throws -> Screen {

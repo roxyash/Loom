@@ -89,27 +89,79 @@ struct Dust {
         rate = min(Self.density, Self.most / max(1, area))
     }
 
-    func paint(_ c: Canvas, _ ink: Ink, time: Double) {
+    func paint(_ c: Canvas, _ ink: Ink, time: Double, clouds: DustClouds = DustClouds()) {
+        clouds.keep(rects.count)
         for (index, rect) in rects.enumerated() {
             let births = Double(rect.width * rect.height) * rate
             let last = Int((time * births).rounded(.down)), first = Int(((time - 1) * births).rounded(.down)) + 1
             guard first <= last else { continue }
-            let place = Area(rect), line = Area(rect.insetBy(dx: -2, dy: -2))
+            let line = Area(rect.insetBy(dx: -2, dy: -2))
             var specks = Specks(c, ink, within: line)
-            for number in first...last {
-                var random = Random(index + 1, number)
+            clouds.forEach(first...last, of: index, in: rect) { number, speck in
                 let age = time - Double(number) / births
-                let x = place.left + random.next() * place.width, y = place.top + random.next() * place.height
-                let angle = random.next() * 2 * .pi, travel = (random.next() * 2 - 1) * Self.reach * age
-                let alpha = min(1, random.next() + 0.5 + Self.glow(age))
-                guard alpha > 0 else { continue }
-                specks.add(x: x + cos(angle) * travel - Self.speck / 2, y: y + sin(angle) * travel - Self.speck / 2, side: Self.speck, alpha)
+                let travel = speck.speed * age
+                let alpha = min(1, speck.alpha + Self.glow(age))
+                guard alpha > 0 else { return }
+                specks.add(x: speck.x + speck.across * travel - Self.speck / 2, y: speck.y + speck.down * travel - Self.speck / 2, side: Self.speck, alpha)
             }
             specks.paint()
         }
     }
 
+    struct Speck {
+        let x: Double, y: Double, across: Double, down: Double, speed: Double, alpha: Double
+
+        init(_ index: Int, _ number: Int, in place: Area) {
+            var random = Random(index + 1, number)
+            x = place.left + random.next() * place.width
+            y = place.top + random.next() * place.height
+            let angle = random.next() * 2 * .pi
+            speed = (random.next() * 2 - 1) * Dust.reach
+            alpha = random.next() + 0.5
+            (across, down) = (cos(angle), sin(angle))
+        }
+    }
+
     static func glow(_ age: Double) -> Double {
         age < 0.25 ? 0 : age < 0.5 ? (age - 0.25) * 4 : 1 - (age - 0.5) * 4
+    }
+}
+
+final class DustClouds {
+    private struct Cloud {
+        let rect: CGRect
+        var specks: [Dust.Speck]
+        var numbers: ClosedRange<Int>
+    }
+
+    private var clouds: [Cloud?] = []
+    private(set) var born = 0
+
+    func keep(_ count: Int) {
+        if clouds.count > count { clouds.removeLast(clouds.count - count) }
+        while clouds.count < count { clouds.append(nil) }
+    }
+
+    func forEach(_ numbers: ClosedRange<Int>, of index: Int, in rect: CGRect, _ body: (Int, Dust.Speck) -> Void) {
+        let place = Area(rect)
+        func slot(_ number: Int, _ count: Int) -> Int {
+            let rest = number % count
+            return rest < 0 ? rest + count : rest
+        }
+        if let cloud = clouds[index], cloud.rect == rect, numbers.count <= cloud.specks.count, numbers.lowerBound >= cloud.numbers.lowerBound, numbers.lowerBound <= cloud.numbers.upperBound + 1, numbers.upperBound >= cloud.numbers.upperBound {
+            for number in (cloud.numbers.upperBound + 1)..<(numbers.upperBound + 1) {
+                clouds[index]?.specks[slot(number, cloud.specks.count)] = Dust.Speck(index, number, in: place)
+                born += 1
+            }
+            clouds[index]?.numbers = numbers
+        } else {
+            let count = numbers.count + 1
+            var specks = [Dust.Speck](repeating: Dust.Speck(index, numbers.lowerBound, in: place), count: count)
+            for number in numbers { specks[slot(number, count)] = Dust.Speck(index, number, in: place) }
+            born += numbers.count
+            clouds[index] = Cloud(rect: rect, specks: specks, numbers: numbers)
+        }
+        guard let specks = clouds[index]?.specks else { return }
+        for number in numbers { body(number, specks[slot(number, specks.count)]) }
     }
 }

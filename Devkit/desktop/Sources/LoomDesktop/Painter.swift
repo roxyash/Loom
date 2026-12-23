@@ -1199,7 +1199,7 @@ final class Painter {
         let rects = hidden.flatMap { mark in
             block.rects(mark.start, mark.end) { CGPoint(x: Double(origin.x) + block.lead($0, width: width, align: e.style.textAlign), y: Double(origin.y)) }
         }
-        Dust(rects, on: c, in: window).paint(c, palette.ink(foreground(e), "text").faded(1 - shown), time: dustTime)
+        Dust(rects, on: c, in: window).paint(c, palette.ink(foreground(e), "text").faded(1 - shown), time: dustTime, clouds: look(e).dust)
         if shown > 0 { again(1.0 / 60) } else if active { again(Dust.frame) }
     }
 
