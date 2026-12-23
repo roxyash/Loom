@@ -132,6 +132,11 @@ struct Lexer {
         subscript(index: Int) -> Character {
             characters[codes.isEmpty ? index : Int(codes[index])]
         }
+
+        func text(_ range: Range<Int>) -> String {
+            guard !codes.isEmpty, codes[range].allSatisfy({ $0 < 128 }) else { return String(self[range]) }
+            return String(decoding: codes[range], as: UTF8.self)
+        }
     }
 
     static func columnCharacters(_ character: Character) -> [Character] {
@@ -279,39 +284,40 @@ struct Lexer {
     }
 
     private var atRawQuote: Bool {
-        i + 2 < chars.count && chars[i] == "\"" && chars[i + 1] == "\"" && chars[i + 2] == "\""
+        let quote = UInt8(ascii: "\"")
+        return i + 2 < chars.count && chars.byte(at: i) == quote && chars.byte(at: i + 1) == quote && chars.byte(at: i + 2) == quote
     }
 
     private mutating func scanInterpolation() -> Bool {
         var regions: [InterpolationRegion] = [.expression(1)]
         while i < chars.count, let region = regions.last {
-            let character = chars[i]
-            let next = i + 1 < chars.count ? chars[i + 1] : nil
+            let character = chars.byte(at: i)
+            let next = i + 1 < chars.count ? chars.byte(at: i + 1) : nil
             switch region {
             case let .expression(depth):
                 switch character {
-                case "(": regions[regions.count - 1] = .expression(depth + 1)
-                case ")" where depth > 1: regions[regions.count - 1] = .expression(depth - 1)
-                case ")":
+                case UInt8(ascii: "("): regions[regions.count - 1] = .expression(depth + 1)
+                case UInt8(ascii: ")") where depth > 1: regions[regions.count - 1] = .expression(depth - 1)
+                case UInt8(ascii: ")"):
                     regions.removeLast()
                     if regions.isEmpty { return true }
-                case "\"" where atRawQuote:
+                case UInt8(ascii: "\"") where atRawQuote:
                     regions.append(.rawString)
                     advance(); advance()
-                case "\"": regions.append(.quotedString)
-                case "/" where next == "/":
+                case UInt8(ascii: "\""): regions.append(.quotedString)
+                case UInt8(ascii: "/") where next == UInt8(ascii: "/"):
                     regions.append(.lineComment)
                     advance()
-                case "/" where next == "*":
+                case UInt8(ascii: "/") where next == UInt8(ascii: "*"):
                     regions.append(.blockComment)
                     advance()
                 default: break
                 }
             case .quotedString:
-                if character == "\\", let next {
-                    if next == "(" { regions.append(.expression(1)) }
+                if character == UInt8(ascii: "\\"), i + 1 < chars.count {
+                    if next == UInt8(ascii: "(") { regions.append(.expression(1)) }
                     advance()
-                } else if character == "\"" {
+                } else if character == UInt8(ascii: "\"") {
                     regions.removeLast()
                 }
             case .rawString:
@@ -320,9 +326,9 @@ struct Lexer {
                     advance(); advance()
                 }
             case .lineComment:
-                if character == "\n" || character == "\r\n" { regions.removeLast() }
+                if character == UInt8(ascii: "\n") || chars[i] == "\r\n" { regions.removeLast() }
             case .blockComment:
-                if character == "*", next == "/" {
+                if character == UInt8(ascii: "*"), next == UInt8(ascii: "/") {
                     regions.removeLast()
                     advance()
                 }
@@ -459,7 +465,7 @@ struct Lexer {
                             let start = i
                             guard scanInterpolation() else { throw CompileError(message: "unterminated string", line: loc.line, column: loc.column) }
                             s.append("\u{1}")
-                            for index in start..<i { s.append(chars[index]) }
+                            s += chars.text(start..<i)
                             s.append("\u{2}")
                             advance()
                         default:
