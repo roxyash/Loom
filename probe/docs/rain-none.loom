@@ -1,0 +1,8 @@
+import weather from "loom:weather"
+Scene3D(camera: .perspective(fov: 45, position: [0, 3, 8], target: [0, 1, 0]), background: "#1b2333", fog: [10, 30], paused: true) {
+    Light(.ambient, intensity: 0.5)
+    Light(.directional, intensity: 0.8, direction: [-0.3, -1, -0.4])
+    Mesh(.plane).size([60, 1, 60]).color("#3d4a5c")
+    Mesh(.box).size([1.6, 1.6, 1.6]).position([-1.2, 0.8, 0]).color("#e5484d")
+    Mesh(.sphere).size(1.6).position([1.4, 0.8, 0.6]).color("#ffb224")
+}.frame(width: 480, height: 320)
