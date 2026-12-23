@@ -119,6 +119,7 @@ final class Painter {
     var nativeControls: Set<NodeKind> = []
     private(set) var turn = 0
     private(set) var contentSteps = 0
+    var outOfSight = 0
     let glass = GlassRenderer()
     let glassLabels = GlassLabels()
     var swells: [ObjectIdentifier: PressGlass] = [:]
@@ -172,6 +173,7 @@ final class Painter {
         cubes.begin(at: time)
         animations.reordered = reorder.flatMap { $0.drag.isActive ? $0.container : nil }
         turn &+= 1
+        outOfSight = 0
         isCalm = tilts.isEmpty && cubes.isEmpty && swipes.isEmpty && presses.isEmpty && pressed == nil && fades.isEmpty && reorder == nil
         fireTimers.removeAll(keepingCapacity: true)
         mediaPlayers.inActiveWindow = glass.keyWindow()
@@ -363,6 +365,7 @@ final class Painter {
     func draw(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area) {
         if hidesDividers, e.kind == .divider { return }
         if e.kind.isTransparent { return drawChildren(e, canvas, visible) }
+        if isCalm, swells.isEmpty, shakes.isEmpty, !isGuarded, isOutOfSight(e, look, canvas, visible) { return }
         let canvas = shaken(e, canvas)
         var c = canvas
         if isCalm, look.isPlain, look.children == nil, !isGuarded, swells.isEmpty, !e.rightToLeft, canvas.t.isStraight, animations.leaves(e) {
@@ -727,7 +730,7 @@ final class Painter {
     func animated(_ e: Element) -> Moving? {
         animations.follow(e)
         guard animations.covers(e), !isFixture || e.style.scrub != nil else { return nil }
-        let rest = Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e)
+        let rest = rest(e)
         if animations.rests(e, rest) { return nil }
         let shown = shown(e)
         guard shown.running || e.style.scrub != nil else {
@@ -737,6 +740,12 @@ final class Painter {
         if shown.running, !animations.stands(e) { again(1.0 / 60) }
         return Moving(shown.look)
     }
+
+    private func rest(_ e: Element) -> Animations.Rest {
+        Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e)
+    }
+
+    func rests(_ e: Element) -> Bool { !animations.covers(e) || isFixture && e.style.scrub == nil || animations.rests(e, rest(e)) }
 
     func shown(_ e: Element) -> (look: Shown, running: Bool) {
         animations.shown(e, model(e), palette: palette, reduced: reducesMotion)
@@ -798,7 +807,7 @@ final class Painter {
         }
     }
 
-    private func shadow(_ e: Element, _ shown: Moving?) -> (dx: Double, dy: Double, radius: Double, ink: Ink, followsContent: Bool)? {
+    func shadow(_ e: Element, _ shown: Moving?) -> (dx: Double, dy: Double, radius: Double, ink: Ink, followsContent: Bool)? {
         guard case let .record(r) = e.style.shadowStyle else { return nil }
         let radius = r["radius"]?.asDouble ?? 6
         let ink = palette.ink(r["color"].flatMap { ColorRef($0) }, "black").faded(shown?.shadowOpacity ?? r["opacity"]?.asDouble ?? 0.18)
