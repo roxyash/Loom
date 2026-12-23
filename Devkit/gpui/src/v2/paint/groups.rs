@@ -34,6 +34,21 @@ fn cover(bounds: Rect) -> Rect {
     )
 }
 
+fn join(a: Rect, b: Rect) -> Rect {
+    let empty = |r: Rect| r.size.width.0 <= 0. || r.size.height.0 <= 0.;
+    if empty(a) {
+        return b;
+    }
+    if empty(b) {
+        return a;
+    }
+    let x = a.origin.x.0.min(b.origin.x.0);
+    let y = a.origin.y.0.min(b.origin.y.0);
+    let right = a.right().0.max(b.right().0);
+    let bottom = a.bottom().0.max(b.bottom().0);
+    rect(x, y, right - x, bottom - y)
+}
+
 fn extent(area: Rect) -> (u32, u32) {
     (area.size.width.0 as u32, area.size.height.0 as u32)
 }
@@ -55,7 +70,7 @@ fn path_bounds(item: &Record) -> Rect {
         };
         for j in 0..n {
             let [x, y] = floats(cmd, 4 + 8 * j);
-            bounds = bounds.join(&rect(x - 1., y - 1., 2., 2.));
+            bounds = join(bounds, rect(x - 1., y - 1., 2., 2.));
         }
     }
     bounds.dilate(Px(margin))
@@ -68,7 +83,7 @@ fn measure(items: Records<'_>, range: Range<usize>, m: Transform) -> Rect {
         if let Records::List(list) = items
             && let Some([x, y, w, h]) = list.leaf_rect(i)
         {
-            total = total.join(&map(rect(x, y, w, h), m));
+            total = join(total, map(rect(x, y, w, h), m));
             i += 1;
             continue;
         }
@@ -84,7 +99,7 @@ fn measure(items: Records<'_>, range: Range<usize>, m: Transform) -> Rect {
                 let offset = point(Px(m.sx * dx + m.kx * dy), Px(m.ky * dx + m.sy * dy));
                 let stretch = (m.sx.abs() + m.kx.abs()).max(m.ky.abs() + m.sy.abs());
                 let shadow = (content + offset).dilate(Px(3. * blur * stretch));
-                content.join(&shadow)
+                join(content, shadow)
             }
             11 => measure(items, children, m.pre_concat(transform(p))),
             66 => measure(items, i + 1..item.split, m).intersect(&measure(
@@ -97,12 +112,12 @@ fn measure(items: Records<'_>, range: Range<usize>, m: Transform) -> Rect {
                 let mut r = rect(x, y, w, h);
                 if item.op == 3 && word(p, 60) & 255 != 0 {
                     let [dx, dy, blur, spread] = floats(p, 44);
-                    r = r.join(&(r + point(Px(dx), Px(dy))).dilate(Px(spread + 3. * blur.max(0.))));
+                    r = join(r, (r + point(Px(dx), Px(dy))).dilate(Px(spread + 3. * blur.max(0.))));
                 }
                 map(r, m)
             }
         };
-        total = total.join(&area);
+        total = join(total, area);
         i = item.end + 1;
     }
     total
@@ -111,6 +126,21 @@ fn measure(items: Records<'_>, range: Range<usize>, m: Transform) -> Rect {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn joined_areas_are_the_bounds_gpui_joins() {
+        let (mut total, mut expected) = (Rect::default(), Rect::default());
+        for i in 0..600 {
+            if i % 5 == 0 {
+                (total, expected) = Default::default();
+            }
+            let at = |step: i32| (i * step % 97) as f32 * 0.37 - 13.1;
+            let next = rect(at(31), at(53), at(7).max(0.), at(11).max(0.));
+            total = join(total, next);
+            expected = expected.join(&next);
+            assert_eq!(total, expected, "area {i}");
+        }
+    }
 
     #[test]
     fn a_turned_group_measures_its_shadow_where_it_is_cast() {
