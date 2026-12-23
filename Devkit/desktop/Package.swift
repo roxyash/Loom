@@ -13,7 +13,7 @@ let rpaths: [LinkerSetting] = [
 ]
 #else
 let rpaths: [LinkerSetting] = [
-    .unsafeFlags(["-Xlinker", "-rpath=$ORIGIN"]),
+    .unsafeFlags(["-Xlinker", "-rpath=$ORIGIN", "-use-ld=lld", "-Xlinker", "-z", "-Xlinker", "pack-relative-relocs"]),
     .unsafeFlags(["-Xlinker", "-rpath=" + library], .when(configuration: .debug)),
 ]
 #endif

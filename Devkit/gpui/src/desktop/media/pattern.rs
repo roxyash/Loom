@@ -72,6 +72,7 @@ pub fn loom_pattern_paint(
         if media.handle == 0 {
             return None;
         }
+        media.unpack();
         if media.pixels.is_none() && media.needs(0) {
             media.wanted = Some(0);
             submit(Job::Frame(media.request(s.generation, index), media.handle, 0, media.softens));

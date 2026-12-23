@@ -121,6 +121,8 @@ This fills `assets`. With Telegram's `TelegramLibraries.json` beside the prelude
 
 The result is `dist/LoomDesktop`, with a `.tar.gz` beside it on macOS and Linux. It needs Rust, Swift 6.2, Python 3 and, on macOS, Xcode's Metal toolchain. `LOOM_HOST_CAPTURE=0` leaves out `--shot`.
 
+On Linux both programs are linked with packed relocations, which keeps the relocation tables out of memory. They need glibc 2.36 or later. `python3 Tests/relocations/check.py dist/LoomDesktop` checks a package.
+
 ## Check
 
 On Linux and Windows, a capture-enabled build can run [document tests](../../Sources/LoomCompiler/Docs/testing.md) without a window. Pass a screen, its test file or a directory. Each test starts with fresh state, a virtual clock and its own screen. The runner reports failures by file, line and test name. A failed test or an empty selection sets exit status 1.
