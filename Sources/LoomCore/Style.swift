@@ -475,11 +475,16 @@ public struct Insets: Hashable {
 }
 
 
+protocol StyleValuePayload: Hashable {
+    init()
+}
+
 protocol StyleValueBox: AnyObject, Hashable {
-    associatedtype Payload: Hashable
-    var v: Payload { get set }
+    associatedtype Payload: StyleValuePayload
+    var v: Payload { get }
     init()
     init(copy other: Self)
+    func exchange(_ value: inout Payload)
 }
 
 extension StyleValueBox {
@@ -491,62 +496,74 @@ extension StyleValueBox {
 
 @inline(__always)
 private func mutateStyleBox<Box: StyleValueBox>(_ box: inout Box?, _ body: (inout Box.Payload) -> Void) {
-    if box != nil, isKnownUniquelyReferenced(&box), let existing = box {
-        body(&existing.v)
-        return
+    if box == nil {
+        box = Box()
+    } else if !isKnownUniquelyReferenced(&box), let shared = box {
+        box = Box(copy: shared)
     }
-    let fresh = box.map(Box.init(copy:)) ?? Box()
-    body(&fresh.v)
-    box = fresh
+    guard let own = box else { return }
+    var value = Box.Payload()
+    own.exchange(&value)
+    body(&value)
+    own.exchange(&value)
 }
 
 final class RareFxBox: StyleValueBox {
     var v: RareFx
     init() { self.v = RareFx() }
     init(copy other: RareFxBox) { self.v = other.v }
+    func exchange(_ value: inout RareFx) { swap(&v, &value) }
 }
 final class RareTextBox: StyleValueBox {
     var v: RareText
     init() { self.v = RareText() }
     init(copy other: RareTextBox) { self.v = other.v }
+    func exchange(_ value: inout RareText) { swap(&v, &value) }
 }
 final class RareControlBox: StyleValueBox {
     var v: RareControl
     init() { self.v = RareControl() }
     init(copy other: RareControlBox) { self.v = other.v }
+    func exchange(_ value: inout RareControl) { swap(&v, &value) }
 }
 final class RareChartBox: StyleValueBox {
     var v: RareChart
     init() { self.v = RareChart() }
     init(copy other: RareChartBox) { self.v = other.v }
+    func exchange(_ value: inout RareChart) { swap(&v, &value) }
 }
 final class RareAccessBox: StyleValueBox {
     var v: RareAccess
     init() { self.v = RareAccess() }
     init(copy other: RareAccessBox) { self.v = other.v }
+    func exchange(_ value: inout RareAccess) { swap(&v, &value) }
 }
 final class RareMotionBox: StyleValueBox {
     var v: RareMotion
     init() { self.v = RareMotion() }
     init(copy other: RareMotionBox) { self.v = other.v }
+    func exchange(_ value: inout RareMotion) { swap(&v, &value) }
 }
 final class RareInteractBox: StyleValueBox {
     var v: RareInteract
     init() { self.v = RareInteract() }
     init(copy other: RareInteractBox) { self.v = other.v }
+    func exchange(_ value: inout RareInteract) { swap(&v, &value) }
 }
 final class RareLayoutBox: StyleValueBox {
     var v: RareLayout
     init() { self.v = RareLayout() }
     init(copy other: RareLayoutBox) { self.v = other.v }
+    func exchange(_ value: inout RareLayout) { swap(&v, &value) }
 }
 final class RareBox: StyleValueBox {
     var v: Rare
     init() { self.v = Rare() }
     init(copy other: RareBox) { self.v = other.v }
+    func exchange(_ value: inout Rare) { swap(&v, &value) }
 }
 
-@usableFromInline struct Rare: Hashable {
+@usableFromInline struct Rare: StyleValuePayload {
     var tint: ColorRef? = nil
     var borderColor: ColorRef? = nil
     var borderWidth: CGFloat = 0
@@ -1458,7 +1475,7 @@ final class RareBox: StyleValueBox {
     }
 }
 
-@usableFromInline struct RareFx: Hashable {
+@usableFromInline struct RareFx: StyleValuePayload {
     @usableFromInline var contentTransition: String = ""
     @usableFromInline var gradient: Value = .null
     @usableFromInline var shadowStyle: Value = .null
@@ -1504,7 +1521,7 @@ final class RareBox: StyleValueBox {
     @usableFromInline static let defaults = RareFx()
 }
 
-@usableFromInline struct RareText: Hashable {
+@usableFromInline struct RareText: StyleValuePayload {
     @usableFromInline var placeholder: String = ""
     @usableFromInline var markdown: String = ""
     @usableFromInline var markdownInk: ColorRef? = nil
@@ -1549,7 +1566,7 @@ final class RareBox: StyleValueBox {
     @usableFromInline static let defaults = RareText()
 }
 
-@usableFromInline struct RareControl: Hashable {
+@usableFromInline struct RareControl: StyleValuePayload {
     @usableFromInline var minValue: Double = 0
     @usableFromInline var maxValue: Double = 1
     @usableFromInline var columns: Int = 2
@@ -1607,7 +1624,7 @@ final class RareBox: StyleValueBox {
     @usableFromInline static let defaults = RareControl()
 }
 
-@usableFromInline struct RareChart: Hashable {
+@usableFromInline struct RareChart: StyleValuePayload {
     @usableFromInline var chartType: String = "line"
     @usableFromInline var series: Value = .null
     @usableFromInline var axisX: Value = .null
@@ -1621,7 +1638,7 @@ final class RareBox: StyleValueBox {
     @usableFromInline static let defaults = RareChart()
 }
 
-@usableFromInline struct RareAccess: Hashable {
+@usableFromInline struct RareAccess: StyleValuePayload {
     @usableFromInline var accessibilityLabel: String = ""
     @usableFromInline var accessibilityRole: String = ""
     @usableFromInline var accessibilityValue: Value = .null
@@ -1636,7 +1653,7 @@ final class RareBox: StyleValueBox {
     @usableFromInline static let defaults = RareAccess()
 }
 
-@usableFromInline struct RareMotion: Hashable {
+@usableFromInline struct RareMotion: StyleValuePayload {
     @usableFromInline var colorCurve: LoomCurve? = nil
     @usableFromInline var animationCurve: LoomCurve? = nil
     @usableFromInline var animationAppear: String = ""
@@ -1647,7 +1664,7 @@ final class RareBox: StyleValueBox {
     @usableFromInline static let defaults = RareMotion()
 }
 
-@usableFromInline struct RareInteract: Hashable {
+@usableFromInline struct RareInteract: StyleValuePayload {
     @usableFromInline var onMenu: Int32? = nil
     @usableFromInline var onLink: Int32? = nil
     @usableFromInline var pressColor: ColorRef? = nil
@@ -1683,7 +1700,7 @@ final class RareBox: StyleValueBox {
     @usableFromInline static let defaults = RareInteract()
 }
 
-@usableFromInline struct RareLayout: Hashable {
+@usableFromInline struct RareLayout: StyleValuePayload {
     @usableFromInline var aspect: CGFloat? = nil
     @usableFromInline var priority: CGFloat = 0
     @usableFromInline var minWidth: CGFloat? = nil

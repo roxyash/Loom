@@ -162,6 +162,26 @@ final class StyleAndSpansCOWTests: XCTestCase {
         XCTAssertEqual(LoomFontFeatures.tags(of: LoomFontFeatures.set(of: .string(" cv09 ,ss01 "))), "cv09,ss01")
     }
 
+    func testAnEditThatReadsTheOldValueKeepsTheRestOfItsBoxAndOfACopy() throws {
+        var style = Style()
+        style.shadow = 3
+        style.blend = "multiply"
+        style.margin = Insets(top: 1, leading: 2, bottom: 3, trailing: 4)
+        style.widthPercent = 0.5
+        for step in 1...3 {
+            let copy = style, box = try XCTUnwrap(style.rare?.v.layout)
+            style.apply(.marginTop, .int(10 * step))
+            XCTAssertEqual(style.margin, Insets(top: CGFloat(10 * step), leading: 2, bottom: 3, trailing: 4))
+            XCTAssertEqual(style.widthPercent, 0.5)
+            XCTAssertEqual(style.shadow, 3)
+            XCTAssertEqual(style.blend, "multiply")
+            XCTAssertFalse(style.rare?.v.layout === box)
+            XCTAssertTrue(style.rare?.v.fx === copy.rare?.v.fx)
+            XCTAssertTrue(copy.rare?.v.layout === box)
+            XCTAssertEqual(copy.margin?.top, step == 1 ? 1 : CGFloat(10 * (step - 1)))
+        }
+    }
+
     func testLoomRunRareCopyOnWriteEqualityAndIsPlain() throws {
         var run = LoomRun(location: 0, length: 5)
         XCTAssertTrue(run.isPlain)
