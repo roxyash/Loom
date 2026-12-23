@@ -56,6 +56,21 @@ final class MotionParsingTests: XCTestCase {
         }
     }
 
+    func testKeyframesThatTakeTurnsKeepTheirOwnValues() throws {
+        let count = LoomKeyframes.memoLimit * 2 + 1
+        func record(_ i: Int) -> Value { .record(["opacity": .list([.int(0), .int(i)]), "duration": .double(0.5 + Double(i)), "restart": .int(i)]) }
+        for group in [2, LoomKeyframes.memoLimit, count] {
+            for step in 0..<count * 3 {
+                let i = step % group
+                let frames = try XCTUnwrap(LoomKeyframes.parse(record(i)))
+                XCTAssertEqual(frames.values, ["opacity": [0, Double(i)]])
+                XCTAssertEqual(frames.duration, 0.5 + Double(i))
+                XCTAssertEqual(frames.restart, .int(i))
+                XCTAssertNil(LoomKeyframes.parse(.record(["opacity": .list([.int(i)])])))
+            }
+        }
+    }
+
     func testCurveParsePresetsRecordsAndFallbacks() {
         let (listDur, listCurve) = LoomCurve.parse(.list([.double(0.1), .double(0.2), .double(0.3), .double(0.4)]))
         XCTAssertEqual(listDur, 0.25)

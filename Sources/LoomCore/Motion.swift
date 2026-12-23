@@ -389,19 +389,30 @@ public struct LoomKeyframes: Hashable {
     public var trackCount: Int { values.count + colors.count + lists.count + params.count }
 
     private static let memoLock = NSLock()
-    private static var memo: (Value, LoomKeyframes?)?
+    static let memoLimit = 8
+    private static var memoSources: [Value] = []
+    private static var memoResults: [LoomKeyframes?] = []
+    private static var memoNext = 0
 
     public static func parse(_ v: Value) -> LoomKeyframes? {
         guard case .record = v else { return nil }
         memoLock.lock()
-        if let memo, memo.0 == v {
+        if let known = memoSources.firstIndex(of: v) {
+            let result = memoResults[known]
             memoLock.unlock()
-            return memo.1
+            return result
         }
         memoLock.unlock()
         let parsed = parseRecord(v)
         memoLock.lock()
-        memo = (v, parsed)
+        if memoSources.count < memoLimit {
+            memoSources.append(v)
+            memoResults.append(parsed)
+        } else {
+            memoSources[memoNext] = v
+            memoResults[memoNext] = parsed
+            memoNext = (memoNext + 1) % memoLimit
+        }
         memoLock.unlock()
         return parsed
     }
