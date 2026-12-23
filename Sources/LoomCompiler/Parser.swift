@@ -1263,17 +1263,26 @@ struct Parser {
     }
 
     mutating func interpolate(_ s: String, _ l: Location, starts: [Location] = []) throws -> ExprAST {
-        guard !starts.isEmpty || s.utf8.contains(UInt8(ascii: "\u{1}")) else { return .literal(.string(s)) }
+        let opening = UInt8(ascii: "\u{1}"), closing = UInt8(ascii: "\u{2}")
+        guard !starts.isEmpty || s.utf8.contains(opening) else { return .literal(.string(s)) }
+        let bytes = Array(s.utf8)
         var parts: [ExprAST] = []
         var literal = ""
         var code = ""
         var inCode = false
         var segment = 0
-        for ch in s {
-            if ch == "\u{1}" {
+        var copied = 0
+        func copy(to end: Int) {
+            let piece = String(decoding: bytes[copied..<end], as: UTF8.self)
+            if inCode { code += piece } else { literal += piece }
+            copied = end + 1
+        }
+        for index in bytes.indices where bytes[index] == opening || bytes[index] == closing {
+            copy(to: index)
+            if bytes[index] == opening {
                 if !literal.isEmpty { parts.append(.literal(.string(literal))); literal = "" }
                 inCode = true
-            } else if ch == "\u{2}" {
+            } else {
                 let start = segment < starts.count ? starts[segment] : l
                 segment += 1
                 var lexer = Lexer(code, offsetBase: start.offset)
@@ -1293,12 +1302,9 @@ struct Parser {
                 warnings.append(contentsOf: sub.warnings)
                 code = ""
                 inCode = false
-            } else if inCode {
-                code.append(ch)
-            } else {
-                literal.append(ch)
             }
         }
+        copy(to: bytes.count)
         if !literal.isEmpty { parts.append(.literal(.string(literal))) }
         return .interpolation(parts)
     }
