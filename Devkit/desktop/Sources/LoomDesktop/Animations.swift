@@ -713,6 +713,8 @@ final class Animations {
         nextUpdate = (nextUpdate.map { $0.curve.duration > curve.duration ? $0.curve : curve } ?? curve, onlyMoves && nextUpdate?.onlyMoves != false)
     }
 
+    var disturbed: [Element] { lending ? left.values.map(\.element) + motions.values.compactMap { $0.lent && $0.rest == nil ? $0.link.element : nil } : [] }
+
     func leave(_ e: Element, _ frame: CGRect) {
         if left[ObjectIdentifier(e)] == nil { left[ObjectIdentifier(e)] = (e, frame) }
         lending = true

@@ -46,13 +46,16 @@ extension Painter {
         if rowsShown < rows.count { rows = rows.filter { $0.value.turn == turn - 1 } }
         rowsShown = 0
         opened.removeAll(keepingCapacity: true)
-        lively.removeAll(keepingCapacity: true)
-        for var element in [hoverColored, hoverContent, selection?.element] {
-            while let e = element {
-                lively.insert(ObjectIdentifier(e))
-                element = e.parent
-            }
+        lively = lineage(of: [hoverColored, hoverContent, selection?.element])
+        moving = lineage(of: transitions.disturbed + animations.disturbed)
+    }
+
+    private func lineage(of elements: [Element?]) -> Set<ObjectIdentifier> {
+        var found: Set<ObjectIdentifier> = []
+        for var element in elements {
+            while let e = element, found.insert(ObjectIdentifier(e)).inserted { element = e.parent }
         }
+        return found
     }
 
     func isRow(_ e: Element) -> Bool {
