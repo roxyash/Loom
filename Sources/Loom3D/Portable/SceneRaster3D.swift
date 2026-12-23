@@ -9,6 +9,7 @@ struct SceneView3D {
     var up = F3(0, 1, 0)
     var lighting = SceneLighting3D([])
     var linear = false
+    var particles: SceneParticles3D?
     var shadows = SceneShadows3D()
     var shadow: SceneShadows3D.Projection?
     var fog: (near: Float, far: Float)?
@@ -46,6 +47,7 @@ final class SceneRaster3D {
         if view.shadow != nil && !needsShadows(scene, ambient: view.shadows.ambient) { view.shadow = nil }
         guard begin(view, width: width, height: height) else { return false }
         frame.add(scene, view, materials)
+        if let particles = view.particles { frame.addCards(particles, scene, view) }
         if !sprites.isEmpty { frame.addEmitters(scene, view, sprites) }
         finish()
         return true
@@ -95,6 +97,9 @@ final class SceneRaster3D {
 }
 
 extension RasterFrame3D {
+    private static let cardOverdraw = 32
+    private static let leastCardArea = 1 << 20
+
     mutating func begin(_ view: SceneView3D, width: Int, height: Int) {
         (self.width, self.height) = (width, height)
         half = SIMD2(Float(width), Float(height)) / 2
@@ -103,6 +108,8 @@ extension RasterFrame3D {
         triangles.removeAll(keepingCapacity: true)
         surfaces.removeAll(keepingCapacity: true)
         textures.removeAll(keepingCapacity: true)
+        firstCard = .max
+        glyphs = []
         firstEmission = .max
         emissions.removeAll(keepingCapacity: true)
         let count = (height + RasterLane3D.bandHeight - 1) / RasterLane3D.bandHeight
@@ -356,6 +363,47 @@ extension RasterFrame3D {
         return (Int(span.x) + 2) * (Int(span.y) + 2)
     }
 
+    private mutating func submitQuad(_ base: Int, _ surface: RasterSurface3D, _ index: Int, _ available: inout Int) -> Bool {
+        let area = spriteArea(base), start = triangles.count
+        if area > 0, area <= available {
+            submit(base, base + 1, base + 2, surface, index, false)
+            submit(base + 2, base + 1, base + 3, surface, index, false)
+        }
+        guard triangles.count > start else {
+            vertices.removeLast(vertices.count - base)
+            return false
+        }
+        available -= area
+        return true
+    }
+
+    mutating func addCards(_ particles: SceneParticles3D, _ scene: Scene3DModel, _ view: SceneView3D) {
+        firstCard = UInt32(triangles.count)
+        var known = [Int?](repeating: nil, count: 512), available = max(Self.leastCardArea, width * height) * Self.cardOverdraw
+        particles.forEachCard(scene, view) { card, isLit in
+            let code = Int(card.code), key = isLit ? code + 256 : code, base = vertices.count
+            guard particles.glyphs[code] != nil else { return }
+            func corner(_ x: Float, _ y: Float) {
+                let world = card.centre + card.across * x + card.along * y, u = card.isNarrow ? x * ParticleFlight3D.narrowShare : x
+                vertices.append(RasterVertex3D(clip: view.viewProj * F4(world, 1), world: world, normal: F3(0, 1, 0), color: F4(card.color * (0.9 + 0.4 * y), 1),
+                                               uv: SIMD2(0.5 + u, 0.5 - y), half: half))
+            }
+            corner(-0.5, -0.5)
+            corner(0.5, -0.5)
+            corner(-0.5, 0.5)
+            corner(0.5, 0.5)
+            let index = known[key] ?? surfaces.count
+            if index == surfaces.count {
+                var surface = RasterSurface3D(material: isLit ? 1 : RasterSurface3D.unlit, roughness: 0, metalness: 0)
+                (surface.culls, surface.receives, surface.glyph) = (false, false, code)
+                surfaces.append(surface)
+                known[key] = index
+            }
+            _ = submitQuad(base, surfaces[index], index, &available)
+        }
+        glyphs = particles.glyphs
+    }
+
     mutating func addEmitters(_ scene: Scene3DModel, _ view: SceneView3D, _ sprites: [String: SceneSprite3D]) {
         firstEmission = UInt32(triangles.count)
         var surface = RasterSurface3D(material: RasterSurface3D.unlit, roughness: 0, metalness: 0)
@@ -377,19 +425,7 @@ extension RasterFrame3D {
                 vertices.append(vertex(b, 1, 1))
                 vertices.append(vertex(c, 0, 0))
                 vertices.append(vertex(d, 1, 0))
-                let area = spriteArea(base)
-                guard area > 0, area <= available else {
-                    vertices.removeLast(4)
-                    continue
-                }
-                let start = triangles.count
-                submit(base, base + 1, base + 2, surface, index, false)
-                submit(base + 2, base + 1, base + 3, surface, index, false)
-                guard triangles.count > start else {
-                    vertices.removeLast(vertices.count - base)
-                    continue
-                }
-                available -= area
+                guard submitQuad(base, surface, index, &available) else { continue }
                 emissions.append(RasterEmission3D(sprite: sprite, extra: instance.extra, color: instance.color,
                                                         additive: spec.blend == .additive, linear: view.linear))
             }

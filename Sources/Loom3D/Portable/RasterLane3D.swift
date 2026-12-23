@@ -97,6 +97,8 @@ struct RasterFrame3D {
     var surfaces: [RasterSurface3D] = []
     var textures: [RasterTexture3D] = []
     var bands: [[UInt32]] = []
+    var firstCard = UInt32.max
+    var glyphs: [SceneGlyph3D?] = []
     var firstEmission = UInt32.max
     var emissions: [RasterEmission3D] = []
     var half = SIMD2<Float>(0, 0)
@@ -148,7 +150,11 @@ final class RasterLane3D {
                 first = ids.firstIndex { $0 >= frame.firstEmission } ?? first
             }
             for index in ids[..<first] {
-                Self.cover(frame.triangles[Int(index)], index &+ 1, top: top, bottom: bottom, width: frame.width, &depth, &owner)
+                if index < frame.firstCard {
+                    Self.cover(frame.triangles[Int(index)], index &+ 1, top: top, bottom: bottom, width: frame.width, &depth, &owner)
+                } else {
+                    Self.stamp(frame, index, top: top, bottom: bottom, &depth, &owner)
+                }
             }
             if first < ids.endIndex {
                 Self.blend(frame, ids[first...], top: top, bottom: bottom, depth: depth, owner: owner, samples: &samples, pixels: &pixels, start: start)
@@ -226,6 +232,28 @@ final class RasterLane3D {
                 depth[i] = before.replacing(with: z, where: closer)
                 owner[i] = owner[i].replacing(with: mark, where: closer)
                 across += 1
+            }
+        }
+    }
+
+    private static func stamp(_ frame: RasterFrame3D, _ index: UInt32, top: Int, bottom: Int, _ depth: inout [SIMD4<Float>], _ owner: inout [SIMD4<UInt32>]) {
+        let t = frame.triangles[Int(index)], mark = SIMD4(repeating: index &+ 1)
+        guard let glyph = frame.glyphs[frame.surfaces[Int(t.surface)].glyph] else { return }
+        let a = frame.vertices[Int(t.a)].uv, b = frame.vertices[Int(t.b)].uv, c = frame.vertices[Int(t.c)].uv
+        let u = F3(a.x, b.x, c.x), v = F3(a.y, b.y, c.y)
+        spans(t, top: top, bottom: bottom) { y, from, to, base in
+            let row = (y - top) * frame.width, line = t.weight + t.weightY * Float(y - Int(t.minY))
+            for x in from.min()...to.max() {
+                let i = row + Int(x), at = SIMD4(repeating: x), dx = Float(x - t.minX), z = base + t.depth.y * dx, before = depth[i]
+                let covered = (at .>= from) .& (at .<= to) .& (z .< before)
+                guard any(covered) else { continue }
+                let weight = line + t.weightX * dx, sum = weight.sum()
+                guard sum > 0 else { continue }
+                let uv = SIMD2(simd_dot(weight, u), simd_dot(weight, v)) / sum
+                func slope(_ step: F3) -> SIMD2<Float> { (SIMD2(simd_dot(step, u), simd_dot(step, v)) - uv * step.sum()) / sum }
+                guard glyph.ink(uv, across: slope(t.weightX), down: slope(t.weightY)) >= SceneGlyph3D.faintest else { continue }
+                depth[i] = before.replacing(with: z, where: covered)
+                owner[i] = owner[i].replacing(with: mark, where: covered)
             }
         }
     }

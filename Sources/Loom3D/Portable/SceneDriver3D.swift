@@ -22,6 +22,8 @@ public final class SceneDriver3D {
     private var spec = Value.null
     private var camera = SceneCamera3D()
     private var view = SceneView3D()
+    private var gust: Float = 1
+    private var phases = ScenePhases3D()
     private var paused = false
     private var ticking = true
     private var size = CGSize.zero
@@ -34,6 +36,7 @@ public final class SceneDriver3D {
     public private(set) var needsDraw = true
     public private(set) var drawMs = 0.0
     public private(set) var hoverPaused = false
+    public var glyph: ((UnicodeScalar) -> SceneGlyph3D?)?
 
     public init(trust: LoomTrust, materials: [String: LoomShaderProgram] = [:], tick: ((Double) -> Void)? = nil) {
         self.tick = tick
@@ -97,8 +100,10 @@ public final class SceneDriver3D {
     }
 
     private var isLively: Bool {
-        scene.moving || scene.tweening || scene.animatingModels || scene.swaying || stirred || !settled || animatingSprites
+        scene.moving || scene.tweening || scene.animatingModels || scene.swaying || stirred || !settled || animatingSprites || drawsParticles
     }
+
+    private var drawsParticles: Bool { glyph != nil && !view.linear && scene.particlesActive }
 
     private var animatingSprites: Bool {
         !sprites.isEmpty && scene.emitterNodes.contains { node in
@@ -149,6 +154,7 @@ public final class SceneDriver3D {
         view.triangles = scene.limits.triangles
         view.shadows = SceneShadows3D(fields)
         view.linear = fields?["linear"]?.isTruthy ?? false
+        gust = Scene3DModel.float(fields?["gust"], 1).clamped(0...6)
         scene.wind = Scene3DModel.wind(fields?["fields"] ?? .null)
         gravity = Scene3DModel.vec(fields?["gravity"], F3(0, -9.81, 0))
         budget.configure(fields, trust: scene.trust)
@@ -303,6 +309,7 @@ public final class SceneDriver3D {
         if width == raster.width, height == raster.height, !raster.pixels.isEmpty, !needsDraw { return false }
         view.lighting = SceneLighting3D(scene.authoredNodes)
         look(after: unseen)
+        view.particles = drawsParticles ? view.particles ?? glyph.map(SceneParticles3D.init) : nil
         unseen = 0
         needsDraw = false
         guard raster.draw(scene, view, width: width, height: height, sprites: sprites) else { return false }
@@ -328,6 +335,10 @@ public final class SceneDriver3D {
         view.right = F3(turn.columns.0.x, turn.columns.1.x, turn.columns.2.x)
         view.up = F3(turn.columns.0.y, turn.columns.1.y, turn.columns.2.y)
         scene.viewPlanes = M3D.frustumPlanes(view.viewProj)
+        phases.advance(to: scene.time, windFactor: ScenePhases3D.windFactor(scene.wind), gust: gust) { _ in .zero }
+        scene.gust = Float(phases.gust)
+        scene.particleCentre = target
+        scene.sceneWindVelocity = scene.wind
     }
 
     private func follow(_ wanted: F3, after elapsed: Double) -> F3 {
@@ -344,10 +355,12 @@ public final class SceneDriver3D {
     public func release() {
         sprites.removeAll()
         raster.release()
+        view.particles = nil
         needsDraw = true
     }
 
-    public var bufferBytes: Int { raster.bytes }
+    var keepsParticles: Bool { view.particles != nil }
+    public var bufferBytes: Int { raster.bytes + (view.particles?.bytes ?? 0) }
 
     private static func arguments(_ id: String, _ point: F3) -> [Value] {
         [.string(id), Scene3DModel.rounded(point.x), Scene3DModel.rounded(point.y), Scene3DModel.rounded(point.z)]
