@@ -56,23 +56,8 @@ public final class LoomInstanceMotion {
             let m = Float(max(0.01, mass)), k = Float(stiffness), c = Float(damping)
             var moving = false
             for i in shown.indices {
-                for j in 0..<LoomShaderInstanceSpec.fieldCount {
-                    let goal = target[i][j]
-                    var x = shown[i][j], v = velocity[i][j]
-                    guard x != goal || v != 0 else { continue }
-                    for _ in 0..<substeps {
-                        v += (-k * (x - goal) - c * v) / m * h
-                        x += v * h
-                    }
-                    if !x.isFinite || !v.isFinite || (abs(x - goal) < 0.001 * max(1, abs(goal)) && abs(v) < 0.01 * max(1, abs(goal))) {
-                        x = goal
-                        v = 0
-                    } else {
-                        moving = true
-                    }
-                    shown[i][j] = x
-                    velocity[i][j] = v
-                }
+                let moves = Self.spring(&shown[i], &velocity[i], to: target[i], substeps: substeps, h: h, m: m, k: k, c: c)
+                moving = moving || moves
             }
             if !moving { self.curve = nil }
             return
@@ -84,12 +69,38 @@ public final class LoomInstanceMotion {
             return
         }
         let p = Float(curve.progress(at: elapsed))
-        let previous = shown
         for i in shown.indices {
-            for j in 0..<LoomShaderInstanceSpec.fieldCount {
-                shown[i][j] = from[i][j] + (target[i][j] - from[i][j]) * p
-                if dt > 0 { velocity[i][j] = (shown[i][j] - previous[i][j]) / Float(dt) }
+            Self.ease(&shown[i], &velocity[i], from: from[i], to: target[i], by: p, over: Float(dt))
+        }
+    }
+
+    private static func spring(_ values: inout [Float], _ speeds: inout [Float], to goals: [Float], substeps: Int, h: Float, m: Float, k: Float, c: Float) -> Bool {
+        var moving = false
+        for j in 0..<LoomShaderInstanceSpec.fieldCount {
+            let goal = goals[j]
+            var x = values[j], v = speeds[j]
+            guard x != goal || v != 0 else { continue }
+            for _ in 0..<substeps {
+                v += (-k * (x - goal) - c * v) / m * h
+                x += v * h
             }
+            if !x.isFinite || !v.isFinite || (abs(x - goal) < 0.001 * max(1, abs(goal)) && abs(v) < 0.01 * max(1, abs(goal))) {
+                x = goal
+                v = 0
+            } else {
+                moving = true
+            }
+            values[j] = x
+            speeds[j] = v
+        }
+        return moving
+    }
+
+    private static func ease(_ values: inout [Float], _ speeds: inout [Float], from starts: [Float], to goals: [Float], by p: Float, over dt: Float) {
+        for j in 0..<LoomShaderInstanceSpec.fieldCount {
+            let x = starts[j] + (goals[j] - starts[j]) * p
+            if dt > 0 { speeds[j] = (x - values[j]) / dt }
+            values[j] = x
         }
     }
 }
