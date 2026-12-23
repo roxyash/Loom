@@ -22,6 +22,19 @@ final class HostTextShaper: LoomTextShaper {
         static func == (lhs: Self, rhs: Self) -> Bool {
             lhs.face == rhs.face && lhs.kern == rhs.kern && lhs.text.utf8.elementsEqual(rhs.text.utf8)
         }
+
+        func hash(into hasher: inout Hasher) {
+            hasher.combine(face)
+            hasher.combine(kern)
+            var word: UInt64 = 0, count = 0
+            for byte in text.utf8 {
+                word = word << 8 | UInt64(byte)
+                count += 1
+                if count & 7 == 0 { hasher.combine(word) }
+            }
+            hasher.combine(word)
+            hasher.combine(count)
+        }
     }
 
     struct ParagraphCache {
