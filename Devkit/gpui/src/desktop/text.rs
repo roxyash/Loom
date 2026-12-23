@@ -1,6 +1,6 @@
 use gpui::{
-    Bounds, Font, FontFeatures, FontId, FontStyle, FontWeight, GlyphId, Hsla, LineLayout, Pixels, Point, ShapedGlyph, ShapedRun, SharedString,
-    TextRun, Window, WindowTextSystem, fill, font, point, px, rgba, size,
+    App, Bounds, Font, FontFeatures, FontId, FontStyle, FontWeight, GlyphId, Hsla, LineLayout, Pixels, Point, ShapedGlyph, ShapedLine, ShapedRun, SharedString,
+    TextAlign, TextRun, Window, WindowTextSystem, fill, font, point, px, rgba, size,
 };
 use icu_properties::{CodePointMapData, props::BidiMirroringGlyph};
 use icu_segmenter::{GraphemeClusterSegmenter, LineSegmenter};
@@ -56,6 +56,13 @@ struct Segment {
     styles: Vec<(usize, Style)>,
     gaps: Vec<Gap>,
     clusters: OnceCell<Vec<Cluster>>,
+    shaped: RefCell<Option<Shaped>>,
+}
+
+struct Shaped {
+    ink: Option<Hsla>,
+    opacity: f32,
+    line: ShapedLine,
 }
 
 struct Cluster {
@@ -472,7 +479,7 @@ impl<'a> Shaper<'a> {
             if let Some(width) = first.attachment {
                 let gaps = vec![Gap { glyph: usize::from(!rtl), end: end - start, width: gap(&self.spans[i]) }];
                 let width = width + gaps[0].width;
-                segments.push(Segment { x: 0., width, start, len: end - start, rtl, text: SharedString::default(), layout: None, styles: vec![], gaps, clusters: OnceCell::new() });
+                segments.push(Segment { x: 0., width, start, len: end - start, rtl, text: SharedString::default(), layout: None, styles: vec![], gaps, clusters: OnceCell::new(), shaped: RefCell::default() });
                 i += 1;
                 continue;
             }
@@ -799,7 +806,7 @@ fn placed(text: &str, start: usize, rtl: bool, mut layout: Arc<LineLayout>, styl
     if !gaps.is_empty() {
         layout = Arc::new(parted(&layout, &gaps));
     }
-    Segment { x: 0., width: layout.width.into(), start, len: text.len(), rtl, text: SharedString::from(text), layout: Some(layout), styles, gaps, clusters: OnceCell::new() }
+    Segment { x: 0., width: layout.width.into(), start, len: text.len(), rtl, text: SharedString::from(text), layout: Some(layout), styles, gaps, clusters: OnceCell::new(), shaped: RefCell::default() }
 }
 
 const TAB_INTERVAL: f32 = 28.;
@@ -1214,6 +1221,21 @@ impl Segment {
         (letters.len() > 2 && if self.rtl { to < from } else { from < to }).then_some(Ligature { letters, from, to })
     }
 
+    fn paints_whole(&self, layout: &LineLayout) -> bool {
+        let is_plain = |style: &Style| px(style.size) == layout.font_size && !style.underline && !style.strike;
+        self.x == 0. && self.styles.last().is_some_and(|(end, _)| *end == self.text.len()) && self.styles.iter().all(|(_, style)| is_plain(style))
+    }
+
+    fn shape(&self, layout: &Arc<LineLayout>, opacity: f32, ink: Option<Hsla>, system: &WindowTextSystem) -> Shaped {
+        let mut runs = runs(&self.styles, &[]);
+        for (run, (_, style)) in runs.iter_mut().zip(&self.styles) {
+            run.color = ink.unwrap_or(style.color).opacity(opacity);
+        }
+        let mut line = system.shape_line(clean_line(&self.text).into_owned().into(), layout.font_size, &runs, None);
+        *line = layout.clone();
+        Shaped { ink, opacity, line }
+    }
+
     fn style(&self, index: usize) -> &Style {
         let i = self.styles.partition_point(|(end, _)| *end <= index).min(self.styles.len() - 1);
         &self.styles[i].1
@@ -1395,6 +1417,28 @@ impl Block {
         let side = segments.iter().flat_map(|s| &s.styles).map(|(_, style)| style.size).fold(0., f32::max);
         let pad = REACH * side;
         Some(boxed([line.reach_left + pad, line.reach_top + pad - side, line.reach_right - pad, line.reach_bottom - pad + 0.3 * side], x, baseline, scale))
+    }
+
+    pub fn paint_whole(&self, line: usize, x: f32, baseline: f32, opacity: f32, ink: Option<Hsla>, window: &mut Window, cx: &mut App) -> bool {
+        let Some((_, [segment], Part::Whole)) = self.drawing(line) else { return false };
+        let Some(layout) = segment.layout.as_ref().filter(|layout| segment.paints_whole(layout)) else { return false };
+        let height = layout.descent - layout.ascent;
+        let offset = (height - layout.ascent - layout.descent) / 2. + layout.ascent;
+        let top = px(baseline) - offset;
+        if top + offset != px(baseline) {
+            return false;
+        }
+        if self.area(line, x, baseline, 1.).is_some_and(|area| area.intersects(&window.content_mask().bounds)) {
+            let mut kept = segment.shaped.borrow_mut();
+            let kept = match kept.take().filter(|kept| kept.ink == ink && kept.opacity == opacity) {
+                Some(same) => kept.insert(same),
+                None => kept.insert(segment.shape(layout, opacity, ink, window.text_system())),
+            };
+            if let Err(e) = kept.line.paint(point(px(x), top), height, TextAlign::Left, None, window, cx) {
+                eprintln!("Loom text: {e}");
+            }
+        }
+        true
     }
 
     pub fn paint(&self, line: usize, x: f32, baseline: f32, scale: f32, zooms: bool, opacity: f32, ink: Option<Hsla>, window: &mut Window) {
@@ -2435,7 +2479,7 @@ pub mod tests {
             attachment: None,
         };
         let width = layout.width.into();
-        let segment = Segment { x: 5., width, start: 0, len, rtl, text: SharedString::default(), layout: Some(Arc::new(layout)), styles: vec![(len, style)], gaps: vec![], clusters: OnceCell::new() };
+        let segment = Segment { x: 5., width, start: 0, len, rtl, text: SharedString::default(), layout: Some(Arc::new(layout)), styles: vec![(len, style)], gaps: vec![], clusters: OnceCell::new(), shaped: RefCell::default() };
         Line::new(Row { range: 0..len, cut: None }, width, vec![segment])
     }
 
@@ -3322,6 +3366,85 @@ mod painted_emoji_tests {
         assert_eq!(all_via_block, visible_direct);
         assert_eq!(offscreen_only, blank);
         assert_ne!(visible_red, blank);
+    }
+
+    #[test]
+    fn whole_lines_look_like_their_glyphs_painted_one_by_one() {
+        use gpui::ContentMask;
+
+        struct Rows {
+            whole: bool,
+        }
+
+        impl Render for Rows {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                let whole = self.whole;
+                let paint = move |_, _, window: &mut Window, cx: &mut gpui::App| {
+                    install(window.text_system().clone());
+                    let mut ids = vec![];
+                    let mut row = |spans: &[(&CStr, u32, f32)]| {
+                        loom_text_begin();
+                        for &(text, color, kern) in spans {
+                            loom_text_span(text.into(), c".SystemUIFont".into(), 15., 400., 0, color, 0., kern);
+                        }
+                        loom_text_line(0, u32::MAX, false, 0, 0);
+                        ids.push(loom_text_end());
+                    };
+                    row(&[(c"AV office, two  words", 0x112233ff, 0.)]);
+                    row(&[(c"half ", 0xff000080, 0.), (c"seen ", 0x00aa00ff, 0.), (c"\u{1f44b} end", 0x0000ffff, 0.)]);
+                    row(&[(c"\u{5e9}\u{5dc}\u{5d5}\u{5dd}", 0x331144ff, 0.)]);
+                    row(&[(c"spaced letters", 0x331144ff, 1.3)]);
+                    let clip = Bounds::new(point(px(9.5), px(8.)), size(px(110.), px(87.)));
+                    window.with_content_mask(Some(ContentMask { bounds: clip }), |window| {
+                        for (i, id) in ids.iter().enumerate() {
+                            let block = block(*id).unwrap();
+                            for (x, baseline, opacity, ink) in [(3.3, 14.5, 1., None), (71.7, 21.26, 0.6, Some(rgba(0x882200c0).into()))] {
+                                let baseline = baseline + 24. * i as f32;
+                                if whole {
+                                    assert!(block.paint_whole(0, x, baseline, opacity, ink, window, cx));
+                                } else {
+                                    block.paint(0, x, baseline, 1., false, opacity, ink, window);
+                                }
+                            }
+                        }
+                    });
+                    ids.into_iter().for_each(|id| loom_text_free(id));
+                };
+                canvas(|_, _, _| {}, paint).size_full()
+            }
+        }
+
+        let render = |whole: bool| {
+            let mut cx = HeadlessAppContext::with_platform(
+                gpui_platform::current_text_system(),
+                Arc::new(()),
+                gpui_platform::current_headless_renderer,
+            );
+            let window = cx.open_window(size(px(160.), px(100.)), |_, cx| cx.new(|_| Rows { whole })).unwrap();
+            cx.update_window(window.into(), |_, window, cx| window.draw(cx).clear(cx)).unwrap();
+            cx.capture_screenshot(window.into()).unwrap().into_bytes()
+        };
+
+        let whole = render(true);
+        assert!(whole.chunks(4).any(|pixel| pixel != &whole[..4]));
+        assert!(whole == render(false));
+    }
+
+    #[test]
+    fn decorated_and_shifted_lines_are_not_painted_whole() {
+        let whole = |flags: u32, x: f32| {
+            install(Rc::new(WindowTextSystem::new(Arc::new(gpui::TextSystem::new(gpui_platform::current_text_system())))));
+            loom_text_begin();
+            loom_text_span(c"line".into(), c".SystemUIFont".into(), 15., 400., flags, 0xff, 0., 0.);
+            loom_text_line(0, u32::MAX, false, 0, 0);
+            let id = loom_text_end();
+            let block = STATE.with_borrow_mut(|s| s.blocks.remove(&id)).unwrap();
+            let mut line = Rc::try_unwrap(block).ok().unwrap().lines.remove(0);
+            let segment = &mut Rc::get_mut(&mut line).unwrap().segments[0];
+            segment.x = x;
+            segment.paints_whole(segment.layout.as_ref().unwrap())
+        };
+        assert_eq!([whole(0, 0.), whole(2, 0.), whole(4, 0.), whole(0, 1.)], [true, false, false, false]);
     }
 
     #[test]

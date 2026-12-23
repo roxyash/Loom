@@ -15,7 +15,7 @@ use super::{
     window::loom_host_redraw,
 };
 use gpui::{
-    Background, BorderStyle, Bounds, BoxShadow, ContentMask, CornerCurve, Corners, Edges, FillOptions,
+    App, Background, BorderStyle, Bounds, BoxShadow, ContentMask, CornerCurve, Corners, Edges, FillOptions,
     FillRule, Hsla, LineCap, LineJoin, Path, PathBuilder, PathStyle, Pixels, Point, RenderImage, StrokeOptions, Window,
     fill, linear_color_stop, linear_gradient, point, px, quad, rgba, size,
 };
@@ -652,7 +652,7 @@ fn clip_run_end(items: &[Item], start: usize) -> usize {
 }
 
 impl Scene {
-    pub fn paint(&self, window: &mut Window) {
+    pub fn paint(&self, window: &mut Window, cx: &mut App) {
         window.set_window_cursor_style(pointer::style(self.cursor));
         let all = self.items();
         let items = match all {
@@ -670,8 +670,8 @@ impl Scene {
             window.with_content_mask(Some(ContentMask { bounds: clip }), |window| {
                 for (at, item) in (i..).zip(run) {
                     let mut paint = |window: &mut Window| match item.curve {
-                        CornerCurve::Circular => item.shape.paint(stops, window, &mut last_text),
-                        curve => window.with_corner_curve(curve, |window| item.shape.paint(stops, window, &mut last_text)),
+                        CornerCurve::Circular => item.shape.paint(stops, window, cx, &mut last_text),
+                        curve => window.with_corner_curve(curve, |window| item.shape.paint(stops, window, cx, &mut last_text)),
                     };
                     match items.get(at + 1).and_then(|next| item.hidden_by(next, window.scale_factor())) {
                         Some(hidden) => hidden::around(clip, hidden).for_each(|bounds| window.with_content_mask(Some(ContentMask { bounds }), &mut paint)),
@@ -685,12 +685,12 @@ impl Scene {
 }
 
 impl Shape {
-    fn paint(&self, stops: &[Stop], window: &mut Window, last_text: &mut Option<(u32, Rc<text::Block>)>) {
+    fn paint(&self, stops: &[Stop], window: &mut Window, cx: &mut App, last_text: &mut Option<(u32, Rc<text::Block>)>) {
         match self {
             Shape::Masked(shape, bands) => {
                 let clip = window.content_mask().bounds;
                 for band in bands.iter().filter(|b| b.intersects(&clip)) {
-                    window.with_content_mask(Some(ContentMask { bounds: *band }), |window| shape.paint(stops, window, last_text));
+                    window.with_content_mask(Some(ContentMask { bounds: *band }), |window| shape.paint(stops, window, cx, last_text));
                 }
             }
             Shape::Quad(bounds, radii, fill, edges, border) => {
@@ -739,6 +739,10 @@ impl Shape {
                     *last_text = text::block(*id).map(|block| (*id, block));
                 }
                 if let Some((_, block)) = last_text.as_ref() {
+                    let is_plain = !cfg!(target_os = "macos") && *scale == 1. && !zooms && *opacity > 0.;
+                    if is_plain && block.paint_whole(*line as usize, *x, *baseline, *opacity, *ink, window, cx) {
+                        return;
+                    }
                     block.paint(*line as usize, *x, *baseline, *scale, *zooms, *opacity, *ink, window);
                 }
             }
@@ -1665,7 +1669,7 @@ mod tests {
             fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
                 let scene = self.scene.clone();
                 let calls = Rc::clone(&self.calls);
-                canvas(|_, _, _| {}, move |_, _, window, _| {
+                canvas(|_, _, _| {}, move |_, _, window, cx| {
                     calls.borrow_mut().clear();
                     for item in scene.items() {
                         if let Shape::Quad(bounds, radii, fill, _, _) = &item.shape {
@@ -1674,7 +1678,7 @@ mod tests {
                             });
                         }
                     }
-                    scene.paint(window);
+                    scene.paint(window, cx);
                 })
                 .size_full()
             }
@@ -1746,7 +1750,7 @@ mod speck_tests {
     impl Render for Shown {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             let scene = self.0.clone();
-            canvas(|_, _, _| {}, move |_, _, window: &mut Window, _: &mut gpui::App| scene.paint(window)).size_full()
+            canvas(|_, _, _| {}, move |_, _, window: &mut Window, cx: &mut gpui::App| scene.paint(window, cx)).size_full()
         }
     }
 
