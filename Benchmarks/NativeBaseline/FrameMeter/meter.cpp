@@ -132,7 +132,10 @@ void mark() {
     static const long long first = setting("FRAME_METER_FIRST"), count = setting("FRAME_METER_COUNT"), stop = setting("FRAME_METER_STOP");
     static const bool toggles = setting("FRAME_METER_CALLGRIND") != 0;
     const long long index = frames++;
-    if (stop && index == stop) raise(SIGSTOP);
+    if (stop && index == stop) {
+        usleep(400000);
+        raise(SIGSTOP);
+    }
     if (!count || index < first || index > first + count) return;
     if (index == first) {
         before = threads();
