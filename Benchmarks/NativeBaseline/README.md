@@ -1,0 +1,56 @@
+# Native baseline for Linux
+
+A Qt Quick program that plays four scenes of LoomLayoutBench, and the tools to compare it with LoomDesktop: `media-grid-fling`, `chat-fling-live`, `search-typing` and `sticker-grid-fling`.
+
+- `Exporter` runs the scene scripts of `LoomBenchScenes` against a recorder. It writes the seeded data, the input of every frame and the pictures of the bench.
+- `QtQuick` plays the exported files. It uses `ListView` with `reuseItems`, C++ models, one QML file per scene, and a `QAnimationDriver` on the clock of the bench: 30 warm-up frames, 120 frames per second of scene time.
+- `FrameMeter` is a Vulkan layer that is also preloaded. It measures both programs in the same way: a mark at the start of every scripted frame, the processor time of every thread, and the number of presented frames.
+- `measure.py` runs both programs in turns. `idle.py` opens and closes the chat.
+
+## Build
+
+Ubuntu 24.04, from the root of the repository, with Swift 6.2 and Rust on the path:
+
+```sh
+sudo apt-get install cmake ninja-build qt6-declarative-dev qt6-declarative-private-dev qt6-base-private-dev qt6-shadertools-dev \
+    qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtqml-workerscript qml6-module-qtqml-models qml6-module-qt-labs-qmlmodels \
+    libasound2-dev libfontconfig-dev libwayland-dev libx11-xcb-dev libxkbcommon-dev libxkbcommon-x11-dev libvulkan-dev \
+    mesa-vulkan-drivers xvfb imagemagick xdotool valgrind
+Devkit/desktop/package.sh
+cd Benchmarks/NativeBaseline
+cmake -S QtQuick -B out/qt -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build out/qt
+cmake -S FrameMeter -B out/meter -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build out/meter
+(cd Exporter && swift build -c release)
+scenes="media-grid-fling chat-fling-live search-typing sticker-grid-fling"
+Exporter/.build/release/SceneExporter out/data 240 $scenes
+Exporter/.build/release/SceneExporter out/long 72000 $scenes
+```
+
+## Measure
+
+```sh
+Xvfb :77 -screen 0 1920x1440x24 &
+export DISPLAY=:77 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json
+both="--loom ../../Devkit/desktop/dist/LoomDesktop/LoomDesktop --qt out/qt/native-baseline --meter $PWD/out/meter"
+python3 measure.py shot $both --data out/data --out out/shots
+python3 measure.py cpu $both --data out/data --out out/cpu
+python3 measure.py peak $both --data out/data --out out/peak
+python3 measure.py loop $both --data out/long --out out/loop --frames 72000
+python3 measure.py callgrind $both --data out/data --out out/callgrind
+python3 idle.py --dist ../../Devkit/desktop/dist/LoomDesktop --scenes ../LoomLayoutBench/Scenes/Scenarios --qt out/qt/native-baseline \
+    --data out/data --out out/idle
+```
+
+Close everything else before `cpu`. `loop` runs up to four programs at once, because only memory is read there.
+
+## What the numbers mean
+
+All times are milliseconds of processor time per scripted frame, over 240 frames.
+
+- `process`: every thread. With a software rasteriser most of it is the rasteriser.
+- `application`: without the threads of the Vulkan driver (`llvmpipe`, `WSI`). Driver code that runs on the threads of the program still counts.
+- `main`, `p50`, `p95`, `p99`: the main thread, from one scripted frame to the next.
+- `wall`: elapsed time per frame. It depends on the rasteriser and on the pacing of the window system.
+- `presented`: frames handed to the swapchain. Both programs skip a frame in which nothing changed.
+
+Qt Quick renders on its own thread and LoomDesktop on the main thread, so compare `application` for cost and `main` for the time that input has to wait.
