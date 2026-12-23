@@ -160,7 +160,7 @@ final class RowTableTests: XCTestCase {
         """)
         _ = painted(screen, size, time: 0)
         screen.runtime.root.scrollOffset.y = 400
-        let drawn = painted(screen, size, time: 0.1), pinned = try loop(in: screen).children[0]
+        let drawn = painted(screen, size, time: 0.1), pinned = try loop(in: screen).children[0].children.first
         XCTAssertTrue(drawn.contains { $0.hasPrefix("i-0 ") })
         XCTAssertFalse(drawn.contains { $0.hasPrefix("i-1 ") })
         XCTAssertTrue(screen.hit(CGPoint(x: 130, y: 20)) { $0.kind == .image }?.element.parent === pinned)
