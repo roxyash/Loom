@@ -11,14 +11,20 @@ struct SceneView3D {
     var fogColor = F3(0, 0, 0)
     var background: UInt32 = 0
     var triangles = Int.max
+    var shadow: SceneShadowFit3D?
+    var shadowStrength: Float = 0.65
+    var shadowAmbient: Float = 1
+    var occluders: [SceneOccluder3D] = []
 }
 
 final class SceneRaster3D {
     private static let pixelsPerLane = 32_768
     private static let maxLanes = 6
     static let maxSide = 16_384
+    static let shadowMargin: Float = 2
 
     private var frame = RasterFrame3D()
+    private var shadow: RasterShadow3D?
     private var lanes: [RasterLane3D] = []
     private var polygon: [RasterVertex3D] = []
     private var clipped: [RasterVertex3D] = []
@@ -30,19 +36,19 @@ final class SceneRaster3D {
     var height: Int { frame.height }
     var bytes: Int {
         pixels.capacity + lanes.reduce(0) { $0 + $1.bytes } + frame.vertices.capacity * MemoryLayout<RasterVertex3D>.stride
-            + frame.triangles.capacity * MemoryLayout<RasterTriangle3D>.stride + frame.bands.reduce(0) { $0 + $1.capacity * 4 }
+            + frame.triangles.capacity * MemoryLayout<RasterTriangle3D>.stride + frame.bands.reduce(0) { $0 + $1.capacity * 4 } + (shadow?.bytes ?? 0)
     }
 
     func release() {
-        (frame, lanes, polygon, clipped, pixels) = (RasterFrame3D(), [], [], [], [])
+        (frame, lanes, polygon, clipped, pixels, shadow) = (RasterFrame3D(), [], [], [], [], nil)
     }
 
     @discardableResult
     func draw(_ scene: Scene3DModel, _ view: SceneView3D, width: Int, height: Int) -> Bool {
         guard begin(view, width: width, height: height) else { return false }
-        let planes = M3D.frustumPlanes(view.viewProj)
+        let planes = M3D.frustumPlanes(view.viewProj), margin = shadow == nil ? 0 : Self.shadowMargin
         for node in scene.nodes where node.hasBounds && node.visible && node.shown {
-            guard node.lo.x <= node.hi.x, M3D.boxVisible(planes, node.lo, node.hi, margin: 0) else { continue }
+            guard node.lo.x <= node.hi.x, M3D.boxVisible(planes, node.lo, node.hi, margin: margin) else { continue }
             if node.kind == .model {
                 add(node, view)
             } else if node.kind == .mesh || node.kind == .voxels, node.material != RasterSurface3D.glyphs,
@@ -86,6 +92,14 @@ final class SceneRaster3D {
             light.fogDepth = max(fog.far - fog.near, 1e-3)
             light.fogColor = view.fogColor
         }
+        light.occluders = view.occluders
+        if let fit = view.shadow {
+            let map = shadow ?? RasterShadow3D()
+            map.begin(fit, towardsSun: light.towardsSun)
+            (shadow, light.shadow, light.shadowStrength, light.shadowAmbient) = (map, map, view.shadowStrength, view.shadowAmbient)
+        } else {
+            shadow = nil
+        }
         frame.light = light
         return true
     }
@@ -100,11 +114,13 @@ final class SceneRaster3D {
     }
 
     func add(_ data: MeshData, _ node: Node3D, _ view: SceneView3D) {
-        let surface = RasterSurface3D(material: node.material, roughness: node.roughness, metalness: node.metalness)
-        add(data, node.instance, color: node.color, surface, view)
+        var surface = RasterSurface3D(material: node.material, roughness: node.roughness, metalness: node.metalness)
+        surface.receives = node.receiveShadow
+        add(data, node.instance, color: node.color, surface, view, casts: node.castShadow)
     }
 
-    func add(_ data: MeshData, _ instance: M4, color: UInt32, _ surface: RasterSurface3D, _ view: SceneView3D) {
+    func add(_ data: MeshData, _ instance: M4, color: UInt32, _ surface: RasterSurface3D, _ view: SceneView3D, casts: Bool = true) {
+        let caster = casts ? shadow : nil, cast = caster?.count ?? 0
         let base = frame.vertices.count, whole = view.viewProj * instance, tint = Self.unpacked(color), turn = Self.normals(instance)
         let (c0, c1, c2, c3) = whole.columns, (m0, m1, m2, m3) = instance.columns
         for v in data.vertices {
@@ -114,7 +130,9 @@ final class SceneRaster3D {
             var color = Self.unpacked(v.color)
             color = F4(color.x * tint.x, color.y * tint.y, color.z * tint.z, color.w)
             frame.vertices.append(RasterVertex3D(clip: clip, world: F3(world.x, world.y, world.z), normal: normal, color: color, half: half))
+            caster?.append(F3(world.x, world.y, world.z))
         }
+        caster?.add(data.indices[...], base: cast, culls: true)
         add(data.indices[...], base: base, surface)
     }
 
@@ -147,6 +165,8 @@ final class SceneRaster3D {
                                       metalness: node.hasMaterialOverride ? node.metalness : material.metalness)
         surface.culls = !material.isDoubleSided && !submesh.hasCards
         surface.flipsBack = material.isDoubleSided
+        surface.receives = node.receiveShadow
+        let caster = node.castShadow ? shadow : nil, cast = caster?.count ?? 0
         let own = node.materialTints.indices.contains(submesh.materialIndex) ? node.materialTints[submesh.materialIndex] : .none
         if own.flags & MaterialTint3D.dropsTexture == 0, asset.textures.indices.contains(material.textureIndex), let texture = RasterTexture3D.of(asset.textures[material.textureIndex]) {
             surface.texture = frame.textures.count
@@ -176,12 +196,17 @@ final class SceneRaster3D {
             let at = m0 * place.x + m1 * place.y + m2 * place.z + m3
             var world = F3(at.x, at.y, at.z)
             if v.pad0 != 0 {
-                world += view.right * (Float(Int16(truncatingIfNeeded: v.pad0)) * cardScale) + view.up * (Float(Int16(truncatingIfNeeded: v.pad0 >> 16)) * cardScale)
+                let card = SIMD2(Float(Int16(truncatingIfNeeded: v.pad0)), Float(Int16(truncatingIfNeeded: v.pad0 >> 16))) * cardScale
+                caster?.append(world, card: card)
+                world += view.right * card.x + view.up * card.y
+            } else {
+                caster?.append(world)
             }
             let clip = v0 * world.x + v1 * world.y + v2 * world.z + v3
             frame.vertices.append(RasterVertex3D(clip: clip, world: world, normal: turn.0 * normal.x + turn.1 * normal.y + turn.2 * normal.z,
                                                  color: tint, uv: SIMD2(v.u, 1 - v.v), half: half))
         }
+        caster?.add(submesh.indices[range], base: cast, culls: surface.culls)
         add(submesh.indices[range], base: base, surface)
     }
 
@@ -278,6 +303,7 @@ final class SceneRaster3D {
     }
 
     func finish() {
+        shadow?.finish()
         let bands = frame.bands.count, cores = ProcessInfo.processInfo.activeProcessorCount
         let count = max(1, min(bands, cores, Self.maxLanes, frame.width * frame.height / Self.pixelsPerLane))
         while lanes.count < count { lanes.append(RasterLane3D()) }

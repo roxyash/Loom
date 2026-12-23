@@ -14,6 +14,9 @@ public final class SceneDriver3D {
     private var camera = SceneCamera3D()
     private var view = SceneView3D()
     private var paused = false
+    private var shade = SceneShadowSettings3D()
+    private var linear = false
+    private var looks = (at: F3(0, 0, 0), from: Float(1))
     private var ticking = true
     private var size = CGSize.zero
     private var looksAt: F3?
@@ -78,6 +81,8 @@ public final class SceneDriver3D {
         view.triangles = scene.limits.triangles
         scene.wind = Scene3DModel.wind(fields?["fields"] ?? .null)
         paused = fields?["paused"]?.isTruthy ?? false
+        shade = SceneShadowSettings3D(fields)
+        linear = fields?["linear"]?.isTruthy ?? false
         let ticked = ticking
         ticking = fields?["ticks"]?.isTruthy ?? true
         if ticking, !ticked { lastTick = scene.time }
@@ -128,6 +133,13 @@ public final class SceneDriver3D {
         look(after: unseen)
         unseen = 0
         view.lighting = SceneLighting3D(scene.authoredNodes)
+        view.shadow = nil
+        if shade.isOn, !linear, view.lighting.castsShadows {
+            let reach = SceneShadowFit3D.reach(fogFar: view.fog?.far, ortho: camera.ortho, distance: looks.from)
+            view.shadow = SceneShadowFit3D(direction: view.lighting.direction, inverseViewProj: view.viewProj.inverse, reach: reach)
+        }
+        (view.shadowStrength, view.shadowAmbient) = (shade.strength, shade.ambient)
+        view.occluders = shade.contact && !linear ? SceneOccluder3D.nearest(scene.authoredNodes, to: looks.at) : []
         needsDraw = false
         guard raster.draw(scene, view, width: width, height: height) else { return false }
         drawMs = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
@@ -143,7 +155,8 @@ public final class SceneDriver3D {
             target += camera.target
         }
         let turn = M3D.lookAt(eye: position, target: target)
-        view.viewProj = camera.projection(distance: max(0.1, simd_length(position - target)), aspect: Float(max(1, size.width)) / Float(max(1, size.height)), fov: camera.fov) * turn
+        looks = (target, max(0.1, simd_length(position - target)))
+        view.viewProj = camera.projection(distance: looks.from, aspect: Float(max(1, size.width)) / Float(max(1, size.height)), fov: camera.fov) * turn
         view.eye = position
         view.right = F3(turn.columns.0.x, turn.columns.1.x, turn.columns.2.x)
         view.up = F3(turn.columns.0.y, turn.columns.1.y, turn.columns.2.y)

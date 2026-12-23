@@ -14,6 +14,7 @@ struct RasterSurface3D {
     var texture = -1
     var culls = true
     var flipsBack = false
+    var receives = false
 
     init(material: UInt8, roughness: UInt8, metalness: UInt8) {
         kind = material == SceneMaterialShader.kind ? 1 : material & 3
@@ -32,6 +33,7 @@ struct RasterLight3D {
     static let plasticReflectance: Float = 0.04
     static let rimShare: Float = 0.5
     static let ambientReflection: Float = 0.5
+    static let shadeRise: Float = 0.2
 
     var eye = F3(0, 0, 0)
     var towardsSun = F3(0, 1, 0)
@@ -42,6 +44,10 @@ struct RasterLight3D {
     var fogStart: Float = 0
     var fogDepth: Float = 1
     var fogColor = F3(0, 0, 0)
+    var shadow: RasterShadow3D?
+    var shadowStrength: Float = 0
+    var shadowAmbient: Float = 1
+    var occluders: [SceneOccluder3D] = []
 
     @inline(__always)
     static func unit(_ v: F3) -> F3 {
@@ -50,7 +56,7 @@ struct RasterLight3D {
     }
 
     func isUniform(_ surface: RasterSurface3D) -> Bool {
-        surface.texture < 0 && (surface.kind == RasterSurface3D.unlit || surface.kind == 1 && points.isEmpty)
+        surface.texture < 0 && (surface.kind == RasterSurface3D.unlit || surface.kind == 1 && points.isEmpty && occluders.isEmpty && !(surface.receives && shadow != nil))
     }
 
     @inline(__always)
@@ -69,18 +75,29 @@ struct RasterLight3D {
     @inline(__always)
     private func lit(_ surface: RasterSurface3D, base: F3, occlusion: Float, world: F3, normal: F3) -> F3 {
         let facing = max((normal * towardsSun).sum(), 0)
-        var light = ambient * ((Self.skyShare + Self.slopeShare * normal.y) * occlusion)
-        light += sun * (facing * (Self.occludedSunShare + (1 - Self.occludedSunShare) * occlusion))
+        var sunlit: Float = 1, kept: Float = 1
+        if surface.receives, let shadow {
+            if facing > 0 { sunlit = shadow.light(at: world, normal: normal) }
+            let rise = min(1, facing / Self.shadeRise)
+            kept = shadowAmbient + (1 - shadowAmbient) * sunlit * (rise * rise * (3 - 2 * rise))
+        }
+        let contact = occluders.isEmpty ? 1 : SceneOccluder3D.ambientKept(occluders, at: world, normal: normal)
+        var light = ambient * ((Self.skyShare + Self.slopeShare * normal.y) * occlusion * kept * contact)
+        light += sun * (facing * (1 - shadowStrength * (1 - sunlit)) * (Self.occludedSunShare + (1 - Self.occludedSunShare) * occlusion))
         for point in points {
             let offset = point.position - world
             let distance = (offset * offset).sum().squareRoot()
             let fade = min(1, max(0, 1 - distance / point.range))
-            light += point.color * (max((normal * offset).sum() / max(distance, 1e-4), 0) * fade * fade)
+            var diffuse = max((normal * offset).sum() / max(distance, 1e-4), 0) * fade * fade
+            if diffuse > 0, surface.receives, !occluders.isEmpty {
+                diffuse *= SceneOccluder3D.lightKept(occluders, at: world, towards: offset / max(distance, 1e-4), reach: distance) * contact
+            }
+            light += point.color * diffuse
         }
         guard surface.kind == 2 else { return base * light }
         let towardsEye = Self.unit(eye - world)
         let mirrored = (normal * Self.unit(towardsEye + towardsSun)).sum()
-        let highlight = facing > 0 && mirrored > surface.highlightEdge ? pow(mirrored, surface.shininess) * (surface.shininess + 8) / 25 * facing : 0
+        let highlight = facing > 0 && mirrored > surface.highlightEdge ? pow(mirrored, surface.shininess) * (surface.shininess + 8) / 25 * facing * sunlit : 0
         let plastic = F3(repeating: Self.plasticReflectance)
         let mirror = plastic + (base - plastic) * surface.metalness
         let graze = 1 - max((normal * towardsEye).sum(), 0)
