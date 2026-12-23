@@ -107,6 +107,8 @@ final class Painter {
     var voiceBlobs: UInt64 = 0
     var reducesMotion = false
     var isFixture = false
+    var passesRows = true
+    var passedRows = 0
     var trusted = true
     var silhouetteLimit: CGFloat = 64
     var wall: () -> Double = { Date().timeIntervalSince1970 }
@@ -160,6 +162,7 @@ final class Painter {
 
     func paint(_ root: Element, size: CGSize, background: Ink, on canvas: Canvas = Canvas()) -> Double? {
         (wake, paced) = (nil, nil)
+        passedRows = 0
         (showsGuarded, isGuarded) = (false, false)
         strips.removeAll(keepingCapacity: true)
         presses.removeSettled(at: time)
@@ -307,10 +310,12 @@ final class Painter {
     }
 
     private func drawChildren(_ e: Element, _ canvas: Canvas, _ visible: Area) {
+        let skipsRows = isCalm && !usesBlend && e.isLazy && swells.isEmpty && shakes.isEmpty && !isGuarded
         if isCalm, !usesBlend, showsPlainly(e) {
             for child in e.children {
                 let look = look(child)
-                if !look.skipped { draw(child, look, canvas, visible) }
+                if look.skipped || skipsRows && passesOver(child, look, canvas, visible) { continue }
+                draw(child, look, canvas, visible)
             }
             return
         }
@@ -322,7 +327,7 @@ final class Painter {
             for pin in pins(in: e) { draw(pin.row, look(pin.row), pin.canvas(canvas, slid: animations.scrolled.slide.y), visible) }
         }
         guard usesBlend, e.children.contains(where: { look($0).cuts }) else {
-            for (child, look) in shownChildren(e) { draw(child, look, canvas, visible) }
+            for (child, look) in shownChildren(e) where !(skipsRows && passesOver(child, look, canvas, visible)) { draw(child, look, canvas, visible) }
             return
         }
         let area = canvas.t.area(CGRect(origin: .zero, size: e.frame.size)).shared(visible)
@@ -724,10 +729,14 @@ final class Painter {
         }
     }
 
+    func rest(_ e: Element) -> Animations.Rest {
+        Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e)
+    }
+
     func animated(_ e: Element) -> Moving? {
         animations.follow(e)
         guard animations.covers(e), !isFixture || e.style.scrub != nil else { return nil }
-        let rest = Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e)
+        let rest = rest(e)
         if animations.rests(e, rest) { return nil }
         let shown = shown(e)
         guard shown.running || e.style.scrub != nil else {
