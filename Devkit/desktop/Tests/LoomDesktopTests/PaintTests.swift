@@ -51,6 +51,36 @@ final class PaintTests: XCTestCase {
         XCTAssertEqual(try boxes(".background(isWide ? \"clear\" : \"#ff0000\")"), 1)
     }
 
+    func testAPictureIsResolvedOncePerStyle() throws {
+        let screen = try open("""
+        state change = ""
+        VStack { Image(change == "name" ? "photo:2" : "photo:1").contentMode(change == "mode" ? "fit" : "fill").tint(change == "tint" ? "#ff0000" : null).frame(width: 40, height: 40) }
+        """)
+        var element: Element?
+        func portrait() throws -> Look.Portrait {
+            _ = painted(screen)
+            screen.runtime.root.forEachDescendant { if $0.kind == .image { element = $0 } }
+            let e = try XCTUnwrap(element)
+            return try XCTUnwrap(screen.painter.look(e).portrait(e, screen.images, screen.painter.palette))
+        }
+        let first = try portrait()
+        XCTAssertTrue(try portrait() === first)
+        XCTAssertEqual([first.name, first.mode], ["photo:1", "fill"])
+        XCTAssertNil(first.tint)
+        for (change, name, mode, tint) in [("name", "photo:2", "fill", nil), ("mode", "photo:1", "fit", nil), ("tint", "photo:1", "fill", Ink(1, 0, 0))] {
+            screen.runtime.set("change", .string(change))
+            let next = try portrait()
+            XCTAssertEqual([next.name, next.mode], [name, mode])
+            XCTAssertEqual(next.tint, tint)
+        }
+        let e = try XCTUnwrap(element)
+        let symbol = try open("VStack { Image(\"magnifyingglass\").frame(width: 40, height: 40) }")
+        _ = painted(symbol)
+        symbol.runtime.root.forEachDescendant { if $0.kind == .image { element = $0 } }
+        XCTAssertFalse(element === e)
+        XCTAssertNil(symbol.painter.look(try XCTUnwrap(element)).portrait(try XCTUnwrap(element), symbol.images, symbol.painter.palette))
+    }
+
     func testAChangeIsPaintedLikeAFreshScreen() throws {
         let source = """
         state change = ""

@@ -1241,6 +1241,10 @@ final class Painter {
     }
 
     private func picture(_ e: Element, _ look: Look, _ c: Canvas, _ rect: CGRect, _ radii: Radii, blur: Double) {
+        if look.changes == nil, !isFixture, let portrait = look.portrait(e, images, palette) {
+            guard rect.width > 0, rect.height > 0 else { return }
+            return draw(portrait.name, c, rect, radii, mode: portrait.mode, current: palette.ink(e.effectiveForeground, "text"), tint: portrait.tint, blur: blur, gray: portrait.isGray, sampling: portrait.sampling)
+        }
         let next = face(e, e.style.image), (c, rect, radii) = symbolPlace(e, next.name, c, rect, radii)
         guard let shown = look.changes else { return image(e, next, c, rect, radii, blur: blur) }
         if shown.show(next, e, images, turn: turn, at: time) { contentSteps += 1 }
@@ -1280,11 +1284,12 @@ final class Painter {
         draw(name, c, rect, radii, mode: s.contentMode, current: palette.ink(foreground(e), "text"), tint: tint, blur: blur ?? look(e).blur, gray: s.linearGray && tint == nil, sampling: LoomImageSampling(s.sampling))
     }
 
-    func draw(_ name: String, _ c: Canvas, _ rect: CGRect, _ radii: Radii, mode: String, current: Ink, tint: Ink?, blur: Double = 0, gray: Bool = false, sampling: LoomImageSampling = .linear) {
+    func draw(_ name: String, _ c: Canvas, _ rect: CGRect, _ radii: Radii, mode: String, current: @autoclosure () -> Ink, tint: Ink?, blur: Double = 0, gray: Bool = false, sampling: LoomImageSampling = .linear) {
         if art?(name, c, rect) == true || hosted(name, c, rect, radii, mode: mode, tint: tint) { return }
         let placement = LoomImagePlacement(mode) ?? .fit
         switch gray ? images.gray(name) : images.art(name) {
         case let .vector(vector, icon)?:
+            let current = current()
             func ink(_ ink: Ink) -> Ink { gray ? Ink(rgba: LoomLinearGray.rgba(ink.packed)) : ink }
             let size = images.size(name) ?? vector.size
             func body(_ c: Canvas, _ picture: CGRect) {
