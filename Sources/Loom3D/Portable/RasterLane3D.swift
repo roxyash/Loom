@@ -96,6 +96,7 @@ struct RasterFrame3D {
     var triangles: [RasterTriangle3D] = []
     var surfaces: [RasterSurface3D] = []
     var textures: [RasterTexture3D] = []
+    var sprites: RasterSprites3D?
     var bands: [[UInt32]] = []
     var half = SIMD2<Float>(0, 0)
     var drawnTriangles = 0
@@ -105,14 +106,15 @@ struct RasterFrame3D {
 
 final class RasterLane3D {
     static let bandHeight = 16
-    private static let samplesX = SIMD4<Float>(0.375, 0.875, 0.125, 0.625)
-    private static let samplesY = SIMD4<Float>(0.125, 0.375, 0.625, 0.875)
+    static let samplesX = SIMD4<Float>(0.375, 0.875, 0.125, 0.625)
+    static let samplesY = SIMD4<Float>(0.125, 0.375, 0.625, 0.875)
 
     private var depth: [SIMD4<Float>] = []
     private var owner: [SIMD4<UInt32>] = []
+    private var sprites: SpriteLane3D?
     private(set) var pixels: [UInt8] = []
 
-    var bytes: Int { (depth.capacity + owner.capacity) * 16 + pixels.capacity }
+    var bytes: Int { (depth.capacity + owner.capacity) * 16 + pixels.capacity + (sprites?.bytes ?? 0) }
 
     func resize(width: Int, bands: Int) {
         let area = width * Self.bandHeight
@@ -128,12 +130,14 @@ final class RasterLane3D {
         swap(&depth, &self.depth)
         swap(&owner, &self.owner)
         swap(&pixels, &self.pixels)
+        sprites = frame.sprites == nil ? nil : sprites ?? SpriteLane3D()
         var slot = 0
         for band in stride(from: first, to: frame.bands.count, by: step) {
             let top = band * Self.bandHeight, bottom = min(frame.height, top + Self.bandHeight)
             let start = slot * frame.width * Self.bandHeight * 4
             slot += 1
-            if frame.bands[band].isEmpty {
+            let hasSprites = frame.sprites?.bands[band].isEmpty == false
+            if frame.bands[band].isEmpty, !hasSprites {
                 for i in 0..<(bottom - top) * frame.width { Self.put(frame.clear, &pixels, start + i * 4) }
                 continue
             }
@@ -143,6 +147,11 @@ final class RasterLane3D {
                 Self.cover(frame.triangles[Int(index)], index &+ 1, top: top, bottom: bottom, width: frame.width, &depth, &owner)
             }
             Self.shade(frame, top: top, bottom: bottom, owner, &pixels, start)
+            guard hasSprites, let drawn = frame.sprites else { continue }
+            var brush = Brush(clear: frame.clear)
+            sprites?.draw(drawn, frame.light, band: band, top: top, bottom: bottom, width: frame.width, &depth, &pixels, start) { x, y, sample in
+                brush.color(frame, owner[(y - top) * frame.width + x][sample], x: x, y: y)
+            }
         }
         swap(&depth, &self.depth)
         swap(&owner, &self.owner)
@@ -150,7 +159,7 @@ final class RasterLane3D {
     }
 
     @inline(__always)
-    private static func put(_ color: SIMD4<UInt8>, _ pixels: inout [UInt8], _ at: Int) {
+    static func put(_ color: SIMD4<UInt8>, _ pixels: inout [UInt8], _ at: Int) {
         pixels[at] = color.x
         pixels[at + 1] = color.y
         pixels[at + 2] = color.z
