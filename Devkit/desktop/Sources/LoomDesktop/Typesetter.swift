@@ -41,6 +41,8 @@ final class TextLayout {
     let rightToLeft: [Bool]
     let fillsWidth: Bool
     let runsRightToLeft: Bool
+    let flowsRightToLeft: [Bool]
+    let grid: LoomLineGrid
     let ellipsisAt: Int?
     fileprivate var stamp = 0
 
@@ -60,6 +62,7 @@ final class TextLayout {
             let line = CGFloat((ascent + descent).rounded(.down))
             grid = LoomLineGrid(height: line, spacing: LoomTextBaseline.spacing(lineHeight: line))
         }
+        self.grid = grid
         height = Double(grid.advance)
         let width = CGFloat(key.width), shortens = key.truncation == .middle || key.truncation == .start
         let limit = key.limit > 0 ? key.limit : shortens ? 1 : Int.max
@@ -137,15 +140,32 @@ final class TextLayout {
         }
         self.bounds = bounds
         self.cuts = cuts
-        rightToLeft = key.editing ? LoomTextDirection.lines(string, starts: bounds.map(\.lowerBound)) : key.natural ? flowed.map(\.flowsRightToLeft) : []
+        flowsRightToLeft = flowed.map(\.flowsRightToLeft)
+        rightToLeft = key.editing ? LoomTextDirection.lines(string, starts: bounds.map(\.lowerBound)) : key.natural ? flowsRightToLeft : []
         fillsWidth = key.editing
-        runsRightToLeft = flowed.contains(where: \.flowsRightToLeft)
+        runsRightToLeft = flowsRightToLeft.contains(true)
         self.size = size
         lineMetrics = flowed.map(\.metrics)
         baselines = origins.map { Double($0.y) }
         insets = origins.map { Double($0.x) }
         let middle = key.quotes.isEmpty ? grid.baseline(0) - grid.advance / 2 : CGFloat(ascent - descent) / 2
         middles = origins.map { Double($0.y - middle) }
+    }
+
+    init(keeping count: Int, of known: TextLayout, then tail: TextLayout, from start: Int, width: CGFloat) {
+        (grid, face, height, ascent, descent) = (known.grid, known.face, known.height, known.ascent, known.descent)
+        bounds = known.bounds[..<count] + tail.bounds.map { $0.lowerBound + start..<$0.upperBound + start }
+        lineMetrics = known.lineMetrics[..<count] + tail.lineMetrics
+        flowsRightToLeft = known.flowsRightToLeft[..<count] + tail.flowsRightToLeft
+        rightToLeft = known.rightToLeft.isEmpty ? [] : flowsRightToLeft
+        runsRightToLeft = flowsRightToLeft.contains(true)
+        let grid = grid, middle = grid.baseline(0) - grid.advance / 2, lines = bounds.indices
+        baselines = lines.map { Double(grid.baseline($0)) }
+        middles = lines.map { Double(grid.baseline($0) - middle) }
+        insets = lines.map { _ in 0 }
+        cuts = lines.map { _ in nil }
+        size = CGSize(width: ceil(lineMetrics.reduce(0) { max($0, min(width, $1.inkWidth)) }), height: lines.reduce(0) { height, _ in height + grid.advance })
+        (truncated, fillsWidth, ellipsisAt, boxes) = (false, false, nil, [])
     }
 }
 
@@ -403,6 +423,7 @@ final class Typesetter: TextMeasurer, LoomSpanTextLayout {
     }
     private var pieces: [PieceKey: (piece: LoomTextPiece, stamp: Int)] = [:]
     private(set) var layouts: [Key: TextLayout] = [:]
+    private var growing: GrowingText?
     private var secrets: [String: String] = [:]
     private var frame = 0
     private var waiting: [ObjectIdentifier: (element: Element, images: Set<String>)] = [:]
@@ -432,6 +453,7 @@ final class Typesetter: TextMeasurer, LoomSpanTextLayout {
         let stale = blocks.compactMap { key, block in block.stamp + (block.lines > 24 ? 8 : 128) > frame ? nil : key }
         for key in stale { blocks[key] = nil }
         for (key, layout) in layouts where layout.stamp + (layout.bounds.count > 24 ? 8 : 32) <= frame { layouts[key] = nil }
+        if let last = growing, last.layout.stamp + 32 <= frame { growing = nil }
     }
 
     func setSecret(_ text: String?, for name: String) -> Bool {
@@ -462,7 +484,8 @@ final class Typesetter: TextMeasurer, LoomSpanTextLayout {
 
     private func layout(_ key: Key, _ headerWidths: [CGFloat?]) -> TextLayout {
         if let known = layouts[key] { return known }
-        let made = TextLayout(key, headerWidths: headerWidths, shaper: shaper)
+        let made = growing?.continued(to: key, shaper: shaper) ?? TextLayout(key, headerWidths: headerWidths, shaper: shaper)
+        if let next = GrowingText(key, made) { growing = next }
         layouts[key] = made
         return made
     }
