@@ -18,7 +18,7 @@ use unicode_bidi::{BidiClass, BidiInfo, Level, ParagraphBidiInfo, ParagraphInfo}
 const ELLIPSIS: &str = "\u{2026}";
 const MAX_TEXT: usize = 1 << 20;
 const RASTER_STEPS: f32 = 8.;
-const EMOJI_STEPS: f32 = 2.;
+const EMOJI_STEPS: f32 = 1.;
 
 #[derive(Clone, PartialEq)]
 struct Style {
@@ -1930,6 +1930,24 @@ mod tests {
     }
 
     #[test]
+    fn a_zooming_emoji_is_rastered_in_whole_pixels() {
+        for device in [1., 1.25, 2.] {
+            let mut sizes = vec![];
+            for step in 0..=300 {
+                let exact = 14. * (0.9 + step as f32 / 3000.);
+                assert_eq!(raster_size(exact, false, EMOJI_STEPS, device), px(exact));
+                let size = raster_size(exact, true, EMOJI_STEPS, device);
+                assert!((f32::from(size) - exact).abs() * device < 0.501, "{size} instead of {exact} at {device}");
+                sizes.push(size);
+            }
+            sizes.dedup();
+            let most = (1.4 * device).floor() as usize + 2;
+            assert!(sizes.len() <= most, "{} sizes at {device}", sizes.len());
+        }
+        assert!(raster_size(0.001, true, EMOJI_STEPS, 1.) > px(0.));
+    }
+
+    #[test]
     fn piece_parts_keep_cluster_owners_and_visual_order() {
         let indices = [0, 1, 1, 4, 7, 5, 6, 9];
         let cut = |range: Range<usize>| parts(indices.iter().copied(), &range);
@@ -2956,7 +2974,7 @@ mod painted_emoji_tests {
     }
 
     #[test]
-    fn the_emoji_of_a_zooming_text_change_every_half_pixel() {
+    fn the_emoji_of_a_zooming_text_change_every_whole_pixel() {
         let zoomed = |scale| shot(Label { text: c"👋", color: 0xff, opacity: 1., zoom: Some(scale) });
         let picture = zoomed(1.);
         assert!(zoomed(1.005) == picture);
