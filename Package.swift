@@ -152,3 +152,7 @@ package.targets = package.targets.filter { portableTargets.contains($0.name) || 
     package.targets.append(.systemLibrary(name: "LoomZlib"))
     #endif
 }
+
+let keptTargets: Set<String> = ["LoomSIMD", "LoomPortableSIMD", "LoomGeometry", "LoomCoreAnimation", "LoomGame", "LoomWireBytes", "LoomCore", "LoomTiledImport", "LoomCompiler", "loom-plans", "LoomPlans", "LoomLayoutPlans", "LoomUI", "LoomNavigation", "LoomModelPayload", "LoomWorkers", "Loom2DAtomics", "Loom3DPhysics", "LoomDeformables", "Loom3D", "Loom3DPortableTests", "LoomZlib"]
+package.targets.removeAll { !keptTargets.contains($0.name) }
+package.products = []

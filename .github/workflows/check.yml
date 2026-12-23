@@ -1,0 +1,22 @@
+name: Linux check game3d-mut
+on:
+  push:
+    branches: [check-game3d-mut]
+permissions:
+  contents: read
+jobs:
+  suite:
+    name: shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - run: curl --fail --silent --show-error --location --compressed https://www.swift.org/keys/all-keys.asc | gpg --batch --import -
+      - uses: swift-actions/setup-swift@v3
+        with: { swift-version: '6.2.3' }
+      - run: swift test --filter Loom3DPortableTests
+      - run: python3 .github/mutate.py ${{ matrix.shard }} 3
