@@ -121,7 +121,7 @@ final class RowTableTests: XCTestCase {
                     return XCTFail("seed \(seed) step \(step): \(found.dropFirst(index).first ?? "nothing") instead of \(expected.dropFirst(index).first ?? "nothing")\n\(source)")
                 }
                 let below = Double(quick.runtime.root.scrollOffset.y + size.height)
-                left += quick.painter.rowTable(of: try loop(in: quick))?.rows.count { ($0.painted?.top ?? 0) > below } ?? 0
+                left += quick.painter.rowTable(of: try loop(in: quick))?.rows.count { Double($0.painted?.minY ?? 0) > below } ?? 0
             }
         }
         XCTAssertGreaterThan(scrolled, 20)
