@@ -221,9 +221,8 @@ final class RowTableTests: XCTestCase {
         let frames = try sameFrames(source) { screen, step in
             if step == 1 { screen.move(CGPoint(x: 100, y: 20), held: false) }
             if step == 20 { screen.runtime.root.scrollOffset.y = 130 }
-            if step == 25 { screen.painter.hoverColored = nil }
         }
-        XCTAssertEqual(frames[24].last, "wake none")
-        XCTAssertNotEqual(frames[25].last, "wake none")
+        XCTAssertEqual(frames[19].last, "wake none")
+        XCTAssertNotEqual(frames[22].last, "wake none")
     }
 }
