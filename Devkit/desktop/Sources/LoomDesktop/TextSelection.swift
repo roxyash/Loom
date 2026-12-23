@@ -88,6 +88,10 @@ extension Typesetter {
 
         var backgrounds: [(figure: LoomBackgroundFigure, color: Ink)] {
             guard !content.backgrounds.isEmpty else { return [] }
+            return content.figures?.figures(block, width: width, align: align, make: madeBackgrounds) ?? madeBackgrounds()
+        }
+
+        private func madeBackgrounds() -> SpanFigures.Figures {
             let lines = (0..<block.lines).map { line in
                 (NSRange(location: block.start(line), length: block.end(line) - block.start(line)), CGPoint(x: block.lead(line, width: width, align: align), y: block.baselines[line]))
             }

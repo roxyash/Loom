@@ -374,6 +374,7 @@ final class Typesetter: TextMeasurer, LoomSpanTextLayout {
         var lineHeight: Double?
         var base: Face?
         var secret = false
+        var figures: SpanFigures?
 
         var splits: Bool {
             backgrounds.isEmpty && quotes.isEmpty && !marks.contains { $0.spoiler || $0.image != nil } && !spans.contains { $0.attachment != nil }
@@ -695,7 +696,7 @@ final class Typesetter: TextMeasurer, LoomSpanTextLayout {
             offset += piece.utf8.count
             spans.append(span)
         }
-        return Content(spans: spans, marks: marks, backgrounds: backgrounds, quotes: quoted(rich, spec), pictures: pictures)
+        return Content(spans: spans, marks: marks, backgrounds: backgrounds, quotes: quoted(rich, spec), pictures: pictures, figures: backgrounds.isEmpty ? nil : SpanFigures())
     }
 
     func block(_ e: Element, content: Content, width: CGFloat) -> TextBlock {
