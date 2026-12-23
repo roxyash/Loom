@@ -1,17 +1,19 @@
 import Foundation
 
-struct LoomJSONReader<Bytes: Collection> where Bytes.Element == UInt8 {
+struct LoomJSONReader {
     private enum Failure: Error { case invalid }
 
-    private let bytes: Bytes
-    private var cursor: Bytes.Index
+    private static let exactPowersOfTen: [Double] = [1, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15]
+
+    private let bytes: [UInt8]
+    private var cursor: Int
     private var nodes: Int
     private let uniqueKeys: Bool
     private let strict: Bool
 
-    init(_ bytes: Bytes, nodes: Int, uniqueKeys: Bool = false, strict: Bool = false) {
+    init(_ bytes: [UInt8], nodes: Int, uniqueKeys: Bool = false, strict: Bool = false) {
         self.bytes = bytes
-        cursor = bytes.starts(with: [0xef, 0xbb, 0xbf]) ? bytes.index(bytes.startIndex, offsetBy: 3) : bytes.startIndex
+        cursor = bytes.starts(with: [0xef, 0xbb, 0xbf]) ? 3 : 0
         self.nodes = nodes
         self.uniqueKeys = uniqueKeys
         self.strict = strict
@@ -20,14 +22,14 @@ struct LoomJSONReader<Bytes: Collection> where Bytes.Element == UInt8 {
     mutating func read(depth: Int) -> Value? {
         guard let value = try? value(depth: depth) else { return nil }
         skipWhitespace()
-        return cursor == bytes.endIndex ? value : nil
+        return cursor == bytes.count ? value : nil
     }
 
     private var byte: UInt8? {
-        cursor == bytes.endIndex ? nil : bytes[cursor]
+        cursor < bytes.count ? bytes[cursor] : nil
     }
 
-    private mutating func next() { bytes.formIndex(after: &cursor) }
+    private mutating func next() { cursor += 1 }
 
     private mutating func take(_ expected: UInt8) -> Bool {
         guard byte == expected else { return false }
@@ -213,7 +215,7 @@ struct LoomJSONReader<Bytes: Collection> where Bytes.Element == UInt8 {
     private mutating func digits() -> Int {
         let start = cursor
         while let byte, (48...57).contains(byte) { next() }
-        return bytes.distance(from: start, to: cursor)
+        return cursor - start
     }
 
     private mutating func number() throws -> Value {
@@ -234,8 +236,12 @@ struct LoomJSONReader<Bytes: Collection> where Bytes.Element == UInt8 {
         guard whole > 0 else { throw Failure.invalid }
         var fraction = 0
         if take(46) {
+            let fractionStart = cursor
             fraction = digits()
             guard fraction > 0 else { throw Failure.invalid }
+            if whole + fraction < Self.exactPowersOfTen.count {
+                for index in fractionStart..<cursor { magnitude = magnitude * 10 + UInt64(bytes[index] - 48) }
+            }
         }
         let significandEnd = cursor
         var exponent = 0
@@ -252,8 +258,13 @@ struct LoomJSONReader<Bytes: Collection> where Bytes.Element == UInt8 {
             if negative, magnitude == UInt64(Int.max) + 1 { return .int(Int.min) }
             if let integer = Int(exactly: magnitude) { return .int(negative ? -integer : integer) }
         }
-        let token = String(decoding: bytes[start..<cursor], as: UTF8.self)
-        guard let scalar = Double(token), scalar.isFinite else { throw Failure.invalid }
+        let scalar: Double
+        if !hasExponent, let size = Self.exactDecimal(magnitude, digits: whole + fraction, fraction: fraction) {
+            scalar = negative ? -size : size
+        } else {
+            guard let parsed = Double(String(decoding: bytes[start..<cursor], as: UTF8.self)), parsed.isFinite else { throw Failure.invalid }
+            scalar = parsed
+        }
         if strict { return .double(scalar) }
         if scalar == 0 { return .int(0) }
         if scalar.rounded(.towardZero) == scalar,
@@ -264,7 +275,12 @@ struct LoomJSONReader<Bytes: Collection> where Bytes.Element == UInt8 {
         return .double(scalar)
     }
 
-    private func exactInteger(_ significand: Bytes.SubSequence, negative: Bool, digits: Int, shift: Int) -> Int? {
+    static func exactDecimal(_ magnitude: UInt64, digits: Int, fraction: Int) -> Double? {
+        guard digits < exactPowersOfTen.count else { return nil }
+        return Double(magnitude) / exactPowersOfTen[fraction]
+    }
+
+    private func exactInteger(_ significand: ArraySlice<UInt8>, negative: Bool, digits: Int, shift: Int) -> Int? {
         guard (-digits...19).contains(shift) else { return nil }
         let kept = digits + min(shift, 0)
         var magnitude: UInt64 = 0
