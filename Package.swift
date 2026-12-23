@@ -152,3 +152,5 @@ package.targets = package.targets.filter { portableTargets.contains($0.name) || 
     package.targets.append(.systemLibrary(name: "LoomZlib"))
     #endif
 }
+package.targets.append(.executableTarget(name: "twins", dependencies: ["LoomFuzz", "LoomCompiler", "LoomCore"]))
+package.products.append(.executable(name: "twins", targets: ["twins"]))
