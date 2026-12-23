@@ -1,6 +1,6 @@
 use super::{Fill, Item, STAGE, Shape, Stage, stage};
 use crate::desktop::media::{self, Draw, Source};
-use gpui::{Bounds, CornerCurve, ImageId, Pixels, Point, point, px, size};
+use gpui::{Bounds, CornerCurve, Corners, ImageId, Pixels, Point, point, px, size};
 use safer_ffi::prelude::*;
 use std::{cell::Cell, collections::HashMap};
 
@@ -14,7 +14,7 @@ thread_local! {
 
 enum Drawing {
     Shape(Shape),
-    Picture { source: Source, image: ImageId, bounds: Bounds<Pixels>, whole: Bounds<Pixels>, radii: gpui::Corners<Pixels> },
+    Picture { source: Source, image: ImageId, bounds: Bounds<Pixels>, whole: Bounds<Pixels>, radii: Corners<Pixels> },
 }
 
 struct Recorded {
@@ -78,11 +78,25 @@ impl Shift {
     }
 }
 
+fn is_hidden(items: &[Item], sources: &[(usize, Source)], index: usize) -> bool {
+    let Item { shape: Shape::Quad(bounds, ..), clip, .. } = &items[index] else { return false };
+    sources.iter().any(|&(above, source)| {
+        above > index
+            && items[above].clip == *clip
+            && matches!(&items[above].shape, Shape::Image(draw) if draw.bounds == *bounds
+                && bounds.is_contained_within(&draw.image)
+                && draw.radii == Corners::default()
+                && media::is_opaque(source, draw.data.id))
+    })
+}
+
 fn recorded(items: Vec<Item>, sources: &[(usize, Source)]) -> Option<Vec<Recorded>> {
+    let hidden: Vec<bool> = (0..items.len()).map(|index| is_hidden(&items, sources, index)).collect();
     let mut sources = sources.iter();
     items
         .into_iter()
         .enumerate()
+        .filter(|(index, _)| !hidden[*index])
         .map(|(index, Item { clip, shape, curve })| {
             let drawing = match shape {
                 Shape::Image(draw) => {
@@ -245,6 +259,24 @@ mod tests {
             assert_eq!(loom_record_end(0., 0., true), 0);
         });
         assert_eq!(made.len(), 0);
+    }
+
+    #[test]
+    fn a_color_under_an_opaque_picture_is_not_painted() {
+        let _guard = exclusive();
+        media::reset();
+        let id = media::loom_image_create();
+        for (alpha, x, radius, left) in [(255, 0., 0., 1), (254, 0., 0., 2), (255, 1., 0., 2), (255, 0., 3., 2)] {
+            assert!(media::loom_image_push(id, 1, 1, Some([1, 2, 3, alpha].as_slice().into())));
+            let made = scene(|| {
+                assert!(loom_record_begin());
+                loom_quad(0., 0., 9., 9., 0., 0., 0., 0., 0x336699ff, 0., 0);
+                assert!(media::loom_image_paint(id, 0., x, 0., 9., 9., 0., -4., 20., 20., radius, radius, radius, radius, 0, 1.));
+                loom_record_free(loom_record_end(3., 4., true));
+            });
+            assert_eq!(made.len(), left, "alpha {alpha}, x {x}, radius {radius}");
+        }
+        media::reset();
     }
 
     #[test]

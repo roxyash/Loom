@@ -1,6 +1,6 @@
 use super::stage::{self, corners, rect};
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
-use gpui::{App, BgraImage, Bounds, Corners, ImageFrame, Pixels, RenderImage, Window};
+use gpui::{App, BgraImage, Bounds, Corners, ImageFrame, ImageId, Pixels, RenderImage, Window};
 use loom_media::{MAX_LOTTIE_JSON_BYTES, STICKER_REST, loom_media_close, loom_media_duration, loom_media_frame_at, loom_media_frame_count, loom_media_frame_index, loom_media_frame_start, loom_media_height, loom_media_open_lottie_json, loom_media_open_path, loom_media_rest, loom_media_take_still, loom_media_width};
 use safer_ffi::prelude::*;
 use std::{
@@ -30,6 +30,7 @@ struct Pixmap {
     width: u32,
     height: u32,
     image: Arc<RenderImage>,
+    is_opaque: bool,
 }
 
 fn red_and_blue_swapped(pixel: [u8; 4]) -> [u8; 4] {
@@ -37,21 +38,53 @@ fn red_and_blue_swapped(pixel: [u8; 4]) -> [u8; 4] {
     (pixel & 0xff00_ff00 | pixel.rotate_left(16) & 0x00ff_00ff).to_le_bytes()
 }
 
-fn swap_red_blue(bytes: &[u8]) -> Vec<u8> {
-    bytes.as_chunks().0.iter().map(|&pixel| red_and_blue_swapped(pixel)).collect::<Vec<_>>().into_flattened()
+#[derive(Clone, Copy)]
+struct Alphas(u32);
+
+impl Alphas {
+    const OPAQUE: Self = Self(u32::MAX);
+
+    fn add(&mut self, pixel: [u8; 4]) {
+        self.0 &= u32::from_le_bytes(pixel);
+    }
+
+    fn are_opaque(self) -> bool {
+        self.0 >> 24 == 255
+    }
+}
+
+fn swap_red_blue(bytes: &[u8]) -> (Vec<u8>, bool) {
+    let pixels = bytes.as_chunks::<4>().0;
+    if pixels.first().is_none_or(|&[.., alpha]| alpha != 255) {
+        return (pixels.iter().map(|&pixel| red_and_blue_swapped(pixel)).collect::<Vec<_>>().into_flattened(), false);
+    }
+    let mut alphas = Alphas::OPAQUE;
+    let swapped = pixels.iter().map(|&pixel| {
+        alphas.add(pixel);
+        red_and_blue_swapped(pixel)
+    });
+    let swapped = swapped.collect::<Vec<_>>().into_flattened();
+    (swapped, alphas.are_opaque())
 }
 
 impl Pixmap {
     fn from_bgra(width: u32, height: u32, bytes: Vec<u8>) -> Option<Self> {
         let image = BgraImage::keep_premultiplied(width, height, bytes).ok()?;
-        Some(Self { width, height, image: Arc::new(RenderImage::from_frames([ImageFrame { image, delay: Duration::ZERO }])) })
+        Some(Self { width, height, image: Arc::new(RenderImage::from_frames([ImageFrame { image, delay: Duration::ZERO }])), is_opaque: false })
     }
 
     fn from_rgba(width: u32, height: u32, mut bytes: Vec<u8>) -> Option<Self> {
+        let mut alphas = Alphas::OPAQUE;
         for pixel in bytes.as_chunks_mut::<4>().0 {
+            alphas.add(*pixel);
             *pixel = red_and_blue_swapped(*pixel);
         }
-        Self::from_bgra(width, height, bytes)
+        Some(Self { is_opaque: alphas.are_opaque(), ..Self::from_bgra(width, height, bytes)? })
+    }
+
+    fn from_rgba_ref(width: u32, height: u32, bytes: &[u8]) -> Option<Self> {
+        let (bytes, is_opaque) = swap_red_blue(bytes);
+        Some(Self { is_opaque, ..Self::from_bgra(width, height, bytes)? })
     }
 
     fn bytes(&self) -> &[u8] {
@@ -331,6 +364,10 @@ pub fn still(source: Source) -> Option<Arc<RenderImage>> {
         }
         Some(image)
     })
+}
+
+pub fn is_opaque(source: Source, image: ImageId) -> bool {
+    source.key == (0, 255) && read(source.id, |media| media.pixels.as_ref().is_some_and(|pixels| pixels.is_opaque && pixels.image.id == image))
 }
 
 pub struct Draw {
@@ -892,6 +929,7 @@ pub mod tests {
                     width,
                     height: 1,
                     image: live,
+                    is_opaque: false,
                 }),
                 reducing: true,
                 ..Media::default()
@@ -968,6 +1006,7 @@ pub mod tests {
                     width,
                     height: 1,
                     image: Arc::clone(&image),
+                    is_opaque: false,
                 }),
                 reducing: true,
                 ..Media::default()
