@@ -131,7 +131,7 @@ pub fn loom_image_blur(
     let Some(data) = soft else { return false };
     let reach = blur::REACH * sigma;
     let image = rect(x - reach, y - reach, w + 2. * reach, h + 2. * reach);
-    stage::image(Draw { bounds: rect(vx, vy, vw, vh), image, radii: corners(a, b, c, d), opacity: opacity.clamp(0., 1.), data });
+    stage::image(Draw { bounds: rect(vx, vy, vw, vh), image, radii: corners(a, b, c, d), opacity: opacity.clamp(0., 1.), data, hosted: None });
     true
 }
 

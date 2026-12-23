@@ -35,10 +35,12 @@ pub fn loom_image_push(id: u32, width: u32, height: u32, rgba: Option<slice::Ref
         let Some(pixels) = Pixmap::from_bgra(width, height, swap_red_blue(&rgba)) else { return false };
         s.last_ticket = ticket;
         media.host_ticket = ticket;
-        media.size = (width, height);
+        if media.size != (width, height) {
+            media.size = (width, height);
+            media.stamp = super::next_stamp();
+        }
         media.pixels = Some(if media.tick == 0 && rgba.len() > SHARED_MIN_BYTES { s.still_images.intern(pixels) } else { pixels });
         media.tick += 1;
-        media.stamp = super::next_stamp();
         media.reduced = None;
         media.reducing = false;
         media.texture = None;
@@ -84,7 +86,7 @@ fn close_made(s: &mut super::Store, id: u32) {
 
 #[cfg(test)]
 mod tests {
-    use super::{super::{loom_image_height, loom_image_state, loom_image_width, reset, tests::exclusive}, *};
+    use super::{super::{loom_image_height, loom_image_keep, loom_image_state, loom_image_width, reset, tests::exclusive}, *};
 
     fn push(id: u32, width: u32, height: u32, rgba: &[u8]) -> bool {
         loom_image_push(id, width, height, Some(rgba.into()))
@@ -134,6 +136,26 @@ mod tests {
         assert_eq!((loom_image_width(id), loom_image_height(id)), (2, 1));
         assert_eq!(shown(id).unwrap(), [9, 8, 7, 255, 1, 1, 1, 255]);
         STORE.with_borrow(|s| assert!(!s.items[0].needs(0)));
+        reset();
+    }
+
+    #[test]
+    fn a_host_picture_keeps_its_stamp_until_its_size_or_its_owner_changes() {
+        let _guard = exclusive();
+        reset();
+        let id = loom_image_create();
+        assert!(push(id, 1, 2, &[1; 8]));
+        let stamp = loom_image_keep(id);
+        assert!(push(id, 1, 2, &[2; 8]));
+        assert_eq!(loom_image_keep(id), stamp);
+        assert!(push(id, 2, 1, &[2; 8]));
+        let turned = loom_image_keep(id);
+        assert_ne!(turned, stamp);
+        loom_image_close(id);
+        assert_ne!(loom_image_keep(id), turned);
+        assert_eq!(loom_image_create(), id);
+        assert!(push(id, 2, 1, &[2; 8]));
+        assert!(![0, stamp, turned].contains(&loom_image_keep(id)));
         reset();
     }
 

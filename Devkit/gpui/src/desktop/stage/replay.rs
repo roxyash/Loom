@@ -1,8 +1,8 @@
 use super::{Fill, Frame, Group, Item, Shape, Stage, stage};
-use crate::desktop::{media::Draw, window::loom_host_redraw};
+use crate::desktop::window::loom_host_redraw;
 use gpui::{Bounds, Pixels, Point, point, px};
 use safer_ffi::prelude::*;
-use std::{rc::Rc, sync::Arc};
+use std::rc::Rc;
 
 #[derive(Default)]
 pub(super) struct Replay {
@@ -88,7 +88,7 @@ fn moved(shape: &Shape, by: Point<Pixels>, stops: impl FnOnce(u32, u16) -> u32) 
         Shape::Text(id, line, x, baseline, scale, zooms, opacity, ink) => {
             Shape::Text(*id, *line, x + f32::from(by.x), baseline + f32::from(by.y), *scale, *zooms, *opacity, *ink)
         }
-        Shape::Image(draw) => Shape::Image(Draw { bounds: draw.bounds + by, image: draw.image + by, radii: draw.radii, opacity: draw.opacity, data: Arc::clone(&draw.data) }),
+        Shape::Image(draw) => Shape::Image(draw.moved(by)?),
         Shape::Group(group, bounds) => Shape::Group(*group, *bounds + by),
         _ => return None,
     })
@@ -174,7 +174,14 @@ pub fn loom_replay(number: u32, start: u32, end: u32, dx: f32, dy: f32) -> LoomS
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::desktop::media::{
+        self, Draw,
+        hosted::{loom_image_close, loom_image_create, loom_image_push},
+        loom_image_keep, loom_image_paint,
+        still::loom_image_from,
+    };
     use crate::desktop::stage::{Scene, begin, end, layer::{loom_fade_begin, loom_fade_end}, loom_clip_pop, loom_clip_push, loom_quad, rect, reset};
+    use std::sync::Arc;
 
     fn frame(record: impl FnOnce()) -> Scene {
         begin(rect(0., 0., 200., 200.), 1.);
@@ -240,6 +247,119 @@ mod tests {
         let replayed = frame(|| assert!(loom_replay(number, row_at.start, row_at.end, 0., -20.).whole));
         let painted = frame(|| picture(30.));
         assert!(replayed.items()[1].shape == painted.items()[1].shape);
+        reset();
+    }
+
+    fn push(id: u32, shade: u8) {
+        let pixels = [shade, 0, 0, 255].repeat(4);
+        assert!(loom_image_push(id, 2, 2, Some(pixels.as_slice().into())));
+    }
+
+    fn picture(id: u32, y: f32, tint: u32, opacity: f32) {
+        assert!(loom_image_paint(id, 0., 10., y, 20., 20., 10., y, 20., 20., 0., 0., 0., 0., tint, opacity));
+    }
+
+    fn pixels(scene: &Scene) -> Vec<([u8; 4], f32)> {
+        let first = |item: &Item| match &item.shape {
+            Shape::Image(draw) => Some((*draw.data().as_bytes(0)?.first_chunk()?, draw.opacity)),
+            _ => None,
+        };
+        scene.items().iter().filter_map(first).collect()
+    }
+
+    fn replayed(rows: &[LoomStretch], number: u32, dy: f32) -> Scene {
+        frame(|| rows.iter().for_each(|row| assert!(loom_replay(number, row.start, row.end, 0., dy).whole)))
+    }
+
+    #[test]
+    fn a_replayed_row_shows_the_next_frame_of_its_picture() {
+        let _guard = media::tests::exclusive();
+        media::reset();
+        reset();
+        let id = loom_image_create();
+        push(id, 200);
+        let row = |y: f32| {
+            picture(id, y, 0, 1.);
+            picture(id, y + 30., 0, 0.5);
+            picture(id, y + 60., 0x0000ffff, 1.);
+        };
+        let stamp = loom_image_keep(id);
+        let (mut row_at, mut number) = (LoomStretch::default(), 0);
+        frame(|| {
+            row_at = recorded(|| row(50.));
+            number = loom_replay_number();
+        });
+        push(id, 100);
+        assert_eq!(loom_image_keep(id), stamp);
+        let replayed = replayed(&[row_at], number, -20.);
+        assert_eq!(pixels(&replayed), [([0, 0, 100, 255], 1.), ([0, 0, 100, 255], 0.5), ([255, 0, 0, 255], 1.)]);
+        let painted = frame(|| row(30.));
+        assert!(replayed.items() == painted.items());
+        media::reset();
+        reset();
+    }
+
+    #[test]
+    fn two_rows_show_the_next_frame_of_the_same_picture() {
+        let _guard = media::tests::exclusive();
+        media::reset();
+        reset();
+        let id = loom_image_create();
+        push(id, 200);
+        let (mut rows, mut number) = (vec![], 0);
+        frame(|| {
+            rows = vec![recorded(|| picture(id, 50., 0, 1.)), recorded(|| picture(id, 90., 0, 0.5))];
+            number = loom_replay_number();
+        });
+        for shade in [100, 40] {
+            push(id, shade);
+            let scene = replayed(&rows, number, 0.);
+            assert_eq!(pixels(&scene), [([0, 0, shade, 255], 1.), ([0, 0, shade, 255], 0.5)]);
+            number = loom_replay_number();
+        }
+        media::reset();
+        reset();
+    }
+
+    #[test]
+    fn a_row_whose_picture_was_closed_is_painted_again() {
+        let _guard = media::tests::exclusive();
+        media::reset();
+        reset();
+        let id = loom_image_create();
+        push(id, 200);
+        let (mut row_at, mut number) = (LoomStretch::default(), 0);
+        frame(|| {
+            row_at = recorded(|| {
+                row(50.);
+                picture(id, 50., 0, 1.);
+            });
+            number = loom_replay_number();
+        });
+        loom_image_close(id);
+        let scene = frame(|| assert!(!loom_replay(number, row_at.start, row_at.end, 0., 0.).whole));
+        assert_eq!(scene.items().len(), 1);
+        media::reset();
+        reset();
+    }
+
+    #[test]
+    fn a_replayed_row_keeps_a_made_picture_that_gave_its_id_away() {
+        let _guard = media::tests::exclusive();
+        media::reset();
+        reset();
+        let made = |shade: u8| loom_image_from([0, 0, shade, 255].repeat(4).as_slice().into(), 2);
+        let id = made(200);
+        let (mut row_at, mut number) = (LoomStretch::default(), 0);
+        frame(|| {
+            row_at = recorded(|| picture(id, 50., 0, 1.));
+            number = loom_replay_number();
+        });
+        loom_image_close(id);
+        assert_eq!(loom_image_create(), id);
+        push(id, 100);
+        assert_eq!(pixels(&replayed(&[row_at], number, 0.)), [([0, 0, 200, 255], 1.)]);
+        media::reset();
         reset();
     }
 

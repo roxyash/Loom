@@ -1743,7 +1743,7 @@ mod tests {
 
     fn picture(data: &Arc<RenderImage>) {
         let (bounds, image) = (rect(100., 100., 40., 40.), rect(80., 100., 80., 40.));
-        super::super::image(media::Draw { bounds, image, radii: Corners::default(), opacity: 1., data: data.clone() });
+        super::super::image(media::Draw { bounds, image, radii: Corners::default(), opacity: 1., data: data.clone(), hosted: None });
     }
 
     #[test]
@@ -1786,7 +1786,7 @@ mod tests {
             start();
             loom_blur_begin();
             let whole = rect(100., 100., 80., 40.);
-            super::super::image(media::Draw { bounds: whole, image: whole, radii: Corners::default(), opacity, data: green.clone() });
+            super::super::image(media::Draw { bounds: whole, image: whole, radii: Corners::default(), opacity, data: green.clone(), hosted: None });
             assert!(loom_blur_end(2.));
             at(&images().pop().unwrap().1, 0.5, 0.5)
         };
@@ -2183,7 +2183,7 @@ mod tests {
         begin(rect(0., 0., 512., 512.), 2.);
         loom_effect_begin(0., 0., 512., 512., 0.);
         let whole = rect(0., 0., 512., 512.);
-        super::super::image(media::Draw { bounds: whole, image: whole, radii: Corners::default(), opacity: 1., data });
+        super::super::image(media::Draw { bounds: whole, image: whole, radii: Corners::default(), opacity: 1., data, hosted: None });
         assert!(effect(1, 0., [0., 0., 512., 512.], &[[0., 0., 0., 1.], [0.0001, 0., 0., 0.]]));
         let shown = images().pop().unwrap().1;
         assert_eq!(shown.size(0).width.0, 1024);

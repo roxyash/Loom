@@ -1,6 +1,6 @@
 use super::stage::{self, corners, rect};
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
-use gpui::{App, BgraImage, Bounds, Corners, ImageFrame, ImageId, Pixels, RenderImage, Window};
+use gpui::{App, BgraImage, Bounds, Corners, ImageFrame, ImageId, Pixels, Point, RenderImage, Window};
 use loom_media::{MAX_LOTTIE_JSON_BYTES, STICKER_REST, loom_media_close, loom_media_duration, loom_media_frame_count, loom_media_frame_index, loom_media_frame_start, loom_media_height, loom_media_open_lottie_json, loom_media_open_path, loom_media_rest, loom_media_take_frame, loom_media_take_still, loom_media_width};
 use safer_ffi::prelude::*;
 use std::{
@@ -14,11 +14,11 @@ use std::{
     time::Duration,
 };
 
-mod hosted;
+pub(super) mod hosted;
 mod pattern;
 mod pixels;
 mod soft;
-mod still;
+pub(super) mod still;
 use soft::{Soft, decoded, reduced};
 
 const WORKERS: usize = 4;
@@ -364,10 +364,34 @@ impl Store {
         media.retire_soft(&mut self.retired);
         self.vacant.push(index);
     }
+
+    fn picture(&mut self, index: u32, tint: u32) -> Option<Arc<RenderImage>> {
+        let media = self.items.get_mut(index as usize)?;
+        media.used.insert(tint);
+        if let Some(image) = media.prepared.get(&tint) {
+            return Some(image.clone());
+        }
+        let image = prepare(media.pixels.as_ref()?, tint)?;
+        if media.prepared.len() >= crate::budget::PREPARED_COPY_CAP {
+            let neutral = media.prepared.remove(&0);
+            self.retired.extend(media.prepared.drain().map(|(_, image)| image));
+            if let Some(neutral) = neutral {
+                media.prepared.insert(0, neutral);
+            }
+        }
+        media.prepared.insert(tint, image.clone());
+        Some(image)
+    }
 }
 
 thread_local! {
     static STORE: RefCell<Store> = RefCell::default();
+}
+
+#[derive(Clone, Copy)]
+pub struct Hosted {
+    index: u32,
+    tint: u32,
 }
 
 pub struct Draw {
@@ -376,6 +400,7 @@ pub struct Draw {
     pub radii: Corners<Pixels>,
     pub opacity: f32,
     pub data: Arc<RenderImage>,
+    pub hosted: Option<Hosted>,
 }
 
 impl PartialEq for Draw {
@@ -391,7 +416,7 @@ impl Draw {
     }
 
     pub fn whole(bounds: Bounds<Pixels>, data: Arc<RenderImage>) -> Self {
-        Self { bounds, image: bounds, radii: Corners::default(), opacity: 1., data }
+        Self { bounds, image: bounds, radii: Corners::default(), opacity: 1., data, hosted: None }
     }
 
     pub fn fitted(bounds: Bounds<Pixels>, radii: Corners<Pixels>, data: Arc<RenderImage>) -> Self {
@@ -401,7 +426,16 @@ impl Draw {
             radii,
             opacity: 1.,
             data,
+            hosted: None,
         }
+    }
+
+    pub fn moved(&self, by: Point<Pixels>) -> Option<Self> {
+        let data = match self.hosted {
+            Some(hosted) => STORE.with_borrow_mut(|s| s.picture(hosted.index, hosted.tint))?,
+            None => Arc::clone(&self.data),
+        };
+        Some(Self { bounds: self.bounds + by, image: self.image + by, data, ..*self })
     }
 
     pub fn paint(&self, window: &mut Window) {
@@ -727,7 +761,7 @@ pub fn loom_image_paint(
     tint: u32,
     opacity: f32,
 ) -> bool {
-    let data = STORE.with_borrow_mut(|s| {
+    let picture = STORE.with_borrow_mut(|s| {
         let index = id.wrapping_sub(1);
         let media = s.items.get_mut(index as usize)?;
         if media.handle == 0 && media.pixels.is_none() {
@@ -741,24 +775,11 @@ pub fn loom_image_paint(
         media.painted = true;
         media.idle = 0;
         let tint = if tint & 0xff == 0 { 0 } else { tint };
-        media.used.insert(tint);
-        if let Some(image) = media.prepared.get(&tint) {
-            return Some(image.clone());
-        }
-        let pixels = media.pixels.as_ref()?;
-        let image = prepare(pixels, tint)?;
-        if media.prepared.len() >= crate::budget::PREPARED_COPY_CAP {
-            let neutral = media.prepared.remove(&0);
-            s.retired.extend(media.prepared.drain().map(|(_, image)| image));
-            if let Some(neutral) = neutral {
-                media.prepared.insert(0, neutral);
-            }
-        }
-        media.prepared.insert(tint, image.clone());
-        Some(image)
+        let hosted = (media.handle == hosted::HANDLE).then_some(Hosted { index, tint });
+        Some((s.picture(index, tint)?, hosted))
     });
-    let Some(data) = data else { return false };
-    stage::image(Draw { bounds: rect(x, y, w, h), image: rect(ix, iy, iw, ih), radii: corners(a, b, c, d), opacity: opacity.clamp(0., 1.), data });
+    let Some((data, hosted)) = picture else { return false };
+    stage::image(Draw { bounds: rect(x, y, w, h), image: rect(ix, iy, iw, ih), radii: corners(a, b, c, d), opacity: opacity.clamp(0., 1.), data, hosted });
     true
 }
 
