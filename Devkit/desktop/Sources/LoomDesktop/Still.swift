@@ -10,9 +10,10 @@ final class Still {
     private var frame: UInt32
     private var marks: (from: UInt32, to: UInt32)?
     private var refusals = 0
+    private(set) var motions: RestingMotions
 
-    init(_ canvas: Canvas, _ visible: Area, from: UInt32, at frame: UInt32) {
-        (self.canvas, self.visible, self.frame) = (canvas, visible, frame)
+    init(_ canvas: Canvas, _ visible: Area, _ motions: RestingMotions, from: UInt32, at frame: UInt32) {
+        (self.canvas, self.visible, self.motions, self.frame) = (canvas, visible, motions, frame)
         marks = Self.span(from: from)
         refusals = marks == nil ? 1 : 0
     }
@@ -41,11 +42,11 @@ final class Still {
         return true
     }
 
-    func keep(_ canvas: Canvas, _ visible: Area, from: UInt32?, at frame: UInt32) {
+    func keep(_ canvas: Canvas, _ visible: Area, _ motions: RestingMotions, from: UInt32?, at frame: UInt32) {
         if !shows(canvas, visible) { (self.canvas, self.visible, refusals) = (canvas, visible, 0) }
         marks = from.flatMap { Self.span(from: $0) }
         if from != nil, marks == nil { refusals += 1 }
-        self.frame = frame
+        (self.motions, self.frame) = (motions, frame)
     }
 }
 

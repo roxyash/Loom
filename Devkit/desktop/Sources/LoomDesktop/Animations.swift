@@ -501,6 +501,10 @@ private struct DesktopKeyframes {
     }
 }
 
+struct RestingMotions {
+    fileprivate var motions: [Animations.Motion] = []
+}
+
 final class Animations {
     struct Scrolled {
         var moved = false
@@ -514,7 +518,7 @@ final class Animations {
         var paint = 0
     }
 
-    private final class Motion {
+    fileprivate final class Motion {
         weak var element: Element?
         let link: ElementLink
         let host: ObjectIdentifier?
@@ -613,6 +617,7 @@ final class Animations {
     private var shifts: [ObjectIdentifier: (element: Element, carried: CGPoint, slid: CGPoint)] = [:]
     private var slides: [ObjectIdentifier: Slide] = [:]
     private var carriers: Set<ObjectIdentifier> = []
+    private var watched: RestingMotions?
     var scrolled = Scrolled()
     private(set) var lag = 0.0
     private var tail = 0.0
@@ -763,8 +768,18 @@ final class Animations {
     func rests(_ e: Element, _ rest: Rest) -> Bool {
         guard tail == 0, let motion = motion(of: e), motion.rest == rest else { return false }
         keep(motion)
+        watched?.motions.append(motion)
         return true
     }
+
+    func watch() { watched = RestingMotions() }
+
+    func unwatch() -> RestingMotions {
+        defer { watched = nil }
+        return watched ?? RestingMotions()
+    }
+
+    func keep(_ resting: RestingMotions) { resting.motions.forEach(keep) }
 
     func settle(_ e: Element, _ rest: Rest) {
         let id = ObjectIdentifier(e)

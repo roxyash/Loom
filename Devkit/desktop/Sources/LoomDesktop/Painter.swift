@@ -444,17 +444,21 @@ final class Painter {
         }
         let known = look.still.flatMap { $0.isKept(before: stageFrame) ? $0 : nil }
         let rests = known?.shows(canvas, visible) ?? false
-        if rests, known?.replay(at: stageFrame) == true { return }
+        if rests, let known, known.replay(at: stageFrame) { return animations.keep(known.motions) }
         let starts = look.still == nil && look.rested.map { $0 &+ 1 == stageFrame } ?? false
         let before = unsteady, gaps = loom_stage_gaps(), from = rests || starts ? loom_stage_mark() : nil
-        if known != nil || starts { resting += 1 }
+        if known != nil || starts {
+            resting += 1
+            animations.watch()
+        }
         render(e, look, canvas, visible, raised: raised)
         if known != nil || starts { resting -= 1 }
+        let motions = animations.unwatch()
         guard unsteady == before, loom_stage_gaps() == gaps else { return (look.still, look.rested) = (nil, nil) }
         if let still = look.still {
-            still.keep(canvas, visible, from: from, at: stageFrame)
+            still.keep(canvas, visible, motions, from: from, at: stageFrame)
         } else if let from {
-            look.still = Still(canvas, visible, from: from, at: stageFrame)
+            look.still = Still(canvas, visible, motions, from: from, at: stageFrame)
         } else {
             look.rested = stageFrame
         }
@@ -469,7 +473,7 @@ final class Painter {
         }
         let canvas = shaken(e, canvas)
         var c = canvas
-        if isCalm, look.isPlain, look.children == nil, !isGuarded, swells.isEmpty, !e.rightToLeft, canvas.t.isStraight, animations.leaves(e), transitions.pose(e) == nil {
+        if isCalm, look.isPlain, look.children == nil, !isGuarded, swells.isEmpty, !e.rightToLeft, canvas.t.isStraight, animations.leaves(e) || entering == nil && animations.rests(e, rest(e)), transitions.pose(e) == nil {
             let frame = e.frame, leaf = !e.hasChildren
             c.t = canvas.t.moved(frame.origin.x.native, frame.origin.y.native)
             if look.isFrameOnly { return leaf ? () : drawChildren(e, c, visible) }
@@ -851,7 +855,7 @@ final class Painter {
     func animated(_ e: Element) -> Moving? {
         animations.follow(e)
         guard animations.covers(e), !isFixture || e.style.scrub != nil else { return nil }
-        let rest = Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e)
+        let rest = rest(e)
         if animations.rests(e, rest) { return nil }
         let shown = shown(e)
         guard shown.running || e.style.scrub != nil else {
@@ -860,6 +864,10 @@ final class Painter {
         }
         if shown.running, !animations.stands(e) { again(1.0 / 60) }
         return Moving(shown.look)
+    }
+
+    private func rest(_ e: Element) -> Animations.Rest {
+        Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e)
     }
 
     func shown(_ e: Element) -> (look: Shown, running: Bool) {

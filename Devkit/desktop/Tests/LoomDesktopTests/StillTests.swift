@@ -75,6 +75,13 @@ final class StillTests: XCTestCase {
         }
     }
 
+    func testAViewAtRestKeepsItsPlaceForTheNextAnimation() throws {
+        for change in [".scale(on ? 0.5 : 1)", ".background(on ? \"#00ff00\" : \"#0000ff\")", ".frame(width: on ? 30 : 10, height: 10)"] {
+            let view = "; Rect().frame(width: 20, height: 20)\(change).animation(duration: 0.4, curve: \"linear\")"
+            try check("state on = false\n" + row(part("photo", view) + ".id(\"flip\").onTap { on = true }"), ["--tap", "flip", "--wait", "0.2"])
+        }
+    }
+
     func testAPartFollowsWhatChangesAroundIt() throws {
         let bar = "Rect().fill(\"#00ff00\").frame(width: 40, height: on ? 10 : 4)"
         for (style, above) in [(".color(on ? \"#00ff00\" : \"#0000ff\")", ""), ("", bar), (".padding(on ? 3 : 0).background(on ? \"#00ff00\" : \"#0000ff\")", ""), (".scale(on ? 0.5 : 1)", ""), (".opacity(on ? 0.5 : 1)", "")] {
