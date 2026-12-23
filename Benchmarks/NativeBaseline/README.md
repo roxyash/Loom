@@ -1,10 +1,10 @@
 # Native baseline for Linux
 
-A Qt Quick program that plays four scenes of LoomLayoutBench, and the tools to compare it with LoomDesktop: `media-grid-fling`, `chat-fling-live`, `search-typing` and `sticker-grid-fling`.
+A Qt Quick program that plays five scenes of LoomLayoutBench, and the tools to compare it with LoomDesktop: `media-grid-fling`, `chat-fling-live`, `chat-stream-burst`, `search-typing` and `sticker-grid-fling`.
 
 - `Exporter` runs the scene scripts of `LoomBenchScenes` against a recorder. It writes the seeded data, the input of every frame and the pictures of the bench.
 - `QtQuick` plays the exported files. It uses `ListView` with `reuseItems`, C++ models, one QML file per scene, and a `QAnimationDriver` on the clock of the bench: 30 warm-up frames, 120 frames per second of scene time.
-- `FrameMeter` is a Vulkan layer that is also preloaded. It measures both programs in the same way: a mark at the start of every scripted frame, the processor time of every thread, and the number of presented frames.
+- `FrameMeter` is a Vulkan layer that is also preloaded. It measures both programs in the same way: a mark at the start of every scripted frame, the processor time of every thread, and the number of presented frames. The mark is at the tick of the bench, so a frame that LoomDesktop does not paint counts too.
 - `measure.py` runs both programs in turns. `idle.py` opens and closes the chat.
 
 ## Build
@@ -22,7 +22,7 @@ cmake -S QtQuick -B out/qt -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build 
 cmake -S FrameMeter -B out/meter -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build out/meter
 (cd Exporter && swift build -c release)
 scenes="media-grid-fling chat-fling-live search-typing sticker-grid-fling"
-Exporter/.build/release/SceneExporter out/data 240 $scenes
+Exporter/.build/release/SceneExporter out/data 240 $scenes chat-stream-burst
 Exporter/.build/release/SceneExporter out/long 72000 $scenes
 ```
 
@@ -48,6 +48,10 @@ Close everything else before `cpu`. `peak` and `loop` run several programs at on
 
 `measure.py` gives each window the keyboard focus. Without it GPUI holds a window at 30 frames per second, and LoomDesktop then needs about 40% more processor time per frame. `--pace 9` holds the Qt program at the rate of the 108 Hz display, as GPUI does.
 
+`chat-stream-burst` has no file for `loop`: 72,000 frames of the answer take more than a gigabyte. `cpu`, `peak`, `shot` and `callgrind` play it.
+
+Drop the page cache before two builds of LoomDesktop are compared for `peakRSS` (`echo 3 > /proc/sys/vm/drop_caches`). A copy that was just written maps its file in larger pieces and shows about 6 MB more.
+
 The bench of LoomDesktop hands its photos over on the main dispatch queue. On Linux nothing serves that queue during `--bench`, so the photos never appear. The meter serves it once per frame. `--no-photos` turns that off.
 
 ## What the numbers mean
@@ -72,3 +76,5 @@ The Qt program follows what LoomDesktop draws on Linux: inline section headers, 
 - Rows of the grids hold ten photos or five stickers in a `ListView`, because a `GridView` has no section headers.
 - The frames of a sticker are one texture in Qt and 60 pictures in LoomDesktop.
 - The bouncy spring of a pressed sticker is an `OutBack` curve of the same length.
+- The streamed answer keeps the lines before the change: `StreamedText` lays out six lines at a time and makes nodes only for the parts inside the window. LoomDesktop leaves 3 points beside a highlighted run, Qt leaves none, so some lines break one word later.
+- LoomDesktop generates the words of the answer while the scene plays, Qt reads them from the exported file. That is about a tenth of the main thread of LoomDesktop in `chat-stream-burst`.
