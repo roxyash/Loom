@@ -1,0 +1,47 @@
+name: Linux check confetti-red2
+on:
+  push:
+    branches: [check-confetti-red2]
+permissions:
+  contents: read
+jobs:
+  suite:
+    name: ${{ matrix.suite }}, ${{ matrix.target.side }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [desktop]
+        target:
+          - { side: ours, ref: f3eaa3b549b26b3d8a8b8c756d9fc254b5db91db }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.target.ref }}" }
+      - name: System packages
+        run: |
+          echo 'Acquire::Retries "3"; Acquire::http::Timeout "20"; Acquire::https::Timeout "20";' | sudo tee /etc/apt/apt.conf.d/99retry
+          for i in 1 2 3 4; do
+            sudo timeout -k 5 120 apt-get update && sudo timeout -k 5 240 apt-get install -y ffmpeg imagemagick libasound2-dev libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb-randr0-dev libxcb-xfixes0-dev libxkbcommon-dev libxkbcommon-x11-dev mesa-vulkan-drivers pkg-config x11-apps xdotool xvfb && ok=1 && break
+            sudo dpkg --configure -a || true
+          done
+          [ "$ok" = 1 ]
+          ffmpeg -hide_banner -decoders | grep libvpx-vp9
+      - if: matrix.suite != 'gpui'
+        run: curl --fail --silent --show-error --location --compressed https://www.swift.org/keys/all-keys.asc | gpg --batch --import -
+      - if: matrix.suite != 'gpui'
+        uses: swift-actions/setup-swift@v3
+        with: { swift-version: '6.2.3' }
+      - name: Test LoomDesktop
+        if: matrix.suite == 'desktop'
+        run: |
+          cd Devkit/gpui
+          cargo rustc --release --locked --lib --crate-type cdylib --features capture -- -C link-arg=-Wl,-soname,libloom_gpui.so
+          export LOOM_HOST_LIBRARY=$PWD/target/release LD_LIBRARY_PATH=$PWD/target/release
+          cd ../desktop && swift test
+      - name: Test the packages of the root
+        if: matrix.suite == 'root'
+        run: swift test
+      - name: Test the Rust host
+        if: matrix.suite == 'gpui'
+        run: cd Devkit/gpui && cargo test --locked --features capture
