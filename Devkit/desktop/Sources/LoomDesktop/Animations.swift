@@ -503,21 +503,21 @@ final class Animations {
         var paint = 0
     }
 
-    private final class Motion {
-        weak var element: Element?
-        let link: ElementLink
-        let host: ObjectIdentifier?
-        var frames: DesktopKeyframes?
-        var settling: SettlingKeyframes?
-        var paint = 0
-        var rest: Rest?
-        var steady: (rest: Rest, look: Shown)?
-        var lent = false
-        var center: Track<CGPoint>, size: Track<CGSize>, padding: Track<Insets>, opacity: Track<Double>, turn: Track<Turn>
-        var radii: Track<Radii>, fill: Track<Tone>, border: Track<Double>, edge: Track<Tone>, blur: Track<Double>
-        var path: MorphingPath, stroke: Track<StrokeTrim>, sides: Track<Insets>, shadow: MovingShadow
+    final class Motion {
+        fileprivate weak var element: Element?
+        fileprivate let link: ElementLink
+        fileprivate let host: ObjectIdentifier?
+        fileprivate var frames: DesktopKeyframes?
+        fileprivate var settling: SettlingKeyframes?
+        fileprivate var paint = 0
+        fileprivate var rest: Rest?
+        fileprivate var steady: (rest: Rest, look: Shown)?
+        fileprivate var lent = false
+        fileprivate var center: Track<CGPoint>, size: Track<CGSize>, padding: Track<Insets>, opacity: Track<Double>, turn: Track<Turn>
+        fileprivate var radii: Track<Radii>, fill: Track<Tone>, border: Track<Double>, edge: Track<Tone>, blur: Track<Double>
+        fileprivate var path: MorphingPath, stroke: Track<StrokeTrim>, sides: Track<Insets>, shadow: MovingShadow
 
-        init(_ e: Element, _ look: Shown) {
+        fileprivate init(_ e: Element, _ look: Shown) {
             element = e
             link = e.link
             host = e.layoutParent.map(ObjectIdentifier.init)
@@ -537,9 +537,9 @@ final class Animations {
             shadow = MovingShadow(look.shadow)
         }
 
-        var origin: CGPoint { CGPoint(x: center.target.x - size.target.width / 2, y: center.target.y - size.target.height / 2) }
+        fileprivate var origin: CGPoint { CGPoint(x: center.target.x - size.target.width / 2, y: center.target.y - size.target.height / 2) }
 
-        var running: Bool {
+        fileprivate var running: Bool {
             center.running || size.running || padding.running || opacity.running || turn.running || radii.running || fill.running || border.running || edge.running || blur.running || path.running || stroke.running || sides.running || shadow.running
         }
     }
@@ -583,6 +583,7 @@ final class Animations {
     private var slides: [ObjectIdentifier: Slide] = [:]
     private var carriers: Set<ObjectIdentifier> = []
     var scrolled = Scrolled()
+    private var kept: [Motion]?
     weak var reordered: Element?
 
     init(_ document: Document) {
@@ -711,13 +712,42 @@ final class Animations {
         return made
     }
 
-    private func keep(_ motion: Motion) {
+    func resting(_ e: Element, _ rest: Rest) -> Motion? {
+        guard let motion = motion(of: e), motion.rest == rest else { return nil }
+        return motion
+    }
+
+    func roams(_ e: Element) -> Bool {
+        moves(e) || e.style.keyframes.map { !Self.places.isDisjoint(with: $0.values.keys) } ?? false
+    }
+
+    func stirs(_ e: Element) -> Bool {
+        guard covers(e), !stands(e), let motion = motion(of: e), motion.rest == nil else { return false }
+        return motion.running || motion.settling != nil || motion.frames?.clock.progress(at: local(e, time)) != nil
+    }
+
+    func startKeeping() -> [Motion]? {
+        let outer = kept
+        kept = []
+        return outer
+    }
+
+    func finishKeeping(_ outer: [Motion]?) -> [Motion] {
+        let made = (kept ?? []).filter { motion in motion.element.map { motions[ObjectIdentifier($0)] === motion } ?? false }
+        kept = outer.map { $0 + made }
+        return made
+    }
+
+    private static let places: Set<String> = ["x", "y", "width", "height"]
+
+    func keep(_ motion: Motion) {
         if motion.paint != paint { painted += 1 }
         motion.paint = paint
+        kept?.append(motion)
     }
 
     func rests(_ e: Element, _ rest: Rest) -> Bool {
-        guard let motion = motion(of: e), motion.rest == rest else { return false }
+        guard let motion = resting(e, rest) else { return false }
         keep(motion)
         return true
     }

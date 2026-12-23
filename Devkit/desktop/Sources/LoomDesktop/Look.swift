@@ -72,6 +72,8 @@ final class Look {
     var slide: SwitchSlide?
     var linear: LinearBar?
     var reach: Area?
+    var drawing: RowDrawing?
+    var pace = RowPace()
     lazy var dust = DustClouds()
 
     init(_ e: Element, _ palette: Palette, _ generation: Int) {

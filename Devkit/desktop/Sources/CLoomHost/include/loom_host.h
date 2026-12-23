@@ -224,6 +224,10 @@ bool loom_backdrop(float x, float y, float w, float h, float tl, float tr, float
 static inline bool loom_backdrop_paint(float x, float y, float w, float h, float tl, float tr, float br, float bl, LoomBackdrop look, const float *_Nonnull levels, size_t count) {
     return loom_backdrop(x, y, w, h, tl, tr, br, bl, look, (LoomLevels){levels, count});
 }
+bool loom_recording_begin(void);
+uint32_t loom_recording_end(void);
+bool loom_recording_paint(uint32_t id, float dx, float dy);
+void loom_recording_free(uint32_t id);
 void loom_blur_begin(void);
 bool loom_blur_end(float sigma);
 void loom_round_begin(void);

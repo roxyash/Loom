@@ -1,6 +1,7 @@
 mod conic;
 mod layer;
 mod drawing;
+mod recording;
 pub(super) mod soft;
 
 use super::{
@@ -138,6 +139,7 @@ struct Stage {
     conics: conic::Cache,
     drawings: drawing::Drawings,
     layers: soft::Layers,
+    recordings: recording::Recordings,
     scale: f32,
     frame: Frame,
     spares: Vec<Frame>,
@@ -210,6 +212,7 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
     STAGE.with_borrow_mut(|s| {
         s.scale = scale;
         s.layers.begin();
+        s.recordings.begin();
         s.frame.items.clear();
         s.frame.stops.clear();
         if s.frame.items.capacity() == 0

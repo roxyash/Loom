@@ -15,6 +15,7 @@ final class ShownContent {
 
     private var link: ElementLink
     private var turn = 0
+    private var stamp: UInt32?
     private var text: Text?
     private(set) var face: Face?
     private(set) var swap: LoomContentSwap<(placed: Typesetter.Placed, origin: CGPoint)>?
@@ -28,10 +29,15 @@ final class ShownContent {
 
     var frame: CGRect { (text?.frame ?? .zero).offsetBy(dx: -carried.x, dy: -carried.y) }
 
+    func isSettled(_ e: Element, _ turn: Int) -> Bool { swap == nil && morph == nil && stream == nil && fade == nil && roll == nil && (turn != self.turn + 1 || stamp == e.styleStamp && link === e.link) }
+
+    func stay(_ turn: Int) { self.turn = turn }
+
     private func follows(_ e: Element, _ turn: Int) -> Bool {
         let follows = turn == self.turn + 1 && link === e.link
         if link !== e.link { link = e.link }
         self.turn = turn
+        stamp = e.styleStamp
         return follows
     }
 

@@ -13,18 +13,22 @@ pub(super) struct Open {
 }
 
 impl Open {
+    pub(super) fn is_open(&self) -> bool {
+        !self.fades.is_empty() || !self.rounds.is_empty()
+    }
+
     pub(super) fn clear(&mut self) {
         self.fades.clear();
         self.rounds.clear();
     }
 }
 
-struct Reach {
-    drawn: Bounds<Pixels>,
+pub(super) struct Reach {
+    pub(super) drawn: Bounds<Pixels>,
     ink: Bounds<Pixels>,
 }
 
-fn reach(item: &Item) -> Option<Reach> {
+pub(super) fn reach(item: &Item) -> Option<Reach> {
     let same = |bounds: Bounds<Pixels>| Some(Reach { drawn: bounds, ink: bounds });
     let Reach { drawn, ink } = match &item.shape {
         Shape::Quad(bounds, ..) => same(*bounds)?,

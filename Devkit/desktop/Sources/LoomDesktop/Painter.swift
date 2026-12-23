@@ -107,6 +107,11 @@ final class Painter {
     var voiceBlobs: UInt64 = 0
     var reducesMotion = false
     var isFixture = false
+    var recording: RowRecording?
+    var extent: RowExtent?
+    var keepsRows = true
+    var replayedRows = 0
+    private var recordsRows = false
     var trusted = true
     var silhouetteLimit: CGFloat = 64
     var wall: () -> Double = { Date().timeIntervalSince1970 }
@@ -152,9 +157,13 @@ final class Painter {
         headers = LoomHeaderPins(document)
     }
 
-    func again(_ seconds: Double) { wake = min(wake ?? seconds, seconds) }
+    func again(_ seconds: Double) {
+        recording?.drawing.fail()
+        wake = min(wake ?? seconds, seconds)
+    }
 
     func pace(_ seconds: Double) {
+        recording?.drawing.fail()
         if seconds > 0.05 { again(seconds) } else { paced = min(paced ?? seconds, seconds) }
     }
 
@@ -173,6 +182,7 @@ final class Painter {
         animations.reordered = reorder.flatMap { $0.drag.isActive ? $0.container : nil }
         turn &+= 1
         isCalm = tilts.isEmpty && cubes.isEmpty && swipes.isEmpty && presses.isEmpty && pressed == nil && fades.isEmpty && reorder == nil
+        recordsRows = keepsRows && isCalm && shakes.isEmpty && selection == nil && !isFixture
         fireTimers.removeAll(keepingCapacity: true)
         mediaPlayers.inActiveWindow = glass.keyWindow()
         let bounds = CGRect(origin: .zero, size: size)
@@ -207,6 +217,7 @@ final class Painter {
         if kept == nil || kept is Look { e.renderObject = made }
         made.checkmark = (kept as? Look)?.checkmark
         made.slide = (kept as? Look)?.slide
+        if let kept = kept as? Look { made.pace = kept.pace }
         if SeekBar.isLinear(e) { made.linear = (kept as? Look)?.linear }
         if e.kind == .codeField { made.digits = (kept as? Look)?.digits ?? CodeDigits(e) }
         if changingNodes.indices.contains(Int(e.node)), changingNodes[Int(e.node)] { made.changes = (kept as? Look)?.changes ?? ShownContent(e) }
@@ -363,6 +374,11 @@ final class Painter {
     func draw(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area) {
         if hidesDividers, e.kind == .divider { return }
         if e.kind.isTransparent { return drawChildren(e, canvas, visible) }
+        if let recording {
+            if drawPart(e, look, canvas, of: recording) { return }
+        } else if recordsRows, e.layoutParentKind == .list, isCalm, entering == nil, !drawsGone, !isGuarded, swells.isEmpty, drawRow(e, look, canvas, visible) {
+            return
+        }
         let canvas = shaken(e, canvas)
         var c = canvas
         if isCalm, look.isPlain, look.children == nil, !isGuarded, swells.isEmpty, !e.rightToLeft, canvas.t.isStraight, animations.leaves(e) {
@@ -370,6 +386,7 @@ final class Painter {
             c.t = canvas.t.moved(frame.origin.x.native, frame.origin.y.native)
             if look.isFrameOnly { return leaf ? () : drawChildren(e, c, visible) }
             let bounds = CGRect(origin: .zero, size: frame.size)
+            extent?.add(e, c.t.area(bounds))
             if (look.clips || leaf) && !c.t.area(bounds).touches(visible, within: 60) { return }
             return paint(e, look, nil, c, bounds, look.radii(e, frame.size), resting: c.place, visible)
         }
@@ -413,6 +430,7 @@ final class Painter {
         let bounds = CGRect(origin: .zero, size: frame.size)
         let area = c.t.area(bounds), leaf = !e.hasChildren
         let blur = shown?.blur ?? look.blur
+        extent?.add(e, area, roams: animations.roams(e))
         if (look.clips || leaf) && !area.touches(visible, within: 60 + 3 * blur * c.t.magnitude) { return }
         let wasGuarded = isGuarded
         isGuarded = wasGuarded || look.guarded
@@ -1095,6 +1113,7 @@ final class Painter {
 
     private func text(_ e: Element, _ look: Look, _ c: Canvas, _ inner: CGRect) {
         let s = e.style, text = look.text(e, type, width: inner.width, ink: s.counter.isEmpty ? state(of: e)?.tint : nil, isGone: drawsGone), content = text.content, block = text.block
+        recording?.drawing.keep(block)
         let dy = max(0, Double((inner.height - block.size.height) / 2).rounded())
         let y = Double(inner.minY) + dy, x = Double(inner.minX)
         if let selection, selection.element === e {
