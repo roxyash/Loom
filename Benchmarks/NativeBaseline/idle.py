@@ -48,7 +48,7 @@ def footprint(pid):
     return {line.split(":")[0]: int(line.split()[1]) / 1024 for line in text.splitlines() if line.startswith(("Rss", "Pss:", "Private_Dirty"))}
 
 
-def play(side, call, click):
+def play(side, call, click, middle):
     environment = dict(os.environ, QT_QPA_PLATFORM="xcb")
     environment.pop("WAYLAND_DISPLAY", None)
     log = open(folder / f"{side}.log", "w")
@@ -65,7 +65,7 @@ def play(side, call, click):
     for number in range(1, options.rounds + 1):
         subprocess.run(["xdotool", "mousemove", *map(str, click), "click", "1"], check=True)
         time.sleep(1)
-        subprocess.run(["xdotool", "mousemove", "480", "680"], check=True)
+        subprocess.run(["xdotool", "mousemove", *map(str, middle)], check=True)
         for _ in range(3):
             subprocess.run(["xdotool", "click", "--repeat", "20", "--delay", "20", "4"], check=True)
             subprocess.run(["xdotool", "click", "--repeat", "20", "--delay", "20", "5"], check=True)
@@ -78,7 +78,7 @@ def play(side, call, click):
 
 
 results = {
-    "loom": play("loom", loom(), (300, 125)),
-    "qt": play("qt", [options.qt, "--home", "--data", options.data], (150, 90)),
+    "loom": play("loom", loom(), (700, 153), (960, 720)),
+    "qt": play("qt", [options.qt, "--home", "--data", options.data], (150, 90), (480, 680)),
 }
 (folder / "idle.json").write_text(json.dumps(results, indent=1))

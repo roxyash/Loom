@@ -14,6 +14,7 @@ Item {
         anchors.fill: parent
         model: root.gallery
         reuseItems: true
+        currentIndex: -1
         cacheBuffer: 0
         boundsBehavior: Flickable.StopAtBounds
         layer.enabled: true
@@ -90,13 +91,10 @@ Item {
         height: 48
         source: grid
 
-        Text {
+        CrossfadeText {
             x: 18
             height: parent.height
-            verticalAlignment: Text.AlignVCenter
             text: runner.scene.picked + " selected"
-            font.pixelSize: 14
-            font.weight: Font.Medium
         }
 
         Text {

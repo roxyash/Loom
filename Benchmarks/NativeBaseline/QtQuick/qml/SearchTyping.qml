@@ -54,45 +54,57 @@ Item {
         font.pixelSize: 13
     }
 
-    ListView {
+    Flickable {
         id: people
 
         y: 50
         width: parent.width
         height: 82
-        orientation: ListView.Horizontal
-        spacing: 14
-        leftMargin: 12
-        rightMargin: 12
-        reuseItems: true
-        cacheBuffer: 0
-        model: runner.scene.people
-        delegate: Item {
-            id: person
+        contentWidth: 24 + crowd.count * 78 - 14
+        boundsBehavior: Flickable.StopAtBounds
 
-            required property string name
-            required property int hue
-            required property bool online
+        Repeater {
+            id: crowd
 
-            width: 64
-            height: 82
+            model: runner.scene.people
 
-            Avatar {
-                x: 4
-                y: 2
-                width: 56
-                name: person.name
-                hue: person.hue
-                online: person.online
-            }
+            Item {
+                id: person
 
-            Text {
-                y: 62
+                required property int index
+                required property string name
+                required property int hue
+                required property bool online
+
+                x: 12 + index * 78
                 width: 64
-                horizontalAlignment: Text.AlignHCenter
-                elide: Text.ElideRight
-                text: person.name
-                font.pixelSize: 11
+                height: 82
+                visible: x + width > people.contentX && x < people.contentX + people.width
+
+                Behavior on x {
+                    NumberAnimation {
+                        duration: 200
+                        easing.type: Easing.InOutQuad
+                    }
+                }
+
+                Avatar {
+                    x: 4
+                    y: 2
+                    width: 56
+                    name: person.name
+                    hue: person.hue
+                    online: person.online
+                }
+
+                Text {
+                    y: 62
+                    width: 64
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
+                    text: person.name
+                    font.pixelSize: 11
+                }
             }
         }
     }
@@ -105,6 +117,7 @@ Item {
         height: parent.height - y
         clip: true
         reuseItems: true
+        currentIndex: -1
         cacheBuffer: 0
         boundsBehavior: Flickable.StopAtBounds
         model: runner.scene.items

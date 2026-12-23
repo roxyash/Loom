@@ -2,6 +2,7 @@ import QtQuick
 import Baseline
 
 Window {
+    title: runner.scene ? runner.scene.name : "Native baseline"
     color: Theme.background
     flags: Qt.FramelessWindowHint
 

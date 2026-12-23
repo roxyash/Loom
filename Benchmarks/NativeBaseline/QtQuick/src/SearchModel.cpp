@@ -1,4 +1,5 @@
 #include "SearchModel.h"
+#include <algorithm>
 
 SearchModel::SearchModel(std::shared_ptr<const SearchData> data, QObject *parent) : QAbstractListModel(parent), source(std::move(data)) { filter({}); }
 
@@ -77,18 +78,22 @@ QVariant PeopleModel::data(const QModelIndex &index, int role) const
 
 void PeopleModel::show(const std::vector<int> &chats)
 {
-    std::vector<int> next(chats.begin(), chats.begin() + qMin<size_t>(24, chats.size()));
-    const int before = rowCount(), count = int(next.size());
-    if (count < before) {
-        beginRemoveRows({}, count, before - 1);
-        shown = std::move(next);
+    const std::vector<int> next(chats.begin(), chats.begin() + qMin<size_t>(24, chats.size()));
+    for (int row = int(shown.size()) - 1; row >= 0; row--) {
+        if (std::binary_search(next.begin(), next.end(), shown[row])) continue;
+        const int last = row;
+        while (row > 0 && !std::binary_search(next.begin(), next.end(), shown[row - 1])) row--;
+        beginRemoveRows({}, row, last);
+        shown.erase(shown.begin() + row, shown.begin() + last + 1);
         endRemoveRows();
-    } else if (count > before) {
-        beginInsertRows({}, before, count - 1);
-        shown = std::move(next);
-        endInsertRows();
-    } else {
-        shown = std::move(next);
     }
-    if (qMin(before, count) > 0) emit dataChanged(index(0), index(qMin(before, count) - 1));
+    for (int row = 0; row < int(next.size()); row++) {
+        if (row < int(shown.size()) && shown[row] == next[row]) continue;
+        int last = row;
+        while (last + 1 < int(next.size()) && (row >= int(shown.size()) || next[last + 1] < shown[row])) last++;
+        beginInsertRows({}, row, last);
+        shown.insert(shown.begin() + row, next.begin() + row, next.begin() + last + 1);
+        endInsertRows();
+        row = last;
+    }
 }

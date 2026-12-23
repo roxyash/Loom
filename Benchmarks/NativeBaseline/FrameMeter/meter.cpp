@@ -27,7 +27,7 @@
 namespace {
 
 struct Mark {
-    long long wall, main, process;
+    long long wall, main, process, presented;
 };
 
 struct Thread {
@@ -123,7 +123,7 @@ void write() {
         first = false;
     }
     fprintf(file, "],\"marks\":[");
-    for (size_t i = 0; i < marks.size(); i++) fprintf(file, "%s[%lld,%lld,%lld]", i ? "," : "", marks[i].wall, marks[i].main, marks[i].process);
+    for (size_t i = 0; i < marks.size(); i++) fprintf(file, "%s[%lld,%lld,%lld,%lld]", i ? "," : "", marks[i].wall, marks[i].main, marks[i].process, marks[i].presented);
     fprintf(file, "]}\n");
     fclose(file);
 }
@@ -143,7 +143,7 @@ void mark() {
         marks.reserve(count + 1);
         presented = 0;
     }
-    marks.push_back({ now(CLOCK_MONOTONIC), now(mainClock()), now(CLOCK_PROCESS_CPUTIME_ID) });
+    marks.push_back({ now(CLOCK_MONOTONIC), now(mainClock()), now(CLOCK_PROCESS_CPUTIME_ID), presented });
     if (index == first + count) {
         presentedInside = presented;
         after = threads();
