@@ -14,6 +14,7 @@ Rectangle {
     radius: 3
     color: "#80000000"
     opacity: 0
+    visible: view.contentHeight > view.height
 
     Connections {
         target: root.view
@@ -32,13 +33,13 @@ Rectangle {
             value: 0.7
         }
         PauseAnimation {
-            duration: 700
+            duration: 900
         }
         NumberAnimation {
             target: root
             property: "opacity"
             to: 0
-            duration: 250
+            duration: 300
         }
     }
 }

@@ -20,6 +20,7 @@ Item {
     readonly property color ink: out ? "white" : Theme.text
     readonly property color faint: out ? "white" : Theme.secondary
     property bool plain: false
+    property real bubbleWidth: 420
     readonly property real inset: head ? 8 : 2
 
     width: ListView.view.width
@@ -68,7 +69,7 @@ Item {
 
         x: root.out ? parent.width - 12 - width : 54
         y: root.inset
-        width: 420
+        width: root.bubbleWidth
         height: parent.height - root.inset - 2
 
         Column {
@@ -76,7 +77,7 @@ Item {
 
             x: 12
             y: 8
-            width: 396
+            width: root.bubbleWidth - 24
             spacing: 5
 
             Text {
@@ -90,7 +91,7 @@ Item {
 
             Rectangle {
                 visible: root.quoteSender !== ""
-                width: Math.min(396, 16 + Math.max(quoteSender.implicitWidth, quoteText.implicitWidth))
+                width: Math.min(root.bubbleWidth - 24, 16 + Math.max(quoteSender.implicitWidth, quoteText.implicitWidth))
                 height: 39
                 radius: 6
                 color: root.out ? "#26ffffff" : "#1a2481cc"
@@ -118,7 +119,7 @@ Item {
 
                     x: 8
                     y: 20
-                    width: Math.min(implicitWidth, 380)
+                    width: Math.min(implicitWidth, root.bubbleWidth - 40)
                     height: 15
                     elide: Text.ElideRight
                     text: root.quoteText
@@ -143,7 +144,7 @@ Item {
                 color: root.ink
                 accent: root.out ? "white" : Theme.accent
                 pixelSize: 14
-                maximumWidth: 396
+                maximumWidth: root.bubbleWidth - 24
 
                 Loader {
                     active: words.spoilers.length > 0

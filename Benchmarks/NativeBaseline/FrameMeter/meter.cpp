@@ -11,6 +11,7 @@
 #include <dlfcn.h>
 #include <elf.h>
 #include <fcntl.h>
+#include <linux/perf_event.h>
 #include <map>
 #include <pthread.h>
 #include <mutex>
@@ -30,9 +31,18 @@ struct Mark {
     long long wall, main, process, presented;
 };
 
+struct Counts {
+    long long user = 0, all = 0, cycles = 0;
+};
+
 struct Thread {
     std::string name;
     long long time;
+    Counts counts;
+};
+
+struct Counters {
+    int user = -1, all = -1, cycles = -1;
 };
 
 std::mutex lock;
@@ -49,6 +59,7 @@ std::mutex shown;
 std::map<int, Thread> before, after, exited;
 std::map<int, std::string> origins;
 std::mutex exits;
+std::map<int, Counters> counters;
 std::atomic<long long> presented = 0;
 long long frames = 0, presentedInside = 0;
 
@@ -67,7 +78,34 @@ long long setting(const char *name) {
 
 clockid_t mainClock() { return (~static_cast<clockid_t>(getpid()) << 3) | 6; }
 
+int counter(unsigned long long event, bool userOnly) {
+    perf_event_attr wanted {};
+    wanted.type = PERF_TYPE_HARDWARE;
+    wanted.size = sizeof wanted;
+    wanted.config = event;
+    wanted.exclude_kernel = userOnly;
+    wanted.exclude_hv = 1;
+    return static_cast<int>(syscall(SYS_perf_event_open, &wanted, 0, -1, -1, PERF_FLAG_FD_CLOEXEC));
+}
+
+void openCounters() {
+    Counters made { counter(PERF_COUNT_HW_INSTRUCTIONS, true), counter(PERF_COUNT_HW_INSTRUCTIONS, false), counter(PERF_COUNT_HW_CPU_CYCLES, false) };
+    std::lock_guard guard(exits);
+    counters[static_cast<int>(syscall(SYS_gettid))] = made;
+}
+
+long long value(int file) {
+    long long found = 0;
+    return file >= 0 && read(file, &found, sizeof found) == sizeof found ? found : 0;
+}
+
+Counts counts(int id) {
+    auto found = counters.find(id);
+    return found == counters.end() ? Counts {} : Counts { value(found->second.user), value(found->second.all), value(found->second.cycles) };
+}
+
 std::map<int, Thread> threads() {
+    std::lock_guard guard(exits);
     std::map<int, Thread> found;
     DIR *folder = opendir("/proc/self/task");
     while (dirent *entry = folder ? readdir(folder) : nullptr) {
@@ -79,7 +117,7 @@ std::map<int, Thread> threads() {
             if (fgets(name, sizeof name, file)) name[strcspn(name, "\n")] = 0;
             fclose(file);
         }
-        found[id] = { name, now((~static_cast<clockid_t>(id) << 3) | 6) };
+        found[id] = { name, now((~static_cast<clockid_t>(id) << 3) | 6), counts(id) };
     }
     if (folder) closedir(folder);
     return found;
@@ -88,8 +126,13 @@ std::map<int, Thread> threads() {
 void remember(void *) {
     char name[32] = "";
     pthread_getname_np(pthread_self(), name, sizeof name);
+    const int id = static_cast<int>(syscall(SYS_gettid));
     std::lock_guard guard(exits);
-    exited[static_cast<int>(syscall(SYS_gettid))] = { name, now(CLOCK_THREAD_CPUTIME_ID) };
+    exited[id] = { name, now(CLOCK_THREAD_CPUTIME_ID), counts(id) };
+    auto found = counters.find(id);
+    if (found == counters.end()) return;
+    for (int file : { found->second.user, found->second.all, found->second.cycles }) if (file >= 0) close(file);
+    counters.erase(found);
 }
 
 struct Start {
@@ -101,6 +144,7 @@ void *begin(void *pointer) {
     Start start = *static_cast<Start *>(pointer);
     delete static_cast<Start *>(pointer);
     void *result;
+    openCounters();
     Dl_info info {};
     if (dladdr(reinterpret_cast<void *>(start.body), &info) && info.dli_fname) {
         const char *name = strrchr(info.dli_fname, '/');
@@ -113,16 +157,41 @@ void *begin(void *pointer) {
     return result;
 }
 
+long long reading(const char *file, const char *name) {
+    char line[160];
+    long long value = 0;
+    FILE *source = fopen(file, "r");
+    while (source && fgets(line, sizeof line, source)) {
+        if (!strncmp(line, name, strlen(name))) value = atoll(line + strlen(name));
+    }
+    if (source) fclose(source);
+    return value;
+}
+
+long long peakBefore = 0;
+
+void forgetPeak() {
+    peakBefore = reading("/proc/self/status", "VmHWM:");
+    if (FILE *file = fopen("/proc/self/clear_refs", "w")) {
+        fputs("5", file);
+        fclose(file);
+    }
+}
+
 void write() {
     const char *path = getenv("FRAME_METER_OUT");
     if (!path) return;
     FILE *file = fopen(path, "w");
     if (!file) return;
-    fprintf(file, "{\"presented\":%lld,\"pid\":%d,\"threads\":[", presentedInside, getpid());
+    fprintf(file, "{\"memory\":{\"before\":%lld,\"peak\":%lld,\"anonymous\":%lld,\"private\":%lld},", peakBefore, reading("/proc/self/status", "VmHWM:"),
+        reading("/proc/self/status", "RssAnon:"), reading("/proc/self/smaps_rollup", "Private_Dirty:"));
+    fprintf(file, "\"presented\":%lld,\"pid\":%d,\"threads\":[", presentedInside, getpid());
     bool first = true;
     for (auto &[id, thread] : after) {
         auto old = before.find(id);
-        fprintf(file, "%s{\"id\":%d,\"name\":\"%s\",\"origin\":\"%s\",\"ns\":%lld}", first ? "" : ",", id, thread.name.c_str(), origins[id].c_str(), thread.time - (old == before.end() ? 0 : old->second.time));
+        const Counts past = old == before.end() ? Counts {} : old->second.counts;
+        fprintf(file, "%s{\"id\":%d,\"name\":\"%s\",\"origin\":\"%s\",\"ns\":%lld,\"user\":%lld,\"all\":%lld,\"cycles\":%lld}", first ? "" : ",", id, thread.name.c_str(), origins[id].c_str(), thread.time - (old == before.end() ? 0 : old->second.time),
+            thread.counts.user - past.user, thread.counts.all - past.all, thread.counts.cycles - past.cycles);
         first = false;
     }
     fprintf(file, "],\"marks\":[");
@@ -140,6 +209,7 @@ void mark() {
     static const long long first = setting("FRAME_METER_FIRST"), count = setting("FRAME_METER_COUNT"), stop = setting("FRAME_METER_STOP");
     static const bool toggles = setting("FRAME_METER_CALLGRIND") != 0;
     const long long index = frames++;
+    if (!index) openCounters();
     if (stop && index == stop) raise(SIGSTOP);
     static const long long step = setting("FRAME_METER_STEP");
     if (step) {
@@ -148,6 +218,7 @@ void mark() {
     }
     if (!count || index < first || index > first + count) return;
     if (index == first) {
+        forgetPeak();
         before = threads();
         {
             std::lock_guard guard(exits);

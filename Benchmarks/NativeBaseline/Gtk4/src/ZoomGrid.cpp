@@ -21,7 +21,7 @@ void ZoomGrid::scroll(double distance) { moveTo(std::clamp(top - distance, 0.0, 
 
 bool ZoomGrid::advance(double time)
 {
-    const bool wasMoving = share != 1 || scrollBar.isMoving(now);
+    const bool wasMoving = share != 1 || scrollBar.isFading(now);
     now = time;
     if (share != 1) share = spring(now - began);
     return std::exchange(isStale, false) || wasMoving;
@@ -33,10 +33,18 @@ double ZoomGrid::contentHeight() const
     return rows * (cell(columns) + spacing) - spacing;
 }
 
-ZoomGrid::Square ZoomGrid::place(int index) const
+ZoomGrid::Square ZoomGrid::place(int index, int count) const
 {
-    const double side = cell(columns), pitch = side + spacing;
-    return { index % columns * pitch, index / columns * pitch, side };
+    const double side = cell(count), pitch = side + spacing;
+    return { index % count * pitch, index / count * pitch, side };
+}
+
+ZoomGrid::Square ZoomGrid::start(int index) const
+{
+    if (share == 1 || index < flyingFrom || index >= flyingTo) return place(index);
+    auto square = place(index, columnsFrom);
+    square.y += shift;
+    return square;
 }
 
 ZoomGrid::Square ZoomGrid::shown(const Placed &tile) const
@@ -57,17 +65,22 @@ void ZoomGrid::setColumns(int count)
         for (auto &tile : *group) tile.from = shown(tile);
     radiusFrom += (radiusTo - radiusFrom) * share;
     radiusTo = count < 9 ? 8 : 2;
+    flyingFrom = loadedFrom;
+    flyingTo = loadedTo;
+    columnsFrom = columns;
     columns = count;
     for (auto *group : { &live, &leaving })
         for (auto &tile : *group) tile.to = place(tile.index);
     share = 0;
     began = now;
     isStale = true;
+    shift = 0;
     if (top <= 0.5) return;
     const double before = top;
     moveTo(std::clamp(place(first).y - ahead, 0.0, std::max(0.0, contentHeight() - height)));
+    shift = top - before;
     for (auto *group : { &live, &leaving })
-        for (auto &tile : *group) tile.from.y += top - before;
+        for (auto &tile : *group) tile.from.y += shift;
 }
 
 void ZoomGrid::moveTo(double value)
@@ -80,8 +93,16 @@ void ZoomGrid::moveTo(double value)
 
 bool ZoomGrid::isSeen(const Square &square) const { return square.y + square.side > top && square.y < top + height && square.x + square.side > 0 && square.x < width; }
 
+void ZoomGrid::load()
+{
+    const auto row = [this](double y) { return std::max(0, int(y / (cell(columns) + spacing))) * columns; };
+    loadedFrom = std::min(row(top - height * builtAhead), std::max(loadedFrom, row(top - height * keptAhead)));
+    loadedTo = std::max(row(top + height * (1 + builtAhead)) + columns, std::min(loadedTo, row(top + height * (1 + keptAhead)) + columns));
+}
+
 void ZoomGrid::populate()
 {
+    load();
     if (share == 1) leaving.clear();
     else std::erase_if(leaving, [this](const Placed &tile) { return !isSeen(shown(tile)); });
     const double pitch = cell(columns) + spacing;
@@ -95,7 +116,7 @@ void ZoomGrid::populate()
             else if (share != 1 && isSeen(shown(tile))) gone.push_back(std::move(tile));
         }
     for (int i = 0; i < int(next.size()); i++)
-        if (next[i].index < 0) next[i] = { first + i, place(first + i), place(first + i), {}, 0, nullptr };
+        if (next[i].index < 0) next[i] = { first + i, start(first + i), place(first + i), {}, 0, nullptr };
     live = std::move(next);
     leaving = std::move(gone);
 }

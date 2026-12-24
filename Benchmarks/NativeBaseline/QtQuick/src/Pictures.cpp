@@ -12,7 +12,7 @@ static QByteArray read(const QString &path)
     return file.readAll();
 }
 
-Pictures::Pictures(const QString &folder)
+Pictures::Pictures(const QString &folder, bool hasStickers)
 {
     const QDir base(folder);
     for (int number = 0; number < photos; number++) {
@@ -21,7 +21,7 @@ Pictures::Pictures(const QString &folder)
         std::memcpy(image.bits(), bytes.constData(), image.sizeInBytes());
         originals.push_back(std::move(image));
     }
-    for (int number = 0; number < stickers; number++) {
+    for (int number = 0; hasStickers && number < stickers; number++) {
         const auto bytes = read(base.filePath(QString("sticker-%1.rgba").arg(number)));
         QImage sheet(side * columns, side * (frames / columns), QImage::Format_RGBA8888_Premultiplied);
         for (int frame = 0; frame < frames; frame++) {

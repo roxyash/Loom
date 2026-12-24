@@ -131,7 +131,7 @@ Item {
         }
 
         section.property: "section"
-        section.labelPositioning: ViewSection.InlineLabels
+        section.labelPositioning: ViewSection.InlineLabels | ViewSection.CurrentLabelAtStart
         section.delegate: Rectangle {
             id: header
 

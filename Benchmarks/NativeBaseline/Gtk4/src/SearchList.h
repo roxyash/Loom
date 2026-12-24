@@ -68,7 +68,6 @@ private:
     NodeHandle chatsHeader, messagesHeader, field, results;
     int firstRow = 0;
     double firstOffset = 0, now = 0;
-    double changedAt = -1;
     bool isStale = true;
     ScrollBar scrollBar;
 };

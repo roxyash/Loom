@@ -64,7 +64,7 @@ void MediaGrid::scroll(double distance)
 
 bool MediaGrid::advance(double time)
 {
-    const bool wasMoving = selected.isMoving(now) || scrollBar.isMoving(now);
+    const bool wasMoving = selected.isMoving(now) || scrollBar.isFading(now);
     now = time;
     return std::exchange(isStale, false) || wasMoving;
 }

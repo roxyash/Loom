@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 
-SCENES = ["media-grid-fling", "media-grid-zoom", "chat-fling-live", "search-typing", "sticker-grid-fling"]
+SCENES = ["media-grid-fling", "media-grid-zoom", "chat-fling-live", "chat-stream-burst", "search-typing", "sticker-grid-fling"]
 SIDES = ["loom", "qt"]
 INPUTS = {"search-typing": "query", "media-grid-zoom": "columns"}
 WARM_UP = 30
@@ -38,7 +38,7 @@ def arguments():
     parser.add_argument("--meter", required=True, help="folder with frame_meter.json")
     parser.add_argument("--data", required=True, help="folder written by SceneExporter")
     parser.add_argument("--out", required=True)
-    parser.add_argument("--scenes", default=",".join(SCENES))
+    parser.add_argument("--scenes")
     parser.add_argument("--sides", default=",".join(SIDES))
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument("--no-photos", action="store_true", help="leave the main queue of LoomDesktop alone, so its photos never arrive")
@@ -46,7 +46,10 @@ def arguments():
     parser.add_argument("--pace", type=int, default=0, help="least milliseconds from frame to frame in the Qt program")
     parser.add_argument("--frames", type=int, default=240)
     parser.add_argument("--rest", type=int, default=10, help="frames between the script and a shot")
-    return parser.parse_args()
+    options = parser.parse_args()
+    if options.scenes is None:
+        options.scenes = ",".join(scene for scene in SCENES if options.action != "loop" or scene != "chat-stream-burst")
+    return options
 
 
 def command(options, side, scene, frames, report):

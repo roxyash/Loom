@@ -16,14 +16,15 @@ int main(int argc, char **argv)
     parser.process(app);
 
     QFont font;
-    font.setFamilies({ "Inter", "Noto Color Emoji" });
+    font.setFamilies({ "Inter", "DejaVu Sans", "Noto Color Emoji" });
     font.setPixelSize(13);
     font.setHintingPreference(QFont::PreferNoHinting);
     app.setFont(font);
     QQuickWindow::setTextRenderType(QQuickWindow::NativeTextRendering);
     QQuickWindow::setGraphicsApi(QSGRendererInterface::Vulkan);
 
-    auto pictures = std::make_shared<Pictures>(parser.value("data") + "/pictures");
+    const QString scene = parser.value("scene");
+    auto pictures = std::make_shared<Pictures>(parser.value("data") + "/pictures", parser.isSet("home") || scene.startsWith("sticker") || scene.startsWith("chat"));
     StickerSheets::shared()->setPictures(pictures);
     Runner runner({ parser.value("scene"), parser.value("data"), parser.value("frames").toInt(), parser.value("settle").toInt(), parser.value("pace").toInt(), parser.isSet("home") });
     const QSize size = parser.isSet("home") ? QSize(960, 1360) : QSize();

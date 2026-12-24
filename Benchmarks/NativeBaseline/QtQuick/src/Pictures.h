@@ -9,7 +9,7 @@ class Pictures {
 public:
     static constexpr int photos = 48, stickers = 12, frames = 60, side = 152, columns = 10;
 
-    explicit Pictures(const QString &folder);
+    Pictures(const QString &folder, bool hasStickers);
 
     QImage photo(int number, int width) const;
     const QImage &sheet(int number) const { return sheets[number % stickers]; }

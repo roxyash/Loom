@@ -18,7 +18,8 @@ Window {
             "media-grid-zoom": "MediaGridZoom.qml",
             "search-typing": "SearchTyping.qml",
             "sticker-grid-fling": "StickerGridFling.qml",
-            "chat-fling-live": "ChatFlingLive.qml"
+            "chat-fling-live": "ChatFlingLive.qml",
+            "chat-stream-burst": "ChatStreamBurst.qml"
         })[runner.scene.name] : "Home.qml"
     }
 }

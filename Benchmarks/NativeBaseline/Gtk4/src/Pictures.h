@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
 #include <string>
 #include <thread>
 #include <vector>
@@ -29,6 +30,7 @@ private:
     static constexpr int photos = 48, original = 512;
     static constexpr size_t limit = 64 << 20;
 
+    std::shared_ptr<Pictures *> self = std::make_shared<Pictures *>(this);
     std::function<void()> arrived;
     std::vector<std::unique_ptr<GMappedFile, MappedUnref>> originals;
     struct Photo {

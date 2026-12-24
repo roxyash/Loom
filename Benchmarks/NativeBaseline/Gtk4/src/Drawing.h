@@ -59,9 +59,10 @@ class ScrollBar {
 public:
     void show(double now) { shownAt = now; }
     bool isMoving(double now) const { return now < shownAt + rest + fade; }
+    bool isFading(double now) const { return now >= shownAt + rest && isMoving(now); }
     GskRenderNode *draw(double now, double top, double width, double height, double contentHeight) const;
 
 private:
-    static constexpr double rest = 0.7, fade = 0.25;
+    static constexpr double rest = 0.9, fade = 0.3;
     double shownAt = -10;
 };

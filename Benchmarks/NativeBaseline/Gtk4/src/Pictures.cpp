@@ -1,10 +1,10 @@
 #include "Pictures.h"
 #include <algorithm>
-#include <memory>
 #include <pthread.h>
 
 struct Pictures::Request {
-    Pictures *pictures = nullptr;
+    std::weak_ptr<Pictures *> pictures;
+    bool isLast = false;
     int number = 0, side = 0;
     GdkTexture *texture = nullptr;
 };
@@ -22,7 +22,9 @@ Pictures::Pictures(const std::string &folder, std::function<void()> arrived) : a
 
 Pictures::~Pictures()
 {
-    g_async_queue_push(requests, new Request);
+    auto *last = new Request;
+    last->isLast = true;
+    g_async_queue_push(requests, last);
     worker.join();
     g_async_queue_unref(requests);
 }
@@ -30,7 +32,7 @@ Pictures::~Pictures()
 SharedTexture Pictures::photo(int number, int side)
 {
     const auto [place, isNew] = kept.try_emplace({ number, side });
-    if (isNew) g_async_queue_push(requests, new Request { this, number, side });
+    if (isNew) g_async_queue_push(requests, new Request { self, false, number, side });
     place->second.used = ++turn;
     return place->second.texture;
 }
@@ -50,7 +52,7 @@ void Pictures::work()
 {
     while (true) {
         auto *request = static_cast<Request *>(g_async_queue_pop(requests));
-        if (!request->pictures) {
+        if (request->isLast) {
             delete request;
             return;
         }
@@ -65,8 +67,11 @@ void Pictures::work()
 gboolean Pictures::deliver(gpointer data)
 {
     const std::unique_ptr<Request> request(static_cast<Request *>(data));
-    auto &pictures = *request->pictures;
-    pictures.kept[{ request->number, request->side }].texture = SharedTexture(request->texture, Unref());
+    SharedTexture texture(request->texture, Unref());
+    const auto held = request->pictures.lock();
+    if (!held) return G_SOURCE_REMOVE;
+    auto &pictures = **held;
+    pictures.kept[{ request->number, request->side }].texture = std::move(texture);
     pictures.keptBytes += size_t(request->side) * request->side * 4;
     pictures.trim();
     pictures.arrived();

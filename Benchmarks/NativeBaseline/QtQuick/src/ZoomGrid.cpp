@@ -10,6 +10,7 @@
 #include <QSGTexture>
 #include <QtQuick/private/qquickitem_p.h>
 #include <QtQuick/private/qsgcontext_p.h>
+#include <algorithm>
 #include <cmath>
 #include <map>
 #include <numbers>
@@ -192,10 +193,10 @@ void ZoomGrid::setModel(QAbstractItemModel *model)
     emit changed();
 }
 
-QRectF ZoomGrid::place(int index) const
+QRectF ZoomGrid::place(int index, int count) const
 {
-    const qreal side = cell(), pitch = side + spacing;
-    return { index % columns * pitch, index / columns * pitch, side, side };
+    const qreal side = cell(count), pitch = side + spacing;
+    return { index % count * pitch, index / count * pitch, side, side };
 }
 
 QRectF ZoomGrid::shown(const Tile &tile) const
@@ -226,10 +227,15 @@ void ZoomGrid::setColumns(int count)
     }
     const int first = int(viewTop / (cell() + spacing)) * columns;
     const qreal ahead = place(first).top() - viewTop;
-    const qreal corner = radius();
-    for (auto &tile : live) tile.from = shown(tile);
+    const qreal corner = radius(), before = viewTop;
+    for (auto *group : { &live, &leaving })
+        for (auto &tile : *group) tile.from = shown(tile);
+    flyingFrom = loadedFrom;
+    flyingTo = loadedTo;
+    columnsFrom = columns;
     columns = count;
-    for (auto &tile : live) tile.to = place(tile.index);
+    for (auto *group : { &live, &leaving })
+        for (auto &tile : *group) tile.to = place(tile.index);
     radiusFrom = corner;
     radiusTo = count < 9 ? 8 : 2;
     zoom->stop();
@@ -237,6 +243,9 @@ void ZoomGrid::setColumns(int count)
     zoom->start();
     measure();
     if (viewTop > 0.5) emit anchored(qBound(0.0, place(first).top() - ahead, qMax(0.0, height() - viewHeight)));
+    shift = viewTop - before;
+    for (auto *group : { &live, &leaving })
+        for (auto &tile : *group) tile.from.translate(0, shift);
     polish();
     emit changed();
 }
@@ -263,6 +272,7 @@ void ZoomGrid::geometryChange(const QRectF &now, const QRectF &before)
     if (now.width() == before.width()) return;
     measure();
     for (auto &tile : live) tile.from = tile.to = place(tile.index);
+    leaving.clear();
     polish();
 }
 
@@ -272,20 +282,33 @@ void ZoomGrid::advance(qreal progress)
     polish();
 }
 
+void ZoomGrid::load()
+{
+    const auto row = [this](qreal y) { return std::max(0, int(y / (cell() + spacing))) * columns; };
+    loadedFrom = std::min(row(viewTop - viewHeight * builtAhead), std::max(loadedFrom, row(viewTop - viewHeight * keptAhead)));
+    loadedTo = std::max(row(viewTop + viewHeight * (1 + builtAhead)) + columns, std::min(loadedTo, row(viewTop + viewHeight * (1 + keptAhead)) + columns));
+}
+
 void ZoomGrid::populate()
 {
+    load();
+    if (share == 1) leaving.clear();
+    else std::erase_if(leaving, [this](const Tile &tile) { return !isSeen(shown(tile)); });
     const qreal pitch = cell() + spacing;
     const int count = tiles->tileCount();
     const int first = qBound(0, int(viewTop / pitch) * columns, count);
     const int last = qBound(first, (int((viewTop + viewHeight) / pitch) + 1) * columns, count);
     if (!live.empty() && live.front().index == first && live.back().index == last - 1) return;
-    std::vector<Tile> next(last - first);
-    for (auto &tile : live) {
-        if (tile.index >= first && tile.index < last) next[tile.index - first] = tile;
-    }
+    std::vector<Tile> next(last - first), gone;
+    for (const auto *group : { &live, &leaving })
+        for (const auto &tile : *group) {
+            if (tile.index >= first && tile.index < last) next[tile.index - first] = tile;
+            else if (share != 1 && isSeen(shown(tile))) gone.push_back(tile);
+        }
     for (int i = 0; i < int(next.size()); i++)
-        if (next[i].index < 0) next[i] = { first + i, place(first + i), place(first + i) };
+        if (next[i].index < 0) next[i] = { first + i, start(first + i), place(first + i) };
     live = std::move(next);
+    leaving = std::move(gone);
 }
 
 void ZoomGrid::updatePolish()
@@ -293,15 +316,33 @@ void ZoomGrid::updatePolish()
     if (!tiles || columns < 1 || width() <= 0 || viewHeight <= 0) return;
     populate();
     const int side = int(cell());
+    turn++;
     for (auto &tile : live) {
-        auto &picture = pictures[pictureKey(tile.index)];
+        tile.picture = pictureKey(tile.index);
+        auto &[picture, used] = pictures[tile.picture];
+        used = turn;
         if (!picture) {
+            keptBytes += bytes(tile.picture);
             picture = std::make_shared<QQuickPixmap>();
             picture->load(qmlEngine(this), QUrl(QStringLiteral("image://photo/%1").arg(tiles->photo(tile.index))), QRect(), QSize(side, side), QQuickPixmap::Asynchronous | QQuickPixmap::Cache);
             if (picture->isLoading()) picture->connectFinished(this, SLOT(pictureLoaded()));
         }
     }
+    trim();
     update();
+}
+
+void ZoomGrid::trim()
+{
+    if (keptBytes <= limit) return;
+    for (const auto &tile : leaving)
+        if (const auto kept = pictures.find(tile.picture); kept != pictures.end()) kept->used = turn;
+    while (keptBytes > limit) {
+        const auto oldest = std::min_element(pictures.begin(), pictures.end(), [](const Kept &a, const Kept &b) { return a.used < b.used; });
+        if (oldest->used == turn) return;
+        keptBytes -= bytes(oldest.key());
+        pictures.erase(oldest);
+    }
 }
 
 void ZoomGrid::pictureLoaded() { update(); }
@@ -311,7 +352,7 @@ QSGNode *ZoomGrid::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
     auto *root = static_cast<GridNode *>(old);
     if (!root) root = new GridNode(window());
     auto *context = QQuickItemPrivate::get(this)->sceneGraphRenderContext();
-    const qreal side = columns > 0 ? cell() : 0, corner = radius();
+    const qreal corner = radius();
     auto *next = static_cast<TileNode *>(root->firstChild());
     const auto node = [&] {
         auto *current = next;
@@ -322,17 +363,19 @@ QSGNode *ZoomGrid::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
         next = static_cast<TileNode *>(current->nextSibling());
         return current;
     };
-    for (const auto &tile : live) {
-        const auto picture = pictures.value(pictureKey(tile.index));
+    const auto paint = [&](const Tile &tile) {
+        const auto picture = pictures.value(tile.picture).pixmap;
         const bool isReady = picture && picture->isReady();
         auto *texture = isReady ? context->textureForFactory(picture->textureFactory(), window()) : root->blank.get();
-        const QRectF frame = shown(tile), whole(frame.topLeft(), QSizeF(side, side));
-        node()->show(frame, whole, corner, texture, isReady ? QColor() : tiles->fallback(tile.index), isReady);
-        if (!tiles->video(tile.index)) continue;
+        const QRectF frame = shown(tile);
+        node()->show(frame, frame, corner, texture, isReady ? QColor() : tiles->fallback(tile.index), isReady);
+        if (!tiles->video(tile.index)) return;
         auto *badge = root->badge(tiles->duration(tile.index), window());
         const QSizeF size = badge->textureSize();
-        node()->show(frame, QRectF(whole.bottomRight() - QPointF(size.width() + 5, size.height() + 5), size), corner, badge, QColor(), true);
-    }
+        node()->show(frame, QRectF(frame.bottomRight() - QPointF(size.width() + 5, size.height() + 5), size), corner, badge, QColor(), true);
+    };
+    for (const auto &tile : leaving) paint(tile);
+    for (const auto &tile : live) paint(tile);
     while (next) {
         auto *extra = next;
         next = static_cast<TileNode *>(extra->nextSibling());

@@ -78,7 +78,7 @@ void SearchList::scroll(double distance)
 
 bool SearchList::advance(double time)
 {
-    const bool wasMoving = now < changedAt + slide || scrollBar.isMoving(now);
+    const bool wasMoving = std::any_of(people.begin(), people.end(), [this](const Person &person) { return now < std::max({ person.movedAt, person.appearedAt, person.leftAt }) + slide; }) || scrollBar.isFading(now);
     now = time;
     std::erase_if(people, [this](const Person &person) { return person.isLeaving && now >= person.leftAt + slide; });
     return std::exchange(isStale, false) || wasMoving;
@@ -96,7 +96,6 @@ void SearchList::setQuery(const std::string &value)
         const auto &entry = entries[i];
         if (entry.lowerBody.find(wanted) != std::string::npos || (entry.isChat && entry.lowerName.find(wanted) != std::string::npos)) found.push_back(i);
     }
-    changedAt = now;
     showPeople();
     drawField();
     results.reset();
@@ -189,9 +188,11 @@ void SearchList::showPeople()
             next.push_back({ found[place], x, x, now, now });
             continue;
         }
-        known->from = personX(*known);
-        known->to = x;
-        known->movedAt = now;
+        if (known->to != x) {
+            known->from = personX(*known);
+            known->to = x;
+            known->movedAt = now;
+        }
         if (std::exchange(known->isLeaving, false)) known->appearedAt = now;
         next.push_back(std::move(*known));
         people.erase(known);

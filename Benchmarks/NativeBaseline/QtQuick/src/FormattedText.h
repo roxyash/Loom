@@ -1,5 +1,6 @@
 #pragma once
 #include <QColor>
+#include <QJsonArray>
 #include <QQuickItem>
 #include <QTextLayout>
 #include <QtQml/qqmlregistration.h>
@@ -8,7 +9,7 @@ struct Formatted {
     Q_GADGET
     QML_VALUE_TYPE(formatted)
 public:
-    enum Style : quint8 { Bold = 1, Italic = 2, Code = 4, Link = 8, Spoiler = 16, Match = 32, Strong = 64 };
+    enum Style : quint8 { Bold = 1, Italic = 2, Code = 4, Link = 8, Spoiler = 16, Match = 32, Strike = 64, Shade = 128 };
     struct Run {
         int start, length;
         quint8 style;
@@ -20,6 +21,14 @@ public:
 
     static Formatted matching(const QString &text, const QString &lower, const QString &query);
     static Formatted markdown(const QString &source);
+    static Formatted spans(const QJsonArray &items);
+
+    struct Grid {
+        QFont font;
+        qreal height, spacing;
+    };
+    static Grid grid(qreal pixelSize, int weight);
+    QList<QTextLayout::FormatRange> formats(int from, int to, qreal pixelSize, const QColor &accent) const;
 };
 Q_DECLARE_METATYPE(Formatted)
 
@@ -57,7 +66,6 @@ protected:
 
 private:
     void arrange();
-    void apply(int length);
     Formatted shown;
     QTextLayout layout;
     qreal pixelSize = 14, maximumWidth = 0;
