@@ -65,12 +65,16 @@ struct LoomDrawnRows {
         row.layoutChildren.allSatisfy { $0.style.hidden || $0.rendered }
     }
 
+    static func headerIsDrawn(_ row: Element) -> Bool {
+        row.layoutChildren.allSatisfy { $0.style.hidden || $0.rendered || !row.pins($0) }
+    }
+
     static func stickyHeaderIsDrawn(_ rows: Element, in visible: CGRect) -> Bool {
         guard let slots = rows.lazyRows else { return false }
-        if let pinned = rows.pinnedRow?.row, !isDrawn(pinned) { return false }
+        if let pinned = rows.pinnedRow?.row, !headerIsDrawn(pinned) { return false }
         let pad = rows.layoutParent?.style.padding.top ?? 0
         guard let (i, _) = rows.stickyHeader(top: visible.minY - pad + rows.stickyTopInset) else { return true }
-        guard i >= 0, i < slots.count, let row = slots[i], isDrawn(row) else { return false }
+        guard i >= 0, i < slots.count, let row = slots[i], headerIsDrawn(row) else { return false }
         return true
     }
 

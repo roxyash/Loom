@@ -106,7 +106,7 @@ public enum LoomFocusTraversal {
         var frame = absoluteFrame(e)
         var child = e
         while let parent = child.parent {
-            if let pin = parent.pinnedRow, pin.row === child { frame.origin.y += pin.dy }
+            if let pin = parent.pinnedRow, pin.row === child, child.pins(e) { frame.origin.y += pin.dy }
             child = parent
         }
         return frame

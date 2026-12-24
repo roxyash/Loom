@@ -183,7 +183,7 @@ Every screen is its own document with its own runtime and responder, so navigati
 `.sticky(cond)` on the top element of a lazy `for`'s row makes it a section header that pins at the top of the scroll view, pushed up by the next header; `.sticky("fixed")` pins without being pushed.
 
 - The runtime keeps the sorted indexes of sticky rows without realising rows, evaluating the row template's top-level `sticky` props per item; only an edited range is re-evaluated on incremental updates. Keep the condition to the item's own fields.
-- The real row is moved to its pinned place (no copy), drawn above other rows, and hit-tested first. The pinned row is realised even when its natural place is far above the viewport.
+- The real row is moved to its pinned place (no copy), drawn above other rows, and hit-tested first. When an iteration produces other views too, only the views with `.sticky` (`Element.pinnedParts`) are moved, and the next header pushes them off at their own height. The pinned row is realised even when its natural place is far above the viewport.
 - Cost: one binary search and one row re-walk per scroll event; nothing per frame or at rest.
 - Sticky headers are vertical only.
 

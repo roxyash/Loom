@@ -156,7 +156,7 @@ extension LoomHitPoseHost {
         var child = e
         var p = e.parent
         while let x = p {
-            if let pin = x.pinnedRow, pin.row === child { r.origin.y += pin.dy }
+            if let pin = x.pinnedRow, pin.row === child, child.pins(e) { r.origin.y += pin.dy }
             child = x
             if !x.kind.isTransparent {
                 r.origin.x += x.frame.minX - (x.kind.isScroll ? x.scrollOffset.x : 0)
@@ -173,7 +173,7 @@ extension LoomHitPoseHost {
         var child = e
         var p = e.parent
         while let x = p {
-            if let pin = x.pinnedRow, pin.row === child { r.origin.y += pin.dy }
+            if let pin = x.pinnedRow, pin.row === child, child.pins(e) { r.origin.y += pin.dy }
             child = x
             if !x.kind.isTransparent {
                 r.origin.x += x.frame.minX - (x.kind.isScroll ? x.scrollOffset.x : 0)

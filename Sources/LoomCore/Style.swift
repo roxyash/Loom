@@ -572,6 +572,7 @@ final class RareBox: StyleValueBox {
     var belowNatives: Bool = false
     var scrollIndicators: Bool = true
     var bendsBottom: Bool = false
+    var sticky: Bool = false
     var yieldsToControls: Bool = false
     var declinesFocus: Bool = false
     var dragThreshold: CGFloat? = nil
@@ -2427,6 +2428,11 @@ public struct Style: Hashable {
         set { mutateRare { $0.bendsBottom = newValue } }
     }
 
+    public var sticky: Bool {
+        get { rare?.v.sticky ?? false }
+        set { if newValue != sticky { mutateRare { $0.sticky = newValue } } }
+    }
+
     public var yieldsToControls: Bool {
         get { rare?.v.yieldsToControls ?? false }
         set { mutateRare { $0.yieldsToControls = newValue } }
@@ -3187,6 +3193,7 @@ public struct Style: Hashable {
         case .belowNatives: belowNatives = v.isTruthy
         case .scrollIndicators: scrollIndicators = v == .null || v.isTruthy
         case .bendsBottom: bendsBottom = v.isTruthy
+        case .sticky: sticky = v.isTruthy
         case .yieldsToControls: yieldsToControls = v.isTruthy
         case .takesFocus: declinesFocus = v != .null && !v.isTruthy
         case .dragThreshold: dragThreshold = Style.finite(v).map { max(0, $0) }
@@ -3329,7 +3336,7 @@ public struct Style: Hashable {
         case .embedState: embedState = v
         case .symbol: symbol = v
         case .changeOf, .onChangeOf: break
-        case .onTap, .onChange, .onMenu, .onLink, .onTextAction, .onDrag, .onMove, .onLongPress, .onSwipe, .onHover, .onRemove, .onScrub, .onAccessibilityAction, .onAccessibilityPress, .onAccessibilityAdjust, .onReveal, .binding, .condition, .items, .key, .rowHeight, .sticky, .section, .onDrop, .onDropHover, .onPage, .onDoubleTap, .onMagnify, .onRotate, .onPress, .onScroll, .onLook, .onFocus, .onZoom, .onZoomOut: break
+        case .onTap, .onChange, .onMenu, .onLink, .onTextAction, .onDrag, .onMove, .onLongPress, .onSwipe, .onHover, .onRemove, .onScrub, .onAccessibilityAction, .onAccessibilityPress, .onAccessibilityAdjust, .onReveal, .binding, .condition, .items, .key, .rowHeight, .section, .onDrop, .onDropHover, .onPage, .onDoubleTap, .onMagnify, .onRotate, .onPress, .onScroll, .onLook, .onFocus, .onZoom, .onZoomOut: break
         }
     }
 }

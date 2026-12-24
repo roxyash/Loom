@@ -91,6 +91,30 @@ final class RowReplayTests: XCTestCase {
         }
     }
 
+    func testAPinnedHeaderAndItsRowAreReplayedInTwoPieces() throws {
+        let size = CGSize(width: 260, height: 300)
+        func film(_ steps: Int, _ body: String, reuses: Bool) throws -> (picture: Data, replayed: Int) {
+            let screen = try Screen(document: LoomCompiler.compile("ScrollView { List(spacing: 0) { for i in range(40) key i { \(body) } } }.fillWidth().fillHeight()"), title: "", size: size, state: [:])
+            var time = 0.0
+            screen.painter.reusesRows = reuses
+            screen.clock.uptime = { time }
+            let picture = try picture(Film(size: size, scale: 1, frame: { screen.frame(size, scale: $0, time: time) }, step: { step in
+                guard step < steps else { return false }
+                time = Double(step + 1) / 60
+                screen.scroll(CGPoint(x: 100, y: 100), dx: 0, dy: -9, precise: true)
+                return true
+            }))
+            return (picture, screen.painter.replayed)
+        }
+        let head = "HStack { Text(\"section \\(i)\").font(size: 12) }.fillWidth().frame(height: 26).background(\"surface\")", row = "HStack { Text(\"row \\(i)\").font(size: 14) }.fillWidth().frame(height: 40).background(i % 2 == 0 ? \"#ddeeff\" : \"#ffeedd\")"
+        for steps in [2, 6, 21, 24, 26, 40] {
+            let painted = try film(steps, "if i % 5 == 0 { \(head).sticky() } \(row)", reuses: false), replayed = try film(steps, "if i % 5 == 0 { \(head).sticky() } \(row)", reuses: true)
+            XCTAssertGreaterThan(replayed.replayed, 0)
+            XCTAssertEqual(replayed.picture, painted.picture, "\(steps)")
+            XCTAssertNotEqual(painted.picture, try film(steps, "if i % 5 == 0 { \(head) } \(row)", reuses: false).picture, "\(steps)")
+        }
+    }
+
     func testARowWithAMatrixIsPaintedInEveryFrame() throws {
         for matrix in ["[1.1, 0, 0, 1.1, 8, 0]", "[1, 0.1, 0, 0.9, 0, 0]"] {
             let change = ".transform(matrix: \(matrix))"

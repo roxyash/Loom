@@ -834,9 +834,9 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
             return nil
         }
         for pin in painter.pins(in: e).reversed() {
-            let under = pin.content(p)
-            if let found = hit(pin.row, under, match) { return found }
-            if hit(pin.row, under, { painter.paints($0, at: $1, in: pin.row) }) != nil { return nil }
+            let under = pin.content(p), header = pin.row.pinnedParts.header.reversed()
+            for part in header { if let found = hit(part, under, match) { return found } }
+            if header.contains(where: { hit($0, under) { painter.paints($0, at: $1, in: pin.row) } != nil }) { return nil }
         }
         for (child, look) in painter.shownChildren(e, backwards: true) {
             if let found = hit(child, look, p, match) { return found }
@@ -2666,7 +2666,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     private func place(_ own: Affine, of e: Element) -> Affine {
         var pose = own, child = e
         while let x = child.parent {
-            pose = pose.pinned(child, in: x).inside(x, painter.bodies)
+            pose = pose.pinned(child, in: x, with: e).inside(x, painter.bodies)
             if !x.kind.isTransparent { pose = pose.then(painter.pose(x)) }
             child = x
         }

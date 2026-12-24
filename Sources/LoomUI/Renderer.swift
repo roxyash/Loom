@@ -1859,7 +1859,7 @@ final class Renderer {
     private func applyPin(_ e: Element, _ pin: (row: Element, dy: CGFloat)?, host: CALayer, offset: CGPoint, visible v: CGRect, forced: Bool = false) {
         let old = e.pinnedRow
         if let o = old?.row, o !== pin?.row {
-            setPinnedZ(o, 0)
+            for part in o.pinnedParts.header { setPinnedZ(part, 0) }
             if let i = o.locals.last?.asInt, let rows = e.lazyRows, i >= 0, i < rows.count, rows[i] === o {
                 for c in o.children { Renderer.touchTops(c) }
                 walkingPin = true
@@ -1872,14 +1872,29 @@ final class Renderer {
         if let o = old?.row, o !== pin?.row, let sl = scrollLayer, !sl.counterKeys.isEmpty { sl.syncPinned([], unpinned: Renderer.topLayers(o)) }
         guard let p = pin else { return }
         if !forced && old?.row === p.row && old?.dy == p.dy && p.row.children.allSatisfy({ $0.rendered && !$0.touched }) { return }
-        for c in p.row.children { Renderer.touchTops(c) }
+        let parts = p.row.pinnedParts
+        if !parts.rest.isEmpty {
+            for part in parts.rest { walk(part, host: host, offset: offset, forced: forced, visible: v, revisit: true) }
+            for part in parts.header + parts.rest { settleWrappers(of: part, through: p.row) }
+        }
+        for part in parts.header { part.kind.isTransparent ? part.children.forEach(Renderer.touchTops) : Renderer.touchTops(part) }
         walkingPin = true
         pinning = true
-        walk(p.row, host: host, offset: CGPoint(x: offset.x, y: offset.y + p.dy), forced: forced, visible: nil, revisit: true)
+        for part in parts.header { walk(part, host: host, offset: CGPoint(x: offset.x, y: offset.y + p.dy), forced: forced, visible: nil, revisit: true) }
         pinning = false
         walkingPin = false
-        setPinnedZ(p.row, 1)
-        if let sl = scrollLayer, sl.content === host, !sl.counterKeys.isEmpty { sl.syncPinned(Renderer.topLayers(p.row), unpinned: []) }
+        for part in parts.header { setPinnedZ(part, 1) }
+        if let sl = scrollLayer, sl.content === host, !sl.counterKeys.isEmpty { sl.syncPinned(parts.header.flatMap(Renderer.topLayers), unpinned: []) }
+    }
+
+    private func settleWrappers(of part: Element, through row: Element) {
+        var wrapper = part.parent
+        while let e = wrapper {
+            e.touched = false
+            e.dirty = []
+            e.walkStatic = false
+            wrapper = e === row ? nil : e.parent
+        }
     }
 
     private func updateStickyPins(in list: Element, scroll: ScrollLayer, visible: CGRect) {

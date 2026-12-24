@@ -782,7 +782,7 @@ private final class DesktopTestScreen: LoomTestScreen {
         var shift: CGFloat = 0
         var row = element
         while let loop = row.parent {
-            if let pin = PinnedRow(loop), pin.row === row { shift += pin.dy }
+            if let pin = PinnedRow(loop), pin.row === row, row.pins(element) { shift += pin.dy }
             row = loop
         }
         return shift

@@ -28,10 +28,15 @@ struct PinnedRow {
 
     func content(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x, y: p.y - dy) }
 
+    func shown(among children: [Element]) -> [Element] {
+        let rest = row.pinnedParts.rest
+        return rest.isEmpty ? children : children.flatMap { $0 === row ? rest : [$0] }
+    }
+
     static func shift(of e: Element) -> CGFloat {
         var child = e
         while let parent = child.parent, parent.kind.isTransparent {
-            if let pin = PinnedRow(parent) { return pin.row === child ? pin.dy : 0 }
+            if let pin = PinnedRow(parent) { return pin.row === child && child.pins(e) ? pin.dy : 0 }
             child = parent
         }
         return 0
@@ -90,8 +95,8 @@ extension Painter {
 }
 
 extension Affine {
-    func pinned(_ child: Element, in parent: Element) -> Affine {
-        guard let pin = PinnedRow(parent), pin.row === child else { return self }
+    func pinned(_ child: Element, in parent: Element, with e: Element) -> Affine {
+        guard let pin = PinnedRow(parent), pin.row === child, child.pins(e) else { return self }
         return then(.translation(0, Double(pin.dy)))
     }
 }

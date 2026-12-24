@@ -27,14 +27,17 @@ extension LoomHitPoseHost {
                 for c in e.children { collectTooltips(c, toRoot: toRoot, clip: clip, nodes: nodes, into: &found) }
                 return
             }
-            let pin = e.pinnedRow
+            let pin = e.pinnedRow, parts = pin?.row.pinnedParts
             if let span = e.realizedSpan {
                 for index in span {
-                    guard let row = rows[index], row !== pin?.row else { continue }
-                    collectTooltips(row, toRoot: toRoot, clip: clip, nodes: nodes, into: &found)
+                    guard let row = rows[index] else { continue }
+                    for part in row === pin?.row ? parts?.rest ?? [] : [row] { collectTooltips(part, toRoot: toRoot, clip: clip, nodes: nodes, into: &found) }
                 }
             }
-            if let pin { collectTooltips(pin.row, toRoot: CGAffineTransform(translationX: 0, y: pin.dy).concatenating(toRoot), clip: clip, nodes: nodes, into: &found) }
+            if let pin, let parts {
+                let shifted = CGAffineTransform(translationX: 0, y: pin.dy).concatenating(toRoot)
+                for part in parts.header { collectTooltips(part, toRoot: shifted, clip: clip, nodes: nodes, into: &found) }
+            }
             return
         }
         let shown = pose(e).map { $0.concatenating(toRoot) } ?? toRoot

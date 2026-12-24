@@ -18,12 +18,13 @@ struct ShownChildren: Sequence, IteratorProtocol {
         self.cutting = cutting
         self.painter = painter
         self.parent = parent
-        self.children = children
         self.isSorted = isSorted
-        pinned = isSorted ? nil : painter.pin(of: parent)?.row
+        let pin = isSorted ? nil : painter.pin(of: parent)
+        self.children = pin?.shown(among: children) ?? children
+        pinned = pin?.row
         chooses = !isSorted && (parent.kind == .fits || parent.kind.isTransparent && parent.layoutParentKind == .fits)
         step = backwards ? -1 : 1
-        index = backwards ? children.count - 1 : 0
+        index = backwards ? self.children.count - 1 : 0
     }
 
     mutating func next() -> (element: Element, look: Look)? {
@@ -340,7 +341,7 @@ final class Painter {
     static func window(_ e: Element, _ bodies: ElementBodies? = nil) -> Affine {
         var pose = pose(e, bodies), child = e
         while let x = child.parent {
-            pose = pose.pinned(child, in: x).inside(x, bodies)
+            pose = pose.pinned(child, in: x, with: e).inside(x, bodies)
             if !x.kind.isTransparent { pose = pose.then(self.pose(x, bodies)) }
             child = x
         }
@@ -357,8 +358,8 @@ final class Painter {
     }
 
     private func gather(_ e: Element, into siblings: inout [Element]) {
-        let lifted = reorder.flatMap { $0.drag.isActive ? $0.loop : nil }, pinned = pin(of: e)?.row
-        for c in e.children where c !== pinned && !look(c).skipped && e.hostsChosenAlternative(c) {
+        let lifted = reorder.flatMap { $0.drag.isActive ? $0.loop : nil }, pin = pin(of: e)
+        for c in pin?.shown(among: e.children) ?? e.children where c !== pin?.row && !look(c).skipped && e.hostsChosenAlternative(c) {
             if !c.kind.isTransparent || c.style.zIndex != 0 || c === lifted || e === lifted { siblings.append(c) } else { gather(c, into: &siblings) }
         }
     }
@@ -450,7 +451,9 @@ final class Painter {
             if e === reorder.loop { return drawRows(reorder, canvas, visible) }
         }
         defer {
-            for pin in pins(in: e) { draw(pin.row, look(pin.row), pin.canvas(canvas, slid: animations.scrolled.slide.y), visible) }
+            for pin in pins(in: e) {
+                for part in pin.row.pinnedParts.header { draw(part, look(part), pin.canvas(canvas, slid: animations.scrolled.slide.y), visible) }
+            }
             if let tab = tabs?.pickup, tab.layoutParent === e { draw(tab, look(tab), canvas, visible, raised: true) }
         }
         defer { drawLeaving(transitions.leaving(lastIn: e), of: e, canvas, visible) }
@@ -482,14 +485,16 @@ final class Painter {
     }
 
     private func drawRows(_ reorder: Reorder, _ canvas: Canvas, _ visible: Area) {
-        for (row, look) in shownChildren(reorder.loop) {
+        for (part, look) in shownChildren(reorder.loop) {
+            var row = part
+            while let parent = row.parent, parent !== reorder.loop { row = parent }
             if row === reorder.row {
                 liftedCanvas = canvas.unturned
             } else {
                 var slid = canvas
                 let shift = reorder.slide(of: row, at: time)
                 slid.t = canvas.t.moved(Double(shift.x), Double(shift.y))
-                draw(row, look, slid, visible)
+                draw(part, look, slid, visible)
             }
         }
     }

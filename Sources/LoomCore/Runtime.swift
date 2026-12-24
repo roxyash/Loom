@@ -528,13 +528,18 @@ public final class Element {
             if sticky[m] < offsets.count && offsets[sticky[m]] <= top { a = m + 1 } else { b = m }
         }
         guard a > 0, sticky[a - 1] < offsets.count else { return nil }
-        let row = sticky[a - 1]
-        var y = max(top, offsets[row])
-        if !stickyFixed {
-            let end = a < sticky.count && sticky[a] < offsets.count ? offsets[sticky[a]] : totalHeight
-            y = max(offsets[row], min(y, end - headerHeight(at: row)))
+        var header = header(at: sticky[a - 1])
+        if a > 1, header.lead > 0, offsets[sticky[a - 1]] + header.lead > top {
+            a -= 1
+            header = self.header(at: sticky[a - 1])
         }
-        return (row, y)
+        let row = sticky[a - 1], start = offsets[row] + header.lead
+        var y = max(top, start)
+        if !stickyFixed {
+            let end = a < sticky.count && sticky[a] < offsets.count ? offsets[sticky[a]] + self.header(at: sticky[a]).lead : totalHeight
+            y = max(start, min(y, end - header.height))
+        }
+        return (row, y - header.lead)
     }
 
     var totalHeight: CGFloat {

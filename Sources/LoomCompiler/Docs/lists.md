@@ -192,7 +192,7 @@ Each cell has its own key, so an insert or a delete moves only the following cel
 
 ### sticky
 
-`.sticky(cond)` on a row's top element in a `List`'s `for` makes that row a section header that sticks to the top of the scroll view; the next header pushes it off. `.sticky()` is `.sticky(true)`; `.sticky("fixed")` pins without the push.
+`.sticky(cond)` on a row's top element in a `List`'s `for` makes that row a section header that sticks to the top of the scroll view; the next header pushes it off. When an iteration produces a header and a row, only the views with `.sticky` stay, the row scrolls. `.sticky()` is `.sticky(true)`; `.sticky("fixed")` pins without the push.
 The condition is evaluated for every item, also rows not created, so keep it to the item's own fields. Clicks hit the pinned header; a test reads its pinned position in `element(id).frame.y`.
 
 Comparing with the previous row (the headers follow a filter by themselves):
