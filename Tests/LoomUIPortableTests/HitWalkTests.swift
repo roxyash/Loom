@@ -163,6 +163,29 @@ final class HitWalkTests: XCTestCase {
         }
     }
 
+    func testTheRowUnderItsPinnedHeaderIsHitWhereItScrolled() throws {
+        for posing in [false, true] {
+            let host = try Host("ScrollView { List(spacing: 0) { for i in range(0, 12) key i { if i == 1 { Rect().frame(width: 200, height: 10).sticky().tooltip(\"head\").id(\"head\") } Rect().frame(width: 200, height: 20).tooltip(\"r\\(i)\").id(\"r\\(i)\") } } }.id(\"list\")")
+            let rows = try XCTUnwrap(host.runtime.lazyForEaches.first)
+            for index in 0..<12 { host.runtime.realize(rows, row: index) }
+            host.layout()
+            XCTAssertEqual([host.hit(10, 25, posing: posing), host.hit(10, 35, posing: posing)], ["head 10,5", "r1 10,5"])
+            rows.pinnedRow = (try XCTUnwrap(rows.lazyRows?[1]), 100)
+            for window in [nil, 0..<12] {
+                Host.window = window
+                XCTAssertEqual(host.hit(10, 125, posing: posing), "head 10,5")
+                XCTAssertEqual(host.hit(10, 145, posing: posing), "r6 10,15")
+                XCTAssertEqual(host.hit(10, 35, posing: posing), "r1 10,5")
+                XCTAssertEqual(host.hit(10, 25, posing: posing), "list 10,25")
+            }
+            Host.window = nil
+            XCTAssertEqual(try ["head", "r1"].map { host.drawnFrameInRoot(try host.element($0)).minY }, [120, 30])
+            XCTAssertEqual(try ["head", "r1"].map { host.unposedFrameInRoot(try host.element($0)).minY }, [120, 30])
+            let regions = Host.tooltipRegions(under: host.runtime.root, clip: CGRect(x: 0, y: 0, width: 200, height: 200), nodes: try XCTUnwrap(host.runtime.document.tooltipNodes))
+            XCTAssertEqual(regions.filter { ["head", "r1"].contains($0.text) }.map { "\($0.text) \(Int($0.rect.minY))" }.sorted(), ["head 120", "r1 30"])
+        }
+    }
+
     private func pose(_ id: String, _ pose: LoomTransform3D, in host: Host) throws {
         Host.poses[id] = pose
         Host.notePose(try host.element(id), true)

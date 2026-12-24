@@ -46,6 +46,89 @@ final class PinnedHeaderTests: XCTestCase {
         XCTAssertNil(pin(session))
     }
 
+    private static func shared(_ header: String = "", first: Bool = true) -> String {
+        let head = "if item.head { Rect().fillWidth().frame(height: 30)\(header).sticky().id(\"head-\\(item.id)\") }", row = "Rect().fillWidth().frame(height: 44).id(\"row-\\(item.id)\")"
+        return """
+        state items = []
+        ScrollView {
+            List(spacing: 0) {
+                for item in items key item.id {
+                    \(first ? head : row)
+                    \(first ? row : head)
+                }
+            }
+        }.fillWidth().fillHeight()
+        """
+    }
+
+    func testOnlyTheHeaderOfASharedRowIsPinned() throws {
+        let session = try open(Self.shared(), Self.sections(12, rows: 4))
+        _ = session.layout(in: size)
+        XCTAssertNil(pin(session))
+        for (offset, expected) in [(100, "0 +100"), (219, "0 +219"), (235, "0 +220"), (249, "0 +220"), (251, "5 +1"), (400, "5 +150")] {
+            scroll(session, to: CGFloat(offset))
+            XCTAssertEqual(pin(session), expected, "\(offset)")
+        }
+        let row = try XCTUnwrap(session.runtime.lazyForEaches[0].pinnedHeader?.row), parts = row.pinnedParts
+        XCTAssertEqual(parts.header.flatMap(\.layoutChildren).map(\.style.id), ["head-100"])
+        XCTAssertEqual(parts.rest.map(\.style.id), ["row-100"])
+        XCTAssertEqual(row.layoutChildren.map(row.pins), [true, false])
+    }
+
+    func testAComponentAndTwoHeadersOfARowArePinned() throws {
+        let bodies = ["Head().sticky()", "Rect().fillWidth().frame(height: 10).sticky() Rect().fillWidth().frame(height: 20).sticky()"]
+        for body in bodies {
+            let session = try open("component Head() { Rect().fillWidth().frame(height: 30) }\n" + Self.list.replacingOccurrences(of: "Rect().fillWidth().frame(height: item.head ? 30 : 44).sticky(item.head).id(\"row-\\(item.id)\")", with: "if item.head { \(body) } Rect().fillWidth().frame(height: 44)"), Self.sections(12, rows: 4))
+            _ = session.layout(in: size)
+            for (offset, expected) in [(219, "0 +219"), (235, "0 +220"), (251, "5 +1")] {
+                scroll(session, to: CGFloat(offset))
+                XCTAssertEqual(pin(session), expected, "\(body) \(offset)")
+            }
+            let row = try XCTUnwrap(session.runtime.lazyForEaches[0].pinnedHeader?.row)
+            XCTAssertEqual(row.layoutChildren.map { row.pins($0) ? 1 : 0 }.reduce(0, +), row.layoutChildren.count - 1, body)
+        }
+    }
+
+    func testARowThatIsOnlyAHeaderIsPinnedWhole() throws {
+        let session = try open(Self.list, Self.sections(12))
+        _ = session.layout(in: size)
+        scroll(session, to: 100)
+        let row = try XCTUnwrap(session.runtime.lazyForEaches[0].pinnedHeader?.row)
+        XCTAssertTrue(row.pinnedParts.header.count == 1 && row.pinnedParts.header[0] === row && row.pinnedParts.rest.isEmpty)
+        XCTAssertEqual(row.layoutChildren.map(row.pins), [true])
+    }
+
+    func testTheMarginOfAHeaderBelongsToIt() throws {
+        let session = try open(Self.shared(".margin(top: 10)"), Self.sections(12, rows: 4))
+        _ = session.layout(in: size)
+        for (offset, expected) in [(219, "0 +219"), (245, "0 +220"), (261, "5 +1")] {
+            scroll(session, to: CGFloat(offset))
+            XCTAssertEqual(pin(session), expected, "\(offset)")
+        }
+    }
+
+    func testAHeaderBelowTheRowIsPinnedWhenItReachesTheTop() throws {
+        let session = try open(Self.shared(first: false), Self.sections(12, rows: 4))
+        _ = session.layout(in: size)
+        for (offset, expected) in [(40, nil), (50, "0 +6"), (260, "0 +216"), (270, "0 +220"), (290, "0 +220"), (295, "5 +1")] {
+            scroll(session, to: CGFloat(offset))
+            XCTAssertEqual(pin(session), expected, "\(offset)")
+        }
+    }
+
+    func testAConditionalHeaderIsMarkedOnlyWhileItSticks() throws {
+        let source = "state items = []\nstate sticks = true\nScrollView { List(spacing: 0) { for item in items key item.id { Rect().fillWidth().frame(height: 30).sticky(item.head && sticks) Rect().fillWidth().frame(height: 44) } } }.fillWidth().fillHeight()"
+        let session = try open(source, Self.sections(12, rows: 4)), loop = session.runtime.lazyForEaches[0]
+        _ = session.layout(in: size)
+        func marks() -> [Bool] { (0..<2).flatMap { loop.lazyRows?[$0]?.layoutChildren.map(\.style.sticky) ?? [] } }
+        XCTAssertEqual(marks(), [true, false, false, false])
+        session.runtime.set("sticks", .bool(false))
+        _ = session.layout(in: size)
+        XCTAssertEqual(marks(), [false, false, false, false])
+        scroll(session, to: 100)
+        XCTAssertNil(pin(session))
+    }
+
     func testAFixedHeaderIsNotPushed() throws {
         let session = try open(Self.list.replacingOccurrences(of: ".sticky(item.head)", with: ".sticky(item.head ? \"fixed\" : false)"), Self.sections(12))
         _ = session.layout(in: size)

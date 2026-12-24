@@ -206,6 +206,27 @@ final class FocusTraversalTests: XCTestCase {
         XCTAssertNil(LoomFocusTraversal.ring(around: clear, in: runtime))
     }
 
+    func testAButtonUnderThePinnedHeaderOfItsIterationHasItsRingWhereItScrolled() throws {
+        let session = LoomLayoutSession(document: try LoomCompiler.compile("""
+        ScrollView { List(spacing: 0) { for i in range(100) key i {
+            if i % 50 == 0 { HStack { Button("Clear") { }.id("clear-\\(i)") }.frame(height: 30).fillWidth().sticky() }
+            HStack { Button("Open") { }.id("open-\\(i)") }.frame(height: 60).fillWidth()
+        } } }
+        """, trust: .app), measurer: FixedMeasurer(), trust: .app, visibleRowsOnly: true)
+        _ = session.layout(in: size)
+        let runtime = session.runtime, rows = runtime.lazyForEaches[0]
+        runtime.root.scrollOffset.y = 10
+        _ = session.layout(in: size)
+        rows.pinnedRow = (try XCTUnwrap(rows.lazyRows?[0]), 10)
+        for (id, dy) in [("clear-0", 10), ("open-0", 0)] as [(String, CGFloat)] {
+            var found: Element?
+            runtime.root.forEachDescendant { if $0.style.id == id { found = $0 } }
+            let button = try XCTUnwrap(found)
+            let ring = try XCTUnwrap(LoomFocusTraversal.ring(around: button, in: runtime))
+            XCTAssertEqual(ring.frame, LoomFocusTraversal.absoluteFrame(button).offsetBy(dx: 0, dy: dy).insetBy(dx: -3, dy: -3), id)
+        }
+    }
+
     func testRowsOfAListAreVisitedInDocumentOrderHoweverTheyWereCreated() throws {
         let source = """
         state rows = map(range(100), i => ["id": i, "title": "Row \\(i)"])

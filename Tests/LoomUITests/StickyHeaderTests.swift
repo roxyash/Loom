@@ -156,6 +156,50 @@ final class StickyHeaderTests: XCTestCase {
         XCTAssertEqual(l.zPosition, 1)
     }
 
+    static let shared = """
+    state items = []
+    state tall = 44
+    ScrollView {
+        List(spacing: 0) {
+            for i in range(60) key i {
+                if i % 20 == 0 { Rect().fill("#336699").frame(height: 30).fillWidth().sticky() }
+                Rect().fill("#cccccc").frame(height: tall).fillWidth()
+            }
+        }
+    }
+    """
+
+    func testOnlyTheHeaderOfASharedRowIsPinned() throws {
+        let (view, window) = try make(.list([]), source: Self.shared)
+        defer { window.close() }
+        let fe = try XCTUnwrap(list(view))
+        func layers(_ row: Int) throws -> [CALayer] {
+            var found: [CALayer] = []
+            func visit(_ e: Element) {
+                if let layer = e.renderObject as? CALayer { found.append(layer) } else { e.children.forEach(visit) }
+            }
+            visit(try XCTUnwrap(fe.lazyRows?[row]))
+            return found
+        }
+        scroll(view, to: 10)
+        XCTAssertEqual(try layers(0).map(\.frame.minY), [10, 30])
+        XCTAssertEqual(try layers(0).map(\.zPosition), [1, 0])
+        view.runtime.set("tall", .int(50))
+        view.updateNow()
+        XCTAssertEqual(try layers(0).map(\.frame.minY), [10, 30])
+        XCTAssertEqual(try layers(0).map(\.frame.height), [30, 50])
+        for (offset, y) in [(995, 995), (1015, 1000)] as [(CGFloat, CGFloat)] {
+            scroll(view, to: offset)
+            let header = try XCTUnwrap(try layers(0).first)
+            XCTAssertEqual([header.frame.minY, header.zPosition], [y, 1])
+        }
+        scroll(view, to: 1040)
+        XCTAssertEqual(try layers(20).map(\.frame.minY), [1040, 1060])
+        scroll(view, to: 0)
+        XCTAssertEqual(try layers(0).map(\.frame.minY), [0, 30])
+        XCTAssertEqual(try layers(0).map(\.zPosition), [0, 0])
+    }
+
     func testTheHeaderOfTheNextListPushesThePinnedHeader() throws {
         let source = """
         ScrollView {

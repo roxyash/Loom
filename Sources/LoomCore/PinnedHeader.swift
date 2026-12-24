@@ -49,7 +49,48 @@ extension Element {
               let window = RowWindow(self, in: .zero), window.scroll != nil, !window.horizontal, window.length.isFinite else { return nil }
         let loopEnd = window.start(of: rowCount), end = stickyFixed ? max(loopEnd, list.frame.height - list.style.padding.vertical) : loopEnd
         guard window.top < end, let (index, y) = stickyHeader(top: window.top + stickyTopInset) else { return nil }
-        return (index, max(0, min(y, end - headerHeight(at: index)) - window.start(of: index)))
+        let header = header(at: index)
+        return (index, max(0, min(y, end - header.lead - header.height) - window.start(of: index)))
+    }
+
+    private var stickiness: (sticks: Bool, scrolls: Bool) {
+        if style.sticky { return (true, false) }
+        guard kind.isTransparent else { return (false, !style.hidden) }
+        var found = (sticks: false, scrolls: false)
+        for child in children where !(found.sticks && found.scrolls) {
+            let own = child.stickiness
+            found = (found.sticks || own.sticks, found.scrolls || own.scrolls)
+        }
+        return found
+    }
+
+    public var pinnedParts: (header: [Element], rest: [Element]) {
+        guard stickiness == (true, true) else { return ([self], []) }
+        var parts: (header: [Element], rest: [Element]) = ([], [])
+        func split(_ e: Element) {
+            let own = e.stickiness
+            if own == (true, true) { e.children.forEach(split) } else if own.sticks { parts.header.append(e) } else { parts.rest.append(e) }
+        }
+        split(self)
+        return parts
+    }
+
+    public func pins(_ e: Element) -> Bool {
+        guard stickiness == (true, true) else { return true }
+        return sequence(first: e, next: { $0 === self ? nil : $0.parent }).contains { $0.stickiness == (true, false) }
+    }
+
+    func header(at index: Int) -> (lead: CGFloat, height: CGFloat) {
+        guard let rows = lazyRows, rows.indices.contains(index), let row = rows[index], row.stickiness == (true, true) else { return (0, headerHeight(at: index)) }
+        var top = CGFloat.infinity, first = CGFloat.infinity, last = -CGFloat.infinity
+        for view in row.layoutChildren {
+            let margin = view.style.margin, start = view.frame.minY - (margin?.top ?? 0)
+            top = min(top, start)
+            guard row.pins(view) else { continue }
+            first = min(first, start)
+            last = max(last, view.frame.maxY + (margin?.bottom ?? 0))
+        }
+        return first.isFinite ? (first - top, last - first) : (0, headerHeight(at: index))
     }
 
     func isStickyRow(_ index: Int) -> Bool {

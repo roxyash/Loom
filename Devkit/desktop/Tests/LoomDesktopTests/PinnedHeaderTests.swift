@@ -66,6 +66,74 @@ final class PinnedHeaderTests: XCTestCase {
         XCTAssertEqual(paint(screen).first { $0.name == "head-0" }?.y, 0)
     }
 
+    private static func shared(_ row: String = "") -> String {
+        """
+        state rows = []
+        ScrollView {
+            List(spacing: 0) {
+                for row in rows key row.id {
+                    if row.head { ZStack { Image("head-\\(row.id)").fillWidth().fillHeight() }.fillWidth().frame(height: 30).onTap { emit("header", row.id) }.sticky().id("head-\\(row.id)") }
+                    ZStack { Image("row-\\(row.id)").fillWidth().fillHeight() }.fillWidth().frame(height: 30).onTap { emit("row", row.id) }\(row).id("row-\\(row.id)")
+                    ZStack { Image("foot-\\(row.id)").fillWidth().fillHeight() }.fillWidth().frame(height: 10).onTap { emit("foot", row.id) }.id("foot-\\(row.id)")
+                }
+            }
+        }.fillWidth().fillHeight()
+        """
+    }
+
+    func testTheRowOfAnIterationScrollsUnderItsHeader() throws {
+        for raised in ["", ".zIndex(row.id % 3)"] {
+            let screen = try open(Self.shared(raised))
+            var place: [String: Int] = [:]
+            func show(_ offset: CGFloat) {
+                let drawn = paint(screen, at: offset)
+                XCTAssertEqual(Set(drawn.map(\.name)).count, drawn.count, "\(offset) \(raised)")
+                XCTAssertEqual(drawn.last?.name.hasPrefix("head-"), true, "\(offset) \(raised)")
+                place = Dictionary(uniqueKeysWithValues: drawn.map { ($0.name, $0.y) })
+            }
+            show(10)
+            XCTAssertEqual([place["head-0"], place["row-0"], place["foot-0"], place["row-1"]], [0, 20, 50, 60], raised)
+            show(50)
+            XCTAssertEqual([place["head-0"], place["row-0"], place["row-1"]], [0, -20, 20], raised)
+            XCTAssertEqual(try ["head-0", "row-0"].map { screen.window(try element($0, in: screen)).apply(.zero).y }, [0, -20], raised)
+            for y in [15.0, 35, 55] { click(screen, y) }
+            XCTAssertEqual(events, ["header 0", "row 1", "foot 1"], raised)
+            show(250)
+            XCTAssertEqual([place["head-0"], place["head-100"], place["row-100"]], [-10, 20, 50], raised)
+            show(280)
+            XCTAssertEqual([place["head-0"], place["head-100"], place["row-100"]], [nil, 0, 20], raised)
+            XCTAssertEqual(try ["head-0", "row-0"].map { screen.window(try element($0, in: screen)).apply(.zero).y }, [-280, -250], raised)
+        }
+    }
+
+    func testTheLastRowUnderAPinnedHeaderIsHit() throws {
+        let screen = try open(Self.shared(), Self.rows(2))
+        for offset in [100, 200, 340] { _ = paint(screen, at: CGFloat(offset)) }
+        for y in [15.0, 175, 195] { click(screen, y) }
+        XCTAssertEqual(events, ["header 100", "row 105", "foot 105"])
+    }
+
+    func testHoverAndTooltipReachTheRowUnderItsPinnedHeader() throws {
+        let screen = try open(Self.shared(".onHover { emit(\"over\", row.id, hovering) }.tooltip(\"Row \\(row.id)\")"))
+        _ = paint(screen, at: 10)
+        screen.move(CGPoint(x: 50, y: 25), held: false)
+        XCTAssertEqual(events, [])
+        screen.move(CGPoint(x: 50, y: 35), held: false)
+        XCTAssertEqual(events, ["over 0 true"])
+        _ = paint(screen, at: 10, time: 1.1)
+        XCTAssertEqual(screen.tooltip?.text, "Row 0")
+        events = []
+        _ = paint(screen, at: 50, time: 1.2)
+        screen.move(CGPoint(x: 50, y: 36), held: false)
+        XCTAssertEqual(Set(events), ["over 0 false", "over 1 true"])
+    }
+
+    private func element(_ id: String, in screen: Screen) throws -> Element {
+        var found: Element?
+        screen.runtime.root.forEachDescendant { if $0.style.id == id { found = $0 } }
+        return try XCTUnwrap(found, id)
+    }
+
     func testClicksReachTheHeaderAndNotTheRowsUnderIt() throws {
         let screen = try open(Self.list())
         _ = paint(screen, at: 100)

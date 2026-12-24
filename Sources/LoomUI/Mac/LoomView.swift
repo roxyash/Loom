@@ -3356,12 +3356,18 @@ public final class LoomView: NSView, LoomRuntimeDelegate, NSTextFieldDelegate, L
         }
         if e.kind.isTransparent {
             let pin = e.isLazy ? e.pinnedRow : nil
-            if let pin = pin, let r = walkHitMapped(pin.row, CGPoint(x: p.x, y: p.y - pin.dy), match) { return r }
-            if e.isLazy, let window = LoomView.lazyHitWindow(e, p), let rows = e.lazyRows {
-                for i in window.reversed() { if let c = rows[i], c !== pin?.row, let r = walkHitMapped(c, p, match) { return r } }
+            let parts = pin?.row.pinnedParts
+            if let pin, let parts { for c in parts.header.reversed() { if let r = walkHitMapped(c, CGPoint(x: p.x, y: p.y - pin.dy), match) { return r } } }
+            func below(_ c: Element) -> (Element, CGPoint)? {
+                guard let parts, c === pin?.row else { return walkHitMapped(c, p, match) }
+                for c in parts.rest.reversed() { if let r = walkHitMapped(c, p, match) { return r } }
                 return nil
             }
-            for c in e.children.reversed() where c !== pin?.row { if let r = walkHitMapped(c, p, match) { return r } }
+            if e.isLazy, let window = LoomView.lazyHitWindow(e, p), let rows = e.lazyRows {
+                for i in window.reversed() { if let c = rows[i], let r = below(c) { return r } }
+                return nil
+            }
+            for c in e.children.reversed() { if let r = below(c) { return r } }
             return nil
         }
         let inside = e.frame.contains(p)

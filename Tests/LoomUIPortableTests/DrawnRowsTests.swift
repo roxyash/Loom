@@ -185,6 +185,17 @@ final class DrawnRowsTests: XCTestCase {
         XCTAssertTrue(LoomDrawnRows.canMove(try column(), in: screen(410), skipsGrids: false))
     }
 
+    func testOnlyTheHeaderOfASharedRowHasToBeDrawn() throws {
+        let rows = try rows("ScrollView { List(spacing: 0) { for n in range(100) key n { if n % 10 == 0 { Rect().frame(width: 200, height: 20).sticky() } Rect().frame(width: 200, height: 20) } } }")
+        settle(rows, at: 550)
+        let views = try XCTUnwrap(rows.lazyRows?[20]).layoutChildren
+        XCTAssertEqual(views.count, 2)
+        views[1].rendered = false
+        XCTAssertTrue(LoomDrawnRows.stickyHeaderIsDrawn(rows, in: screen(550)))
+        views[0].rendered = false
+        XCTAssertFalse(LoomDrawnRows.stickyHeaderIsDrawn(rows, in: screen(550)))
+    }
+
     func testANestedListIsWalkedWhenItsWindowLeavesWhatWasCreated() throws {
         let rows = try rows("ScrollView { VStack(spacing: 0) { Rect().frame(width: 200, height: 150); List(spacing: 0) { for n in range(100) key n { Rect().frame(width: 200, height: 20) } } } }")
         let list = try XCTUnwrap(rows.layoutParent)
