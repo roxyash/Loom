@@ -40,7 +40,7 @@ Release builds, 900 x 600, scale 1, `--wait 0.5`. The documents are next to the 
 | `emitter.loom` | `before-emitter.png`: only the floor and the sprites. | `after-emitter.png`: the panel is there, yellow sprites pass in front of it, blue ones are hidden behind it. Sprites cover a few letters. |
 
 `after-panels-clicked.png`: `--click 330,330` on the button changes "Pressed 2" to "Pressed 3".
-Scenes without panels give the same PNG bytes on BASE and COMMIT with one `--wait`: meshes only, and `emitter-only.loom` (3 runs each).
+Scenes without panels give the same PNG bytes on BASE and COMMIT with one `--wait`: a scene with meshes only (1 run each, scale 2) and `emitter-only.loom` (3 runs each).
 
 ## COST
 
