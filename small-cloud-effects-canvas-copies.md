@@ -28,7 +28,7 @@ Machine: Intel Xeon 2.60 GHz (4 virtual cores), Ubuntu 24.04, Swift 6.2.4 from t
 | Same, player-morph-glass | 450 M | 433 M | 3.8 % |
 | Everything in the window loop on the main thread, theme-switch | 6,433 M | 6,336 M | 1.5 % |
 | Same, chat-glass-chrome | 4,727 M | 4,682 M | 1.0 % |
-| One drawing pass, gift-grid-live | 5.61 M | 5.42 M | 3.5 % |
+| One drawing pass, gift-grid-live (bench built without its idle frames) | 5.61 M | 5.42 M | 3.5 % |
 
 `testAShakenPlainViewIsDrawnAside` compares pictures of a plain view during and after a shake. It fails when a shaking frame counts as calm.
 
