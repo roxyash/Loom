@@ -83,6 +83,7 @@ final class Painter {
     private var liftedCanvas: Canvas?
     private var hidesDividers = false
     private var isCalm = false
+    private var isShaking = false
     private var replays = false
     var reusesRows = true
     var rows: [ObjectIdentifier: RowRecording] = [:]
@@ -204,19 +205,20 @@ final class Painter {
         fades.update(pressed: pressLook, at: time)
         ripples.removeSettled(at: time)
         shakes.removeSettled(at: time)
+        isShaking = !shakes.isEmpty
         animations.begin(at: time, mediaOffset: mediaOffset, size: size, tracking: followsPointer)
         followsPointer = false
         tilts.begin(at: time, reducesMotion: reducesMotion)
         cubes.begin(at: time)
         animations.reordered = reorder.flatMap { $0.drag.isActive ? $0.container : nil }
         turn &+= 1
-        isCalm = tilts.isEmpty && cubes.isEmpty && swipes.isEmpty && presses.isEmpty && pressed == nil && fades.isEmpty && reorder == nil && tabs?.isEmpty != false && rowPins?.isFollowing != true
+        isCalm = tilts.isEmpty && cubes.isEmpty && swipes.isEmpty && presses.isEmpty && pressed == nil && fades.isEmpty && reorder == nil && swells.isEmpty && tabs?.isEmpty != false && rowPins?.isFollowing != true
         transitions.begin(root, size: size, scale: scale, at: time, rests: isFixture, order: ordered)
         if !transitions.isEmpty {
             isCalm = false
             again(1.0 / 60)
         }
-        replays = reusesRows && isCalm && swells.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil && !animations.lending
+        replays = reusesRows && isCalm && ripples.isEmpty && !isShaking && bodies == nil && !animations.lending
         startRows()
         fireTimers.removeAll(keepingCapacity: true)
         mediaPlayers.inActiveWindow = glass.keyWindow()
@@ -473,9 +475,13 @@ final class Painter {
 
     private func drawAfresh(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool = false) {
         if look.holdsBody, bodies?.hides(e) == true { return }
-        let canvas = shaken(e, canvas)
+        if isShaking { return drawBox(e, look, shaken(e, canvas), visible, raised: raised) }
+        drawBox(e, look, canvas, visible, raised: raised)
+    }
+
+    private func drawBox(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool) {
         var c = canvas
-        if isCalm, look.isPlain, look.children == nil, !isGuarded, swells.isEmpty, !e.rightToLeft, canvas.t.isStraight, animations.leaves(e) {
+        if isCalm, look.isPlain, look.children == nil, !isGuarded, !e.rightToLeft, canvas.t.isStraight, animations.leaves(e) {
             let frame = e.frame, leaf = !e.hasChildren
             c.t = canvas.t.moved(frame.origin.x.native, frame.origin.y.native)
             if look.isFrameOnly { return leaf ? () : drawChildren(e, c, visible) }

@@ -61,6 +61,23 @@ final class ShakeTests: XCTestCase {
         }
     }
 
+    func testAShakenViewIsDrawnBesideItsPlaceUntilItSettles() throws {
+        func stage(_ offset: Int) throws -> PaintStage {
+            try PaintStage("VStack { Rect().fill(\"#ff0000\").frame(width: 40, height: 40).offset(x: \(offset)).id(\"box\") }.fillWidth().fillHeight()")
+        }
+        func shaken(_ times: Double...) throws -> Data {
+            let shaken = try stage(0)
+            _ = shaken.frame(0)
+            let box = try XCTUnwrap(shaken.session.runtime.root.children.first)
+            shaken.painter.shakes.begin(box, at: 0)
+            return times.count == 1 ? try shaken.shot(times[0]) : try shaken.shot(times[0], times[1])
+        }
+        let resting = try stage(0).shot(), beside = try stage(-3).shot()
+        XCTAssertNotEqual(resting, beside)
+        XCTAssertEqual(try shaken(0), beside)
+        XCTAssertEqual(try shaken(0, 1), resting)
+    }
+
     func testShakeOfAMissingViewOnlyBeeps() throws {
         let screen = try open("""
         VStack { Rect().fill(.card).frame(width: 40, height: 40).id("wrong").onTap { ui.shake("missing"); ui.shake("other", true) } }
