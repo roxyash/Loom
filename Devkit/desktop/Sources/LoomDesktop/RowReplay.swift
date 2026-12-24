@@ -181,7 +181,7 @@ extension Painter {
             if look.cuts { row.fits = false }
             return
         }
-        if let pose = transitions.pose(e), pose.opacity <= 0.001 {
+        if let pose = transitions.pose(e), pose.opacity < 0 {
             (row.fits, row.isKnown) = (false, false)
             return
         }
