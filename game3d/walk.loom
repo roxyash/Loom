@@ -1,0 +1,23 @@
+import g3d
+
+state status = "At the start"
+state crates = [[3, -2.6, 20], [4.6, -4.4, -15], [2.6, -5, 40], [6.4, -2.8, 5], [5, -1, 30]]
+
+on arrive3d(id) { status = "Arrived" }
+
+VStack(spacing: 12) {
+    Scene3D(camera: .follow("hero", offset: [0, 9, 11], deadZone: [2, 0, 2], shake: 0.4), background: "#dfe9f5") {
+        Light(.ambient, intensity: 0.5)
+        Light(.directional, intensity: 0.8, direction: [-0.5, -1, -0.4])
+        Mesh(.box).size([40, 1, 40]).position([0, -0.5, 0]).material(.lambert("#9cc48a")).body3d(.static)
+        Mesh(.box).size([2, 0.1, 10]).position([0, 0, -4]).material(.lambert("#efe3c8")).navmesh().body3d(.static)
+        Mesh(.box).size([8, 0.1, 2]).position([5, 0, -8]).material(.lambert("#efe3c8")).navmesh().body3d(.static)
+        for c in crates key c[0] {
+            Mesh(.box).size([1.4, 1.4, 1.4]).position([c[0], 0.7, c[1]]).rotation([0, c[2], 0]).material(.lambert("#b98a55")).body3d(.static)
+        }
+        Mesh(.cylinder).size([0.9, 1.8, 0.9]).position([0, 1, 0]).material(.lambert("#d9483b")).body3d(.character).id("hero")
+        Mesh(.cylinder).size([1.4, 0.1, 1.4]).position([8, 0.12, -8]).material(.unlit("#2f6fed"))
+    }.frame(height: 300)
+    Button("Go") { g3d.navigate("hero", 8, 0, -8); g3d.cameraShake(0.6); status = "On the way" }.id("go")
+    Text(status)
+}.padding(12)
