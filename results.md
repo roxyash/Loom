@@ -49,3 +49,7 @@ COMMIT, 3 parallel processes: 7146 run, 2 skipped, 0 failed. Skipped: `CommandOu
 COMMIT merged locally with TelegramMessenger/Loom main 0532a6ce, no conflicts, not pushed. The Rust host library and Devkit/desktop with all tests compile without errors.
 
 FIRST, 15 classes, 4 parallel processes: 176 run, 0 skipped, 1 failed: `testTheMotionOfALiftedTargetAsksForFramesUntilItEnds`, same messages as on COMMIT. `testASpriteInAListKeepsPlaying` passes there.
+
+The same merged tree with 4ae6c25c instead of COMMIT: 176 run, 0 skipped, 0 failed.
+
+Main moved on during the run. With main 765b784b COMMIT no longer merges: conflicts in `Devkit/desktop/Sources/LoomDesktop/Painter.swift` (end of `paint`) and `Screen.swift` (three places: properties, `due` of the next frame, the flight functions beside `showsGuarded`). The first main commit that conflicts is 6c25e3ae. 18e6a1b2 (motion of cards) touches the same lines. The head of flights-box is now 8cfae7b6, on main 6bff004b, and conflicts with 765b784b in the same two files. No conflict was resolved here, so nothing was compiled or tested on 765b784b.
