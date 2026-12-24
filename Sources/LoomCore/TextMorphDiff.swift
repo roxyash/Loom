@@ -40,11 +40,20 @@ package enum TextMorphDiff {
         guard range.length > 0 else { return [] }
         var out: [Grapheme] = []
         out.reserveCapacity(range.length)
-        s.enumerateSubstrings(in: range, options: .byComposedCharacterSequences) { sub, r, _, _ in
-            let text = sub ?? ""
-            out.append(Grapheme(location: r.location, text: text, kind: kind(text)))
+        eachCharacter(of: s, in: range) { character in
+            let text = s.substring(with: character)
+            out.append(Grapheme(location: character.location, text: text, kind: kind(text)))
         }
         return out
+    }
+
+    private static func eachCharacter(of s: NSString, in range: NSRange, _ body: (NSRange) -> Void) {
+        var index = range.location
+        while index < NSMaxRange(range) {
+            let character = s.rangeOfComposedCharacterSequence(at: index)
+            body(character)
+            index = max(index + 1, NSMaxRange(character))
+        }
     }
 
     package static func kind(_ g: String) -> Kind {
@@ -317,10 +326,8 @@ package enum TextMorphDiff {
         var result: [Int: Int] = [:]
         result.reserveCapacity(min(a.length, b.length))
         func pairUnchanged(_ range: NSRange, shift: Int) {
-            guard range.length > 0 else { return }
-            a.enumerateSubstrings(in: range, options: .byComposedCharacterSequences) { sub, r, _, _ in
-                guard let sub, kind(sub) != .space else { return }
-                result[r.location] = r.location + shift
+            eachCharacter(of: a, in: range) { character in
+                if !isSpaceUnit(a, at: character.location) { result[character.location] = character.location + shift }
             }
         }
         pairUnchanged(NSRange(location: 0, length: w.a.location), shift: 0)

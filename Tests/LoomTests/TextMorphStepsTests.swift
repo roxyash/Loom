@@ -82,6 +82,30 @@ final class TextMorphStepsTests: XCTestCase {
         XCTAssertTrue(settled.allSatisfy { $0.pose == .rest })
     }
 
+    func testLettersThatHaveNotAppearedYetStillFadeInAfterAnInterruption() throws {
+        let first = try morph(text("Follow"), text("Following"))
+        XCTAssertEqual(first.steps(at: 0.05).map(\.letter), Array(0..<6))
+        let next = try morph(text("Following"), text("Followings"), interrupting: first, at: 0.05)
+        XCTAssertEqual(next.steps(at: 0.05).map(\.letter), Array(0..<6))
+        let waiting = next.steps(at: 0.1).suffix(3)
+        XCTAssertEqual(waiting.map(\.letter), [6, 7, 8])
+        XCTAssertTrue(waiting.allSatisfy { $0.pose.opacity > 0 && $0.pose.opacity < 1 && $0.pose.y > 0 && $0.pose.scale < 1 })
+    }
+
+    func testOnlyTheChangedPartOfATextFades() {
+        for (old, new, gone) in [
+            ("2 selected", "3 selected", "2"), ("Order 9 of 20", "Order 10 of 20", "9"),
+            ("👍🏽 2 of 👨‍👩‍👧 5", "👍🏽 31 of 👨‍👩‍👧 5", "2"), ("cafe\u{301} 7 e\u{301}te\u{301}", "cafe\u{301} 88 e\u{301}te\u{301}", "7"),
+        ] {
+            let a = old as NSString, b = new as NSString, pairs = TextMorphDiff.pairs(a, b)
+            for (from, to) in pairs {
+                XCTAssertEqual(a.substring(with: a.rangeOfComposedCharacterSequence(at: from)), b.substring(with: b.rangeOfComposedCharacterSequence(at: to)), old)
+            }
+            let faded = LoomTextMorph.letters(of: old).filter { pairs[$0.units.lowerBound] == nil }
+            XCTAssertEqual(faded.map { a.substring(with: NSRange($0.units)) }, [gone])
+        }
+    }
+
     func testTheAnimationOfTheViewMovesTheLetters() throws {
         let curve = LoomCurve(kind: .timing("linear"), duration: 0.4, delay: 0.1)
         let morph = try morph(text("ab"), text("ab c"), shift: CGPoint(x: 10, y: 0), curve: curve)
