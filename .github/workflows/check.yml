@@ -1,0 +1,42 @@
+name: Linux packages grid
+on:
+  push:
+    branches: [check-grid]
+permissions:
+  contents: read
+jobs:
+  package:
+    name: ${{ matrix.target.label }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - { label: main, ref: de1f6eaa9e933229d52a81a7f10b575ba4c0cbfd }
+          - { label: lend, ref: e5c630d9753edeb09f0e15adcb771c68f501b395 }
+          - { label: morph, ref: 6595da708c84c34691a09c7e76570407c6c15236 }
+          - { label: both, ref: 0d5d5a2ba2695822a86555cafec2daca325603e2 }
+          - { label: lendrandom, ref: cfcd0bdc8d0fcc9bb34327effd17bf0a6b70f044 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.target.ref }}" }
+      - name: System packages
+        run: |
+          echo 'Acquire::Retries "3"; Acquire::http::Timeout "20"; Acquire::https::Timeout "20";' | sudo tee /etc/apt/apt.conf.d/99retry
+          for i in 1 2 3 4; do
+            sudo timeout -k 5 120 apt-get update && sudo timeout -k 5 240 apt-get install -y ffmpeg libasound2-dev libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb-randr0-dev libxcb-xfixes0-dev libxkbcommon-dev libxkbcommon-x11-dev mesa-vulkan-drivers pkg-config && ok=1 && break
+            sudo dpkg --configure -a || true
+          done
+          [ "$ok" = 1 ]
+          ffmpeg -hide_banner -decoders | grep libvpx-vp9
+      - run: curl --fail --silent --show-error --location --compressed https://www.swift.org/keys/all-keys.asc | gpg --batch --import -
+      - uses: swift-actions/setup-swift@v3
+        with: { swift-version: '6.2.3' }
+      - run: cd Devkit/desktop && ./package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target.label }}
+          if-no-files-found: error
+          retention-days: 2
+          path: Devkit/desktop/dist/LoomDesktop.tar.gz
