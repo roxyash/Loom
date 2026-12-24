@@ -20,7 +20,7 @@ Devkit/desktop, the 11 classes with Flight, Fill, Shader, Scene, Game or Row in 
 
 - `FlightTests.testTheMotionOfALiftedTargetAsksForFramesUntilItEnds` fails every time, also alone twice. The test is new, BASE does not have it. First message, line 737: `("nil") is not equal to ("Optional(20.0)")`: the keyframes with `since: arrival.since` do not run.
   - Cause: `landing.since` lacks `clock.mediaOffset`. 4ae6c25c adds it in `Flights.swift`. With that change the test passes.
-- `GameTests.testASpriteInAListKeepsPlaying` failed once with other builds running (`805 bytes` is not equal to `801 bytes`), then passed alone twice. It depends on how fast frames are drawn. Main changed the test for that reason in b78e099c. Not run on BASE yet.
+- `GameTests.testASpriteInAListKeepsPlaying` failed once with other builds running (`805 bytes` is not equal to `801 bytes`), then passed alone twice. It depends on how fast frames are drawn. Main changed the test for that reason in b78e099c. BASE fails in the same way under load, in 2 of 3 runs of FIRST (without the flight tests), and passes alone twice. BASE was linked with the Rust library of COMMIT.
 
 Repaired tests, ten runs each, alone:
 
