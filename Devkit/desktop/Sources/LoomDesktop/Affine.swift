@@ -1,7 +1,7 @@
 import Foundation
 import LoomGeometry
 
-struct Area {
+struct Area: Equatable {
     static let nowhere = Area(left: .infinity, top: .infinity, right: -.infinity, bottom: -.infinity)
     static let everywhere = Area(left: -.infinity, top: -.infinity, right: .infinity, bottom: .infinity)
 
