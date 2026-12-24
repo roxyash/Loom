@@ -23,4 +23,12 @@ COMMIT, Linux debug: root package with all tests compiles, `libloom_gpui.so` (re
 Split into parallel processes, every listed test once.
 
 - Devkit/desktop, complete: 2020 run, 0 skipped, 0 failed.
-- root: running.
+- root, complete: 7182 run, 2 of them skipped, 0 failed. The 2 skipped are CommandOutputFileTests: on Linux they look for `loomc` one folder above the place where it is built. With a link to `loomc` there both pass (run again alone: 2 run, 0 skipped, 0 failed).
+
+## Merge with main, tests
+
+Running.
+
+## COST
+
+Not run yet.
