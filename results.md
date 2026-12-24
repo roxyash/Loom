@@ -1,0 +1,14 @@
+# confetti
+
+- COMMIT 93877cb4423389937a76b26928deb9f443b08653, BASE cc704e208abc818e22da51e5e2a6f23897337a8f
+- Machine: 4 cores, 15 GB, Ubuntu 24.04, Swift 6.2.3 from the image swift:6.2.3-noble. perf has no instruction counter here, so COST uses callgrind.
+
+## Merge with main
+
+COMMIT merges into main 37b72af (which contains #2802, a7c1d19) without conflicts. Git merged Painter.swift and README.md by itself.
+
+By reading: in `Painter.content` a Text with keyframe letters goes to `draw(letters, ...)` and leaves before `text(...)`, the only caller of `flies(...)`. The two do not draw in the same frame. Not run yet.
+
+## Compile
+
+Running.
