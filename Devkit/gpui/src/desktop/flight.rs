@@ -46,8 +46,7 @@ pub fn mode() -> u32 {
 }
 
 #[inline(never)]
-#[unsafe(no_mangle)]
-pub extern "C" fn loom_flight_mark(frame: u32) {
+pub fn loom_flight_mark(frame: u32) {
     std::hint::black_box(frame);
 }
 

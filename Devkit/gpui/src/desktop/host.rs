@@ -197,3 +197,49 @@ impl PlatformWindow for Pane {
     #[cfg(feature = "capture")]
     fn render_to_image(&self, _scene: &Scene) -> gpui::Result<gpui::BgraImage> { self.0.render_to_image(_scene) }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::process::Command;
+
+    fn source() -> String {
+        let manifest = concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml");
+        let found = Command::new(env!("CARGO")).args(["metadata", "--format-version=1", "--offline", "--manifest-path", manifest]).output().unwrap();
+        assert!(found.status.success(), "{}", String::from_utf8_lossy(&found.stderr));
+        let tree: gpui::private::serde_json::Value = gpui::private::serde_json::from_slice(&found.stdout).unwrap();
+        let package = tree["packages"].as_array().unwrap().iter().find(|p| p["name"] == "gpui").unwrap();
+        let folder = std::path::Path::new(package["manifest_path"].as_str().unwrap()).parent().unwrap().join("src/platform.rs");
+        std::fs::read_to_string(folder).unwrap()
+    }
+
+    fn methods(source: &str, start: &str) -> Vec<String> {
+        let body = source.split_once(start).unwrap().1.split("\n}").next().unwrap();
+        let mut elsewhere = false;
+        let mut found = vec![];
+        for line in body.lines().filter_map(|l| l.strip_prefix("    ")) {
+            if line.starts_with("#[cfg(") {
+                elsewhere = line.contains("\"macos\"") || line.contains("\"windows\"");
+            } else if let Some(rest) = line.strip_prefix("unsafe ").unwrap_or(line).strip_prefix("fn ") {
+                if !elsewhere {
+                    found.push(rest.split(['(', '<']).next().unwrap().to_owned());
+                }
+                elsewhere = false;
+            }
+        }
+        found
+    }
+
+    #[test]
+    fn hands_every_method_on() {
+        let (theirs, ours) = (source(), include_str!("host.rs"));
+        let left_out = [
+            "background_executor", "set_menus", "get_menus", "keyboard_mapper", "debug_state", "attach_native_view",
+        ];
+        for (theirs_at, ours_at, least) in [("pub trait Platform: ", "impl Platform for Host {", 60), ("pub trait PlatformWindow: ", "impl PlatformWindow for Pane {", 80)] {
+            let (wanted, made) = (methods(&theirs, theirs_at), methods(ours, ours_at));
+            assert!(wanted.len() > least, "{wanted:?}");
+            let missing: Vec<_> = wanted.iter().filter(|m| !made.contains(m) && !left_out.contains(&m.as_str())).collect();
+            assert!(missing.is_empty(), "{ours_at} {missing:?}");
+        }
+    }
+}
