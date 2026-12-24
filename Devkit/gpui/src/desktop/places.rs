@@ -244,6 +244,9 @@ pub fn moved(time: f64) -> Option<stage::Scene> {
 
 pub fn ticked() {
     TICK.set(TICK.get() + 1);
+    if std::env::var_os("LOOM_GLYPH_LOG").is_some() {
+        eprintln!("step {}", TICK.get());
+    }
     if TICK.get() == LAST {
         let [bound, moved, refused] = DONE.get();
         eprintln!("places: bound {bound} moved {moved} refused {refused}");
