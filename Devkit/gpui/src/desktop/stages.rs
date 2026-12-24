@@ -81,7 +81,6 @@ mod bench {
     pub fn loom_host_on_stage(switch: extern "C" fn(u32)) {
         OPEN.take();
         SWITCH.set(Some(switch));
-        gpui::frame_stage::set(enter, leave);
     }
 
     #[ffi_export]

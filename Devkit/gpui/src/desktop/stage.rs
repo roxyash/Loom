@@ -25,6 +25,7 @@ use std::{
     collections::HashMap,
     hash::{BuildHasherDefault, Hasher},
     mem::take,
+    rc::Rc,
     sync::Arc,
 };
 use text::finite;
@@ -107,7 +108,7 @@ enum Shape {
     Blend(Blend, Bounds<Pixels>, Corners<Pixels>, Fill),
     Pattern(Box<Pattern>),
     Backdrop(Box<Backdrop>),
-    Turned(Arc<Turned>),
+    Turned(Rc<Turned>),
     Group(Group, Bounds<Pixels>),
 }
 
@@ -242,9 +243,57 @@ pub struct Stage {
     lingering: Vec<Arc<RenderImage>>,
 }
 
+enum Plain {
+    Masked(Box<Plain>, std::sync::Arc<[Bounds<Pixels>]>),
+    Quad(Bounds<Pixels>, Corners<Pixels>, Fill, Edges<Pixels>, Hsla),
+    Specks(Box<[LoomSpeck]>),
+    Shadow(Bounds<Pixels>, Corners<Pixels>, BoxShadow),
+    Path(Outline, Fill),
+    Text(u32, u32, f32, f32, f32, bool, f32, Option<Hsla>),
+    Image(media::Draw),
+}
+
+pub struct Carried {
+    items: Vec<(Bounds<Pixels>, Plain, CornerCurve)>,
+    stops: Vec<Stop>,
+    cursor: u32,
+}
+
+fn carry(shape: &Shape) -> Option<Plain> {
+    Some(match shape {
+        Shape::Masked(shape, bands) => Plain::Masked(Box::new(carry(shape)?), bands.clone()),
+        Shape::Quad(a, b, c, d, e) => Plain::Quad(*a, *b, *c, *d, *e),
+        Shape::Specks(specks) => Plain::Specks(specks.clone()),
+        Shape::Shadow(a, b, c) => Plain::Shadow(*a, *b, c.clone()),
+        Shape::Path(a, b) => Plain::Path(a.clone(), *b),
+        Shape::Text(a, b, c, d, e, f, g, h) => Plain::Text(*a, *b, *c, *d, *e, *f, *g, *h),
+        Shape::Image(draw) => Plain::Image(media::Draw { bounds: draw.bounds, image: draw.image, radii: draw.radii, opacity: draw.opacity, data: draw.data.clone() }),
+        _ => return None,
+    })
+}
+
+fn land(shape: Plain) -> Shape {
+    match shape {
+        Plain::Masked(shape, bands) => Shape::Masked(Box::new(land(*shape)), bands),
+        Plain::Quad(a, b, c, d, e) => Shape::Quad(a, b, c, d, e),
+        Plain::Specks(specks) => Shape::Specks(specks),
+        Plain::Shadow(a, b, c) => Shape::Shadow(a, b, c),
+        Plain::Path(a, b) => Shape::Path(a, b),
+        Plain::Text(a, b, c, d, e, f, g, h) => Shape::Text(a, b, c, d, e, f, g, h),
+        Plain::Image(draw) => Shape::Image(draw),
+    }
+}
+
+impl Carried {
+    pub fn scene(self) -> Scene {
+        let items = self.items.into_iter().map(|(clip, shape, curve)| Item { clip, shape: land(shape), curve }).collect();
+        Scene { frame: Some(Rc::new(Frame { items, stops: self.stops, specks: 0 })), cursor: self.cursor }
+    }
+}
+
 #[derive(Clone, Default)]
 pub struct Scene {
-    frame: Option<Arc<Frame>>,
+    frame: Option<Rc<Frame>>,
     cursor: u32,
 }
 
@@ -252,7 +301,7 @@ impl PartialEq for Scene {
     fn eq(&self, other: &Self) -> bool {
         self.cursor == other.cursor
             && match (&self.frame, &other.frame) {
-                (Some(a), Some(b)) if Arc::ptr_eq(a, b) => true,
+                (Some(a), Some(b)) if Rc::ptr_eq(a, b) => true,
                 _ => self.items() == other.items() && self.stops() == other.stops(),
             }
     }
@@ -261,7 +310,7 @@ impl PartialEq for Scene {
 impl Drop for Scene {
     fn drop(&mut self) {
         let Some(rc) = self.frame.take() else { return };
-        let Ok(mut frame) = Arc::try_unwrap(rc) else { return };
+        let Ok(mut frame) = Rc::try_unwrap(rc) else { return };
         if frame.items.capacity() == 0 && frame.stops.capacity() == 0 {
             return;
         }
@@ -381,8 +430,8 @@ pub fn end() -> Scene {
                 s.low_frames = 0;
             }
         }
-        let frame = (!s.frame.items.is_empty()).then(|| Arc::new(take(&mut s.frame)));
-        if let Some(mut old) = s.replay.keep(frame.clone()).and_then(|old| Arc::try_unwrap(old).ok()) {
+        let frame = (!s.frame.items.is_empty()).then(|| Rc::new(take(&mut s.frame)));
+        if let Some(mut old) = s.replay.keep(frame.clone()).and_then(|old| Rc::try_unwrap(old).ok()) {
             old.items.clear();
             old.stops.clear();
             s.recycle(old);
@@ -885,7 +934,7 @@ impl Scene {
             }
         }
         let stops = self.stops().to_vec();
-        Some(Scene { frame: Some(Arc::new(Frame { items, stops, specks: 0 })), cursor: self.cursor })
+        Some(Scene { frame: Some(Rc::new(Frame { items, stops, specks: 0 })), cursor: self.cursor })
     }
 
     pub fn numbers(&self) -> Vec<(u64, [f32; 18])> {
@@ -905,6 +954,16 @@ impl Scene {
         }
     }
 
+    pub fn carried(&self) -> (Carried, usize) {
+        let mut lost = 0;
+        let items = self.items().iter().filter_map(|item| {
+            let shape = carry(&item.shape);
+            lost += usize::from(shape.is_none());
+            Some((item.clip, shape?, item.curve))
+        }).collect();
+        (Carried { items, stops: self.stops().to_vec(), cursor: self.cursor }, lost)
+    }
+
     pub fn paint(&self, window: &mut Window, cx: &mut gpui::App) {
         window.set_window_cursor_style(pointer::style(self.cursor));
         let all = self.items();
@@ -918,7 +977,7 @@ impl Scene {
             super::check::painted(items.iter().map(Item::key).collect());
         }
         group::begin_frame();
-        let mut last_text: Option<(u32, Arc<text::Block>)> = None;
+        let mut last_text: Option<(u32, Rc<text::Block>)> = None;
         let mut i = 0;
         while i < items.len() {
             let end = clip_run_end(items, i);
@@ -945,7 +1004,7 @@ impl Scene {
 }
 
 impl Shape {
-    fn paint(&self, stops: &[Stop], window: &mut Window, cx: &mut gpui::App, last_text: &mut Option<(u32, Arc<text::Block>)>) {
+    fn paint(&self, stops: &[Stop], window: &mut Window, cx: &mut gpui::App, last_text: &mut Option<(u32, Rc<text::Block>)>) {
         match self {
             Shape::Masked(shape, bands) => {
                 let clip = window.content_mask().bounds;

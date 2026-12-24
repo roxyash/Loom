@@ -264,7 +264,7 @@ impl Part {
 
 #[derive(Default)]
 struct State {
-    system: Option<Rc<WindowTextSystem>>,
+    system: Option<std::rc::Rc<WindowTextSystem>>,
     platform: Option<Arc<dyn PlatformTextSystem>>,
     text: String,
     spans: Vec<Span>,
@@ -284,11 +284,11 @@ thread_local! {
     static STATE: RefCell<State> = RefCell::default();
 }
 
-pub fn install(system: Rc<WindowTextSystem>) {
+pub fn install(system: std::rc::Rc<WindowTextSystem>) {
     STATE.with_borrow_mut(|s| s.system = Some(system));
 }
 
-pub fn system() -> Option<Rc<WindowTextSystem>> {
+pub fn system() -> Option<std::rc::Rc<WindowTextSystem>> {
     STATE.with_borrow(|s| s.system.clone())
 }
 
@@ -2143,7 +2143,7 @@ pub mod tests {
     use super::*;
     use gpui::TestAppContext;
 
-    fn system() -> Rc<WindowTextSystem> {
+    fn system() -> std::rc::Rc<WindowTextSystem> {
         let mut cx = TestAppContext::builder().with_text_system(gpui_platform::current_text_system()).build();
         cx.add_empty_window().update(|window, _| window.text_system().clone())
     }
@@ -3281,7 +3281,7 @@ pub mod tests {
         }
     }
 
-    pub fn bundled() -> Rc<WindowTextSystem> {
+    pub fn bundled() -> std::rc::Rc<WindowTextSystem> {
         let mut cx = TestAppContext::builder().with_text_system(gpui_platform::current_text_system()).build();
         cx.update(super::super::window::load_fonts);
         cx.add_empty_window().update(|window, _| window.text_system().clone())

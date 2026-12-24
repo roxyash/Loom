@@ -10,7 +10,7 @@ use std::sync::{Arc, mpsc};
 use std::thread::JoinHandle;
 
 struct Job {
-    scene: stage::Scene,
+    scene: stage::Carried,
     size: Size<Pixels>,
     scale: f32,
     blocks: Vec<(u32, Arc<text::Block>)>,
@@ -19,7 +19,6 @@ struct Job {
 
 struct Link {
     jobs: Option<mpsc::SyncSender<Job>>,
-    used: mpsc::Receiver<stage::Scene>,
     drawn: mpsc::Receiver<()>,
     waits: bool,
     thread: Option<JoinHandle<()>>,
@@ -63,7 +62,6 @@ pub fn stop() {
 pub fn send(window: &Window, scene: &stage::Scene, size: Size<Pixels>) {
     LINK.with_borrow_mut(|link| {
         let link = link.get_or_insert_with(|| start(window, size));
-        while link.used.try_recv().is_ok() {}
         let mut blocks = Vec::new();
         scene.texts(&mut |id| {
             if let Some(block) = text::block(id)
@@ -73,7 +71,11 @@ pub fn send(window: &Window, scene: &stage::Scene, size: Size<Pixels>) {
                 blocks.push((id, block));
             }
         });
-        let job = Job { scene: scene.clone(), size, scale: window.scale_factor(), blocks, dropped: DROPPED.take() };
+        let (scene, lost) = scene.carried();
+        if lost > 0 && std::env::var_os("LOOM_APART_LOST").is_some() {
+            eprintln!("apart: {lost} effect items left out");
+        }
+        let job = Job { scene, size, scale: window.scale_factor(), blocks, dropped: DROPPED.take() };
         if let Some(jobs) = &link.jobs {
             jobs.send(job).expect("the render thread is gone");
         }
@@ -91,14 +93,13 @@ fn start(window: &Window, size: Size<Pixels>) -> Link {
     let surface = Surface::open(handle.window, handle.visual_id).expect("no X connection");
     let fonts = text::platform().expect("no text system");
     let (jobs, queue) = mpsc::sync_channel(1);
-    let (back, used) = mpsc::channel();
     let (done, drawn) = mpsc::channel();
     let scale = window.scale_factor();
     let thread = std::thread::Builder::new()
         .name("loom-render".into())
-        .spawn(move || run(surface, fonts, size, scale, queue, back, done))
+        .spawn(move || run(surface, fonts, size, scale, queue, done))
         .expect("no thread");
-    Link { jobs: Some(jobs), used, drawn, waits: std::env::var_os("LOOM_APART_WAIT").is_some(), thread: Some(thread), sent: HashMap::new() }
+    Link { jobs: Some(jobs), drawn, waits: std::env::var_os("LOOM_APART_WAIT").is_some(), thread: Some(thread), sent: HashMap::new() }
 }
 
 struct Screen;
@@ -133,7 +134,7 @@ impl Painter {
 impl PlatformHeadlessRenderer for Painter {
     fn render_scene_to_image(&mut self, scene: &Scene, size: Size<DevicePixels>) -> gpui::Result<BgraImage> {
         self.render_scene(scene, size)?;
-        Ok(BgraImage::new(1, 1))
+        BgraImage::from_bgra(1, 1, vec![0; 4])
     }
 
     fn render_scene(&mut self, scene: &Scene, size: Size<DevicePixels>) -> gpui::Result<()> {
@@ -163,7 +164,6 @@ fn run(
     extent: Size<Pixels>,
     scale: f32,
     jobs: mpsc::Receiver<Job>,
-    used: mpsc::Sender<stage::Scene>,
     done: mpsc::Sender<()>,
 ) {
     text::install_platform(fonts.clone());
@@ -173,7 +173,7 @@ fn run(
         .with_renderer_factory(move || Ok(Some(Box::new(Painter::new(surface.clone(), device)?) as Box<dyn PlatformHeadlessRenderer>)))
         .build();
     cx.update(window::load_fonts);
-    let shown: AnyWindowHandle = cx.open_headless_window(extent, |_, _| Screen).expect("no window").into();
+    let shown: AnyWindowHandle = cx.open_headless_window(extent, |_, cx| cx.new(|_| Screen)).expect("no window").into();
     cx.platform().window(shown).expect("no window").simulate_scale_factor_change(scale);
     let (mut size, mut factor) = (extent, scale);
     for job in jobs {
@@ -186,15 +186,14 @@ fn run(
         for (id, block) in job.blocks {
             text::adopt(id, block);
         }
-        let previous = CURRENT.replace(job.scene);
-        let _ = used.send(previous);
+        CURRENT.set(job.scene.scene());
         let dropped = job.dropped;
         cx.update_window(shown, |_, window, cx| {
             for image in dropped {
                 cx.drop_image(image, Some(window));
             }
             window.refresh();
-            window.draw(cx).clear();
+            window.draw(cx).clear(cx);
             let _ = window.render_to_image();
         })
         .expect("the window is gone");
