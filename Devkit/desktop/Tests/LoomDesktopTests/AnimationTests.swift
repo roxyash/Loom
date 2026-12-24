@@ -71,6 +71,15 @@ final class AnimationTests: XCTestCase {
         XCTAssertNil(stage.draw(7))
     }
 
+    func testEveryKeyframeChannelMovesItsOwnProperty() throws {
+        let look = try box(#".keyframes(x: [0, 2], y: [0, 4], rotation: [0, 6], scaleX: [0, 8], scaleY: [0, 10], scale: [0, 12], opacity: [0, 0.5], cornerRadius: [0, 14], width: [0, 16], height: [0, 18], duration: 1, curve: "linear").scrub(by: 0.5)"#).paint(2).look
+        XCTAssertEqual([look.turn.x, look.turn.y, look.turn.angle, look.turn.sx, look.turn.sy], [1, 2, 3, 4, 5])
+        XCTAssertEqual([look.opacity, look.radii.tl, Double(look.frame.width), Double(look.frame.height)], [0.25, 7, 8, 9])
+        let scaled = try box(#".keyframes(scale: [0, 12], scaleY: [0, 10], duration: 1, curve: "linear").scrub(by: 0.5)"#).paint(2).look
+        XCTAssertEqual([scaled.turn.sx, scaled.turn.sy], [6, 5])
+        for name in LoomKeyframes.maskTracks.union(LoomKeyframes.shapeTracks) { XCTAssertNotNil(KeyframeChannels.Name.named[name], name) }
+    }
+
     #if !os(Android)
     func testEffectKeyframesClampAndRespectReducedMotion() throws {
         let stage = try box(#".shadow(radius: 3).keyframes(blur: [-10, 300], shadowOpacity: [0, 3], width: [40, -60], duration: 1, curve: "linear").scrub(by: 0.5)"#)

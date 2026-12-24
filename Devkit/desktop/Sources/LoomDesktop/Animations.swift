@@ -444,13 +444,41 @@ private struct RectMaskTrack {
     }
 }
 
+struct KeyframeChannels {
+    enum Name: Int, CaseIterable {
+        case x, y, rotation, scale, scaleX, scaleY, opacity, cornerRadius, width, height, blur, shadowOpacity
+        case maskWidth, maskHeight, maskRadius, maskX, maskY, strokeStart, strokeEnd, lineDashPhase, lineWidth
+
+        private static let texts = allCases.map { "\($0)" }
+        static let named = Dictionary(uniqueKeysWithValues: zip(texts, allCases))
+
+        var text: String { Self.texts[rawValue] }
+    }
+
+    private var slots = [Int8](repeating: -1, count: Name.allCases.count)
+    private var tracks: [LoomKeyframeTrack] = []
+
+    var isEmpty: Bool { tracks.isEmpty }
+
+    subscript(_ name: Name) -> LoomKeyframeTrack? {
+        let slot = Int(slots[name.rawValue])
+        return slot < 0 ? nil : tracks[slot]
+    }
+
+    mutating func add(_ track: LoomKeyframeTrack, as name: String) {
+        guard let name = Name.named[name] else { return }
+        slots[name.rawValue] = Int8(tracks.count)
+        tracks.append(track)
+    }
+}
+
 private final class DesktopKeyframes {
     let hasMask: Bool
     let rectMask: RectMaskTrack?
     let path: PathTrack?
     let source: LoomKeyframes
     let clock: LoomKeyframeClock
-    let tracks: [String: LoomKeyframeTrack]
+    let tracks: KeyframeChannels
     let fill: KeyframeFill?
     let gradientColors: GradientTrack<ColorRef?>?
     let gradientStops: GradientTrack<Double>?
@@ -479,10 +507,10 @@ private final class DesktopKeyframes {
             start = clock(begin) - begin.truncatingRemainder(dividingBy: period)
         }
         self.clock = LoomKeyframeClock(k, start: start)
-        var channels: [String: LoomKeyframeTrack] = [:]
+        var channels = KeyframeChannels()
         for name in ["x", "y", "rotation", "scale", "scaleX", "scaleY", "opacity", "cornerRadius", "width", "height"] {
             if let values = k.values[name], !values.isEmpty {
-                channels[name] = LoomKeyframeTrack(values, in: k, named: name)
+                channels.add(LoomKeyframeTrack(values, in: k, named: name), as: name)
             }
         }
         hasMask = element.style.mask.isNull && k.values.keys.contains(where: LoomKeyframes.maskTracks.contains)
@@ -490,14 +518,14 @@ private final class DesktopKeyframes {
             for name in LoomKeyframes.maskTracks {
                 guard let values = k.values[name], !values.isEmpty else { continue }
                 let samples = name == "maskX" || name == "maskY" ? values : values.map { max(0, $0) }
-                channels[name] = LoomKeyframeTrack(samples, in: k, named: name)
+                channels.add(LoomKeyframeTrack(samples, in: k, named: name), as: name)
             }
         }
         if let values = k.values["blur"], !values.isEmpty {
-            channels["blur"] = LoomKeyframeTrack(values.map { min(200, max(0, $0)) }, in: k, named: "blur")
+            channels.add(LoomKeyframeTrack(values.map { min(200, max(0, $0)) }, in: k, named: "blur"), as: "blur")
         }
         if let values = k.values["shadowOpacity"], !values.isEmpty, element.style.shadow > 0 || !element.style.shadowStyle.isNull {
-            channels["shadowOpacity"] = LoomKeyframeTrack(values, in: k, named: "shadowOpacity")
+            channels.add(LoomKeyframeTrack(values, in: k, named: "shadowOpacity"), as: "shadowOpacity")
         }
         let isPath = !element.style.pathData.isEmpty
         let isSvg = element.kind == .svg && element.style.vector != nil
@@ -507,21 +535,21 @@ private final class DesktopKeyframes {
             for name in LoomKeyframes.shapeTracks {
                 guard let values = k.values[name], !values.isEmpty else { continue }
                 if name == "lineDashPhase", !hasDash { continue }
-                channels[name] = LoomKeyframeTrack(values.map { StrokeTrim.keyframe(name, $0) }, in: k, named: name)
+                channels.add(LoomKeyframeTrack(values.map { StrokeTrim.keyframe(name, $0) }, in: k, named: name), as: name)
             }
         }
         tracks = channels
-        letters = LetterTrack(k, for: element, isSampled: isSampled, y: channels["y"])
+        letters = LetterTrack(k, for: element, isSampled: isSampled, y: channels[.y])
     }
 
     func isPlayed(at now: Double) -> Bool { clock.progress(at: now) == nil && retiming?.isRunning != true }
 
-    private func revealMask(in frame: CGRect, value: (String) -> Double?) -> KeyframeMask {
-        let width = max(0, value("maskWidth") ?? Double(frame.width))
-        let height = max(0, value("maskHeight") ?? Double(frame.height))
-        let x = (Double(frame.width) - width) / 2 + (value("maskX") ?? 0)
-        let y = (Double(frame.height) - height) / 2 + (value("maskY") ?? 0)
-        let radius = min(width / 2, height / 2, max(0, value("maskRadius") ?? 0))
+    private func revealMask(in frame: CGRect, value: (KeyframeChannels.Name) -> Double?) -> KeyframeMask {
+        let width = max(0, value(.maskWidth) ?? Double(frame.width))
+        let height = max(0, value(.maskHeight) ?? Double(frame.height))
+        let x = (Double(frame.width) - width) / 2 + (value(.maskX) ?? 0)
+        let y = (Double(frame.height) - height) / 2 + (value(.maskY) ?? 0)
+        let radius = min(width / 2, height / 2, max(0, value(.maskRadius) ?? 0))
         return KeyframeMask(rect: CGRect(x: x, y: y, width: width, height: height), radius: radius, inverted: source.maskInverted)
     }
 
@@ -538,10 +566,10 @@ private final class DesktopKeyframes {
     }
 
     private func move(_ e: Element, to look: inout Shown, palette: Palette, at moment: KeyframeMoment?, own: Double?) -> Bool {
-        func sample(_ name: String) -> Double? { tracks[name].flatMap { moment?.value(of: $0) } }
-        if let value = sample("opacity") { look.opacity = min(1, max(0, value)) }
-        if let value = sample("x") { look.turn.x = e.mirroredInParent ? -value : value }
-        if let value = sample("y") { look.turn.y = value }
+        func sample(_ name: KeyframeChannels.Name) -> Double? { tracks[name].flatMap { moment?.value(of: $0) } }
+        if let value = sample(.opacity) { look.opacity = min(1, max(0, value)) }
+        if let value = sample(.x) { look.turn.x = e.mirroredInParent ? -value : value }
+        if let value = sample(.y) { look.turn.y = value }
         if let letters, let moment = letters.isSampled ? moment : own.map({ .own($0) }) {
             look.letters = letters.shown(at: moment, opacity: look.opacity, palette: palette)
             if look.letters?.copies.isEmpty == false { look.opacity = 1 }
@@ -555,7 +583,7 @@ private final class DesktopKeyframes {
         guard let u = progress else {
             if hasMask, e.style.mask.isNull {
                 look.revealMask = revealMask(in: look.frame) { name in
-                    guard let value = source.values[name]?.last, value.isFinite else { return nil }
+                    guard let value = source.values[name.text]?.last, value.isFinite else { return nil }
                     return value
                 }
             }
@@ -576,7 +604,7 @@ private final class DesktopKeyframes {
         let shape = path?.sample(u)
         if let shape { look.pathFrame = shape }
         guard look.rectMask != nil || shape != nil || fill != nil || !tracks.isEmpty || look.gradientColors != nil || look.gradientStops != nil || look.gradientAngle != nil else { return false }
-        func sample(_ name: String) -> Double? {
+        func sample(_ name: KeyframeChannels.Name) -> Double? {
             guard let value = tracks[name]?.value(at: u), value.isFinite else { return nil }
             return value
         }
@@ -584,29 +612,29 @@ private final class DesktopKeyframes {
         let isSvg = e.kind == .svg && e.style.vector != nil
         let isBorder = BoxEdge.hasStrokeBorder(e)
         if isPath || isSvg || isBorder {
-            if let value = sample("lineWidth") {
+            if let value = sample(.lineWidth) {
                 if isPath || isBorder { look.border = max(0, value) }
                 if isSvg { look.strokeWidth = max(0, value) }
             }
-            look.dashPhase = sample("lineDashPhase")
-            let start = sample("strokeStart"), end = sample("strokeEnd")
+            look.dashPhase = sample(.lineDashPhase)
+            let start = sample(.strokeStart), end = sample(.strokeEnd)
             if start != nil || end != nil {
                 let base = isPath || isSvg ? StrokeTrim(e.style.stroke) : StrokeTrim(start: 0, end: 1)
                 let trim = look.pathStroke ?? base
                 look.pathStroke = StrokeTrim(start: start ?? trim.start, end: end ?? trim.end)
             }
         }
-        if let value = sample("blur") { look.blur = min(200, max(0, value)) }
-        if let value = sample("shadowOpacity") { look.shadowOpacity = min(1, max(0, value)) }
-        if let value = sample("rotation") { look.turn.angle = value }
-        let scale = sample("scale")
-        if let value = sample("scaleX") ?? scale { look.turn.sx = e.style.flipsForRightToLeft ? -value : value }
-        if let value = sample("scaleY") ?? scale { look.turn.sy = value }
-        look.frame = LoomKeyframeSizes.frame(look.frame, width: sample("width"), height: sample("height"), anchor: e.style.transformAnchor, movesAnchor: e.style.anchor == .null)
+        if let value = sample(.blur) { look.blur = min(200, max(0, value)) }
+        if let value = sample(.shadowOpacity) { look.shadowOpacity = min(1, max(0, value)) }
+        if let value = sample(.rotation) { look.turn.angle = value }
+        let scale = sample(.scale)
+        if let value = sample(.scaleX) ?? scale { look.turn.sx = e.style.flipsForRightToLeft ? -value : value }
+        if let value = sample(.scaleY) ?? scale { look.turn.sy = value }
+        look.frame = LoomKeyframeSizes.frame(look.frame, width: sample(.width), height: sample(.height), anchor: e.style.transformAnchor, movesAnchor: e.style.anchor == .null)
         if hasMask, e.style.mask.isNull {
             look.revealMask = revealMask(in: look.frame, value: sample)
         }
-        if let value = sample("cornerRadius") { look.radii = Radii(max(0, value)) }
+        if let value = sample(.cornerRadius) { look.radii = Radii(max(0, value)) }
         if let ink = fill?.ink(at: u, palette: palette) {
             if e.kind == .divider { look.dividerInk = ink }
             else { look.fill.ink = ink }
