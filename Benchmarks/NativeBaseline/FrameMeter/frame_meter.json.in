@@ -1,0 +1,15 @@
+{
+    "file_format_version": "1.1.2",
+    "layer": {
+        "name": "VK_LAYER_LOOM_frame_meter",
+        "type": "GLOBAL",
+        "library_path": "@METER_LIBRARY@",
+        "api_version": "1.3.0",
+        "implementation_version": "1",
+        "description": "Counts presented frames and the processor time between them",
+        "functions": {
+            "vkGetInstanceProcAddr": "FrameMeterInstanceProc",
+            "vkGetDeviceProcAddr": "FrameMeterDeviceProc"
+        }
+    }
+}

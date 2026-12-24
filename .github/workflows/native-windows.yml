@@ -1,0 +1,150 @@
+name: Native Windows baseline
+
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        description: What to run
+        type: choice
+        default: all
+        options: [all]
+      runs:
+        description: Runs of each program per scene
+        type: choice
+        default: "5"
+        options: ["5"]
+
+permissions:
+  contents: read
+
+env:
+  SCENES: media-grid-fling media-grid-zoom chat-fling-live search-typing sticker-grid-fling
+  CACHE_KEY: native-windows-loom-v1
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  loom:
+    name: LoomDesktop and scene data
+    if: inputs.part != 'native'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look up a build of the same sources
+        id: built
+        uses: actions/cache@v4
+        with:
+          path: |
+            out/loom
+            out/symbols
+            out/data
+          key: ${{ env.CACHE_KEY }}-${{ hashFiles('Package.swift', 'Sources/**', 'Devkit/**', 'Benchmarks/LoomLayoutBench/Scenes/**', 'Benchmarks/NativeBaseline/Exporter/**') }}
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: ./.github/actions/setup-ffmpeg
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: compnerd/gha-setup-swift@main
+        with:
+          swift-version: swift-6.2.3-release
+          swift-build: 6.2.3-RELEASE
+      - name: Look up the newest build folders
+        if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build-times.json
+            Devkit/desktop/.build
+            Devkit/gpui/target
+            Benchmarks/NativeBaseline/Exporter/.build
+          key: native-windows-build-v1-${{ github.run_id }}
+          restore-keys: native-windows-build-v1-
+      - name: Give unchanged files the times they had in that build
+        if: steps.built.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          listing = subprocess.run(["git", "ls-files", "-s", "-z"], capture_output=True, check=True).stdout.decode().split("\0")
+          tracked = {path: entry.split()[1] for entry, path in (line.split("\t", 1) for line in listing if line)}
+          old = json.load(open(".build-times.json")) if os.path.exists(".build-times.json") else {}
+          for path, (blob, time) in old.items():
+              if tracked.get(path) == blob and os.path.isfile(path):
+                  os.utime(path, ns=(time, time))
+          json.dump({path: [blob, os.stat(path).st_mtime_ns] for path, blob in tracked.items() if os.path.isfile(path)}, open(".build-times.json", "w"))
+          PY
+      - name: Build and package LoomDesktop
+        if: steps.built.outputs.cache-hit != 'true'
+        shell: bash
+        env:
+          LOOM_SWIFT_FLAGS: -Xswiftc -g -Xswiftc -debug-info-format=codeview -Xlinker -debug
+          CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
+        run: |
+          (cd Devkit/desktop && ./package.sh)
+          mkdir -p out/symbols
+          cp -R Devkit/desktop/dist/LoomDesktop out/loom
+          find Devkit/desktop/.build Devkit/gpui/target \( -name LoomDesktop.pdb -o -name loom_gpui.pdb \) -exec cp {} out/symbols/ \;
+          ls -l out/symbols
+      - name: Export the scenes
+        if: steps.built.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          (cd Benchmarks/NativeBaseline/Exporter && swift build -c release)
+          exporter="$(cd Benchmarks/NativeBaseline/Exporter && swift build -c release --show-bin-path)"
+          "$(cygpath -u "$exporter")/SceneExporter.exe" out/data 240 $SCENES
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loom-windows
+          if-no-files-found: error
+          path: out/
+
+  native:
+    name: Direct2D program and frame meter
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: bash
+        run: |
+          cmake -S Benchmarks/NativeBaseline/Direct2D -B build/direct2d -A x64
+          cmake --build build/direct2d --config Release -- -nologo
+          cmake -S Benchmarks/NativeBaseline/FrameMeter -B build/meter -A x64
+          cmake --build build/meter --config Release -- -nologo
+          mkdir -p out/native
+          cp build/direct2d/Release/native-baseline.exe build/meter/Release/frame-meter.exe build/meter/Release/frame_meter.dll build/direct2d/Release/native-baseline.pdb out/native/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-windows
+          if-no-files-found: error
+          path: out/native/
+
+  measure:
+    name: Compare LoomDesktop with Direct2D
+    needs: [loom, native]
+    if: inputs.part == 'all'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: loom-windows
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-windows
+          path: out/native
+      - name: Measure the five scenes and close the chat
+        timeout-minutes: 90
+        shell: bash
+        working-directory: Benchmarks/NativeBaseline
+        run: |
+          python windows.py
+          echo "Loom commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          both="--loom ../../out/loom/LoomDesktop.exe --direct2d ../../out/native/native-baseline.exe --meter ../../out/native --data ../../out/data"
+          python measure.py cpu $both --out ../../results/cpu --runs 5
+          python idle.py --dist ../../out/loom --scenes ../LoomLayoutBench/Scenes/Scenarios --direct2d ../../out/native/native-baseline.exe --data ../../out/data --out ../../results/idle
+          rm -rf ../../results/idle/LoomDesktop
+          cat ../../results/cpu/table.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: results/
