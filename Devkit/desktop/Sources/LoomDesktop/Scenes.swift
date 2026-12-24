@@ -97,6 +97,7 @@ final class Scenes {
     private let handlers: Set<String>
     private let handlesKeys: Bool
     private let animationEventParameters: Int
+    let panels: ScenePanels?
 
     private let materials: [String: LoomShaderProgram]
 
@@ -106,6 +107,7 @@ final class Scenes {
         handlers = Set(screen.document.handlers.map(\.name))
         handlesKeys = handlers.contains("key")
         animationEventParameters = screen.document.handlers.first { $0.name == "animationEvent" }?.parameters ?? 1
+        panels = SceneDriver3D.holdsPanels(screen.document) ? ScenePanels(screen.painter) : nil
     }
 
     var takesKeys: Bool { handlesKeys && images > 0 }
@@ -148,8 +150,10 @@ final class Scenes {
         }
         let drivesClock = screen.physicsSimulation?.drivesDocumentClock != true
         for (index, element) in found.enumerated() {
+            shown[index].driver.holdsPanels = index == 0 && panels != nil
             shown[index].driver.sync(element, primary: index == 0 && drivesClock)
         }
+        panels?.driver = shown.first?.driver
     }
 
     func paint(_ element: Element, _ canvas: Canvas, _ bounds: CGRect, _ radii: Radii, turn: Int, visible: Area) {
@@ -158,6 +162,7 @@ final class Scenes {
         let magnitude = canvas.t.magnitude * canvas.scale, width = Double(bounds.width) * magnitude, height = Double(bounds.height) * magnitude
         guard width >= 1, height >= 1, width.isFinite, height.isFinite else { return }
         let fit = min(1, Self.longestSide / max(width, height))
+        if scene.driver.holdsPanels { panels?.paint(backing: canvas.scale) }
         if GlassHost.capturing { scene.driver.finishTerrain(within: Self.terrainPatience) }
         if scene.draw(width: max(1, Int((width * fit).rounded())), height: max(1, Int((height * fit).rounded())), screen: screen, size: bounds.size) {
             let image = scene.image ?? loom_image_create()
@@ -172,6 +177,7 @@ final class Scenes {
         for scene in shown {
             guard scene.turn == turn else {
                 scene.release()
+                if scene.driver.holdsPanels { panels?.release() }
                 continue
             }
             guard scene.driver.wantsClock else {
@@ -193,9 +199,25 @@ final class Scenes {
     }
 
     private func target(at point: CGPoint) -> (scene: Shown, local: CGPoint)? {
-        guard let (element, local) = screen.hit(point, { $0.kind == .scene3D || Screen.interactive($0) || $0.style.physics != .null }),
+        guard let (element, local) = screen.hit(point, { $0.kind == .scene3D || (Screen.interactive($0) || $0.style.physics != .null) && !letsPointerThrough($0) }),
               let scene = shown.first(where: { $0.element === element }) else { return nil }
         return (scene, local)
+    }
+
+    private func letsPointerThrough(_ element: Element) -> Bool {
+        guard let panels, let driver = panels.driver, let panel = sequence(first: element, next: \.parent).first(where: { $0.style.panel3d != .null }) else { return false }
+        return driver.letsPointerThrough(panel)
+    }
+
+    func panelHits(in scene: Element, at point: CGPoint) -> [Element] {
+        guard let panels, let main = shown.first, main.element === scene else { return [] }
+        panels.aim = point
+        return main.driver.panelHits(at: point).map(\.element)
+    }
+
+    func aim(at point: CGPoint) {
+        guard let panels, let scene = shown.first?.element else { return }
+        panels.aim = screen.window(scene).inverse?.apply(point)
     }
 
     func press(at point: CGPoint) -> Bool {
