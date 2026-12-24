@@ -1,0 +1,17 @@
+diff --git a/Devkit/desktop/Sources/LoomDesktop/Flights.swift b/Devkit/desktop/Sources/LoomDesktop/Flights.swift
+index 43f3ec9..cc90606 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/Flights.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/Flights.swift
+@@ -4,10 +4,11 @@ import LoomCore
+ 
+ final class FlightPicture {
+     let id: UInt32
++    private let session = loom_image_session()
+ 
+     private init(_ id: UInt32) { self.id = id }
+ 
+-    deinit { loom_image_close(id) }
++    deinit { if session == loom_image_session() { loom_image_close(id) } }
+ 
+     static func taken(of e: Element, in screen: Screen) -> FlightPicture? {
+         guard !screen.protects(around: e), !screen.protects(inside: e) else { return nil }
