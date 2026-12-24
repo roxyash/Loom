@@ -1,0 +1,8 @@
+import p2d
+VStack(spacing: 16) {
+    Text("A line above the card")
+    Physics(bounds: false) { Rect().fill("#ffffff").frame(width: 200, height: 120) }
+        .frame(width: 200, height: 120).id("card")
+    Text("A line below the card")
+    Button("Burst") { p2d.burst(100, 60, 200, 500) }.id("go")
+}.padding(16)

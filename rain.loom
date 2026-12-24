@@ -1,0 +1,8 @@
+import p2d
+VStack(spacing: 16) {
+    Text("A line above the card")
+    Physics { Rect().fill("#ffffff").frame(width: 200, height: 120) }
+        .frame(width: 200, height: 120).id("card")
+    Text("A line below the card")
+    Button("Confetti") { p2d.confetti(150) }.id("go")
+}.padding(16)
