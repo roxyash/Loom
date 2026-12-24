@@ -19,3 +19,19 @@ While this ran, small-linux-foundation pointed to 56505d1. It differs from COMMI
 
 - Root, COMMIT, complete: 7177 run, 2 skipped, 0 failed (LoomTests 3328, LoomUIPortableTests 2868, the other 11 test targets 981). Run as separate `swift test --filter` calls, because all names in one call pass the argument limit.
 - Devkit/desktop, COMMIT, complete: 2006 run, 0 skipped, 1 failed. The failure is ScenePhysicsTests.testAppearanceCommandsAndFixedTicksStayWithTheRightScene (ScenePhysicsTests.swift:104 and 105): `Optional(19)` is not equal to `Optional(20)`, `0.3167` is not equal to `0.3333`. The optimized package was compiled on the same machine at that time. Runs alone and on BASE: see below when they are done.
+
+Failed test run alone on COMMIT, twice: passed both times.
+
+## 4. Packages
+
+`Devkit/desktop/package.sh` (release, static Swift libraries, thin LTO): builds on COMMIT and on BASE.
+
+## 5. PICTURES
+
+From the two packages, `--size 480x320`, saved at the default scale 2 (960 x 640 pixels). The documents are in `pictures/`. docs/game2d.md does not exist, so they follow docs/game-core.md, the gallery and the tests.
+
+- tiles-same-rows (three rows, each of one tile): BASE draws only the title, the map is missing. COMMIT draws the grass, dirt and water rows.
+- tiled-csv-two-layers: BASE makes no picture. It stops with `tilemap castle: tile layer data must be an array`. COMMIT draws the ground layer and the five gems of the second layer over it.
+- morph-order, 9 to 10: BASE shows "Order 0 of 20" at 0 s, then the letters of "Order" fade over each other at 0.05 to 0.2 s, and the 0 is there at once. COMMIT shows 9 at 0 s, a smaller faded 9 at 0.05 s, 9 and 10 almost invisible at 0.1 s, a dark grey 10 at 0.2 s. "Order" and "of 20" stay solid and only move. At 0.4 s both files are identical.
+- morph-selected, 2 to 3: BASE shows a solid 3 in all five pictures. COMMIT shows 2 at 0 s, a faded 2 at 0.05 s, both almost invisible at 0.1 s, a dark grey 3 at 0.2 s. At 0.4 s both files are identical.
+- morph-interrupted (not asked for: Follow, Following, and 0.05 s later Followings): BASE shows a solid "ing" at once. COMMIT keeps "ing" hidden at 0 s and fades it in at 0.05 and 0.1 s. At 0.4 s both show Followings.
