@@ -18,4 +18,4 @@ While this ran, small-linux-foundation pointed to 56505d1. It differs from COMMI
 ## 3. SUITES
 
 - Root, COMMIT, complete: 7177 run, 2 skipped, 0 failed (LoomTests 3328, LoomUIPortableTests 2868, the other 11 test targets 981). Run as separate `swift test --filter` calls, because all names in one call pass the argument limit.
-- Devkit/desktop: not run yet.
+- Devkit/desktop, COMMIT, complete: 2006 run, 0 skipped, 1 failed. The failure is ScenePhysicsTests.testAppearanceCommandsAndFixedTicksStayWithTheRightScene (ScenePhysicsTests.swift:104 and 105): `Optional(19)` is not equal to `Optional(20)`, `0.3167` is not equal to `0.3333`. The optimized package was compiled on the same machine at that time. Runs alone and on BASE: see below when they are done.
