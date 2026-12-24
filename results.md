@@ -37,4 +37,18 @@ Note, not a double drawing: p2d.jump still starts a flight while keyframes show 
 
 ## COST
 
-Not run yet.
+Release packages of BASE and COMMIT from Devkit/desktop/package.sh. Callgrind under Xvfb, instructions of the main thread between two calls of Bench.tick, averaged over scripted frames 0 to 59. Three runs each, BASE and COMMIT in turns. Only the first 60 of the default 240 frames, because callgrind plays less than one frame a second here.
+
+| Scene | BASE, M instructions per frame | COMMIT | Median run | Lowest of the 3 runs, frame by frame |
+|---|---|---|---|---|
+| everything-window | 28.717, 28.697, 28.718 | 28.695, 28.700, 28.717 | -0.06% | -0.001% |
+| chat-fling-live | 13.947, 13.960, 13.955 | 13.935, 13.957, 13.948 | -0.05% | +0.003% |
+| media-grid-fling | 6.618, 6.639, 6.600 | 6.610, 6.606, 6.566 | -0.18% | +0.012% |
+
+The numbers stay the same: the differences are inside the spread between runs of one build (up to 0.7%). Raw numbers per frame are in `cost/`.
+
+## Not run
+
+- Frames 60 to 239 of the three scenes.
+- The complete suites on the merge with main (only FIRST ran there).
+- macOS and Windows.
