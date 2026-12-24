@@ -55,7 +55,7 @@ pub fn mark(window: &mut Window, item: usize, clip: Bounds<Pixels>) {
     let mut edges = gpui::Edges::default();
     edges.top = px(2. * gpui::MARK);
     edges.left = px(item as f32 / device);
-    window.paint_quad(quad(clip, px(1.), rgba(0), edges, rgba(0x000000ff), gpui::BorderStyle::Solid));
+    window.paint_quad(quad(clip, gpui::Corners::all(px(1.)), rgba(0), edges, rgba(0x000000ff), gpui::BorderStyle::Solid));
 }
 
 fn pairs(old: &[u64], new: &[u64]) -> Vec<Option<usize>> {
@@ -141,6 +141,7 @@ fn moved(kept: &Kept, now: &Scene, keys: &[u64], way: Way) -> (Scene, Tally) {
             let spots: HashMap<u64, usize> = now.tags[$lane].iter().enumerate().map(|(i, tag)| (*tag, i)).collect();
             let mut used = vec![false; now.$list.len()];
             let mut list = vec![];
+            let keep = $keep;
             for (old, tag) in kept.scene.$list.iter().zip(&kept.tags[$lane]) {
                 let item = if tag >> 16 == outside { Some(outside) } else { to_new[(tag >> 16) as usize].map(|new| new as u64) };
                 let Some(&i) = item.and_then(|item| spots.get(&(item << 16 | tag & 0xffff))) else {
@@ -150,7 +151,7 @@ fn moved(kept: &Kept, now: &Scene, keys: &[u64], way: Way) -> (Scene, Tally) {
                 used[i] = true;
                 let order = if way == Way::Paint { place(item.unwrap()) } else { old.order };
                 let mut shape = $shape { order, ..now.$list[i] };
-                $keep(&mut shape, old);
+                keep(&mut shape, old);
                 list.push(shape);
             }
             for (i, new) in now.$list.iter().enumerate().filter(|(i, _)| !used[*i]) {
