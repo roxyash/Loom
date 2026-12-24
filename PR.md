@@ -21,8 +21,8 @@ Headless LoomDesktop, `panels.loom`. `before.png` is main at 26758bda, `after.pn
 
 Tested commit: 603af37b2deaa9a9a7c42eee546dcf4eaa523b5e, on main 26758bda. Linux, Swift 6.2.4, debug build.
 
-- `swift test` in the root: still running (main: still running)
-- `swift test` in `Devkit/desktop`: 1939 tests, 0 failures (main: still running)
+- `swift test` in the root: 7061 tests, 2 skipped, 0 failures (main: 7049 tests, 2 skipped, 0 failures)
+- `swift test` in `Devkit/desktop`: 1939 tests, 0 failures (main: 1927 tests, 0 failures)
 - `cargo test --release --locked --features capture` in `Devkit/gpui`: 493 passed, 5 ignored, 0 failed (main: 490 passed, 5 ignored, 0 failed)
 - New tests: 12 in `Loom3DPortableTests`, 12 in `LoomDesktopTests`, 3 in `Devkit/gpui`.
 - `scripts/unsafe-diff.sh` prints nothing.
