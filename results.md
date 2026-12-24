@@ -7,7 +7,7 @@
 
 COMMIT merges into main 37b72af (which contains #2802, a7c1d19) without conflicts. Git merged Painter.swift and README.md by itself.
 
-By reading: in `Painter.content` a Text with keyframe letters goes to `draw(letters, ...)` and leaves before `text(...)`, the only caller of `flies(...)`. The two do not draw in the same frame. Not run yet.
+By reading: in `Painter.content` a Text with keyframe letters goes to `draw(letters, ...)` and leaves before `text(...)`, the only caller of `flies(...)`. The two do not draw in the same frame. Confirmed below.
 
 ## Compile
 
@@ -27,7 +27,13 @@ Split into parallel processes, every listed test once.
 
 ## Merge with main, tests
 
-Running.
+Local merge of COMMIT and main 37b72af, not pushed. Root and Devkit/desktop compile with their tests.
+
+- root, Loom2DPortableTests: 136 run, 0 skipped, 0 failed.
+- Devkit/desktop, the 19 classes of FIRST that main and COMMIT have together: 159 run, 0 skipped, 0 failed.
+- Text with keyframes inside Physics, 3 tests of `checks/LetterKeyframesPhysicsCheckTests.swift` (only in the local tree): 3 run, 0 failed. A Text "WWW" with `.letters()` and keyframes that show "KEYS" gives the same picture, byte for byte, as a plain "KEYS", at rest (`keyframes-rest.png`) and three frames after a tap that calls p2d.jump (`keyframes-jump.png`). "WWW" is not visible under or beside it. Without keyframes the same jump throws the letters (`www-jump.png`).
+
+Note, not a double drawing: p2d.jump still starts a flight while keyframes show their letters. The 3 bodies of "WWW" are simulated and stay invisible. `Painter.flight(of:)` does not look at keyframe letters. By reading, if the keyframes end during the flight, the letters of "WWW" appear in the air. That moment was not run.
 
 ## COST
 
