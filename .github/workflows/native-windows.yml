@@ -1,0 +1,253 @@
+name: Native Windows baseline
+
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        description: What to run
+        type: choice
+        default: all
+        options: [all, native, loop]
+      runs:
+        description: Runs of each program per scene
+        default: "5"
+
+permissions:
+  contents: read
+
+env:
+  SCENES: media-grid-fling media-grid-zoom chat-fling-live search-typing sticker-grid-fling
+  CACHE_KEY: native-windows-loom-v1
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  loom:
+    name: LoomDesktop and scene data
+    if: inputs.part != 'native'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look up a build of the same sources
+        id: built
+        uses: actions/cache@v4
+        with:
+          path: |
+            out/loom
+            out/symbols
+            out/data
+          key: ${{ env.CACHE_KEY }}-${{ hashFiles('Package.swift', 'Sources/**', 'Devkit/**', 'Benchmarks/LoomLayoutBench/Scenes/**', 'Benchmarks/NativeBaseline/Exporter/**') }}
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: ./.github/actions/setup-ffmpeg
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: compnerd/gha-setup-swift@main
+        with:
+          swift-version: swift-6.2.3-release
+          swift-build: 6.2.3-RELEASE
+      - name: Look up the newest build folders
+        if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build-times.json
+            Devkit/desktop/.build
+            Devkit/gpui/target
+            Benchmarks/NativeBaseline/Exporter/.build
+          key: native-windows-build-v1-${{ github.run_id }}
+          restore-keys: native-windows-build-v1-
+      - name: Give unchanged files the times they had in that build
+        if: steps.built.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          listing = subprocess.run(["git", "ls-files", "-s", "-z"], capture_output=True, check=True).stdout.decode().split("\0")
+          tracked = {path: entry.split()[1] for entry, path in (line.split("\t", 1) for line in listing if line)}
+          old = json.load(open(".build-times.json")) if os.path.exists(".build-times.json") else {}
+          for path, (blob, time) in old.items():
+              if tracked.get(path) == blob and os.path.isfile(path):
+                  os.utime(path, ns=(time, time))
+          json.dump({path: [blob, os.stat(path).st_mtime_ns] for path, blob in tracked.items() if os.path.isfile(path)}, open(".build-times.json", "w"))
+          PY
+      - name: Build and package LoomDesktop
+        if: steps.built.outputs.cache-hit != 'true'
+        shell: bash
+        env:
+          LOOM_SWIFT_FLAGS: -Xswiftc -g -Xswiftc -debug-info-format=codeview -Xlinker -debug
+          CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
+        run: |
+          (cd Devkit/desktop && ./package.sh)
+          mkdir -p out/symbols
+          cp -R Devkit/desktop/dist/LoomDesktop out/loom
+          find Devkit/desktop/.build Devkit/gpui/target \( -name LoomDesktop.pdb -o -name loom_gpui.pdb \) -exec cp {} out/symbols/ \;
+          ls -l out/symbols
+      - name: Export the scenes
+        if: steps.built.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          (cd Benchmarks/NativeBaseline/Exporter && swift build -c release)
+          exporter="$(cd Benchmarks/NativeBaseline/Exporter && swift build -c release --show-bin-path)"
+          "$(cygpath -u "$exporter")/SceneExporter.exe" out/data 240 $SCENES
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loom-windows
+          if-no-files-found: error
+          path: out/
+
+  long:
+    name: Scene data for the ten minute loop
+    if: inputs.part == 'loop'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look up data of the same sources
+        id: exported
+        uses: actions/cache@v4
+        with:
+          path: out/long
+          key: native-windows-long-v1-${{ hashFiles('Package.swift', 'Sources/**', 'Benchmarks/LoomLayoutBench/Scenes/**', 'Benchmarks/NativeBaseline/Exporter/**') }}
+      - if: steps.exported.outputs.cache-hit != 'true'
+        uses: compnerd/gha-setup-swift@main
+        with:
+          swift-version: swift-6.2.3-release
+          swift-build: 6.2.3-RELEASE
+      - name: Export the scenes
+        if: steps.exported.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          (cd Benchmarks/NativeBaseline/Exporter && swift build -c release)
+          exporter="$(cd Benchmarks/NativeBaseline/Exporter && swift build -c release --show-bin-path)"
+          "$(cygpath -u "$exporter")/SceneExporter.exe" out/long 72000 $SCENES
+      - uses: actions/upload-artifact@v4
+        with:
+          name: long-data
+          if-no-files-found: error
+          path: out/long/
+
+  native:
+    name: Direct2D program and frame meter
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: bash
+        run: |
+          cmake -S Benchmarks/NativeBaseline/Direct2D -B build/direct2d -A x64
+          cmake --build build/direct2d --config Release -- -nologo
+          cmake -S Benchmarks/NativeBaseline/FrameMeter -B build/meter -A x64
+          cmake --build build/meter --config Release -- -nologo
+          mkdir -p out/native
+          cp build/direct2d/Release/native-baseline.exe build/meter/Release/frame-meter.exe build/meter/Release/frame_meter.dll build/direct2d/Release/native-baseline.pdb out/native/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-windows
+          if-no-files-found: error
+          path: out/native/
+      - name: Look for scene data of an earlier run
+        if: inputs.part == 'native'
+        id: data
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            out/loom
+            out/symbols
+            out/data
+          key: ${{ env.CACHE_KEY }}-${{ hashFiles('Package.swift', 'Sources/**', 'Devkit/**', 'Benchmarks/LoomLayoutBench/Scenes/**', 'Benchmarks/NativeBaseline/Exporter/**') }}
+      - name: Take pictures of the Direct2D program
+        timeout-minutes: 15
+        if: inputs.part == 'native' && steps.data.outputs.cache-hit == 'true'
+        shell: bash
+        working-directory: Benchmarks/NativeBaseline
+        run: |
+          python windows.py
+          both="--loom ../../out/loom/LoomDesktop.exe --direct2d ../../out/native/native-baseline.exe --meter ../../out/native --data ../../out/data"
+          status=0
+          for side in direct2d loom; do
+              for frames in 1 60 240; do
+                  python measure.py shot $both --out ../../out/shots --sides $side --frames $frames || status=1
+              done
+          done
+          python measure.py cpu $both --out ../../out/cpu --runs 1 || status=1
+          python windows_profile.py $both --symbols "$(cygpath -w ../../out/symbols);$(cygpath -w ../../out/native)" --out ../../out/profile --runs 1 || status=1
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.part == 'native'
+        with:
+          name: native-check
+          path: |
+            out/shots/
+            out/cpu/
+            out/profile/profile.md
+
+  measure:
+    name: Compare LoomDesktop with Direct2D
+    needs: [loom, native]
+    if: inputs.part == 'all'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: loom-windows
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-windows
+          path: out/native
+      - name: Take pictures, measure and open and close the chat
+        timeout-minutes: 90
+        shell: bash
+        working-directory: Benchmarks/NativeBaseline
+        run: |
+          python windows.py
+          both="--loom ../../out/loom/LoomDesktop.exe --direct2d ../../out/native/native-baseline.exe --meter ../../out/native --data ../../out/data"
+          python measure.py shot $both --out ../../results/shots
+          python measure.py cpu $both --out ../../results/cpu --runs ${{ inputs.runs }}
+          python windows_profile.py $both --symbols "$(cygpath -w ../../out/symbols);$(cygpath -w ../../out/native)" --out ../../results/profile || echo "no profile on this machine"
+          rm -rf ../../results/profile/symcache
+          python idle.py --dist ../../out/loom --scenes ../LoomLayoutBench/Scenes/Scenarios --direct2d ../../out/native/native-baseline.exe --data ../../out/data --out ../../results/idle
+          rm -rf ../../results/idle/LoomDesktop
+          cat ../../results/cpu/table.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: results/
+
+  loop:
+    name: Ten minute loop, ${{ matrix.scene }}, ${{ matrix.side }}
+    needs: [loom, native, long]
+    if: inputs.part == 'loop'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        scene: [media-grid-fling, media-grid-zoom, chat-fling-live, search-typing, sticker-grid-fling]
+        side: [loom, direct2d]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: loom-windows
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-windows
+          path: out/native
+      - uses: actions/download-artifact@v4
+        with:
+          name: long-data
+          path: out/long
+      - shell: bash
+        working-directory: Benchmarks/NativeBaseline
+        run: |
+          python windows.py
+          python measure.py loop --loom ../../out/loom/LoomDesktop.exe --direct2d ../../out/native/native-baseline.exe --meter ../../out/native \
+            --data ../../out/long --out ../../results --frames 72000 --seconds 600 --scenes ${{ matrix.scene }} --sides ${{ matrix.side }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: loop-${{ matrix.scene }}-${{ matrix.side }}
+          path: results/
