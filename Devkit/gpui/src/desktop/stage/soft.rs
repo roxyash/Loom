@@ -815,6 +815,9 @@ fn emoji(params: &RenderGlyphParams) -> Option<(Bounds<DevicePixels>, Vec<u8>)> 
     if params.font_size <= Pixels::ZERO {
         return Some((Bounds::default(), Vec::new()));
     }
+    if std::env::var_os("LOOM_GLYPH_LOG").is_some() {
+        eprintln!("soft emoji");
+    }
     let system = text::platform()?;
     let place = system.glyph_raster_bounds(params).ok()?;
     if place.is_empty() {
