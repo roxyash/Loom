@@ -21,7 +21,7 @@ The task names KEY, COMMIT, BASE, FIRST (the tests that matter most), SUITES, an
 
 ## Report
 
-After every finished step a message under 900 characters that starts with KEY: what ran, on which commit, totals (run, skipped, failed), what comes next. Keep the same facts in `results.md` on origin branch `verify-KEY`, pictures in `pictures/` there. Never invent a result, and say what did not run.
+After every finished step a message under 900 characters that starts with KEY: what ran, on which commit, totals (run, skipped, failed), what comes next. Keep the same facts in `results.md` on origin branch `verify-KEY`, pictures in `pictures/` there. Push it after EVERY finished step, starting with the compile result, not at the end: the session can be cut off at any time, and only what is pushed counts. Before you start, look whether `verify-KEY` exists already, and go on where it stops instead of repeating it. Never invent a result, and say what did not run.
 
 ## Limits
 
