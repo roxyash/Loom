@@ -22,6 +22,8 @@ public final class LoomShaderMachine {
     public let kind: LoomShaderKind
     var registers: Registers
     private let entry: Code
+    private let prelude: Step?
+    private var stale = true
     private let result: Int
     private let inputs: [Int]
     private let arguments: Int
@@ -38,6 +40,7 @@ public final class LoomShaderMachine {
         kind = program.kind
         registers = b.initial
         entry = b.entry
+        prelude = b.prelude
         result = b.result
         inputs = b.inputs
         arguments = b.arguments
@@ -45,12 +48,15 @@ public final class LoomShaderMachine {
 
     public func set(_ input: LoomShaderInput, _ v: SIMD4<Float>) {
         let at = inputs[input.rawValue]
-        if at >= 0 { registers[at] = input.type.isScalar ? SIMD4(repeating: v.x) : v }
+        guard at >= 0 else { return }
+        registers[at] = input.type.isScalar ? SIMD4(repeating: v.x) : v
+        if input.steady { stale = true }
     }
 
     public func set(_ input: LoomShaderInput, _ values: [Float]) {
         let at = inputs[input.rawValue], type = input.type
         guard at >= 0, let first = values.first else { return }
+        if input.steady { stale = true }
         if type.isScalar { return registers[at] = SIMD4(repeating: first) }
         for k in 0 ..< min(values.count, type.components) { registers[at + k / type.size][k % type.size] = values[k] }
     }
@@ -58,18 +64,28 @@ public final class LoomShaderMachine {
     public func uses(_ input: LoomShaderInput) -> Bool { inputs[input.rawValue] >= 0 }
 
     public func setArgument(_ index: Int, _ v: SIMD4<Float>) {
-        if (0 ..< 8).contains(index) { registers[arguments + index] = v }
+        guard (0 ..< 8).contains(index) else { return }
+        registers[arguments + index] = v
+        stale = true
     }
 
     public func place() -> [Float] {
-        _ = entry(&registers)
+        _ = shade()
         guard kind == .place else { return [] }
         return (0 ..< 16).map { registers[result + $0 / 4][$0 % 4] }
     }
 
     public func run() -> SIMD4<Float> {
-        let v = entry(&registers)
+        let v = shade()
         return kind == .distortion ? SIMD4(v.x, v.y, 0, 0) : v
+    }
+
+    private func shade() -> SIMD4<Float> {
+        if stale {
+            prelude?(&registers)
+            stale = false
+        }
+        return entry(&registers)
     }
 }
 
@@ -205,6 +221,15 @@ private extension LoomShaderExpr {
     }
 }
 
+private extension LoomShaderInput {
+    var steady: Bool {
+        switch self {
+        case .time, .scale, .size, .targetSize, .camera, .light, .viewport, .surfaceModel: return true
+        default: return false
+        }
+    }
+}
+
 private extension LoomShaderType {
     var registers: Int { columns * max(count, 1) }
 }
@@ -237,12 +262,14 @@ struct LoomShaderMachineBuilder {
         let code: Code
         let zeroed: [Int]
         let levels: Int
+        let steady: Bool
     }
 
     let program: LoomShaderProgram
     let samplers: LoomShaderMachine.SamplerBox
     var initial: LoomShaderMachine.Registers = []
     var entry: LoomShaderMachine.Code = { _ in .zero }
+    var prelude: LoomShaderMachine.Step?
     var result = 0
     var inputs = Array(repeating: -1, count: LoomShaderInput.allCases.count)
     var arguments = 0
@@ -251,6 +278,10 @@ struct LoomShaderMachineBuilder {
     private var function: LoomShaderFunction?
     private var locals: [Int] = []
     private var returned = 0
+    private var hoisted: [Part] = []
+    private var single: Set<Int> = []
+    private var steady: Set<Int> = []
+    private var hoisting = false
     private var level = 0
     private var deepest = 0
 
@@ -287,19 +318,76 @@ struct LoomShaderMachineBuilder {
             locals = try f.locals.map { try alloc($0.registers) }
             returned = try alloc(f.returns.registers)
             deepest = 0
+            let bare = unset(f)
+            single = once(f).subtracting(bare)
+            steady = []
             let code = try body(f)
             guard deepest <= LoomShaderMachine.maxLevels else { throw fail() }
-            var zeroed = unset(f)
+            var zeroed = bare.sorted().flatMap { slot in (0 ..< f.locals[slot].registers).map { locals[slot] + $0 } }
             if case .result = f.body.last {} else { zeroed += (0 ..< f.returns.registers).map { returned + $0 } }
-            functions.append(Function(locals: locals, result: returned, code: code, zeroed: zeroed, levels: deepest))
+            functions.append(Function(locals: locals, result: returned, code: code, zeroed: zeroed, levels: deepest, steady: isSteady(f)))
         }
         entry = functions[functions.count - 1].code
         result = returned
+        if case let .step(all) = sequence(hoisted[...]), !hoisted.isEmpty { prelude = all }
+    }
+
+    private func isSteady(_ f: LoomShaderFunction) -> Bool {
+        func steady(_ e: LoomShaderExpr) -> Bool { isSteady(e) { _ in true } }
+        func steady(_ body: [LoomShaderStmt]) -> Bool {
+            body.allSatisfy { s in
+                switch s {
+                case let .assign(_, path, e): return steady(e) && path.allSatisfy { if case let .index(i) = $0 { return steady(i) } else { return true } }
+                case let .branch(c, a, b): return steady(c) && steady(a) && steady(b)
+                case let .loop(_, _, _, _, body): return steady(body)
+                case let .result(e): return e.map(steady) ?? true
+                case .exit, .skip: return true
+                }
+            }
+        }
+        return steady(f.body)
+    }
+
+    private func isSteady(_ e: LoomShaderExpr, _ local: (Int) -> Bool) -> Bool {
+        switch e {
+        case let .local(slot): return local(slot)
+        case let .input(i): return i.steady
+        case .sample: return false
+        case let .call(f, args): return functions[f].steady && args.allSatisfy { isSteady($0, local) }
+        default: return e.parts.allSatisfy { isSteady($0, local) }
+        }
+    }
+
+    private mutating func hoist<T>(_ e: LoomShaderExpr, _ make: (inout Self) throws -> T) rethrows -> T? {
+        guard !hoisting, !e.parts.isEmpty, function != nil, isSteady(e, { steady.contains($0) }) else { return nil }
+        hoisting = true
+        defer { hoisting = false }
+        return try make(&self)
+    }
+
+    private func once(_ f: LoomShaderFunction) -> Set<Int> {
+        var counts = Array(repeating: 0, count: f.locals.count)
+        func walk(_ body: [LoomShaderStmt]) {
+            for s in body {
+                switch s {
+                case let .assign(slot, path, _): counts[slot] += path.isEmpty ? 1 : 2
+                case let .branch(_, a, b):
+                    walk(a)
+                    walk(b)
+                case let .loop(slot, _, _, _, body):
+                    counts[slot] += 2
+                    walk(body)
+                case .result, .exit, .skip: break
+                }
+            }
+        }
+        walk(f.body)
+        return Set(counts.indices.filter { $0 >= f.parameters && counts[$0] == 1 })
     }
 
     private mutating func body(_ f: LoomShaderFunction) throws -> Code {
         let at = returned
-        var parts = try nested { b in try f.body.dropLast().map { try b.stmt($0) } }
+        var parts = try nested { b in try f.body.dropLast().compactMap { try b.stmt($0) } }
         if case let .result(e?)? = f.body.last, !f.returns.isMatrix, case let .step(first) = sequence(parts[...]) {
             let last = try nested { try $0.value(e).code }
             if parts.isEmpty { return last }
@@ -308,7 +396,7 @@ struct LoomShaderMachineBuilder {
                 return last(&r)
             }
         }
-        if let last = f.body.last { parts.append(try nested { try $0.stmt(last) }) }
+        if let last = f.body.last, let part = try nested({ try $0.stmt(last) }) { parts.append(part) }
         let run = sequence(parts[...]).block
         return { r in
             _ = run(&r)
@@ -316,7 +404,7 @@ struct LoomShaderMachineBuilder {
         }
     }
 
-    private func unset(_ f: LoomShaderFunction) -> [Int] {
+    private func unset(_ f: LoomShaderFunction) -> Set<Int> {
         var bare: Set<Int> = []
         func read(_ e: LoomShaderExpr, _ known: Set<Int>) {
             if case let .local(slot) = e, !known.contains(slot) { bare.insert(slot) }
@@ -345,7 +433,7 @@ struct LoomShaderMachineBuilder {
         }
         var known = Set(0 ..< f.parameters)
         walk(f.body, &known)
-        return bare.sorted().flatMap { slot in (0 ..< f.locals[slot].registers).map { locals[slot] + $0 } }
+        return bare
     }
 
     private mutating func nested<T>(_ make: (inout Self) throws -> T) rethrows -> T {
@@ -386,12 +474,20 @@ struct LoomShaderMachineBuilder {
     }
 
     private mutating func block(_ body: [LoomShaderStmt]) throws -> Part {
-        sequence(try nested { b in try body.map { try b.stmt($0) } }[...])
+        sequence(try nested { b in try body.compactMap { try b.stmt($0) } }[...])
     }
 
-    private mutating func stmt(_ s: LoomShaderStmt) throws -> Part {
+    private mutating func stmt(_ s: LoomShaderStmt) throws -> Part? {
         switch s {
-        case let .assign(slot, path, e): return .step(try assign(slot, path, e))
+        case let .assign(slot, path, e):
+            if single.contains(slot), isSteady(e, { steady.contains($0) }) {
+                hoisting = true
+                defer { hoisting = false }
+                hoisted.append(.step(try store(e, at: locals[slot])))
+                steady.insert(slot)
+                return nil
+            }
+            return .step(try assign(slot, path, e))
         case let .branch(c, a, b):
             let test = try test(c)
             switch (try block(a), try block(b)) {
@@ -552,11 +648,38 @@ struct LoomShaderMachineBuilder {
         }
     }
 
-    private mutating func value(_ e: LoomShaderExpr) throws -> Value { try nested { try $0.vector(e) } }
+    private mutating func value(_ e: LoomShaderExpr) throws -> Value {
+        try hoist(e) { b in
+            let v = try b.nested { try $0.vector(e) }
+            guard case let .code(f) = v else { return v }
+            let at = try b.alloc(1)
+            b.hoisted.append(.step { r in
+                let v = f(&r)
+                r[at] = v
+            })
+            return .register(at)
+        } ?? nested { try $0.vector(e) }
+    }
 
-    private mutating func test(_ e: LoomShaderExpr) throws -> Test { try nested { try $0.condition(e) } }
+    private mutating func test(_ e: LoomShaderExpr) throws -> Test {
+        if case let .register(at)? = try hoist(e, { b in
+            let test = try b.nested { try $0.condition(e) }, at = try b.alloc(1)
+            b.hoisted.append(.step { r in
+                let v = test(&r)
+                r[at] = all(v)
+            })
+            return Value.register(at)
+        }) { return { r in r[at].x != 0 } }
+        return try nested { try $0.condition(e) }
+    }
 
-    private mutating func columns(_ e: LoomShaderExpr) throws -> (Step?, Int) { try nested { try $0.matrix(e) } }
+    private mutating func columns(_ e: LoomShaderExpr) throws -> (Step?, Int) {
+        try hoist(e) { b in
+            let (code, at) = try b.nested { try $0.matrix(e) }
+            if let code { b.hoisted.append(.step(code)) }
+            return (nil, at)
+        } ?? nested { try $0.matrix(e) }
+    }
 
     private mutating func condition(_ e: LoomShaderExpr) throws -> Test {
         switch e {
