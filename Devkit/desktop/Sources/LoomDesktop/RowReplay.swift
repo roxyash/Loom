@@ -49,7 +49,7 @@ final class RowRecording {
 extension Painter {
     func startRows() {
         if rowsShown < rows.count { rows = rows.filter { $0.value.turn == turn - 1 } }
-        rowsShown = 0
+        (rowsShown, rowsMoved, asksRows) = (0, 0, true)
         lively.removeAll(keepingCapacity: true)
         for var element in [hoverColored, hoverContent, selection?.element] {
             while let e = element {
@@ -61,7 +61,12 @@ extension Painter {
 
     func row(_ e: Element) -> RowRecording? {
         let id = ObjectIdentifier(e), isChanging = animations.isChanging
-        guard !isChanging || rows[id] != nil, !animations.displaces(e) else { return nil }
+        guard !isChanging || rows[id] != nil else { return nil }
+        if animations.displaces(e) {
+            rowsMoved += 1
+            asksRows = rowsMoved <= 16 * (rowsShown + 1)
+            return nil
+        }
         if let known = rows[id], known.element === e, known.isKnown, !e.isRevised {
             show(known)
             return known

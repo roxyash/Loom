@@ -94,6 +94,8 @@ final class Painter {
     var replayed = 0
     var lively: Set<ObjectIdentifier> = []
     var rowsShown = 0
+    var rowsMoved = 0
+    var asksRows = true
     var isListing = false
     var ancestry: (parent: ObjectIdentifier, turn: Int, isHovered: Bool, foreground: ColorRef?)?
     var timeEntry: TimeEntry?
@@ -501,7 +503,7 @@ final class Painter {
     func draw(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool = false) {
         if hidesDividers, e.kind == .divider { return }
         let (isListed, isReplaying) = (isListing, replays)
-        defer { (isListing, replays) = (isListed, isReplaying) }
+        defer { (isListing, replays) = (isListed, isReplaying && asksRows) }
         if e.kind.isTransparent {
             isListing = isListed || e.kind == .forEach
             return drawChildren(e, canvas, visible)
