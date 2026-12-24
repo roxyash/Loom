@@ -184,9 +184,14 @@ final class StickyHeaderTests: XCTestCase {
         scroll(view, to: 10)
         XCTAssertEqual(try layers(0).map(\.frame.minY), [10, 30])
         XCTAssertEqual(try layers(0).map(\.zPosition), [1, 0])
+        let scrollView = try XCTUnwrap(view.firstScroll())
+        let nextRowY = try XCTUnwrap(try layers(1).first).frame.minY - scrollView.scrollOffset.y
         view.runtime.set("tall", .int(50))
         view.updateNow()
-        XCTAssertEqual(try layers(0).map(\.frame.minY), [10, 30])
+        XCTAssertEqual(scrollView.scrollOffset.y, 16)
+        XCTAssertEqual(try XCTUnwrap(try layers(1).first).frame.minY - scrollView.scrollOffset.y, nextRowY)
+        XCTAssertEqual(try layers(0).map(\.frame.minY), [scrollView.scrollOffset.y, 30])
+        XCTAssertEqual(try layers(0).map(\.zPosition), [1, 0])
         XCTAssertEqual(try layers(0).map(\.frame.height), [30, 50])
         for (offset, y) in [(995, 995), (1015, 1000)] as [(CGFloat, CGFloat)] {
             scroll(view, to: offset)
