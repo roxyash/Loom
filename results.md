@@ -1,0 +1,14 @@
+# linux-foundation
+
+COMMIT 1f33bb3b114e770d2857777bc014effe152cb216, BASE cfa17c85199391587ecb2c8be44e43499742ada1. Ubuntu 24.04, Swift 6.2.3 (swift:6.2.3-noble), Rust 1.100.0, 4 cores.
+
+While this ran, small-linux-foundation pointed to 56505d1. It differs from COMMIT in one added test case line in TextMorphStepsTests (60 letters and a digit). COMMIT is what is checked here.
+
+## 1. Compile
+
+- Root package with all tests, debug, COMMIT: builds, 588 s next to the Rust build.
+
+## 2. FIRST
+
+- Root, COMMIT: 28 run, 0 skipped, 0 failed. RuntimeParserTests 9, TextMorphStepsTests 10, TiledCompressionTests 1, TiledEllipseCollisionTests 5, TiledObjectTests 3. No class in LoomTests has GID in its name.
+- Devkit/desktop: not run yet.

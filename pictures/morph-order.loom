@@ -1,0 +1,5 @@
+state n = 9
+VStack(spacing: 16) {
+    Text("Order \(n) of 20").font(.title).contentTransition("textMorph")
+    Button("+") { n += 1 }.id("plus")
+}.padding(16)
