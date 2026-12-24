@@ -177,6 +177,8 @@ struct Track<Value: Blended> {
     var running: Bool { start != nil }
 
     func moves(at time: Double) -> Bool { start.map { !$0.pace.isOver(at: time) } ?? false }
+
+    var leg: (from: Value, to: Value, pace: Pace)? { start.map { ($0.value, target, $0.pace) } }
 }
 
 extension Track where Value == CGPoint {
@@ -992,6 +994,14 @@ final class Animations {
         if motion.paint != paint { painted += 1 }
         motion.paint = paint
     }
+
+    typealias Legs = (center: (from: CGPoint, to: CGPoint, pace: Pace)?, size: (from: CGSize, to: CGSize, pace: Pace)?)
+
+    func legs(_ e: Element) -> Legs? { motion(of: e).map { ($0.center.leg, $0.size.leg) } }
+
+    var isSliding: Bool { !slides.isEmpty }
+
+    var onlyPlaces: Bool { motions.values.allSatisfy { !$0.dressing && $0.frames == nil && $0.settling == nil } }
 
     func known(_ e: Element) -> Known { Known(motion: motion(of: e)) }
 

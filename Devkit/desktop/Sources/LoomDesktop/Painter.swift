@@ -133,6 +133,7 @@ final class Painter {
     var lively: Set<ObjectIdentifier> = []
     var rowsShown = 0
     let binding = Binding.isOn ? Binding() : nil
+    let places = Places.isOn ? Places() : nil
     var isListing = false
     var ancestry: (parent: ObjectIdentifier, turn: Int, isHovered: Bool, foreground: ColorRef?)?
     var timeEntry: TimeEntry?
@@ -280,6 +281,7 @@ final class Painter {
         skipsContainers = reusesChildren && !usesBlend && !pinsHeaders && transitions.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
         startRows()
         binding?.start(turn: turn)
+        places?.start(at: time)
         fireTimerEvents.removeAll(keepingCapacity: true)
         turnedSparks = TurnedSparks()
         mediaPlayers.inActiveWindow = glass.keyWindow()
@@ -290,7 +292,7 @@ final class Painter {
         beginGlass()
         let look = look(root)
         liftedCanvas = nil
-        if !look.hidden { draw(root, look, canvas, canvas.t.area(bounds)) }
+        if !look.hidden { draw(root, look, canvas, places == nil ? canvas.t.area(bounds) : .everywhere) }
         if let reorder, let liftedCanvas { lift(reorder, liftedCanvas) }
         if !effectClocks.isEmpty { effectClocks = effectClocks.filter { $0.value.isNeeded } }
         let oldest = oldestTurn
@@ -311,6 +313,7 @@ final class Painter {
         hostMenu?.paint(with: self, over: root, on: canvas)
         glass.end(keepingLast: flights != nil)
         binding?.finish(isChanging: animations.isChanging)
+        places?.finish(isWhole: transitions.isEmpty && !animations.isSliding && animations.onlyPlaces)
         if flights == nil { animations.end() }
         return wake
     }
@@ -628,7 +631,7 @@ final class Painter {
         if !raised { drawLeaving(transitions.leaving(before: e), of: e.layoutParent, canvas, visible) }
         isListing = false
         if let binding, isListed, e.hasChildren, canvas.t.isEven, binding.takes(e, canvas.t, visible, isChanging: animations.isChanging) { return }
-        guard isListed, e.hasChildren, takesRows, canvas.t.isEven, let row = row(e) else { return drawAfresh(e, look, canvas, visible, raised: raised) }
+        guard isListed, e.hasChildren, places == nil, takesRows, canvas.t.isEven, let row = row(e) else { return drawAfresh(e, look, canvas, visible, raised: raised) }
         if isAway(row, on: canvas, visible) { return }
         guard row.fits, let setting = setting(of: e, on: canvas) else { return drawAfresh(e, look, canvas, visible) }
         guard stands(row) else {
@@ -890,6 +893,8 @@ final class Painter {
 
     private func paint(_ e: Element, _ look: Look, _ shown: Moving?, _ c: Canvas, _ bounds: CGRect, _ radii: Radii, resting: Affine, _ visible: Area) {
         let leaf = !e.hasChildren
+        places?.enter(e, c.t, bounds, shown?.frame ?? e.layerFrame, shown == nil ? nil : animations.legs(e))
+        defer { places?.leave() }
         var finishSurface: (() -> Void)?
         var blurred = false
         var plainBorder: (width: Double, ink: Ink)?
@@ -940,7 +945,7 @@ final class Painter {
                         let slide = animations.scrolled.slide
                         (inner.t, inner.viewport) = (clipped.scrolled(e.scrollOffset, slid: slide), c.place)
                     }
-                    drawChildren(e, look, inner, bounds, radii, source ? area : visible.shared(area))
+                    drawChildren(e, look, inner, bounds, radii, source ? area : places == nil ? visible.shared(area) : visible)
                     animations.scrolled = outer
                 }
                 if e.kind == .scroll, look.bendsBottom, !e.isPager, blurDepth == 0,

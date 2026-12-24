@@ -180,7 +180,7 @@ fn stage_frame(bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) -> Opt
         media::read_asked();
         stage::sweep(cx, window);
     }
-    let scene = stage::end();
+    let scene = super::places::bound(stage::end());
     drawn.then_some(scene)
 }
 
@@ -227,6 +227,7 @@ enum Beat {
 fn beat() -> Beat {
     let Some(tick) = TICK.get() else { return Beat::New };
     flight::loom_flight_mark(0);
+    super::places::ticked();
     let time = tick();
     TICK_TIME.set(Some(time));
     let asked = PENDING.with_borrow_mut(|p| std::mem::take(&mut p.redraw));
@@ -254,6 +255,18 @@ fn advance(window: &mut Window, cx: &mut App) {
         }
         Beat::Later(_) if flight::mode() == 3 => super::check::ticked(true),
         Beat::New if flight::mode() == 3 => super::check::ticked(false),
+        Beat::Later(_) if flight::mode() == 6 => flight::note('d'),
+        Beat::Later(time) if flight::mode() == 5 => {
+            let shown = SHOWN.with_borrow(Option::clone).filter(|s| s.window == window.window_handle() && s.scale == window.scale_factor());
+            if let Some(shown) = shown
+                && let Some(scene) = super::places::moved(time)
+            {
+                flight::note('q');
+                NEXT.set(Some(Shown { scene, ..shown }));
+                window.refresh();
+                return settle(window, cx);
+            }
+        }
         Beat::Later(time) if flight::mode() > 0 => {
             flight::note('q');
             let scale = window.scale_factor();

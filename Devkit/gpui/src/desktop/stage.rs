@@ -313,6 +313,7 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
         s.frame.specks = 0;
         s.clips.clear();
         s.clips.push(viewport);
+        super::places::begin(viewport);
         s.stops.clear();
         s.angle = 0.;
         s.steps.clear();
@@ -334,6 +335,10 @@ pub fn scale() -> f32 {
 
 pub fn expect_single_frame() {
     stage(|s| s.is_single = true);
+}
+
+pub fn count() -> u32 {
+    STAGE.with_borrow(|s| s.frame.items.len() as u32)
 }
 
 pub fn end() -> Scene {
@@ -439,6 +444,9 @@ pub fn corners(a: f32, b: f32, c: f32, d: f32) -> Corners<Pixels> {
 impl Stage {
     fn visible_clip(&mut self, bounds: Option<Bounds<Pixels>>) -> Option<Bounds<Pixels>> {
         let clip = self.clips.last().filter(|_| self.frame.items.len() < MAX_ITEMS);
+        if super::places::binds() {
+            return clip.copied();
+        }
         let visible = clip.filter(|clip| !clip.is_empty() && bounds.is_none_or(|b| b.intersects(clip)));
         if visible.is_none() {
             self.replay.cull(clip);
@@ -844,6 +852,42 @@ fn clip_run_end(items: &[Item], start: usize) -> usize {
 }
 
 impl Scene {
+    pub fn moved(&self, mut place: impl FnMut(usize) -> (Bounds<Pixels>, [f64; 4], [f64; 4])) -> Option<Scene> {
+        let sides = |b: &Bounds<Pixels>| [b.left(), b.top(), b.right(), b.bottom()].map(|v| f64::from(f32::from(v)));
+        let area = |[left, top, right, bottom]: [f64; 4]| rect(left as f32, top as f32, (right - left) as f32, (bottom - top) as f32);
+        let mut items = Vec::with_capacity(self.items().len());
+        for (index, item) in self.items().iter().enumerate() {
+            let (clip, now, then) = place(index);
+            let carried = |b: &Bounds<Pixels>| -> [f64; 4] {
+                let own = sides(b);
+                std::array::from_fn(|i| if now[i] == then[i] { own[i] } else { then[i] + (own[i] - now[i]) })
+            };
+            let shape = match &item.shape {
+                Shape::Quad(bounds, radii, fill, edges, color) => Shape::Quad(area(carried(bounds)), *radii, *fill, *edges, *color),
+                Shape::Image(draw) => {
+                    let (bounds, image) = (carried(&draw.bounds), sides(&draw.image));
+                    let [w, h] = [bounds[2] - bounds[0], bounds[3] - bounds[1]];
+                    let aspect = (image[2] - image[0]) / (image[3] - image[1]);
+                    let wide = w.max(h * aspect);
+                    let (x, y, high) = ((bounds[0] + bounds[2]) / 2., (bounds[1] + bounds[3]) / 2., wide / aspect);
+                    let image = if now == then { image } else { [x - wide / 2., y - high / 2., x + wide / 2., y + high / 2.] };
+                    Shape::Image(media::Draw { bounds: area(bounds), image: area(image), radii: draw.radii, opacity: draw.opacity, data: draw.data.clone() })
+                }
+                Shape::Text(id, line, x, baseline, scale, tinted, alpha, color) => {
+                    let [dx, dy] = [then[0] - now[0], then[1] - now[1]];
+                    Shape::Text(*id, *line, (f64::from(*x) + dx) as f32, (f64::from(*baseline) + dy) as f32, *scale, *tinted, *alpha, *color)
+                }
+                _ => return None,
+            };
+            let made = Item { clip, shape, curve: item.curve };
+            if !clip.is_empty() && !made.is_outside() {
+                items.push(made);
+            }
+        }
+        let stops = self.stops().to_vec();
+        Some(Scene { frame: Some(Rc::new(Frame { items, stops, specks: 0 })), cursor: self.cursor })
+    }
+
     pub fn numbers(&self) -> Vec<(u64, [f32; 18])> {
         self.items().iter().map(|item| (item.key(), item.numbers())).collect()
     }
@@ -1046,6 +1090,9 @@ pub fn loom_clip_push(x: f32, y: f32, w: f32, h: f32) {
         if let Some(outer) = s.clips.last() {
             s.replay.cut(&clip, outer);
         }
+        if super::places::binds() {
+            super::places::push(clip, s.frame.items.len());
+        }
         let clip = s.clips.last().map_or(clip, |c| c.intersect(&clip));
         s.clips.push(clip);
     });
@@ -1056,6 +1103,9 @@ pub fn loom_clip_pop() {
     stage(|s| {
         if s.clips.len() > 1 {
             s.clips.pop();
+            if super::places::binds() {
+                super::places::pop(s.frame.items.len());
+            }
         }
     });
 }

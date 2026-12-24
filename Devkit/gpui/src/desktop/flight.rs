@@ -237,10 +237,14 @@ pub fn copy(from: &Scene, to: &mut Scene) {
 
 pub fn awaits(asked: bool) -> bool {
     ASKED.set(asked);
-    asked || super::window::flies()
+    asked || mode() < 5 && super::window::flies()
 }
 
 pub fn shown(scene: &Scene, required: bool, pane: &dyn PlatformWindow) -> DrawOutcome {
+    if mode() >= 5 {
+        super::places::shoot(scene, pane);
+        return if required { pane.draw(scene) } else { pane.draw_if_changed(scene) };
+    }
     if mode() == 3 {
         super::check::shown(scene, pane);
         return pane.draw(scene);

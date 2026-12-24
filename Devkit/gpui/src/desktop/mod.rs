@@ -14,6 +14,7 @@ mod capabilities;
 #[cfg(target_os = "windows")]
 mod hello;
 mod check;
+mod places;
 #[cfg(target_os = "linux")]
 mod host;
 #[cfg(target_os = "windows")]
