@@ -1,0 +1,13 @@
+Scene3D(camera: .perspective(fov: 42, position: [0, 1.6, 7], target: [0, 1.4, 0]), background: "#101828") {
+    Light(.ambient, intensity: 0.5)
+    Light(.directional, intensity: 0.7, direction: [-0.4, -1, -0.5])
+    Mesh(.plane).size([14, 1, 14]).color("#344054")
+    Panel3D(.texture, width: 3.4) {
+        VStack(spacing: 10) {
+            Text("Sprites around").font(size: 30, weight: .bold).color("#1c2024")
+            Text("yellow in front, blue behind").font(size: 18).color("#60646c")
+        }.frame(width: 340, height: 220).background("#ffffff").cornerRadius(24).clip()
+    }.position([0, 1.5, 0]).material(.unlit)
+    Emitter3D(image: "spark.png", rate: 14, life: 3, velocity: 0.05, direction: "random", area: [4.6, 2.4, 0.1], from: "volume", size: 0.14, color: "#ffc400", warmUp: 3, seed: 3).position([0, 1.5, 1])
+    Emitter3D(image: "spark.png", rate: 22, life: 3, velocity: 0.05, direction: "random", area: [7, 3.4, 0.1], from: "volume", size: 0.2, color: "#3ea6ff", warmUp: 3, seed: 5).position([0, 1.5, -1])
+}.frame(width: 900, height: 600)

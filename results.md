@@ -8,8 +8,8 @@ COMMIT 69a606c928a3cd487d7ab9855501cfae0601006a, BASE faedf9889ca7de8c75d719b16a
 |---|---|
 | Root package with all tests, debug | no errors |
 | Rust host library, release, capture | no errors |
-| Devkit/desktop with all tests, debug | running |
-| gpui tests | running |
+| Devkit/desktop with all tests, debug | no errors |
+| gpui tests, debug | no errors |
 
 Windows and macOS were not compiled.
 
@@ -19,3 +19,9 @@ Windows and macOS were not compiled.
   - `PanelRaster3DTests.testAPanelIsPartOfTheAsciiPictureWithItsOwnLook` fails every time, also alone twice. The test is new, BASE has no such test.
   - Cause: the test passes `try stage(nodes)` to `draw` and keeps no reference. `Node3D.element` is weak, so the panel element is gone when the test asks for `quads` and the list is empty. First message: `[[0, 0, 255, 255], [0, 255, 0, 255], [0, 0, 255, 255], [0, 0, 255, 255]] is not equal to [[0, 0, 255, 255], [0, 255, 0, 255], [255, 0, 0, 255], [128, 0, 127, 255]]`.
   - `test-fix.patch` keeps the runtime alive. With it all 16 tests of PanelRaster3DTests pass. The renderer needs no change for this.
+- Devkit/desktop, classes with Panel, Scene, Emitter, Sprite, Ascii, Mirror or Fill in the name: 76 run, 0 skipped, 0 failed (10 classes).
+- gpui, tests with panel, scene, sprite or blend in the name: 8 run, 0 failed.
+
+## SUITES
+
+- gpui complete: 502 listed, 497 passed, 5 ignored, 0 failed.
