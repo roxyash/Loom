@@ -29,7 +29,7 @@ Nothing visible changes. The pictures of `BlendTests` cover both ways: with the 
 
 This is the smallest of the four. The median frame time of chatlist-live went from 1.717 to 1.667 ms, but one of the five blocks was 12 % slower and the others 0.7 to 17 % faster, so the time does not prove a gain of this size. Not measured alone in the other four scenes, nor on Windows and macOS.
 
-`swift test` in `Devkit/desktop` on 2ef072e, together with the other two Swift changes of this series: 2,024 passed. Each was not run through the whole suite alone. `Devkit/gpui` and `Sources` are not touched.
+`swift test` in `Devkit/desktop` on 812e2e4, together with the other two Swift changes of this series: 2,039 passed. Each was not run through the whole suite alone. `Devkit/gpui` and `Sources` are not touched.
 
 ## Confirmation
 

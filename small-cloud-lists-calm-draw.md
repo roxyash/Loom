@@ -30,7 +30,7 @@ Nothing visible changes. A new test compares pictures: a shaking view is drawn 3
 
 The saved time is the median of the five block ratios. Together with the canvas and keyframe changes no scene of the six (chatlist-live, chatlist-folders, chat-selection, search-results-fling, push-while-streaming, nested-cards) needs more instructions, 0.8 to 7.3 % fewer on the main thread. Not measured alone in the other four scenes, nor on Windows and macOS.
 
-`swift test` in `Devkit/desktop` on 2ef072e, together with the other two Swift changes of this series: 2,024 passed. Each was not run through the whole suite alone. `Devkit/gpui` and `Sources` are not touched.
+`swift test` in `Devkit/desktop` on 812e2e4, together with the other two Swift changes of this series: 2,039 passed. Each was not run through the whole suite alone. `Devkit/gpui` and `Sources` are not touched.
 
 ## Confirmation
 
