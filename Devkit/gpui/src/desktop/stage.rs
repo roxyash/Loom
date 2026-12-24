@@ -924,7 +924,7 @@ fn as_painted(bounds: Bounds<Pixels>, scale: f32) -> Bounds<Pixels> {
     Bounds::from_corners(bounds.origin.map(whole), bounds.bottom_right().map(whole))
 }
 
-fn keep_thin(bounds: Bounds<Pixels>, scale: f32) -> Bounds<Pixels> {
+pub fn keep_thin(bounds: Bounds<Pixels>, scale: f32) -> Bounds<Pixels> {
     let axis = |start: Pixels, length: Pixels| {
         let thin = (0.49..1.).contains(&(f32::from(length) * scale));
         if !thin || snapped(start, scale) != snapped(start + length, scale) {

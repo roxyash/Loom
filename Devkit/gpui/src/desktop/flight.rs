@@ -1,0 +1,175 @@
+use super::stage;
+use gpui::{Bounds, ContentMask, Corners, Pixels, ScaledPixels, Scene, point, px, size};
+use std::cell::{Cell, RefCell};
+
+#[derive(Clone, Copy)]
+struct Edges {
+    at: [f32; 4],
+    first: [f32; 4],
+    second: [f32; 4],
+}
+
+#[derive(Clone, Copy)]
+struct Shape {
+    own: Edges,
+    clip: Edges,
+    radii: [f32; 3],
+}
+
+#[derive(Default)]
+struct Plan {
+    quads: Vec<Shape>,
+    pictures: Vec<Shape>,
+    letters: Vec<Shape>,
+    fine: Vec<Shape>,
+    shadows: Vec<Shape>,
+    began: f64,
+}
+
+thread_local! {
+    static PLAN: RefCell<Option<Plan>> = const { RefCell::new(None) };
+    static MODE: Cell<Option<u32>> = const { Cell::new(None) };
+    static NOTES: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+const NOTED: usize = 285;
+
+pub fn mode() -> u32 {
+    MODE.get().unwrap_or_else(|| {
+        let mode = std::env::var("LOOM_FLIGHT").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+        MODE.set(Some(mode));
+        mode
+    })
+}
+
+#[inline(never)]
+#[unsafe(no_mangle)]
+pub extern "C" fn loom_flight_mark(frame: u32) {
+    std::hint::black_box(frame);
+}
+
+pub fn note(kind: char) {
+    NOTES.with_borrow_mut(|notes| {
+        if notes.len() >= NOTED {
+            return;
+        }
+        notes.push(kind);
+        if notes.len() == NOTED
+            && let Ok(path) = std::env::var("LOOM_FLIGHT_LOG")
+        {
+            let counts = PLAN.with_borrow(|plan| plan.as_ref().map(|p| [p.quads.len(), p.pictures.len(), p.letters.len(), p.fine.len(), p.shadows.len()]));
+            let _ = std::fs::write(path, format!("{notes}\n{counts:?}\n"));
+        }
+    });
+}
+
+pub fn drop_plan() {
+    if mode() > 0 {
+        PLAN.set(None);
+    }
+}
+
+impl Edges {
+    fn new(b: &Bounds<ScaledPixels>, scale: f32, number: usize, moves: bool) -> Self {
+        let at = [b.left(), b.top(), b.right(), b.bottom()].map(|v| v.as_f32() / scale);
+        if !moves {
+            return Self { at, first: [0.; 4], second: [0.; 4] };
+        }
+        let (x, y) = ((number % 7) as f32 * 2.3 - 6.9, (number % 5) as f32 * 3.1 - 6.2);
+        Self { at, first: [x, y, x * 0.8, y * 0.9], second: [0.31, 0.17, 0.44, 0.23] }
+    }
+
+    #[inline]
+    fn now(&self, p: f32, q: f32) -> [f32; 4] {
+        std::array::from_fn(|i| self.at[i] + self.first[i] * p + self.second[i] * q)
+    }
+}
+
+#[inline]
+fn placed([left, top, right, bottom]: [f32; 4], scale: f32) -> Bounds<ScaledPixels> {
+    let bounds: Bounds<Pixels> = Bounds::new(point(px(left), px(top)), size(px((right - left).max(0.)), px((bottom - top).max(0.))));
+    let bounds = stage::settled(stage::keep_thin(bounds, scale), scale);
+    let edge = |v: Pixels| ScaledPixels(stage::snapped(v, scale));
+    Bounds::from_corners(point(edge(bounds.left()), edge(bounds.top())), point(edge(bounds.right()), edge(bounds.bottom())))
+}
+
+#[inline]
+fn covering([left, top, right, bottom]: [f32; 4], scale: f32) -> ContentMask<ScaledPixels> {
+    let (left, top) = ((left * scale + 0.001).floor(), (top * scale + 0.001).floor());
+    let (right, bottom) = ((right * scale - 0.001).ceil().max(left), (bottom * scale - 0.001).ceil().max(top));
+    ContentMask { bounds: Bounds::from_corners(point(ScaledPixels(left), ScaledPixels(top)), point(ScaledPixels(right), ScaledPixels(bottom))) }
+}
+
+#[inline]
+fn rounded(radii: [f32; 3], p: f32, q: f32, scale: f32, b: &Bounds<ScaledPixels>) -> Corners<ScaledPixels> {
+    let most = b.size.width.as_f32().min(b.size.height.as_f32()) / 2.;
+    Corners::all(ScaledPixels(((radii[0] + radii[1] * p + radii[2] * q) * scale).min(most).max(0.)))
+}
+
+fn spring(time: f64) -> f32 {
+    let (stiffness, damping, mass) = (631.65f64, 42.7f64, 1.0f64);
+    let w0 = (stiffness / mass).sqrt();
+    let zeta = damping / (2. * (stiffness * mass).sqrt());
+    if time <= 0. {
+        return 0.;
+    }
+    let wd = w0 * (1. - zeta * zeta).max(0.0001).sqrt();
+    (1. - (-zeta * w0 * time).exp() * ((wd * time).cos() + zeta * w0 / wd * (wd * time).sin())) as f32
+}
+
+fn ease(time: f64) -> f32 {
+    let x = (time / 0.3).clamp(0., 1.);
+    (x * x * (3. - 2. * x)) as f32
+}
+
+fn plan(scene: &Scene, scale: f32, began: f64) -> Plan {
+    let shape = |number: usize, b: &Bounds<ScaledPixels>, mask: &ContentMask<ScaledPixels>, radius: f32| Shape {
+        own: Edges::new(b, scale, number, true),
+        clip: Edges::new(&mask.bounds, scale, number, false),
+        radii: [radius / scale, 0.4, 0.1],
+    };
+    Plan {
+        quads: scene.quads.iter().enumerate().map(|(i, q)| shape(i, &q.bounds, &q.content_mask, q.corner_radii.top_left.as_f32())).collect(),
+        pictures: scene.polychrome_sprites.iter().enumerate().map(|(i, s)| shape(i, &s.bounds, &s.content_mask, s.corner_radii.top_left.as_f32())).collect(),
+        letters: scene.monochrome_sprites.iter().enumerate().map(|(i, s)| shape(i, &s.bounds, &s.content_mask, 0.)).collect(),
+        fine: scene.subpixel_sprites.iter().enumerate().map(|(i, s)| shape(i, &s.bounds, &s.content_mask, 0.)).collect(),
+        shadows: scene.shadows.iter().enumerate().map(|(i, s)| shape(i, &s.bounds, &s.content_mask, s.corner_radii.top_left.as_f32())).collect(),
+        began,
+    }
+}
+
+fn spot(shape: &Shape, p: f32, q: f32, scale: f32, old: &Bounds<ScaledPixels>) -> Bounds<ScaledPixels> {
+    let [left, top, ..] = shape.own.now(p, q);
+    let quarter = (left * scale * 4.).round() / 4.;
+    let origin = point(ScaledPixels(quarter.floor()), ScaledPixels(stage::snapped(px(top), scale)));
+    Bounds { origin, size: old.size }
+}
+
+pub fn steer(scene: &mut Scene, scale: f32, time: f64) {
+    PLAN.with_borrow_mut(|held| {
+        let plan = held.get_or_insert_with(|| plan(scene, scale, time));
+        let (p, q) = (spring(time - plan.began), ease(time - plan.began));
+        for (quad, shape) in scene.quads.iter_mut().zip(&plan.quads) {
+            quad.bounds = placed(shape.own.now(p, q), scale);
+            quad.content_mask = covering(shape.clip.now(p, q), scale);
+            quad.corner_radii = rounded(shape.radii, p, q, scale, &quad.bounds);
+        }
+        for (sprite, shape) in scene.polychrome_sprites.iter_mut().zip(&plan.pictures) {
+            sprite.bounds = placed(shape.own.now(p, q), scale);
+            sprite.content_mask = covering(shape.clip.now(p, q), scale);
+            sprite.corner_radii = rounded(shape.radii, p, q, scale, &sprite.bounds);
+        }
+        for (sprite, shape) in scene.monochrome_sprites.iter_mut().zip(&plan.letters) {
+            sprite.bounds = spot(shape, p, q, scale, &sprite.bounds);
+            sprite.content_mask = covering(shape.clip.now(p, q), scale);
+        }
+        for (sprite, shape) in scene.subpixel_sprites.iter_mut().zip(&plan.fine) {
+            sprite.bounds = spot(shape, p, q, scale, &sprite.bounds);
+            sprite.content_mask = covering(shape.clip.now(p, q), scale);
+        }
+        for (shadow, shape) in scene.shadows.iter_mut().zip(&plan.shadows) {
+            shadow.bounds = placed(shape.own.now(p, q), scale);
+            shadow.content_mask = covering(shape.clip.now(p, q), scale);
+        }
+    });
+}
