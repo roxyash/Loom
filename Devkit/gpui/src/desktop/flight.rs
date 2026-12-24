@@ -1,4 +1,5 @@
 use super::stage;
+use safer_ffi::prelude::*;
 use gpui::{Bounds, ContentMask, Corners, DrawOutcome, Pixels, PlatformWindow, ScaledPixels, Scene, point, px, size};
 use std::cell::{Cell, RefCell};
 
@@ -33,9 +34,83 @@ thread_local! {
     static OWN: RefCell<Option<Scene>> = const { RefCell::new(None) };
     static MOVED: Cell<bool> = const { Cell::new(false) };
     static ASKED: Cell<bool> = const { Cell::new(true) };
+    static SPARE: RefCell<Scene> = RefCell::default();
+    static BOXES: RefCell<Vec<f32>> = const { RefCell::new(Vec::new()) };
+    static PLACES: RefCell<Vec<f32>> = const { RefCell::new(Vec::new()) };
+    static BOUND: Cell<Option<Bound>> = const { Cell::new(None) };
+    static SHARE: Cell<[usize; 5]> = const { Cell::new([0; 5]) };
+    static ENDS: Cell<f64> = const { Cell::new(f64::MIN) };
 }
 
 const NOTED: usize = 285;
+const FLIGHT: f64 = 0.5;
+
+#[derive(Clone, Copy)]
+pub struct Bound {
+    known: usize,
+    fresh: usize,
+    pub changes: bool,
+}
+
+#[ffi_export]
+pub fn loom_flight_bind(boxes: c_slice::Ref<'_, f32>, known: u32, fresh: u32, changes: bool) {
+    BOXES.with_borrow_mut(|own| {
+        own.clear();
+        own.extend_from_slice(&boxes);
+    });
+    BOUND.set(Some(Bound { known: known as usize, fresh: fresh as usize, changes }));
+}
+
+pub fn flying(time: f64) -> bool {
+    mode() == 4 && time < ENDS.get()
+}
+
+pub fn only_moves(time: f64) -> bool {
+    let Some(bound) = BOUND.get() else { return false };
+    if bound.changes {
+        ENDS.set(time + FLIGHT);
+    }
+    !bound.changes && bound.fresh == 0 && OWN.with_borrow(|own| own.is_some())
+}
+
+fn join(new: &Scene, own: &mut Scene, bound: Bound) {
+    let lens = [new.quads.len(), new.polychrome_sprites.len(), new.monochrome_sprites.len(), new.subpixel_sprites.len(), new.shadows.len()];
+    if bound.known == 0 {
+        SHARE.set(lens.map(|len| len / bound.fresh.max(1)));
+    }
+    let share = SHARE.get();
+    SPARE.with_borrow_mut(|spare| {
+        spare.clear();
+        for tile in 0..bound.known {
+            let part = |lane: usize| tile * share[lane]..(tile + 1) * share[lane];
+            own.shadows.get(part(4)).into_iter().flatten().for_each(|s| spare.insert_primitive(*s));
+            own.quads.get(part(0)).into_iter().flatten().for_each(|s| spare.insert_primitive(*s));
+            own.monochrome_sprites.get(part(2)).into_iter().flatten().for_each(|s| spare.insert_primitive(*s));
+            own.subpixel_sprites.get(part(3)).into_iter().flatten().for_each(|s| spare.insert_primitive(*s));
+            own.polychrome_sprites.get(part(1)).into_iter().flatten().for_each(|s| spare.insert_primitive(*s));
+        }
+        new.shadows.iter().for_each(|s| spare.insert_primitive(*s));
+        new.quads.iter().for_each(|s| spare.insert_primitive(*s));
+        new.monochrome_sprites.iter().for_each(|s| spare.insert_primitive(*s));
+        new.subpixel_sprites.iter().for_each(|s| spare.insert_primitive(*s));
+        new.polychrome_sprites.iter().for_each(|s| spare.insert_primitive(*s));
+        new.paths.iter().for_each(|s| spare.insert_primitive(s.clone()));
+        new.customs.iter().for_each(|s| spare.insert_primitive(s.clone()));
+        spare.finish();
+        eprintln!("join known {} fresh {} painted {} kept {} joined {}", bound.known, bound.fresh, new.len(), own.len(), spare.len());
+        std::mem::swap(own, spare);
+    });
+}
+
+fn evaluate(p: f32) {
+    BOXES.with_borrow(|boxes| {
+        PLACES.with_borrow_mut(|places| {
+            places.clear();
+            places.extend(boxes.chunks_exact(6).flat_map(|b| [b[0] * p, b[1] * p, b[2] * p + 1., b[3] * p + 1., b[4] * p, b[5] * p]));
+            std::hint::black_box(places.as_slice());
+        });
+    });
+}
 
 pub fn mode() -> u32 {
     MODE.get().unwrap_or_else(|| {
@@ -172,7 +247,15 @@ pub fn shown(scene: &Scene, required: bool, pane: &dyn PlatformWindow) -> DrawOu
     }
     OWN.with_borrow_mut(|own| {
         let own = own.get_or_insert_default();
-        if !MOVED.take() {
+        let moved = MOVED.take();
+        if !moved && mode() == 4 && let Some(bound) = BOUND.take() {
+            join(scene, own, bound);
+            return pane.draw(own);
+        }
+        if !moved && mode() == 4 {
+            return pane.draw(own);
+        }
+        if !moved {
             copy(scene, own);
             return if required && ASKED.get() { pane.draw(scene) } else { pane.draw_if_changed(scene) };
         }
@@ -193,6 +276,9 @@ pub fn steer(scene: &mut Scene, scale: f32, time: f64) {
     PLAN.with_borrow_mut(|held| {
         let plan = held.get_or_insert_with(|| plan(scene, scale, time));
         let (p, q) = (spring(time - plan.began), ease(time - plan.began));
+        if mode() == 4 {
+            evaluate(p);
+        }
         for (quad, shape) in scene.quads.iter_mut().zip(&plan.quads) {
             quad.bounds = placed(shape.own.now(p, q), scale);
             quad.content_mask = covering(shape.clip.now(p, q), scale);

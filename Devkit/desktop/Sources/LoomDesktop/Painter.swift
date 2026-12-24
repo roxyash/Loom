@@ -132,6 +132,7 @@ final class Painter {
     var replayed = 0
     var lively: Set<ObjectIdentifier> = []
     var rowsShown = 0
+    let binding = Binding.isOn ? Binding() : nil
     var isListing = false
     var ancestry: (parent: ObjectIdentifier, turn: Int, isHovered: Bool, foreground: ColorRef?)?
     var timeEntry: TimeEntry?
@@ -278,6 +279,7 @@ final class Painter {
         }
         skipsContainers = reusesChildren && !usesBlend && !pinsHeaders && transitions.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
         startRows()
+        binding?.start(turn: turn)
         fireTimerEvents.removeAll(keepingCapacity: true)
         turnedSparks = TurnedSparks()
         mediaPlayers.inActiveWindow = glass.keyWindow()
@@ -308,6 +310,7 @@ final class Painter {
         if !holdsMenus { paintMenus(on: canvas) }
         hostMenu?.paint(with: self, over: root, on: canvas)
         glass.end(keepingLast: flights != nil)
+        binding?.finish(isChanging: animations.isChanging)
         if flights == nil { animations.end() }
         return wake
     }
@@ -624,6 +627,7 @@ final class Painter {
         }
         if !raised { drawLeaving(transitions.leaving(before: e), of: e.layoutParent, canvas, visible) }
         isListing = false
+        if let binding, isListed, e.hasChildren, canvas.t.isEven, binding.takes(e, canvas.t, visible, isChanging: animations.isChanging) { return }
         guard isListed, e.hasChildren, takesRows, canvas.t.isEven, let row = row(e) else { return drawAfresh(e, look, canvas, visible, raised: raised) }
         if isAway(row, on: canvas, visible) { return }
         guard row.fits, let setting = setting(of: e, on: canvas) else { return drawAfresh(e, look, canvas, visible) }
@@ -1137,7 +1141,7 @@ final class Painter {
         session.runtime.willChange = { [weak self] in self?.record($0) }
         session.onAnimatedUpdate = { [weak self] update in
             guard let self else { return }
-            for place in update.places where wasShown(place.element) { animations.leave(place.element, place.element.layerFrame(in: place.frame)) }
+            for place in update.places where binding == nil && wasShown(place.element) { animations.leave(place.element, place.element.layerFrame(in: place.frame)) }
             for scroll in update.scrolls { animations.shift(scroll.element, carried: scroll.carried, slid: scroll.slid) }
             animations.lend(update.curve, onlyMoves: update.onlyMoves)
         }
@@ -1148,6 +1152,7 @@ final class Painter {
     }
 
     private func record(_ e: Element) {
+        if binding != nil { return }
         if !e.kind.isTransparent, wasShown(e) { animations.record(e, model(e)) }
     }
 

@@ -232,13 +232,14 @@ fn beat() -> Beat {
     let asked = PENDING.with_borrow_mut(|p| std::mem::take(&mut p.redraw));
     match DUE.get() {
         _ if asked => Beat::New,
+        _ if flight::flying(time) => Beat::Later(time),
         Some(due) if time >= due => Beat::Later(time),
         _ => Beat::Idle,
     }
 }
 
 pub fn flies() -> bool {
-    DUE.get() == Some(f64::MIN)
+    DUE.get() == Some(f64::MIN) || flight::mode() == 4
 }
 
 fn advance(window: &mut Window, cx: &mut App) {
@@ -273,6 +274,12 @@ fn advance(window: &mut Window, cx: &mut App) {
     let Some(scene) = stage_frame(shown.bounds, window, cx) else { return };
     if flight::mode() == 3 {
         super::check::numbers(&scene);
+    }
+    if flight::mode() == 4 && flight::only_moves(now()) {
+        flight::note('m');
+        flight::steer_own(window.scale_factor(), now());
+        surface::unchanged();
+        return settle(window, cx);
     }
     if scene == shown.scene && !field::moved() && !access::changed() {
         flight::note('s');
