@@ -147,7 +147,7 @@ fn spot(shape: &Shape, p: f32, q: f32, scale: f32, old: &Bounds<ScaledPixels>) -
     Bounds { origin, size: old.size }
 }
 
-fn copy(from: &Scene, to: &mut Scene) {
+pub fn copy(from: &Scene, to: &mut Scene) {
     to.shadows.clone_from(&from.shadows);
     to.quads.clone_from(&from.quads);
     to.paths.clone_from(&from.paths);
@@ -166,6 +166,10 @@ pub fn awaits(asked: bool) -> bool {
 }
 
 pub fn shown(scene: &Scene, required: bool, pane: &dyn PlatformWindow) -> DrawOutcome {
+    if mode() == 3 {
+        super::check::shown(scene, pane);
+        return pane.draw(scene);
+    }
     OWN.with_borrow_mut(|own| {
         let own = own.get_or_insert_default();
         if !MOVED.take() {

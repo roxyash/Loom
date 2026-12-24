@@ -759,6 +759,65 @@ fn on_pixels(bounds: Bounds<Pixels>, scale: f32) -> Bounds<Pixels> {
 }
 
 impl Item {
+    fn key(&self) -> u64 {
+        let own = match &self.shape {
+            Shape::Text(id, line, ..) => u64::from(*id) << 16 | u64::from(*line),
+            Shape::Image(draw) => std::sync::Arc::as_ptr(&draw.data).addr() as u64,
+            _ => 0,
+        };
+        let kind = match &self.shape {
+            Shape::Quad(..) => 1,
+            Shape::Text(..) => 2,
+            Shape::Image(_) => 3,
+            Shape::Shadow(..) => 4,
+            Shape::Path(..) => 5,
+            Shape::Masked(..) => 6,
+            Shape::Specks(_) => 7,
+            Shape::Group(..) => 8,
+            Shape::Turned(_) => 9,
+            _ => 10,
+        };
+        own << 4 | kind
+    }
+
+    fn numbers(&self) -> [f32; 18] {
+        let sides = |b: &Bounds<Pixels>| [b.left(), b.top(), b.right(), b.bottom()].map(f32::from);
+        let [mut own, mut image] = [[0f32; 4]; 2];
+        let (mut radius, mut opacity) = (0., 0.);
+        match &self.shape {
+            Shape::Quad(bounds, radii, fill, edges, _) => {
+                own = sides(bounds);
+                radius = radii.top_left.into();
+                image = [edges.top.into(), 0., 0., 0.];
+                if let Fill::Solid(color) = fill {
+                    opacity = color.a;
+                }
+            }
+            Shape::Image(draw) => {
+                (own, image) = (sides(&draw.bounds), sides(&draw.image));
+                (radius, opacity) = (draw.radii.top_left.into(), draw.opacity);
+            }
+            Shape::Text(_, _, x, baseline, scale, _, alpha, _) => {
+                own = [*x, *baseline, *scale, 0.];
+                opacity = *alpha;
+            }
+            Shape::Shadow(bounds, radii, _) => {
+                own = sides(bounds);
+                radius = radii.top_left.into();
+            }
+            _ => {}
+        }
+        let clip = sides(&self.clip);
+        std::array::from_fn(|i| match i {
+            0..4 => own[i],
+            4..8 => image[i - 4],
+            8..12 => clip[i - 8],
+            12 => radius,
+            13 => opacity,
+            _ => 0.,
+        })
+    }
+
     fn is_outside(&self) -> bool {
         match &self.shape {
             Shape::Quad(bounds, ..) => !bounds.intersects(&self.clip),
@@ -785,6 +844,10 @@ fn clip_run_end(items: &[Item], start: usize) -> usize {
 }
 
 impl Scene {
+    pub fn numbers(&self) -> Vec<(u64, [f32; 18])> {
+        self.items().iter().map(|item| (item.key(), item.numbers())).collect()
+    }
+
     pub fn paint(&self, window: &mut Window, cx: &mut gpui::App) {
         window.set_window_cursor_style(pointer::style(self.cursor));
         let all = self.items();
@@ -793,6 +856,10 @@ impl Scene {
             items => items,
         };
         let stops = self.stops();
+        let checks = super::flight::mode() == 3;
+        if checks {
+            super::check::painted(items.iter().map(Item::key).collect());
+        }
         group::begin_frame();
         let mut last_text: Option<(u32, Rc<text::Block>)> = None;
         let mut i = 0;
@@ -802,6 +869,9 @@ impl Scene {
             let run = &items[i..end];
             window.with_content_mask(Some(ContentMask { bounds: clip }), |window| {
                 for (at, item) in (i..).zip(run).filter(|(_, item)| !item.is_outside()) {
+                    if checks {
+                        super::check::mark(window, at, clip);
+                    }
                     let mut paint = |window: &mut Window| match item.curve {
                         CornerCurve::Circular => item.shape.paint(stops, window, cx, &mut last_text),
                         curve => window.with_corner_curve(curve, |window| item.shape.paint(stops, window, cx, &mut last_text)),

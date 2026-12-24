@@ -247,9 +247,12 @@ fn advance(window: &mut Window, cx: &mut App) {
     match beat() {
         Beat::Idle => {
             flight::note('i');
+            super::check::ticked(false);
             surface::unchanged();
             return settle(window, cx);
         }
+        Beat::Later(_) if flight::mode() == 3 => super::check::ticked(true),
+        Beat::New if flight::mode() == 3 => super::check::ticked(false),
         Beat::Later(time) if flight::mode() > 0 => {
             flight::note('q');
             let scale = window.scale_factor();
@@ -268,6 +271,9 @@ fn advance(window: &mut Window, cx: &mut App) {
         return window.refresh();
     };
     let Some(scene) = stage_frame(shown.bounds, window, cx) else { return };
+    if flight::mode() == 3 {
+        super::check::numbers(&scene);
+    }
     if scene == shown.scene && !field::moved() && !access::changed() {
         flight::note('s');
         surface::unchanged();
@@ -970,7 +976,8 @@ pub fn loom_host_run(
     std::panic::catch_unwind(|| {
         let platform = gpui_platform::current_platform(false);
         text::install_platform(platform.text_system());
-        let platform: std::rc::Rc<dyn gpui::Platform> = if flight::mode() == 2 { std::rc::Rc::new(super::host::Host(platform)) } else { platform };
+        gpui::tag_scenes(flight::mode() == 3);
+        let platform: std::rc::Rc<dyn gpui::Platform> = if flight::mode() >= 2 { std::rc::Rc::new(super::host::Host(platform)) } else { platform };
         let app = gpui::Application::with_platform(platform).with_quit_mode(gpui::QuitMode::LastWindowClosed);
         app.run(move |cx: &mut App| {
             load_fonts(cx);
