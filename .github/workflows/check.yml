@@ -1,0 +1,102 @@
+name: Build settings
+on:
+  push:
+    branches: [check-pgo]
+permissions:
+  contents: read
+jobs:
+  swift:
+    name: swift ${{ matrix.variant.label }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        variant:
+          - { label: base, flags: "" }
+          - { label: cmo, flags: "-Xswiftc -cross-module-optimization" }
+          - { label: gen, flags: "-Xswiftc -profile-generate" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/pgo/prepare.sh
+      - run: curl --fail --silent --show-error --location --compressed https://www.swift.org/keys/all-keys.asc | gpg --batch --import -
+      - uses: swift-actions/setup-swift@v3
+        with: { swift-version: '6.2.3' }
+      - name: Package
+        env: { LOOM_SWIFT_FLAGS: "${{ matrix.variant.flags }}" }
+        run: cd Devkit/desktop && time ./package.sh && du -sb dist/LoomDesktop dist/LoomDesktop/LoomDesktop dist/LoomDesktop/libloom_gpui.so dist/LoomDesktop.tar.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: "swift-${{ matrix.variant.label }}", if-no-files-found: error, retention-days: 2, compression-level: 0, path: Devkit/desktop/dist/LoomDesktop.tar.gz }
+  rust:
+    name: rust ${{ matrix.variant.label }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        variant:
+          - { label: base, flags: "" }
+          - { label: gen, flags: "-Cprofile-generate=/tmp/unset" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/pgo/prepare.sh
+      - run: .github/pgo/library.sh library "${{ matrix.variant.flags }}"
+      - uses: actions/upload-artifact@v4
+        with: { name: "rust-${{ matrix.variant.label }}", if-no-files-found: error, retention-days: 2, path: library }
+  rust-use:
+    needs: [swift, rust]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/pgo/prepare.sh
+      - run: cd Devkit/gpui && rustup show && rustup component add llvm-tools
+      - uses: actions/download-artifact@v4
+        with: { name: swift-base, path: base }
+      - uses: actions/download-artifact@v4
+        with: { name: rust-gen, path: gen }
+      - name: Train
+        run: |
+          tar -xzf base/LoomDesktop.tar.gz -C base
+          cp gen/libloom_gpui.so base/LoomDesktop/
+          .github/pgo/train.sh base/LoomDesktop/LoomDesktop profile
+          tool=$(ls "$(cd Devkit/gpui && rustc --print sysroot)"/lib/rustlib/*/bin/llvm-profdata)
+          mkdir merged
+          "$tool" merge -o merged/library.profdata profile/*.profraw
+          "$tool" show --summary-only merged/library.profdata
+          ls -l merged; xz -k9 merged/library.profdata; ls -l merged
+          mkdir raw; for f in profile/*.profraw; do "$tool" merge -o "raw/$(basename "$f" .profraw).profdata" "$f"; done
+      - uses: actions/upload-artifact@v4
+        with: { name: profile-rust, if-no-files-found: error, retention-days: 2, path: "merged\nraw\nprofile/*.log" }
+      - run: .github/pgo/library.sh library "-Cprofile-use=$PWD/merged/library.profdata"
+      - uses: actions/upload-artifact@v4
+        with: { name: rust-use, if-no-files-found: error, retention-days: 2, path: library }
+  swift-use:
+    needs: [swift]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/pgo/prepare.sh
+      - run: curl --fail --silent --show-error --location --compressed https://www.swift.org/keys/all-keys.asc | gpg --batch --import -
+      - uses: swift-actions/setup-swift@v3
+        with: { swift-version: '6.2.3' }
+      - uses: actions/download-artifact@v4
+        with: { name: swift-gen, path: gen }
+      - name: Train
+        run: |
+          tar -xzf gen/LoomDesktop.tar.gz -C gen
+          .github/pgo/train.sh gen/LoomDesktop/LoomDesktop profile
+          tool=$(swiftc -print-target-info | python3 -c 'import json, sys; print(json.load(sys.stdin)["paths"]["runtimeResourcePath"])')/../../bin/llvm-profdata
+          mkdir merged
+          "$tool" merge -o merged/program.profdata profile/*.profraw
+          "$tool" show --summary-only merged/program.profdata
+          ls -l merged; xz -k9 merged/program.profdata; ls -l merged
+      - uses: actions/upload-artifact@v4
+        with: { name: profile-swift, if-no-files-found: error, retention-days: 2, path: "merged\nprofile/*.log" }
+      - name: Package
+        run: export LOOM_SWIFT_FLAGS="-Xswiftc -profile-use=$PWD/merged/program.profdata"; cd Devkit/desktop && time ./package.sh && du -sb dist/LoomDesktop dist/LoomDesktop/LoomDesktop dist/LoomDesktop.tar.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: swift-use, if-no-files-found: error, retention-days: 2, compression-level: 0, path: Devkit/desktop/dist/LoomDesktop.tar.gz }
