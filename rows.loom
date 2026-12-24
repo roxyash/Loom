@@ -1,0 +1,20 @@
+import p2d
+pixels tiles(palette: ["g": "#5bbf4a", "d": "#7a4b2a", "b": "#2f6fde"], size: [24, 8], data: """
+gggggggg dddddddd bbbbbbbb
+gggggggg dddddddd bbbbbbbb
+dddddddd dddddddd bbbbbbbb
+dddddddd dddddddd bbbbbbbb
+dddddddd dddddddd bbbbbbbb
+dddddddd dddddddd bbbbbbbb
+dddddddd dddddddd bbbbbbbb
+dddddddd dddddddd bbbbbbbb
+""")
+tilemap level(tileset: "tiles", tile: 8, legend: ["#": 0, "=": 1, "~": 2], data: """
+############
+============
+~~~~~~~~~~~~
+""")
+VStack(spacing: 12) {
+    Text("TileMap, every row one tile")
+    Physics(gravity: [0, 0], bounds: false) { Tilemap("level", scale: 4) }.frame(width: 384, height: 96)
+}.padding(16)

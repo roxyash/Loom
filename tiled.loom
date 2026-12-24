@@ -1,0 +1,33 @@
+import p2d
+pixels tiles(palette: ["g": "#5bbf4a", "d": "#7a4b2a", "b": "#2f6fde", "r": "#e53935"], size: [32, 8], data: """
+gggggggg dddddddd bbbbbbbb ...rr...
+gggggggg dddddddd bbbbbbbb ..rrrr..
+dddddddd dddddddd bbbbbbbb .rrrrrr.
+dddddddd dddddddd bbbbbbbb rrrrrrrr
+dddddddd dddddddd bbbbbbbb rrrrrrrr
+dddddddd dddddddd bbbbbbbb .rrrrrr.
+dddddddd dddddddd bbbbbbbb ..rrrr..
+dddddddd dddddddd bbbbbbbb ...rr...
+""")
+tilemap castle(tiled: """
+{"width": 12, "height": 6, "tilewidth": 8, "tileheight": 8, "orientation": "orthogonal",
+ "tilesets": [{"firstgid": 1, "image": "tiles", "imagewidth": 32, "imageheight": 8, "tilewidth": 8, "tileheight": 8, "columns": 4, "tilecount": 4}],
+ "layers": [{"type": "tilelayer", "name": "ground", "width": 12, "height": 6, "encoding": "csv", "data": [
+   3,3,3,3,3,3,3,3,3,3,3,3,
+   3,3,3,3,3,3,3,3,3,3,3,3,
+   3,3,3,3,3,3,3,3,3,3,3,3,
+   1,1,1,3,3,3,3,3,1,1,1,1,
+   2,2,2,1,1,1,1,1,2,2,2,2,
+   2,2,2,2,2,2,2,2,2,2,2,2]},
+  {"type": "tilelayer", "name": "gems", "width": 12, "height": 6, "encoding": "csv", "data": [
+   0,0,0,0,0,0,0,0,0,0,0,0,
+   0,4,0,0,0,4,0,0,0,0,4,0,
+   0,0,0,0,0,0,0,0,0,0,0,0,
+   0,0,0,0,4,0,4,0,0,0,0,0,
+   0,0,0,0,0,0,0,0,0,0,0,0,
+   0,0,0,0,0,0,0,0,0,0,0,0]}]}
+""")
+VStack(spacing: 12) {
+    Text("Tiled, CSV numbers, two layers")
+    Physics(gravity: [0, 0], bounds: false) { Tilemap("castle", scale: 4) }.frame(width: 384, height: 192)
+}.padding(16)

@@ -1,0 +1,5 @@
+state n = 0
+VStack(spacing: 16) {
+    Text(n == 0 ? "Follow" : n == 1 ? "Following" : "Followings").font(.title).contentTransition("textMorph")
+    Button("+") { n += 1 }.id("plus")
+}.padding(16)
