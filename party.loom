@@ -1,0 +1,10 @@
+import p2d
+state premium = false
+Physics {
+    VStack(spacing: 16) {
+        Text("Loom Premium").font(size: 28, weight: "bold").letters().id("title").onTap { p2d.jump("title") }
+        Text("Thank you for your support").color(.secondary).letters().id("note").onTap { p2d.jump("note") }
+        Text("שלום עולם, office café 👍🏽 and a longer line that wraps").font(size: 18).frame(width: 260).letters().id("mixed").onTap { p2d.jump("mixed") }
+        Button(premium ? "Subscribed" : "Subscribe") { premium = true; p2d.burst(196, 330, 160) }.id("buy")
+    }.frame(width: 392, height: 480)
+}.frame(width: 392, height: 480)
