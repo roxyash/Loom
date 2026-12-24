@@ -1,0 +1,7 @@
+Scene3D(camera: .perspective(fov: 45, position: [0, 1.2, 5], target: [0, 1, 0]), background: "#1b2333", paused: true) {
+    Light(.ambient, intensity: 0.6)
+    Light(.directional, intensity: 0.6, direction: [-0.3, -1, -0.4])
+    Mesh(.plane).size([20, 1, 20]).color("#3d4a5c")
+    Mesh(.box).size([1, 1, 1]).position([0, 0.5, 0]).color("#e5484d")
+    Particles3D(count: 40, at: [0, 1.2, 0], area: [4, 2, 3], life: 60, size: 0.5, spin: [-1, 1], color: "#ffb224", glyphs: "*o#+")
+}.frame(width: 480, height: 320)
