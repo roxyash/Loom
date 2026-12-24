@@ -733,16 +733,54 @@ final class FlightTests: XCTestCase {
         XCTAssertEqual(input.runtime.value(of: "got"), .list([.string("half")]))
     }
 
-    func testAViewWithAMatrixLooksTheSameInTheAirAndAtRest() throws {
-        func film(_ list: String, _ input: String, _ layout: String, flies: Bool, until end: Double) throws -> Data {
-            try shot {
-                guard let scene = try? self.open(list, input: input, layout: layout) else { return XCTFail(list) }
-                if flies { XCTAssertTrue(scene["input"].launchFlight("send")) }
-                scene["list"].runtime.set("rows", self.rows(1...2))
-                for time in [0.1, 0.2, 0.4] where time <= end { scene.frame(time) }
-                XCTAssertEqual(scene["list"].isFlightLanding("send"), flies && end < 0.4)
+    private func film(_ list: String, _ input: String = composer, _ layout: String = layout, flies: Bool, until end: Double, scale: Double = 1) throws -> Data {
+        try shot(scale: Float(scale)) {
+            guard let scene = try? Scene(layout, ["list": list, "input": input]) else { return XCTFail(list) }
+            scene.scale = scale
+            scene.frame(0)
+            if flies { XCTAssertTrue(scene["input"].launchFlight("send")) }
+            scene["list"].runtime.set("rows", self.rows(1...2))
+            for time in [0.1, 0.2, 0.4] where time <= end { scene.frame(time) }
+            XCTAssertEqual(scene["list"].isFlightLanding("send"), flies && end < 0.4)
+        }
+    }
+
+    func testTheEffectOfADocumentStaysOnTheSourceAndTheTarget() throws {
+        let effects = """
+        shader swap \"\"\"
+        LOOM_COLOR_EFFECT(swap) { return half4(color.b, color.g, color.r, color.a); }
+        \"\"\"
+        shader shove \"\"\"
+        LOOM_DISTORTION_EFFECT(shove) { return position - float2(u.args[0].x, 0); }
+        \"\"\"
+        shader mirror \"\"\"
+        LOOM_LAYER_EFFECT(mirror) { return layer.sample(float2(u.size.x - position.x, position.y)); }
+        \"\"\"
+
+        """
+        let halves = "HStack(spacing: 0) { Rect().fill(\"#ff0000\").frame(width: 30, height: 40) Rect().fill(\"#0000ff\").frame(width: 30, height: 40) }.frame(width: 60, height: 40)"
+        for effect in [".colorEffect(\"swap\")", ".distortionEffect(\"shove\", 10)", ".layerEffect(\"mirror\")"] {
+            let list = effects + Self.list("\(halves)\(effect).margin(leading: 150, top: 120).flightTarget(\"send\", hold: 0.2)")
+            for scale in [1.0, 2] {
+                let rested = try film(list, flies: false, until: 0.1, scale: scale)
+                XCTAssertNotEqual(rested, try film(list.replacingOccurrences(of: effect, with: ""), flies: false, until: 0.1, scale: scale), effect)
+                for end in [0.1, 0.2, 0.4] { XCTAssertEqual(try film(list, flies: true, until: end, scale: scale), rested, "\(effect) \(scale) \(end)") }
             }
         }
+        for (effect, left, right) in [(".colorEffect(\"swap\")", "0000ff", "ff0000"), (".distortionEffect(\"shove\", 10)", "ff0000", "0000ff"), (".layerEffect(\"mirror\")", "0000ff", "ff0000")] {
+            let input = effects + "ZStack(alignment: .topLeading) { \(halves)\(effect).margin(leading: 20, top: 10).flightSource(\"send\") }.frame(width: 400, height: 60, alignment: .topLeading)"
+            let page = try XCTUnwrap(TestPNG.decode(film(Self.history, input, flies: false, until: 0.1)))
+            func hex(_ v: (r: Int, g: Int, b: Int)) -> String { String(format: "%02x%02x%02x", v.r, v.g, v.b) }
+            XCTAssertEqual([hex(page.rgb(35, 30)), hex(page.rgb(70, 30))], [left, right], "at rest \(effect)")
+            let scene = try open(input: input)
+            XCTAssertTrue(scene["input"].launchFlight("send"))
+            let picture = scene.window.flights?.held.first
+            func shown(_ x: Int) throws -> String { let v = try pixel(picture, x, 20); return hex((Int(v[2]), Int(v[1]), Int(v[0]))) }
+            XCTAssertEqual([try shown(15), try shown(50)], [left, right], "snapshot \(effect)")
+        }
+    }
+
+    func testAViewWithAMatrixLooksTheSameInTheAirAndAtRest() throws {
         func isClose(_ a: Data, _ b: Data) throws -> Bool {
             try zip(XCTUnwrap(TestPNG.decode(a)).rgba, XCTUnwrap(TestPNG.decode(b)).rgba).allSatisfy { abs(Int($0) - Int($1)) <= 4 }
         }
