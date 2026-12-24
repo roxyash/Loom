@@ -10,7 +10,7 @@ The branch flights-box has moved to 4ae6c25c since the task was written. Everyth
 |---|---|
 | Rust host library, release, capture | no errors |
 | Devkit/desktop with all tests, debug | no errors |
-| Root package with all tests, debug | running |
+| Root package with all tests, debug | no errors |
 
 Windows and macOS were not compiled.
 
