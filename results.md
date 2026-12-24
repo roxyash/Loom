@@ -11,9 +11,13 @@ By reading: in `Painter.content` a Text with keyframe letters goes to `draw(lett
 
 ## Compile
 
-COMMIT, Linux debug: root package with all tests compiles, `libloom_gpui.so` (release, capture) builds. Devkit/desktop: running.
+COMMIT, Linux debug: root package with all tests compiles, `libloom_gpui.so` (release, capture) builds. Devkit/desktop with all tests compiles.
 
 ## FIRST
 
 - root, Loom2DPortableTests: 133 run, 0 skipped, 0 failed.
-- Devkit/desktop: not run yet.
+- Devkit/desktop, the 15 classes with Physics, Confetti, Letter, Scene, Game or Text in the name: 146 run, 0 skipped, 0 failed.
+
+## SUITES
+
+Running.
