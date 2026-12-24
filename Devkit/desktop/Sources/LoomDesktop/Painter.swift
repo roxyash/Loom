@@ -67,6 +67,8 @@ final class Painter {
     var hovered: Element?
     var focusRing: (() -> KeyboardFocus.Ring?)?
     var overlays: ((Canvas) -> Double?)?
+    var flights: Flights?
+    var flightsPaint: ((Canvas) -> Void)?
     var pressed: Element?
     var scrub: (element: Element, fraction: Double)?
     var mediaOffset = 0.0
@@ -141,6 +143,7 @@ final class Painter {
     var swappingNodes: [Bool] = []
     var nativeControls: Set<NodeKind> = []
     private(set) var turn = 0
+    var oldestTurn: Int { flights == nil ? turn : turn - 1 }
     private(set) var contentSteps = 0
     let glass = GlassRenderer()
     let glassLabels = GlassLabels()
@@ -216,9 +219,8 @@ final class Painter {
             isCalm = false
             again(1.0 / 60)
         }
-        replays = reusesRows && isCalm && swells.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil && !animations.lending
+        replays = reusesRows && isCalm && swells.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil && flights == nil && !animations.lending
         startRows()
-        fireTimers.removeAll(keepingCapacity: true)
         mediaPlayers.inActiveWindow = glass.keyWindow()
         let bounds = CGRect(origin: .zero, size: size)
         window = canvas.place.bounds(bounds)
@@ -230,20 +232,40 @@ final class Painter {
         if !look.hidden { draw(root, look, canvas, canvas.t.area(bounds)) }
         if let reorder, let liftedCanvas { lift(reorder, liftedCanvas) }
         if !effectClocks.isEmpty { effectClocks = effectClocks.filter { $0.value.isNeeded } }
-        if particleOverlays.values.contains(where: { $0.turn != turn }) {
-            particleOverlays = particleOverlays.filter { $0.value.turn == turn }
+        let oldest = oldestTurn
+        if particleOverlays.values.contains(where: { $0.turn < oldest }) {
+            particleOverlays = particleOverlays.filter { $0.value.turn >= oldest }
         }
-        if !wallpapers.isEmpty { wallpapers = wallpapers.filter { $0.value.turn == turn } }
-        portableFills.finish(turn: turn)
+        if !wallpapers.isEmpty { wallpapers = wallpapers.filter { $0.value.turn >= oldest } }
+        portableFills.finish(since: oldest)
         if let ring = focusRing?() {
             canvas.fill(ring.frame, Radii(ring.radius).clamped(ring.frame.size), nil, border: 2, borderInk: palette.ink(.token("accent"), "accent").faded(0.6))
         }
         if let next = overlays?(canvas) { again(next) }
+        flightsPaint?(canvas)
         editMenus(on: canvas)
         hostMenu?.paint(with: self, over: root, on: canvas)
-        glass.end()
-        animations.end()
+        glass.end(keepingLast: flights != nil)
+        if flights == nil { animations.end() }
         return wake
+    }
+
+    func takeFireTimers() -> [Element] {
+        defer { fireTimers.removeAll(keepingCapacity: true) }
+        return fireTimers
+    }
+
+    func lift(_ e: Element, on canvas: Canvas, _ visible: Area) {
+        isGuarded = sequence(first: e, next: \.parent).contains { $0.style.preventsCapture }
+        defer { isGuarded = false }
+        draw(e, look(e), canvas, visible, raised: true)
+    }
+
+    func betweenFrames(embed inner: ((String, Element, Canvas, CGRect, Radii) -> Bool)?, _ draw: () -> Void) {
+        let kept = (wake, paced, showsGuarded, strips, fireTimers, flights, embed, replays)
+        (flights, embed, replays) = (nil, inner, false)
+        draw()
+        (wake, paced, showsGuarded, strips, fireTimers, flights, embed, replays) = kept
     }
 
     func look(_ e: Element) -> Look {
@@ -473,6 +495,7 @@ final class Painter {
 
     private func drawAfresh(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool = false) {
         if look.holdsBody, bodies?.hides(e) == true { return }
+        if let flights, flights.holdsBack(e) { return }
         let canvas = shaken(e, canvas)
         var c = canvas
         if isCalm, look.isPlain, look.children == nil, !isGuarded, swells.isEmpty, !e.rightToLeft, canvas.t.isStraight, animations.leaves(e) {
@@ -1143,6 +1166,7 @@ final class Painter {
         case .image:
             let imageRadii = s.clip || (LoomImagePlacement(s.contentMode) ?? .fit).clips ? radii : Radii()
             asking(for: e.frame.size, look.padding) { picture(e, look, c, inner, imageRadii, blur: shown?.blur ?? look.blur) }
+            flights?.cover(e, c, inner, imageRadii, in: self)
             if !s.checkmark.isEmpty { checkmark(e, look, c, inner, turn: turn) }
         case .svg:
             if let vector = s.vector {
@@ -1497,6 +1521,7 @@ final class Painter {
 
     private func stand(_ name: String) -> Stand {
         if let known = stands[name] { return known }
+        if name.hasPrefix(LoomFlightRecord.ghostPrefix) { return .empty }
         if stands.count >= 1024 { stands.removeAll() }
         let made = Stand(name)
         stands[name] = made
@@ -1531,17 +1556,20 @@ final class Painter {
 
     private var restingSize: CGSize?
 
+    static func pictureSize(_ size: CGSize, _ padding: Insets) -> CGSize {
+        CGSize(width: max(0, size.width - padding.horizontal), height: max(0, size.height - padding.top - padding.bottom))
+    }
+
     private func asking(for size: CGSize, _ padding: Insets, _ draw: () -> Void) {
-        restingSize = CGSize(width: max(0, size.width - padding.horizontal), height: max(0, size.height - padding.top - padding.bottom))
+        restingSize = Self.pictureSize(size, padding)
         draw()
         restingSize = nil
     }
 
     func hosted(_ name: String, _ c: Canvas, _ rect: CGRect, _ radii: Radii, mode: String, tint: Ink?) -> Bool {
-        guard let host = images.host else { return false }
         let asked = restingSize ?? rect.size
-        guard let picture = host(name, asked) else {
-            recording?.pictures.append(RowRecording.Picture(id: 0, stamp: 0, hosted: (name, asked)))
+        guard let picture = flights?.picture(named: name) ?? images.host?(name, asked) else {
+            if images.host != nil { recording?.pictures.append(RowRecording.Picture(id: 0, stamp: 0, hosted: (name, asked))) }
             return false
         }
         recordPicture(picture.id, hosted: (name, asked))

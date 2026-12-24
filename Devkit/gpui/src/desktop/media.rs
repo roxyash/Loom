@@ -20,6 +20,9 @@ mod pattern;
 mod pixels;
 mod soft;
 mod still;
+pub use hosted::{MAX_SIDE, loom_image_push};
+#[cfg(test)]
+pub use {hosted::{loom_image_close, loom_image_create}, still::loom_image_read};
 use soft::{Soft, decoded, reduced};
 
 const WORKERS: usize = 4;
