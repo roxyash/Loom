@@ -21,7 +21,7 @@ Headless LoomDesktop, `panels.loom`. `before.png` is main at 533d2fda, `after.pn
 
 Tested commit: 64ccc82bbf6c7577afd8e9a2b268ef66d244d3bd, on main 533d2fda. Linux, Swift 6.2.4, debug build.
 
-- `swift test` in the root: 7125 tests, 2 skipped, 0 failures (main: still running)
+- `swift test` in the root: 7125 tests, 2 skipped, 0 failures (main: 7111 tests, 2 skipped, 0 failures)
 - `swift test` in `Devkit/desktop`: 2018 tests, 0 failures (main: 2006 tests, 0 failures)
 - `cargo test --release --locked --features capture` in `Devkit/gpui`: 497 passed, 5 ignored, 0 failed (main: 494 passed, 5 ignored, 0 failed)
 - New tests: 14 in `Loom3DPortableTests`, 12 in `LoomDesktopTests`, 3 in `Devkit/gpui`.
@@ -34,8 +34,7 @@ Not tested:
 - Windows, and a real window or GPU.
 - Speed was not measured. While a scene with panels is on screen, every frame walks the views of its panels to see if they changed.
 - A document with panels does not reuse list rows from the last frame, because the painter turns that off when it is given body placements.
-
-- Panels in a document that uses `Panel3D` inside a 2D `Physics` container.
+- A `Physics` container inside a panel.
 
 Known differences to LoomUI:
 
