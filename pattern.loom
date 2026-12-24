@@ -1,0 +1,42 @@
+shader checkFill """
+LOOM_FILL(checkFill) {
+    float2 cell = floor(position / u.size * 8);
+    float odd = fmod(cell.x + cell.y, 2.0);
+    return half4(half3(mix(loom_color(u.args[0]).rgb, loom_color(u.args[1]).rgb, half(odd))), 1);
+}
+"""
+shader checkBody """
+LOOM_MATERIAL(checkBody) {
+    float2 cell = floor((float2(surface.local.x, -surface.local.y) + 0.5) * 8);
+    float odd = fmod(cell.x + cell.y, 2.0);
+    return half4(half3(mix(loom_color(u.args[0]).rgb, loom_color(u.args[1]).rgb, half(odd))), 1);
+}
+"""
+shader spotFill """
+LOOM_FILL(spotFill) {
+    float2 d = position / u.size - float2(0.5, 0.5);
+    float light = exp(-dot(d, d) * 40);
+    return half4(half3(mix(loom_color(u.args[0]).rgb, half3(1, 1, 1), half(light))), 1);
+}
+"""
+shader spotBody """
+LOOM_MATERIAL(spotBody) {
+    float2 d = surface.local.xy;
+    float light = exp(-dot(d, d) * 40);
+    return half4(half3(mix(loom_color(u.args[0]).rgb, half3(1, 1, 1), half(light))), 1);
+}
+"""
+VStack(spacing: 12) {
+    HStack(spacing: 12) {
+        MetalView("checkFill", "#E5484D", "#FFE3B3").frame(width: 200, height: 200)
+        Scene3D(camera: .ortho(size: 1, position: [0, 0, 5], target: [0, 0, 0]), background: "#ffffff", shadows: false) {
+            Mesh(.box).material(.shader("checkBody", args: ["#E5484D", "#FFE3B3"]))
+        }.frame(width: 200, height: 200)
+    }
+    HStack(spacing: 12) {
+        MetalView("spotFill", "#1F6FEB").frame(width: 200, height: 200)
+        Scene3D(camera: .ortho(size: 1, position: [0, 0, 5], target: [0, 0, 0]), background: "#ffffff", shadows: false) {
+            Mesh(.box).material(.shader("spotBody", args: ["#1F6FEB"]))
+        }.frame(width: 200, height: 200)
+    }
+}.fillWidth().fillHeight().background("#ffffff")

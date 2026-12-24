@@ -1,0 +1,15 @@
+shader gem """
+LOOM_MATERIAL(gem) {
+    float facet = abs(dot(surface.normal, normalize(float3(0.3, 0.8, 0.5))));
+    half4 behind = inputs.sample0(surface.screen + surface.normal.xy * 0.04);
+    half4 tint = loom_color(u.args[0]);
+    return mix(behind, tint, half(0.35 + 0.4 * facet));
+}
+"""
+ZStack {
+    Text("1,250").font(size: 40, weight: "bold").id("amount")
+    Scene3D(camera: .perspective(fov: 35, position: [0, 0, 5], target: [0, 0, 0]), background: "clear", shadows: false) {
+        Light(.ambient, intensity: 1)
+        Mesh(.sphere).size(1.6).spin([0, 30, 0]).material(.shader("gem", args: ["#7AC8FF"], textures: [["element": "amount"]]))
+    }.frame(width: 160, height: 120)
+}
