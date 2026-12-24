@@ -39,3 +39,7 @@ Repaired tests, ten runs each, alone:
 | 4ae6c25c, the head of flights-box | 2041 | 0 | 0 |
 
 4ae6c25c was not asked for. It was run because it holds the correction. Its tests alone with FlightTests: 54 run, 0 failed.
+
+## Root package complete
+
+COMMIT, 3 parallel processes: 7146 run, 2 skipped, 0 failed. Skipped: `CommandOutputFileTests.testDirectCompileRequiresOneOutputPathWhenOutputFlagIsPresent` and `CommandOutputFileTests.testOnlyValidModulesAreSkippedAndOnlyWhenRequested`.
