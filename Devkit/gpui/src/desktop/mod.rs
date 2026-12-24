@@ -13,6 +13,8 @@ mod assistive;
 mod capabilities;
 #[cfg(target_os = "windows")]
 mod hello;
+#[cfg(target_os = "linux")]
+mod host;
 #[cfg(target_os = "windows")]
 mod clipboard;
 #[cfg(target_os = "windows")]

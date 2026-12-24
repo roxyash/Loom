@@ -237,6 +237,10 @@ fn beat() -> Beat {
     }
 }
 
+pub fn flies() -> bool {
+    DUE.get() == Some(f64::MIN)
+}
+
 fn advance(window: &mut Window, cx: &mut App) {
     let _stage = stages::enter(stages::Stage::Frame);
     #[cfg(feature = "capture")]
@@ -249,7 +253,10 @@ fn advance(window: &mut Window, cx: &mut App) {
         Beat::Later(time) if flight::mode() > 0 => {
             flight::note('q');
             let scale = window.scale_factor();
-            window.move_scene(|scene| flight::steer(scene, scale, time));
+            match flight::mode() {
+                1 => window.move_scene(|scene| flight::steer(scene, scale, time)),
+                _ => flight::steer_own(scale, time),
+            }
             surface::unchanged();
             return settle(window, cx);
         }
@@ -963,6 +970,7 @@ pub fn loom_host_run(
     std::panic::catch_unwind(|| {
         let platform = gpui_platform::current_platform(false);
         text::install_platform(platform.text_system());
+        let platform: std::rc::Rc<dyn gpui::Platform> = if flight::mode() == 2 { std::rc::Rc::new(super::host::Host(platform)) } else { platform };
         let app = gpui::Application::with_platform(platform).with_quit_mode(gpui::QuitMode::LastWindowClosed);
         app.run(move |cx: &mut App| {
             load_fonts(cx);

@@ -1,5 +1,5 @@
 use super::stage;
-use gpui::{Bounds, ContentMask, Corners, Pixels, ScaledPixels, Scene, point, px, size};
+use gpui::{Bounds, ContentMask, Corners, DrawOutcome, Pixels, PlatformWindow, ScaledPixels, Scene, point, px, size};
 use std::cell::{Cell, RefCell};
 
 #[derive(Clone, Copy)]
@@ -30,6 +30,9 @@ thread_local! {
     static PLAN: RefCell<Option<Plan>> = const { RefCell::new(None) };
     static MODE: Cell<Option<u32>> = const { Cell::new(None) };
     static NOTES: RefCell<String> = const { RefCell::new(String::new()) };
+    static OWN: RefCell<Option<Scene>> = const { RefCell::new(None) };
+    static MOVED: Cell<bool> = const { Cell::new(false) };
+    static ASKED: Cell<bool> = const { Cell::new(true) };
 }
 
 const NOTED: usize = 285;
@@ -143,6 +146,44 @@ fn spot(shape: &Shape, p: f32, q: f32, scale: f32, old: &Bounds<ScaledPixels>) -
     let quarter = (left * scale * 4.).round() / 4.;
     let origin = point(ScaledPixels(quarter.floor()), ScaledPixels(stage::snapped(px(top), scale)));
     Bounds { origin, size: old.size }
+}
+
+fn copy(from: &Scene, to: &mut Scene) {
+    to.shadows.clone_from(&from.shadows);
+    to.quads.clone_from(&from.quads);
+    to.paths.clone_from(&from.paths);
+    to.underlines.clone_from(&from.underlines);
+    to.monochrome_sprites.clone_from(&from.monochrome_sprites);
+    to.subpixel_sprites.clone_from(&from.subpixel_sprites);
+    to.polychrome_sprites.clone_from(&from.polychrome_sprites);
+    to.customs.clone_from(&from.customs);
+    to.surfaces.clone_from(&from.surfaces);
+    to.native_views.clone_from(&from.native_views);
+}
+
+pub fn awaits(asked: bool) -> bool {
+    ASKED.set(asked);
+    asked || super::window::flies()
+}
+
+pub fn shown(scene: &Scene, required: bool, pane: &dyn PlatformWindow) -> DrawOutcome {
+    OWN.with_borrow_mut(|own| {
+        let own = own.get_or_insert_default();
+        if !MOVED.take() {
+            copy(scene, own);
+            return if required && ASKED.get() { pane.draw(scene) } else { pane.draw_if_changed(scene) };
+        }
+        pane.draw(own)
+    })
+}
+
+pub fn steer_own(scale: f32, time: f64) {
+    OWN.with_borrow_mut(|own| {
+        if let Some(own) = own {
+            steer(own, scale, time);
+            MOVED.set(true);
+        }
+    });
 }
 
 pub fn steer(scene: &mut Scene, scale: f32, time: f64) {
