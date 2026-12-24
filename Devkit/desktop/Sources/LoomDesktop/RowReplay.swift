@@ -102,7 +102,7 @@ extension Painter {
         return (isHovered, foreground)
     }
 
-    func stands(_ row: RowRecording) -> Bool { row.animated.allSatisfy { stands($0) && !transitions.changes($0) } }
+    func stands(_ row: RowRecording) -> Bool { row.animated.allSatisfy { stands($0) } }
 
     func isAway(_ row: RowRecording, on c: Canvas, _ visible: Area) -> Bool {
         guard let reach = row.reach else { return false }
