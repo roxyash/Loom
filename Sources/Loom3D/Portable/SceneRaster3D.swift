@@ -41,18 +41,20 @@ final class SceneRaster3D {
     }
 
     @discardableResult
-    func draw(_ scene: Scene3DModel, _ view: SceneView3D, width: Int, height: Int, sprites: [String: SceneSprite3D] = [:]) -> Bool {
+    func draw(_ scene: Scene3DModel, _ view: SceneView3D, panels: [PanelQuad3D] = [], width: Int, height: Int, sprites: [String: SceneSprite3D] = [:]) -> Bool {
         var view = view
-        if view.shadow != nil && !needsShadows(scene, ambient: view.shadows.ambient) { view.shadow = nil }
+        if view.shadow != nil && !needsShadows(scene, panels, ambient: view.shadows.ambient) { view.shadow = nil }
         guard begin(view, width: width, height: height) else { return false }
         frame.add(scene, view, materials)
+        frame.add(panels, view)
         if !sprites.isEmpty { frame.addEmitters(scene, view, sprites) }
         finish()
         return true
     }
 
-    private func needsShadows(_ scene: Scene3DModel, ambient: Float) -> Bool {
-        var casts = ambient < 1, receives = false
+    private func needsShadows(_ scene: Scene3DModel, _ panels: [PanelQuad3D], ambient: Float) -> Bool {
+        var casts = ambient < 1 || panels.contains(where: \.casts), receives = panels.contains { $0.lit && $0.receives }
+        if casts && receives { return true }
         for n in scene.nodes where n.hasBounds && n.visible && n.shown {
             guard n.kind == .model || (n.kind == .mesh || n.kind == .voxels) && n.material != RasterSurface3D.glyphs else { continue }
             if n.castShadow { casts = true }
@@ -310,7 +312,7 @@ extension RasterFrame3D {
         add(submesh.indices[range], base: base, surface, casters: casters)
     }
 
-    private mutating func add(_ indices: ArraySlice<UInt32>, base: Int, _ surface: RasterSurface3D, casters: [F3] = []) {
+    mutating func add(_ indices: ArraySlice<UInt32>, base: Int, _ surface: RasterSurface3D, casters: [F3] = []) {
         let count = vertices.count, index = surfaces.count, uniform = light.isUniform(surface)
         surfaces.append(surface)
         let shadow = surface.casts ? light.shadow : nil

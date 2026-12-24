@@ -103,6 +103,7 @@ struct RasterFrame3D {
     var drawnTriangles = 0
     var polygon: [RasterVertex3D] = []
     var clipped: [RasterVertex3D] = []
+    var panels: PanelPass3D?
 }
 
 final class RasterLane3D {
@@ -113,9 +114,10 @@ final class RasterLane3D {
     private var depth: [SIMD4<Float>] = []
     private var owner: [SIMD4<UInt32>] = []
     private var samples: [SIMD4<UInt8>] = []
+    private var panels: PanelLane3D?
     private(set) var pixels: [UInt8] = []
 
-    var bytes: Int { (depth.capacity + owner.capacity) * 16 + samples.capacity * 4 + pixels.capacity }
+    var bytes: Int { (depth.capacity + owner.capacity) * 16 + samples.capacity * 4 + pixels.capacity + (panels?.bytes ?? 0) }
 
     func resize(width: Int, bands: Int) {
         let area = width * Self.bandHeight
@@ -131,6 +133,7 @@ final class RasterLane3D {
         swap(&depth, &self.depth)
         swap(&owner, &self.owner)
         swap(&pixels, &self.pixels)
+        panels = frame.panels == nil ? nil : panels ?? PanelLane3D()
         var slot = 0
         for band in stride(from: first, to: frame.bands.count, by: step) {
             let top = band * Self.bandHeight, bottom = min(frame.height, top + Self.bandHeight)
@@ -147,13 +150,16 @@ final class RasterLane3D {
             if let last = ids.last, last >= frame.firstEmission {
                 first = ids.firstIndex { $0 >= frame.firstEmission } ?? first
             }
-            for index in ids[..<first] {
+            let solid = min(first, frame.panels?.starts[band] ?? first)
+            for index in ids[..<solid] {
                 Self.cover(frame.triangles[Int(index)], index &+ 1, top: top, bottom: bottom, width: frame.width, &depth, &owner)
             }
+            if let pass = frame.panels { panels?.paint(pass, frame, ids[solid..<first], top: top, bottom: bottom, &depth, owner) }
             if first < ids.endIndex {
-                Self.blend(frame, ids[first...], top: top, bottom: bottom, depth: depth, owner: owner, samples: &samples, pixels: &pixels, start: start)
+                Self.blend(frame, ids[first...], top: top, bottom: bottom, depth: depth, owner: owner, panels: panels, samples: &samples, pixels: &pixels, start: start)
             } else {
                 Self.shade(frame, top: top, bottom: bottom, owner, &pixels, start)
+                panels?.resolve(&pixels, start)
             }
         }
         swap(&depth, &self.depth)
@@ -189,7 +195,7 @@ final class RasterLane3D {
     }
 
     @inline(__always)
-    private static func spans(_ t: RasterTriangle3D, top: Int, bottom: Int, _ row: (Int, SIMD4<Int32>, SIMD4<Int32>, SIMD4<Float>) -> Void) {
+    static func spans(_ t: RasterTriangle3D, top: Int, bottom: Int, _ row: (Int, SIMD4<Int32>, SIMD4<Int32>, SIMD4<Float>) -> Void) {
         let low = Double(t.minX), high = Double(t.maxX) + 1
         let spread = samplesX * t.depth.y + samplesY * t.depth.z
         for y in max(top, Int(t.minY))..<max(max(top, Int(t.minY)), min(bottom, Int(t.maxY) + 1)) {
@@ -231,7 +237,7 @@ final class RasterLane3D {
     }
 
     private static func blend(_ frame: RasterFrame3D, _ ids: ArraySlice<UInt32>, top: Int, bottom: Int, depth: [SIMD4<Float>],
-                              owner: [SIMD4<UInt32>], samples: inout [SIMD4<UInt8>], pixels: inout [UInt8], start: Int) {
+                              owner: [SIMD4<UInt32>], panels: PanelLane3D?, samples: inout [SIMD4<UInt8>], pixels: inout [UInt8], start: Int) {
         let count = (bottom - top) * frame.width
         if samples.count < count * 4 { samples = Array(repeating: .zero, count: count * 4) }
         var brush = Brush(clear: frame.clear)
@@ -247,6 +253,7 @@ final class RasterLane3D {
                 }
             }
         }
+        panels?.put(into: &samples)
         for id in ids {
             let t = frame.triangles[Int(id)], paint = RasterSpriteBrush3D(frame, t)
             spans(t, top: top, bottom: bottom) { y, from, to, base in
@@ -280,7 +287,7 @@ final class RasterLane3D {
         }
     }
 
-    private struct Brush {
+    struct Brush {
         private var id: UInt32 = 0
         private var paint = SIMD4<UInt8>(0, 0, 0, 0)
         private var isPlain = true
