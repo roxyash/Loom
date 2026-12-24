@@ -72,3 +72,71 @@ The Qt program follows what LoomDesktop draws on Linux: inline section headers, 
 - Rows of the grids hold ten photos or five stickers in a `ListView`, because a `GridView` has no section headers.
 - The frames of a sticker are one texture in Qt and 60 pictures in LoomDesktop.
 - The bouncy spring of a pressed sticker is an `OutBack` curve of the same length.
+
+# Native baseline for Windows
+
+`Direct2D` plays the same four scenes and `media-grid-zoom` from the same exported data. It is a C++20 Win32 program that needs only the Windows SDK.
+
+- Text is laid out with DirectWrite and kept with its row. Pictures are Direct2D bitmaps on the device.
+- Every row is a DirectComposition visual with its own surface. Scrolling moves visuals. Only new or changed rows are drawn.
+- A sticker is one visual that shows a part of its sheet of 60 frames, so an animated sticker draws nothing. Every sheet is committed before the next one is made, so the memory of its drawing is free again.
+- In the zooming grid every tile is a visual. Tiles with the same photo share one surface, and a change of the number of columns moves and scales the visuals with the same spring as `.snappy`. A new surface replaces the old one when the photo of the new size arrives.
+- The bar of the photo grid is a DirectComposition blur and colour effect over the rows under it.
+- Photos are converted and scaled with WIC on a worker thread.
+- Every emoji is drawn once into a bitmap. Text with emoji then copies the bitmap, because drawing a colour glyph again costs much more.
+- `FrameMeter/meter_windows.cpp` is a library that `frame-meter.exe` loads into both programs before they start.
+
+GitHub's Windows machines have no GPU. Both programs draw with WARP, the software renderer of Direct3D, which every table names as its adapter.
+
+## Run
+
+The workflow `native-windows.yml` builds and measures everything. `part=all` compares the programs, `part=native` builds the Direct2D program and takes pictures, `part=loop` runs the ten minute loop.
+
+```sh
+cmake -S Direct2D -B out/direct2d -A x64 && cmake --build out/direct2d --config Release
+cmake -S FrameMeter -B out/meter -A x64 && cmake --build out/meter --config Release
+python windows.py
+both="--loom <dist/LoomDesktop/LoomDesktop.exe> --direct2d <native-baseline.exe> --meter <folder with frame-meter.exe> --data out/data"
+python measure.py shot $both --out out/shots
+python measure.py cpu $both --out out/cpu
+python measure.py loop $both --data out/long --out out/loop --frames 72000 --seconds 600
+```
+
+## What the numbers mean on Windows
+
+A scripted frame starts when the program takes the next step of the script: the tick of the bench in LoomDesktop, a call to the meter in the Direct2D program. Frames 0 to 239 are measured after 30 warm-up frames. Both programs wait for the compositor between frames.
+
+- `frame`: wall time from the start of a frame to the return of its last present. LoomDesktop ends a frame with `IDXGISwapChain::Present`, the Direct2D program with `IDCompositionDevice::Commit`. Frames that present nothing are left out. It does not include the work that WARP does later on its own threads, or the work of `dwm.exe`.
+- `main`: processor time of the main thread per frame, from `QueryThreadCycleTime`, from one start of a frame to the next. The cycles are turned into milliseconds with the rate measured over the same frames. `mainTimes` is the same from `GetThreadTimes`, which counts in steps of 15.6 ms and is only a check.
+- `frameP99` and `p99`: the 99th percentile of the 240 values of `frame` and `main`.
+- `process`: processor time of all threads of the program per frame, from `QueryProcessCycleTime`. It holds the rasteriser.
+- `compositor`: processor time of `dwm.exe` per frame. It puts the windows together for both programs, and it moves and blurs the visuals of the Direct2D program. It also serves the rest of the desktop.
+- `peakPrivate` and `private`: the peak of the commit charge of the process and its private bytes at the end of frame 239, from `GetProcessMemoryInfo`.
+
+- `peakWorkingSet`: the peak of the physical memory of the process.
+- `compositorPrivate`: private bytes of `dwm.exe`.
+
+The surfaces of DirectComposition visuals are not in the private bytes of the program. Therefore read `peakPrivate` together with `peakWorkingSet` and `compositorPrivate`.
+
+## How the meter gets in
+
+`frame-meter.exe` starts a program suspended and queues the load of the meter library on its main thread. A remote thread must not load it: that thread would become the main thread of libdispatch.
+
+The bench of LoomDesktop hands its photos over on the main dispatch queue. On Windows and Linux nothing serves that queue under `--bench`, so plain runs draw placeholders in place of photos. DemidPT reported this in #1384 and #2525 and offered to turn the delivery on for Windows in LoomDesktop. This baseline does not change LoomDesktop. Only the measured run is different: the meter serves the queue once per frame, after the start of the frame. The fields `photos`, `photosRefused` and `photoPaints` in the output of a LoomDesktop run show that the photos arrived and were drawn.
+
+## Profile
+
+`windows_profile.py` records a sampled ETW profile with `xperf` for each scene and program, and keeps only the samples of the measured frames. It lists the modules and functions of the main thread, of the other threads and of `dwm.exe`.
+
+```sh
+python windows_profile.py $both --out out/profile
+```
+
+## What differs on Windows
+
+- The screen of the machine is at most 1600x1200. The window of the media grid is larger, so a part of it is off the screen for both programs.
+- The two programs do not present the same number of frames in the chat and search scenes. See `presented`.
+- The chat and search scenes show the same content at a slightly different scroll position.
+- Small icons are grey squares in both programs.
+- Both sides use Segoe UI, but LoomDesktop and DirectWrite do not place glyphs in the same way.
+- Wheel messages of the idle test move the Direct2D program by 60 pixels per notch.
