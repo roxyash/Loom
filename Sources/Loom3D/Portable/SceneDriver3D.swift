@@ -133,8 +133,10 @@ public final class SceneDriver3D {
     }
 
     private var isLively: Bool {
-        scene.moving || scene.tweening || scene.animatingModels || scene.swaying || stirred || !settled || animatingSprites || raster.animatesGrass || asciiAnimating || liveGlyphs
+        scene.moving || scene.tweening || scene.animatingModels || scene.swaying || stirred || !settled || animatingSprites || raster.animatesGrass || asciiAnimating || liveGlyphs || drawsParticles
     }
+
+    private var drawsParticles: Bool { glyphProvider != nil && !view.linear && scene.particlesActive }
 
     private var asciiAnimating: Bool {
         guard glyphProvider != nil, let asciiConfig, asciiConfig.animate else { return false }
@@ -363,7 +365,7 @@ public final class SceneDriver3D {
         needsUpdate = false
         if asciiConfig != nil && glyphProvider != nil { sprites.removeAll() } else { updateSprites(sprite) }
         if width == self.width, height == self.height, !pixels.isEmpty, !needsDraw { return false }
-        if scene.hasGrass || !scene.swayNodes.isEmpty || !scene.liveNodes.isEmpty {
+        if scene.hasGrass || drawsParticles || !scene.swayNodes.isEmpty || !scene.liveNodes.isEmpty {
             view.phases.advance(scene, gust: gust)
             scene.gust = Float(view.phases.gust)
         }
@@ -402,6 +404,8 @@ public final class SceneDriver3D {
         view.right = F3(turn.columns.0.x, turn.columns.1.x, turn.columns.2.x)
         view.up = F3(turn.columns.0.y, turn.columns.1.y, turn.columns.2.y)
         scene.viewPlanes = M3D.frustumPlanes(view.viewProj)
+        scene.particleCentre = target
+        scene.sceneWindVelocity = scene.wind
     }
 
     private func follow(_ wanted: F3, after elapsed: Double) -> F3 {

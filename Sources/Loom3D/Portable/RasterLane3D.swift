@@ -106,7 +106,7 @@ struct RasterFrame3D {
     var bands: [[UInt32]] = []
     var firstEmission = UInt32.max
     var emissions: [RasterEmission3D] = []
-    var grass: RasterGrass3D?
+    var cards: RasterCards3D?
     var half = SIMD2<Float>(0, 0)
     var drawnTriangles = 0
     var polygon: [RasterVertex3D] = []
@@ -148,8 +148,8 @@ final class RasterLane3D {
             let top = band * Self.bandHeight, bottom = min(frame.height, top + Self.bandHeight)
             let start = slot * frame.width * Self.bandHeight * 4
             slot += 1
-            let grass = frame.grass?.draws(band) == true
-            if !grass && frame.bands[band].isEmpty {
+            let cards = frame.cards?.draws(band) == true
+            if !cards && frame.bands[band].isEmpty {
                 for i in 0..<(bottom - top) * frame.width { Self.put(frame.clear, &pixels, start + i * 4) }
                 continue
             }
@@ -169,7 +169,7 @@ final class RasterLane3D {
                     Self.cover(t, index &+ 1, top: top, bottom: bottom, width: frame.width, &depth, &owner)
                 }
             }
-            if grass || first < ids.endIndex {
+            if cards || first < ids.endIndex {
                 Self.blend(frame, ids[first...], top: top, bottom: bottom, depth: &depth, owner: owner, samples: &samples, pixels: &pixels, start: start)
             } else {
                 Self.shade(frame, top: top, bottom: bottom, owner, &pixels, start)
@@ -312,7 +312,7 @@ final class RasterLane3D {
                 }
             }
         }
-        frame.grass?.draw(frame, top: top, bottom: bottom, depth: &depth, samples: &samples)
+        frame.cards?.draw(frame, top: top, bottom: bottom, depth: &depth, samples: &samples)
         for id in ids {
             let t = frame.triangles[Int(id)], paint = RasterSpriteBrush3D(frame, t)
             spans(t, top: top, bottom: bottom) { y, from, to, base in
@@ -469,7 +469,7 @@ final class RasterLane3D {
                     put(color, &pixels, i * 4)
                 }
             }
-            frame.grass?.drawAscii(frame, top: top, bottom: bottom, start: start, buffer: &buffer, pixels: &pixels)
+            frame.cards?.drawAscii(frame, top: top, bottom: bottom, start: start, buffer: &buffer, pixels: &pixels)
             start += area
         }
     }
