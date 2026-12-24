@@ -1,9 +1,7 @@
-state x = 0.0
-on tick(dt) { x += dt }
 Scene3D(camera: .perspective(fov: 42, position: [0, 2.6, 8], target: [0, 1.2, 0]), background: "#a8c8e8", shadows: true) {
     Light(.ambient, intensity: 0.45)
     Light(.directional, intensity: 0.8, direction: [-0.4, -1, -0.5])
     Mesh(.plane).size([14, 1, 14]).color("#7bc96f")
-    Mesh(.box).size([1.1, 1.8, 1.1]).position([2.9, 0.9, 1.3]).rotation([0, x * 40, 0]).color("#e5484d")
+    Mesh(.box).size([1.1, 1.8, 1.1]).position([2.9, 0.9, 1.3]).spin([0, 40, 0]).color("#e5484d")
     Mesh(.sphere).size(1.3).position([-3.3, 0.65, 1.2]).color("#ffb224")
 }.frame(width: 900, height: 600)
