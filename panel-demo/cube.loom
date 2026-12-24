@@ -1,0 +1,35 @@
+state tilt = 0
+state taps = 0
+ZStack {
+    Scene3D(camera: .perspective(fov: 38, position: [0, 3.2, 9], target: [0, 0.9, 0]), background: "#182033") {
+        Light(.ambient, intensity: 0.45)
+        Light(.directional, intensity: 0.75, direction: [-0.5, -1, -0.7])
+        Mesh(.plane).size([30, 1, 30]).color("#2b3856")
+        Mesh(.box).size([0.7, 0.7, 0.7]).position([2.1, 0.35, 1.4]).rotation([0, 25, 0]).color("#ffb300")
+        Mesh(.sphere).size([0.8, 0.8, 0.8]).position([-2.7, 0.4, 1.2]).color("#e5476a")
+        Group {
+            for f in [
+                { id: 0, at: [0, 0, 1], turn: [0, 0, 0], from: "#ff7a59", to: "#e0316b", text: "1" },
+                { id: 1, at: [1, 0, 0], turn: [0, 90, 0], from: "#5b8cff", to: "#7b4dff", text: "2" },
+                { id: 2, at: [0, 0, -1], turn: [0, 180, 0], from: "#30c48d", to: "#118a7e", text: "3" },
+                { id: 3, at: [-1, 0, 0], turn: [0, -90, 0], from: "#ffc24b", to: "#ff8a1f", text: "4" },
+                { id: 4, at: [0, 1, 0], turn: [-90, 0, 0], from: "#9be15d", to: "#2fae66", text: "5" },
+                { id: 5, at: [0, -1, 0], turn: [90, 0, 0], from: "#999999", to: "#555555", text: "6" }
+            ] key f.id {
+                Panel3D(.texture, width: 2, bevel: 0.3) {
+                    VStack(spacing: 4) {
+                        Text(f.text).font(size: 72, weight: .bold).color("#ffffff")
+                        Text("Loom").font(size: 20, weight: .semibold).color("#ffffffcc")
+                    }.frame(width: 200, height: 200).background(.linear([f.from, f.to], angle: 135))
+                }.frame(width: 200, height: 200).position(f.at).rotation(f.turn)
+            }
+        }.position([-0.6, 1.25, 0]).rotation([0, 32, 0])
+        Panel3D(.texture, width: 2.4) {
+            VStack(align: .leading, spacing: 8) {
+                Text("Panel3D(.texture)").font(size: 16, weight: .semibold).color("#101828")
+                Text("Ordinary views, lit and shadowed").font(size: 12).color("#475467")
+                Text(taps == 0 ? "Tap me" : "Tapped \(taps)").font(size: 13, weight: .semibold).color("#ffffff").padding(h: 14, v: 7).background("#2f6bff").cornerRadius(8).onTap { taps += 1 }.id("button")
+            }.padding(16).frame(width: 240).background("#ffffff").cornerRadius(14).clip()
+        }.position([2.3, 1.7, -0.4]).rotation([0, -24, 0])
+    }.frame(width: 640, height: 400)
+}.frame(width: 640, height: 400)
