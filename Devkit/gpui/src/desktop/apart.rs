@@ -20,6 +20,8 @@ struct Job {
 struct Link {
     jobs: Option<mpsc::SyncSender<Job>>,
     used: mpsc::Receiver<stage::Scene>,
+    drawn: mpsc::Receiver<()>,
+    waits: bool,
     thread: Option<JoinHandle<()>>,
     sent: HashMap<u32, Arc<text::Block>>,
 }
@@ -75,6 +77,11 @@ pub fn send(window: &Window, scene: &stage::Scene, size: Size<Pixels>) {
         if let Some(jobs) = &link.jobs {
             jobs.send(job).expect("the render thread is gone");
         }
+        if link.waits {
+            let _ = link.drawn.recv();
+        } else {
+            while link.drawn.try_recv().is_ok() {}
+        }
     })
 }
 
@@ -85,12 +92,13 @@ fn start(window: &Window, size: Size<Pixels>) -> Link {
     let fonts = text::platform().expect("no text system");
     let (jobs, queue) = mpsc::sync_channel(1);
     let (back, used) = mpsc::channel();
+    let (done, drawn) = mpsc::channel();
     let scale = window.scale_factor();
     let thread = std::thread::Builder::new()
         .name("loom-render".into())
-        .spawn(move || run(surface, fonts, size, scale, queue, back))
+        .spawn(move || run(surface, fonts, size, scale, queue, back, done))
         .expect("no thread");
-    Link { jobs: Some(jobs), used, thread: Some(thread), sent: HashMap::new() }
+    Link { jobs: Some(jobs), used, drawn, waits: std::env::var_os("LOOM_APART_WAIT").is_some(), thread: Some(thread), sent: HashMap::new() }
 }
 
 struct Screen;
@@ -156,6 +164,7 @@ fn run(
     scale: f32,
     jobs: mpsc::Receiver<Job>,
     used: mpsc::Sender<stage::Scene>,
+    done: mpsc::Sender<()>,
 ) {
     text::install_platform(fonts.clone());
     let device = extent.to_device_pixels(scale);
@@ -189,5 +198,6 @@ fn run(
             let _ = window.render_to_image();
         })
         .expect("the window is gone");
+        let _ = done.send(());
     }
 }
