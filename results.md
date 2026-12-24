@@ -24,3 +24,15 @@ Linux, Ubuntu 24.04, Swift 6.2.3 from the official Docker image, debug tests, 4 
 | Root, complete | 7222 | 2 | 0 |
 
 The two skipped tests are in CommandOutputFileTests: loomc is not built beside the test bundle.
+| Devkit/desktop, complete | 2023 | 0 | 0 |
+
+Test classes were spread over several processes of the same test bundle. HostInputTests and LinuxPortalTests are not part of the package without a PlatformServices checkout, so they did not run.
+
+## Mutations
+
+mutate-cloud.py, unchanged, 22 breaks: 20 caught, 2 SURVIVED, 0 BAD, 0 COMPILE ERROR.
+
+- SURVIVED `navigate does not wake`. The walk still runs because `navAgents` alone keeps the clock on and each agent step kicks the physics. What is lost is the request to the host for a frame. No test counts that request.
+- SURVIVED `rig keeps the old target`. No test changes `camera.follow` to another node while the camera has a dead zone, look ahead or bounds.
+
+Both also survive the complete Loom3DPortableTests. `tests.patch` holds two tests that pass on a2d7aae (12 of 12 in the class) and catch one break each. It is a suggestion and is not on the branch.

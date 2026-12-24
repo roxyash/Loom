@@ -1,0 +1,39 @@
+diff --git a/Tests/Loom3DPortableTests/SceneDriverGameTests.swift b/Tests/Loom3DPortableTests/SceneDriverGameTests.swift
+index 394bfa2..a632b9c 100644
+--- a/Tests/Loom3DPortableTests/SceneDriverGameTests.swift
++++ b/Tests/Loom3DPortableTests/SceneDriverGameTests.swift
+@@ -259,4 +259,34 @@ final class SceneDriverGameTests: XCTestCase {
+         XCTAssertEqual(try Stage(source).driver.queryGame("g3d.reachable", args), .bool(true))
+         XCTAssertEqual(try Stage(source, trust: .untrusted).driver.queryGame("g3d.reachable", args), .null)
+     }
++
++    func testANewFollowTargetStartsTheCameraAfresh() throws {
++        let stage = try Stage("""
++        state target = "a"
++        on choose(id) { target = id }
++        VStack {
++            Scene3D(camera: .follow(target, offset: [0, 5, 5], deadZone: [1, 1, 1]), shadows: false) {
++                Mesh(.box).id("a")
++                Mesh(.box).position([8, 0, 0]).id("b")
++            }.frame(width: 60, height: 60)
++        }
++        """)
++        XCTAssertEqual(stage.eye.x, 0)
++        stage.send("choose", .string("b"))
++        XCTAssertEqual(stage.eye.x, 8)
++        XCTAssertFalse(stage.driver.wantsClock)
++    }
++
++    func testNavigateAsksTheHostForAFrame() throws {
++        let document = try LoomCompiler.compile(level)
++        var redraws = 0
++        let driver = SceneDriver3D(trust: .app, handlers: []) { _, _ in }
++        let runtime = LoomRuntime(document: document, libraries: SceneDriver3D.installingPhysics(in: .standard, for: document, scenes: { [driver] }, redraw: { redraws += 1 }), trust: .app)
++        _ = runtime.flush()
++        runtime.root.forEachDescendant { if $0.kind == .scene3D { $0.frame = CGRect(x: 0, y: 0, width: 60, height: 60); driver.sync($0) } }
++        _ = runtime.handle("go", [.int(9), .int(2)])
++        XCTAssertEqual(redraws, 1)
++        _ = runtime.handle("go", [.int(0), .int(12)])
++        XCTAssertEqual(redraws, 1)
++    }
+ }
