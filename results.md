@@ -20,4 +20,7 @@ COMMIT, Linux debug: root package with all tests compiles, `libloom_gpui.so` (re
 
 ## SUITES
 
-Running.
+Split into parallel processes, every listed test once.
+
+- Devkit/desktop, complete: 2020 run, 0 skipped, 0 failed.
+- root: running.
