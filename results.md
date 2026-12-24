@@ -19,7 +19,7 @@ Windows and macOS were not compiled.
 Devkit/desktop, the 11 classes with Flight, Fill, Shader, Scene, Game or Row in the name, in 4 parallel processes: 168 run, 0 skipped, 2 failed.
 
 - `FlightTests.testTheMotionOfALiftedTargetAsksForFramesUntilItEnds` fails every time, also alone twice. The test is new, BASE does not have it. First message, line 737: `("nil") is not equal to ("Optional(20.0)")`: the keyframes with `since: arrival.since` do not run.
-  - Likely cause, not run yet: `landing.since` lacks `clock.mediaOffset`. 4ae6c25c adds it in `Flights.swift`.
+  - Cause: `landing.since` lacks `clock.mediaOffset`. 4ae6c25c adds it in `Flights.swift`. With that change the test passes.
 - `GameTests.testASpriteInAListKeepsPlaying` failed once with other builds running (`805 bytes` is not equal to `801 bytes`), then passed alone twice. It depends on how fast frames are drawn. Main changed the test for that reason in b78e099c. Not run on BASE yet.
 
 Repaired tests, ten runs each, alone:
@@ -28,3 +28,14 @@ Repaired tests, ten runs each, alone:
 |---|---|
 | `testATargetInAGameFliesUnderItsCamera` | 10 of 10 |
 | `testABodyOfASceneInTheAirIsNotSteppedTwice` | 10 of 10 |
+
+## Devkit/desktop complete
+
+3 parallel processes, the root package compiled at the same time.
+
+| Commit | Run | Skipped | Failed |
+|---|---|---|---|
+| COMMIT 045cc311 | 2041 | 0 | 2, the same two as in FIRST |
+| 4ae6c25c, the head of flights-box | 2041 | 0 | 0 |
+
+4ae6c25c was not asked for. It was run because it holds the correction. Its tests alone with FlightTests: 54 run, 0 failed.
