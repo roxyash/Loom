@@ -51,6 +51,12 @@ struct RandomPage {
     let scale: Double
 
     init(seed: UInt64) {
+        if seed == 0 {
+            scale = 1
+            root = RandomPart("VStack(spacing: 4)", [], [RandomPart("for row in rows key row.id", [], [RandomPart("HStack", [".opacity(flip0 ? 1 : 0)"], [RandomPart("Rect()", [".fill(flip0 ? \"#0000ff\" : \"#ff0000\").frame(width: 40, height: 20)"])])])])
+            steps = [.rest, .rest, .flip(0, 0.1), .rest, .rest, .rest, .rest, .rest, .rest]
+            return
+        }
         var dice = Dice(seed)
         scale = dice.one([1, 1, 1.5, 2])
         root = Self.window(&dice)
