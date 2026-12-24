@@ -45,3 +45,9 @@ Failing test: `FlightPictureLifeTests.testAFlightFreedAfterItsWindowKeepsThePict
 Reach: it needs a screen that outlives its window or capture, in a process that opens another one. I did not find or try a way to get there in the normal app with one window. Main has the same unguarded close in `Scenes.swift:73` and `GamePictures.swift:38`, so it isn't new as a pattern, but the FlightPicture case is new in this branch.
 
 Fix: `FlightPicture-session.patch` (2 lines). With it both tests and all 54 FlightTests pass. It is not in the totals above and not pushed to the branch.
+
+## 6. Root package, complete: passed
+
+7219 tests: 7217 passed, 2 skipped, 0 failed. Skipped by themselves: `CommandOutputFileTests.testDirectCompileRequiresOneOutputPathWhenOutputFlagIsPresent` and `testOnlyValidModulesAreSkippedAndOnlyWhenRequested`. Run in 16 parts by class, 4 at a time, by calling the test binary directly.
+
+No suite had a failing test, so nothing was run on BASE. Not run: pictures, cost, macOS, Windows, Devkit/media (not asked for).
