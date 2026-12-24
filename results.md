@@ -43,3 +43,9 @@ Repaired tests, ten runs each, alone:
 ## Root package complete
 
 COMMIT, 3 parallel processes: 7146 run, 2 skipped, 0 failed. Skipped: `CommandOutputFileTests.testDirectCompileRequiresOneOutputPathWhenOutputFlagIsPresent` and `CommandOutputFileTests.testOnlyValidModulesAreSkippedAndOnlyWhenRequested`.
+
+## Merged with main
+
+COMMIT merged locally with TelegramMessenger/Loom main 0532a6ce, no conflicts, not pushed. The Rust host library and Devkit/desktop with all tests compile without errors.
+
+FIRST, 15 classes, 4 parallel processes: 176 run, 0 skipped, 1 failed: `testTheMotionOfALiftedTargetAsksForFramesUntilItEnds`, same messages as on COMMIT. `testASpriteInAListKeepsPlaying` passes there.
