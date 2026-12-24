@@ -1,0 +1,25 @@
+name: Mac check game3d-probe
+on:
+  push:
+    branches: [check-mac-game3d-probe]
+permissions:
+  contents: read
+jobs:
+  suite:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-26]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: df4f2d2b9185c12fbfcce6c457253d94c37b4ef3 }
+      - run: |
+          ls /Applications | grep Xcode
+          x=/Applications/Xcode_26.2.app; [ -d $x ] || x=$(ls -d /Applications/Xcode_26*.app | tail -1)
+          sudo xcode-select --switch $x; swift --version
+      - run: xcrun -f metal || xcodebuild -downloadComponent MetalToolchain
+      - run: swift build --build-tests -Xswiftc -Xfrontend -Xswiftc -disable-round-trip-debug-types
+      - run: swift test --skip-build -Xswiftc -Xfrontend -Xswiftc -disable-round-trip-debug-types --filter 'GameCore3DTests'
