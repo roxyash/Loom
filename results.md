@@ -12,3 +12,9 @@ While this ran, small-linux-foundation pointed to 56505d1. It differs from COMMI
 
 - Root, COMMIT: 28 run, 0 skipped, 0 failed. RuntimeParserTests 9, TextMorphStepsTests 10, TiledCompressionTests 1, TiledEllipseCollisionTests 5, TiledObjectTests 3. No class in LoomTests has GID in its name.
 - Devkit/desktop: not run yet.
+- Rust host library (Devkit/gpui, release, thin LTO, feature capture, no PipeWire): builds with warnings only.
+
+## 3. SUITES
+
+- Root, COMMIT, complete: 7177 run, 2 skipped, 0 failed (LoomTests 3328, LoomUIPortableTests 2868, the other 11 test targets 981). Run as separate `swift test --filter` calls, because all names in one call pass the argument limit.
+- Devkit/desktop: not run yet.
