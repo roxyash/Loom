@@ -25,3 +25,5 @@ Windows and macOS were not compiled.
 ## SUITES
 
 - gpui complete: 502 listed, 497 passed, 5 ignored, 0 failed.
+- Root package complete: 7223 run, 2 skipped, 1 failed. The failure is the PanelRaster3DTests test above.
+- Devkit/desktop complete: 2029 run, 0 skipped, 1 failed: `GameTests.testASpriteInAListKeepsPlaying`, `GameTests.swift:75: ("805 bytes") is not equal to ("801 bytes")`. It fails alone too (twice), and passes when the GameTests class runs alone.
