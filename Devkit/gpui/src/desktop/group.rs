@@ -1,9 +1,10 @@
+use std::sync::Arc;
 use super::blend::{Blend, MIX, area};
 use gpui::{
     BackdropEffect, Bounds, EffectBinding, EffectBlend, EffectContents, EffectFormat, EffectImage,
     EffectShader, EffectStep, EffectTarget, EffectTexture, Pixels, ScaledPixels, Window,
 };
-use std::{cell::RefCell, rc::Rc};
+use std::{cell::RefCell, rc::Arc};
 
 const SHADER: EffectShader = EffectShader {
     label: "group",
@@ -50,14 +51,14 @@ impl Group {
 }
 
 struct Spare {
-    image: Rc<EffectImage>,
+    image: Arc<EffectImage>,
     idle: u8,
 }
 
 #[derive(Default)]
 pub struct Kept {
-    stack: Vec<Rc<EffectImage>>,
-    drawn: Vec<Rc<EffectImage>>,
+    stack: Vec<Arc<EffectImage>>,
+    drawn: Vec<Arc<EffectImage>>,
     spares: Vec<Spare>,
 }
 
@@ -66,12 +67,12 @@ thread_local! {
 }
 
 impl Kept {
-    fn take(&mut self, size: [u32; 2]) -> Rc<EffectImage> {
+    fn take(&mut self, size: [u32; 2]) -> Arc<EffectImage> {
         if let Some(found) = self.spares.iter().position(|spare| spare.image.texture.size == size) {
             return self.spares.swap_remove(found).image;
         }
         let texture = EffectTexture { size, format: EffectFormat::Rgba8Unorm, mip_levels: 1 };
-        Rc::new(EffectImage { texture, contents: EffectContents::Kept })
+        Arc::new(EffectImage { texture, contents: EffectContents::Kept })
     }
 
 }
@@ -122,7 +123,7 @@ impl Group {
         let steps = KEPT.with_borrow_mut(|kept| {
             if let Self::Keep { clears } = self {
                 let image = kept.take([w, h].map(|side| (side as u32).max(1).next_multiple_of(SIDE_STEP)));
-                kept.stack.push(Rc::clone(&image));
+                kept.stack.push(Arc::clone(&image));
                 let clear = clears.then(|| draw((shader, vertex), "clear_frag", bindings.clone(), EffectTarget::Frame, Some(area)));
                 bindings.push(EffectBinding::Image(image));
                 let keep = draw((shader, vertex), self.fragment(), bindings, EffectTarget::Kept, None);
@@ -131,13 +132,13 @@ impl Group {
             let first = kept.stack.len().checked_sub(self.reads())?;
             let images: Vec<_> = kept.stack.drain(first..).collect();
             for image in images {
-                bindings.push(EffectBinding::Image(Rc::clone(&image)));
+                bindings.push(EffectBinding::Image(Arc::clone(&image)));
                 kept.drawn.push(image);
             }
             Some(vec![draw((shader, vertex), self.fragment(), bindings, EffectTarget::Frame, Some(area))])
         });
         if let Some(steps) = steps {
-            window.paint_backdrop_effect(Rc::new(BackdropEffect { bounds: area, textures: Vec::new(), steps }));
+            window.paint_backdrop_effect(Arc::new(BackdropEffect { bounds: area, textures: Vec::new(), steps }));
         }
     }
 }

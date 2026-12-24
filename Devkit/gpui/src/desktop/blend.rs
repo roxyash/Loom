@@ -1,10 +1,11 @@
+use std::sync::Arc;
 pub mod soft;
 
 use gpui::{
     BackdropEffect, Bounds, Corners, EffectBinding, EffectBlend, EffectImage, EffectShader,
     EffectStep, EffectTarget, Hsla, Pixels, Rgba, ScaledPixels, Window,
 };
-use std::{rc::Rc, sync::LazyLock};
+use std::{sync::LazyLock};
 
 const SHADER: EffectShader = EffectShader {
     label: "blend",
@@ -43,7 +44,7 @@ pub struct Pattern {
     pub columns: u32,
     pub opacity: f32,
     pub id: u64,
-    pub picture: Rc<EffectImage>,
+    pub picture: Arc<EffectImage>,
 }
 
 impl PartialEq for Pattern {
@@ -54,7 +55,7 @@ impl PartialEq for Pattern {
             && self.tile == other.tile
             && self.columns == other.columns
             && self.opacity == other.opacity
-            && Rc::ptr_eq(&self.picture, &other.picture)
+            && Arc::ptr_eq(&self.picture, &other.picture)
     }
 }
 
@@ -78,7 +79,7 @@ impl Pattern {
         params[20] = self.columns as f32;
         params[21] = self.opacity;
         let extra = [
-            EffectBinding::Image(Rc::clone(&self.picture)),
+            EffectBinding::Image(Arc::clone(&self.picture)),
             EffectBinding::LinearSampler,
         ];
         draw(PATTERN, "pattern_frag", area, params, extra, window);
@@ -104,7 +105,7 @@ fn draw(
 ) {
     let mut bindings = vec![EffectBinding::Frame, EffectBinding::Uniform(params.into())];
     bindings.extend(extra);
-    window.paint_backdrop_effect(Rc::new(BackdropEffect {
+    window.paint_backdrop_effect(Arc::new(BackdropEffect {
         bounds: area,
         textures: Vec::new(),
         steps: vec![EffectStep::Draw {
@@ -656,7 +657,7 @@ mod tests {
                 columns: 2,
                 opacity: 1.,
                 id: 1,
-                picture: std::rc::Rc::new(EffectImage { texture, contents: EffectContents::Pixels(pixels) }),
+                picture: std::rc::Arc::new(EffectImage { texture, contents: EffectContents::Pixels(pixels) }),
             });
         });
         let all = [

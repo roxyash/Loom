@@ -25,7 +25,6 @@ use std::{
     collections::HashMap,
     hash::{BuildHasherDefault, Hasher},
     mem::take,
-    rc::Rc,
     sync::Arc,
 };
 use text::finite;
@@ -108,7 +107,7 @@ enum Shape {
     Blend(Blend, Bounds<Pixels>, Corners<Pixels>, Fill),
     Pattern(Box<Pattern>),
     Backdrop(Box<Backdrop>),
-    Turned(Rc<Turned>),
+    Turned(Arc<Turned>),
     Group(Group, Bounds<Pixels>),
 }
 
@@ -245,7 +244,7 @@ pub struct Stage {
 
 #[derive(Clone, Default)]
 pub struct Scene {
-    frame: Option<Rc<Frame>>,
+    frame: Option<Arc<Frame>>,
     cursor: u32,
 }
 
@@ -253,7 +252,7 @@ impl PartialEq for Scene {
     fn eq(&self, other: &Self) -> bool {
         self.cursor == other.cursor
             && match (&self.frame, &other.frame) {
-                (Some(a), Some(b)) if Rc::ptr_eq(a, b) => true,
+                (Some(a), Some(b)) if Arc::ptr_eq(a, b) => true,
                 _ => self.items() == other.items() && self.stops() == other.stops(),
             }
     }
@@ -262,7 +261,7 @@ impl PartialEq for Scene {
 impl Drop for Scene {
     fn drop(&mut self) {
         let Some(rc) = self.frame.take() else { return };
-        let Ok(mut frame) = Rc::try_unwrap(rc) else { return };
+        let Ok(mut frame) = Arc::try_unwrap(rc) else { return };
         if frame.items.capacity() == 0 && frame.stops.capacity() == 0 {
             return;
         }
@@ -382,8 +381,8 @@ pub fn end() -> Scene {
                 s.low_frames = 0;
             }
         }
-        let frame = (!s.frame.items.is_empty()).then(|| Rc::new(take(&mut s.frame)));
-        if let Some(mut old) = s.replay.keep(frame.clone()).and_then(|old| Rc::try_unwrap(old).ok()) {
+        let frame = (!s.frame.items.is_empty()).then(|| Arc::new(take(&mut s.frame)));
+        if let Some(mut old) = s.replay.keep(frame.clone()).and_then(|old| Arc::try_unwrap(old).ok()) {
             old.items.clear();
             old.stops.clear();
             s.recycle(old);
@@ -411,6 +410,7 @@ pub fn sweep(cx: &mut gpui::App, window: &mut Window) {
             if Arc::strong_count(&data) > 1 {
                 s.lingering.push(data);
             } else {
+                super::apart::dropped(&data);
                 cx.drop_image(data, Some(window));
             }
         }
@@ -885,11 +885,24 @@ impl Scene {
             }
         }
         let stops = self.stops().to_vec();
-        Some(Scene { frame: Some(Rc::new(Frame { items, stops, specks: 0 })), cursor: self.cursor })
+        Some(Scene { frame: Some(Arc::new(Frame { items, stops, specks: 0 })), cursor: self.cursor })
     }
 
     pub fn numbers(&self) -> Vec<(u64, [f32; 18])> {
         self.items().iter().map(|item| (item.key(), item.numbers())).collect()
+    }
+
+    pub fn texts(&self, seen: &mut impl FnMut(u32)) {
+        fn inside(shape: &Shape, seen: &mut impl FnMut(u32)) {
+            match shape {
+                Shape::Text(id, ..) => seen(*id),
+                Shape::Masked(shape, _) => inside(shape, seen),
+                _ => {}
+            }
+        }
+        for item in self.items() {
+            inside(&item.shape, seen);
+        }
     }
 
     pub fn paint(&self, window: &mut Window, cx: &mut gpui::App) {
@@ -905,7 +918,7 @@ impl Scene {
             super::check::painted(items.iter().map(Item::key).collect());
         }
         group::begin_frame();
-        let mut last_text: Option<(u32, Rc<text::Block>)> = None;
+        let mut last_text: Option<(u32, Arc<text::Block>)> = None;
         let mut i = 0;
         while i < items.len() {
             let end = clip_run_end(items, i);
@@ -932,7 +945,7 @@ impl Scene {
 }
 
 impl Shape {
-    fn paint(&self, stops: &[Stop], window: &mut Window, cx: &mut gpui::App, last_text: &mut Option<(u32, Rc<text::Block>)>) {
+    fn paint(&self, stops: &[Stop], window: &mut Window, cx: &mut gpui::App, last_text: &mut Option<(u32, Arc<text::Block>)>) {
         match self {
             Shape::Masked(shape, bands) => {
                 let clip = window.content_mask().bounds;

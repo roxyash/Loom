@@ -1,9 +1,9 @@
+use std::sync::Arc;
 use super::{blend::area, stage::rect};
 use gpui::{
     BackdropEffect, Bounds, EffectBinding, EffectBlend, EffectImage, EffectShader, EffectStep, EffectTarget, Pixels, Window, px,
 };
 use std::{
-    rc::Rc,
     sync::atomic::{AtomicU64, Ordering},
 };
 use tiny_skia::Transform;
@@ -21,14 +21,14 @@ pub(crate) fn next_id() -> u64 {
 pub struct Turned {
     pub id: u64,
     pub place: Transform,
-    pub picture: Rc<EffectImage>,
+    pub picture: Arc<EffectImage>,
     pub clips: Vec<(Bounds<Pixels>, [f32; 4])>,
     pub opacity: f32,
 }
 
 impl PartialEq for Turned {
     fn eq(&self, other: &Self) -> bool {
-        self.id == other.id && self.place == other.place && self.clips == other.clips && self.opacity == other.opacity && Rc::ptr_eq(&self.picture, &other.picture)
+        self.id == other.id && self.place == other.place && self.clips == other.clips && self.opacity == other.opacity && Arc::ptr_eq(&self.picture, &other.picture)
     }
 }
 
@@ -57,14 +57,14 @@ impl Turned {
             params.extend(radii.map(|radius| radius * scale));
         }
         params.resize(8 + 8 * MAX_CLIPS, 0.);
-        window.paint_backdrop_effect(Rc::new(BackdropEffect {
+        window.paint_backdrop_effect(Arc::new(BackdropEffect {
             bounds: area,
             textures: Vec::new(),
             steps: vec![EffectStep::Draw {
                 shader: SHADER,
                 vertex: "turn_vert",
                 fragment: "turn_frag",
-                bindings: vec![EffectBinding::Uniform(params.into()), EffectBinding::Image(Rc::clone(&self.picture)), EffectBinding::LinearSampler],
+                bindings: vec![EffectBinding::Uniform(params.into()), EffectBinding::Image(Arc::clone(&self.picture)), EffectBinding::LinearSampler],
                 target: EffectTarget::Frame,
                 blend: EffectBlend::SourceOver,
                 vertices: 0..3,

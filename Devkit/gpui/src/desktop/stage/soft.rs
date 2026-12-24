@@ -25,7 +25,6 @@ use std::{
     array::from_fn,
     collections::{HashMap, hash_map::Entry},
     hash::{DefaultHasher, Hash, Hasher},
-    rc::Rc,
     sync::{Arc, LazyLock},
     time::Duration,
 };
@@ -72,7 +71,7 @@ enum Part {
     Glyph { origin: [f32; 2], params: RenderGlyphParams, color: Hsla },
     Shadow(Bounds<Pixels>, Corners<Pixels>, f32, Hsla),
     Picture(Bounds<Pixels>, Bounds<Pixels>, Corners<Pixels>, f32, Arc<RenderImage>),
-    Turned(Rc<Turned>),
+    Turned(Arc<Turned>),
     Blend(Blend, Bounds<Pixels>, Corners<Pixels>, Ink),
     Layer(Layer, Bounds<Pixels>),
 }
@@ -127,7 +126,7 @@ pub(super) struct Layers {
     lenses: lens::Lenses,
     drawn: Vec<Drawn>,
     held: HashMap<Vec<u32>, Held<Arc<RenderImage>>>,
-    turned: HashMap<Vec<u32>, Held<(u64, Rc<EffectImage>)>>,
+    turned: HashMap<Vec<u32>, Held<(u64, Arc<EffectImage>)>>,
     canvases: HashMap<Vec<u32>, Canvas>,
     is_moving: bool,
     sources: Sources,
@@ -421,7 +420,7 @@ impl Group {
                 Shape::Image(draw) => {
                     group.add(item.clip, draw.bounds.intersect(&draw.image), Part::Picture(draw.bounds, draw.image, draw.radii, draw.opacity, draw.data.clone()));
                 }
-                Shape::Turned(turned) => group.add(item.clip, turned.bounds(), Part::Turned(Rc::clone(turned))),
+                Shape::Turned(turned) => group.add(item.clip, turned.bounds(), Part::Turned(Arc::clone(turned))),
                 Shape::Blend(blend, bounds, radii, fill) => group.add(item.clip, *bounds, Part::Blend(*blend, *bounds, *radii, Ink::new(*fill, stops))),
                 Shape::Masked(..) | Shape::Shadow(..) | Shape::Glass(_) | Shape::Pattern(_) | Shape::Backdrop(_) if partial => group.is_partial = true,
                 Shape::Masked(..) | Shape::Shadow(..) | Shape::Glass(_) | Shape::Pattern(_) | Shape::Backdrop(_) => return None,
@@ -1552,7 +1551,7 @@ fn turn_layer(s: &mut super::Stage, start: usize, t: Transform, clips: Vec<flat:
     let (id, picture) = match s.layers.turned.get_mut(key.as_slice()) {
         Some(held) => {
             held.painted = true;
-            (held.image.0, Rc::clone(&held.image.1))
+            (held.image.0, Arc::clone(&held.image.1))
         }
         None => {
             let Some(map) = group.draw(scale, &s.layers.drawn, &mut s.layers.sources, &mut s.layers.glyphs, true) else {
@@ -1561,8 +1560,8 @@ fn turn_layer(s: &mut super::Stage, start: usize, t: Transform, clips: Vec<flat:
             };
             let texture = EffectTexture { size: [map.width(), map.height()], format: EffectFormat::Rgba8Unorm, mip_levels: 1 };
             let id = crate::desktop::turn::next_id();
-            let image = Rc::new(EffectImage { texture, contents: EffectContents::Pixels(map.take()) });
-            s.layers.turned.insert(key.clone(), Held { image: (id, Rc::clone(&image)), painted: true });
+            let image = Arc::new(EffectImage { texture, contents: EffectContents::Pixels(map.take()) });
+            s.layers.turned.insert(key.clone(), Held { image: (id, Arc::clone(&image)), painted: true });
             (id, image)
         }
     };
@@ -1570,7 +1569,7 @@ fn turn_layer(s: &mut super::Stage, start: usize, t: Transform, clips: Vec<flat:
     s.frame.items.truncate(start);
     let place = t.pre_translate(left, top).pre_scale(1. / scale, 1. / scale);
     let turned = Turned { id, place, picture, clips, opacity };
-    s.push(Some(turned.bounds()), Shape::Turned(Rc::new(turned)));
+    s.push(Some(turned.bounds()), Shape::Turned(Arc::new(turned)));
     true
 }
 

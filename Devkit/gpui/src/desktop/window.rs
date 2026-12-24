@@ -267,11 +267,10 @@ fn advance(window: &mut Window, cx: &mut App) {
                 return settle(window, cx);
             }
         }
-        Beat::Later(time) if flight::mode() > 0 => {
+        Beat::Later(time) if flight::mode() > 0 && flight::mode() < 7 => {
             flight::note('q');
             let scale = window.scale_factor();
             match flight::mode() {
-                1 => window.move_scene(|scene| flight::steer(scene, scale, time)),
                 _ => flight::steer_own(scale, time),
             }
             surface::unchanged();
@@ -300,8 +299,15 @@ fn advance(window: &mut Window, cx: &mut App) {
         settle(window, cx);
     } else {
         flight::note('d');
-        NEXT.set(Some(Shown { scene, ..shown }));
-        window.refresh();
+        if super::apart::on() {
+            super::apart::send(window, &scene, shown.bounds.size);
+            surface::painted(scene.len());
+            SHOWN.set(Some(Shown { scene, ..shown }));
+            settle(window, cx);
+        } else {
+            NEXT.set(Some(Shown { scene, ..shown }));
+            window.refresh();
+        }
     }
 }
 
@@ -617,9 +623,13 @@ impl Render for Screen {
                         SHOWN.set(Some(Shown { window: handle, bounds, scale, scene: scene.clone() }));
                         scene
                     },
-                    |_, scene, window, cx| {
+                    |bounds, scene, window, cx| {
                         panes::enter(window);
-                        scene.paint(window, cx);
+                        if super::apart::on() {
+                            super::apart::send(window, &scene, bounds.size);
+                        } else {
+                            scene.paint(window, cx);
+                        }
                         listen(window);
                         drops::listen(window);
                         drag_out::listen(window, cx);
@@ -996,7 +1006,6 @@ pub fn loom_host_run(
     std::panic::catch_unwind(|| {
         let platform = gpui_platform::current_platform(false);
         text::install_platform(platform.text_system());
-        gpui::tag_scenes(flight::mode() == 3);
         let platform: std::rc::Rc<dyn gpui::Platform> = if flight::mode() >= 2 { std::rc::Rc::new(super::host::Host(platform)) } else { platform };
         let app = gpui::Application::with_platform(platform).with_quit_mode(gpui::QuitMode::LastWindowClosed);
         app.run(move |cx: &mut App| {
