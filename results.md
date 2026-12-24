@@ -11,7 +11,8 @@ While this ran, small-linux-foundation pointed to 56505d1. It differs from COMMI
 ## 2. FIRST
 
 - Root, COMMIT: 28 run, 0 skipped, 0 failed. RuntimeParserTests 9, TextMorphStepsTests 10, TiledCompressionTests 1, TiledEllipseCollisionTests 5, TiledObjectTests 3. No class in LoomTests has GID in its name.
-- Devkit/desktop: not run yet.
+- Devkit/desktop, COMMIT: 92 run, 0 skipped, 0 failed. ContentTransitionTests 16, ElementTextTests 10, GameTests 8, NaturalTextAlignmentTests 3, SecretTextTests 6, TextAlongPathTests 6, TextMorphTests 7, TextQueriesTests 19, TextRollTests 10, TextSelectionTests 7. No class there has Tile in its name.
+- Devkit/desktop with all tests, debug, COMMIT: builds, 326 s.
 - Rust host library (Devkit/gpui, release, thin LTO, feature capture, no PipeWire): builds with warnings only.
 
 ## 3. SUITES
