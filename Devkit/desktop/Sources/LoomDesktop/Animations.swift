@@ -999,7 +999,7 @@ final class Animations {
 
     func legs(_ e: Element) -> Legs? { motion(of: e).map { ($0.center.leg, $0.size.leg) } }
 
-    var isSliding: Bool { !slides.isEmpty }
+    func slideLeg(_ e: Element) -> (from: CGPoint, to: CGPoint, pace: Pace)? { slides[ObjectIdentifier(e)].flatMap { $0.element === e ? $0.track.leg : nil } }
 
     var onlyPlaces: Bool { motions.values.allSatisfy { !$0.dressing && $0.frames == nil && $0.settling == nil } }
 

@@ -313,7 +313,7 @@ final class Painter {
         hostMenu?.paint(with: self, over: root, on: canvas)
         glass.end(keepingLast: flights != nil)
         binding?.finish(isChanging: animations.isChanging)
-        places?.finish(isWhole: transitions.isEmpty && !animations.isSliding && animations.onlyPlaces)
+        places?.finish(isWhole: transitions.isEmpty && animations.onlyPlaces)
         if flights == nil { animations.end() }
         return wake
     }
@@ -893,7 +893,7 @@ final class Painter {
 
     private func paint(_ e: Element, _ look: Look, _ shown: Moving?, _ c: Canvas, _ bounds: CGRect, _ radii: Radii, resting: Affine, _ visible: Area) {
         let leaf = !e.hasChildren
-        places?.enter(e, c.t, bounds, shown?.frame ?? e.layerFrame, shown == nil ? nil : animations.legs(e))
+        places?.enter(c.t, bounds, shown?.frame ?? e.layerFrame, shown == nil ? nil : animations.legs(e))
         defer { places?.leave() }
         var finishSurface: (() -> Void)?
         var blurred = false
@@ -944,7 +944,9 @@ final class Painter {
                         if animations.enter(e) { again(1.0 / 60) }
                         let slide = animations.scrolled.slide
                         (inner.t, inner.viewport) = (clipped.scrolled(e.scrollOffset, slid: slide), c.place)
+                        places?.enter(inner.t, slid: animations.slideLeg(e))
                     }
+                    defer { if scrolls { places?.leave() } }
                     drawChildren(e, look, inner, bounds, radii, source ? area : places == nil ? visible.shared(area) : visible)
                     animations.scrolled = outer
                 }

@@ -25,7 +25,12 @@ final class Places {
         return Double(Self.paces.count - 1)
     }
 
-    func enter(_ e: Element, _ t: Affine, _ bounds: CGRect, _ frame: CGRect, _ legs: Animations.Legs?) {
+    func enter(_ inner: Affine, slid: (from: CGPoint, to: CGPoint, pace: Pace)?) {
+        func turned(_ point: CGPoint) -> CGPoint { CGPoint(x: -point.x, y: -point.y) }
+        enter(inner, .zero, .zero, (center: slid.map { (from: turned($0.from), to: turned($0.to), pace: $0.pace) }, size: nil))
+    }
+
+    func enter(_ t: Affine, _ bounds: CGRect, _ frame: CGRect, _ legs: Animations.Legs?) {
         let at = t.apply(CGPoint.zero)
         var numbers = [Double(at.x), Double(at.y), Double(frame.midX), Double(frame.midY), Double(frame.midX), Double(frame.midY), -1,
                        Double(bounds.width), Double(bounds.height), Double(bounds.width), Double(bounds.height), -1, 0, 0]
