@@ -31,6 +31,7 @@ final class RowRecording {
 
     var setting: Setting?
     var origin = CGPoint.zero
+    var cut: Area?
     var number: UInt32 = 0
     var record = LoomStretch()
     var age = 0
@@ -112,9 +113,10 @@ extension Painter {
         return row.animated.allSatisfy { !transitions.changes($0) && (stands($0) || isFar && cycles($0)) }
     }
 
-    func replay(_ row: RowRecording, _ setting: RowRecording.Setting, on c: Canvas) -> Bool {
+    func replay(_ row: RowRecording, _ setting: RowRecording.Setting, on c: Canvas, _ visible: Area) -> Bool {
         guard row.setting == setting, row.age < RowRecording.longest, row.number &+ 1 == loom_replay_number() else { return false }
         let origin = c.t.apply(row.element.frame.origin), dx = (origin.x - row.origin.x) * c.scale, dy = (origin.y - row.origin.y) * c.scale
+        if let cut = row.cut { guard cut == visible, origin == row.origin else { return false } }
         guard abs(dx - dx.rounded()) < 0.001, abs(dy - dy.rounded()) < 0.001 else { return false }
         for picture in row.pictures {
             if let hosted = picture.hosted {
@@ -136,8 +138,8 @@ extension Painter {
         return true
     }
 
-    func record(_ row: RowRecording, _ setting: RowRecording.Setting, on c: Canvas, _ paint: () -> Void) {
-        let before = spoils
+    func record(_ row: RowRecording, _ setting: RowRecording.Setting, on c: Canvas, _ visible: Area, _ paint: () -> Void) {
+        let before = (spoils, culls)
         (row.setting, row.age, row.pictures) = (nil, 0, [])
         recording = row
         type.recorded = []
@@ -147,7 +149,7 @@ extension Painter {
         recording = nil
         row.blocks = type.recorded ?? []
         type.recorded = nil
-        guard row.record.whole, spoils == before else {
+        guard row.record.whole, spoils == before.0 else {
             (row.pictures, row.blocks) = ([], [])
             row.wait = min(32, row.wait * 2)
             row.resumes = turn + row.wait
@@ -156,10 +158,13 @@ extension Painter {
         row.wait = 1
         row.setting = setting
         row.origin = c.t.apply(row.element.frame.origin)
+        row.cut = row.record.cut || culls != before.1 || !c.t.area(row.element.frame).isInside(visible) ? visible : nil
         row.number = loom_replay_number()
     }
 
     func spoil() { if recording != nil { spoils &+= 1 } }
+
+    func cull() { if recording != nil { culls &+= 1 } }
 
     func recordPicture(_ id: UInt32, hosted: (name: String, size: CGSize)? = nil) {
         guard let recording else { return }

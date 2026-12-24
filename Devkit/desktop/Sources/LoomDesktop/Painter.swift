@@ -88,6 +88,7 @@ final class Painter {
     var rows: [ObjectIdentifier: RowRecording] = [:]
     var recording: RowRecording?
     var spoils = 0
+    var culls = 0
     var replayed = 0
     var lively: Set<ObjectIdentifier> = []
     var rowsShown = 0
@@ -466,9 +467,9 @@ final class Painter {
             opened.insert(ObjectIdentifier(e))
             return drawAfresh(e, look, canvas, visible)
         }
-        if replay(row, setting, on: canvas) { return }
-        guard row.resumes <= turn, canvas.t.area(e.frame).isInside(visible) else { return drawAfresh(e, look, canvas, visible) }
-        record(row, setting, on: canvas) { drawAfresh(e, look, canvas, visible) }
+        if replay(row, setting, on: canvas, visible) { return }
+        guard row.resumes <= turn else { return drawAfresh(e, look, canvas, visible) }
+        record(row, setting, on: canvas, visible) { drawAfresh(e, look, canvas, visible) }
     }
 
     private func drawAfresh(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool = false) {
@@ -480,7 +481,7 @@ final class Painter {
             c.t = canvas.t.moved(frame.origin.x.native, frame.origin.y.native)
             if look.isFrameOnly { return leaf ? () : drawChildren(e, c, visible) }
             let bounds = CGRect(origin: .zero, size: frame.size)
-            if (look.clips || leaf) && !c.t.area(bounds).touches(visible, within: 60) { return spoil() }
+            if (look.clips || leaf) && !c.t.area(bounds).touches(visible, within: 60) { return cull() }
             return paint(e, look, nil, c, bounds, look.radii(e, frame.size), resting: c.place, visible)
         }
         if !raised, let tabs, tabs.pickup === e { return }
@@ -532,7 +533,7 @@ final class Painter {
         let bounds = CGRect(origin: .zero, size: frame.size)
         let area = c.t.area(bounds), leaf = !e.hasChildren
         let blur = shown?.blur ?? look.blur
-        if (look.clips || leaf) && look.path == nil && !area.touches(visible, within: 60 + 3 * blur * c.t.magnitude) { return spoil() }
+        if (look.clips || leaf) && look.path == nil && !area.touches(visible, within: 60 + 3 * blur * c.t.magnitude) { return cull() }
         let wasGuarded = isGuarded
         isGuarded = wasGuarded || look.guarded
         defer { isGuarded = wasGuarded }
@@ -1435,10 +1436,13 @@ final class Painter {
             if sliced, size.width > 0 {
                 c.clipping(rect, radii) { c in parts.forEach { _ = c.image(id, $0.target, picture: $0.picture, Radii(), time: time, tint: tint) } }
             } else if !soft, !c.image(recorded(sampled(id, sampling, c, parts[0].picture)), parts[0].target, picture: parts[0].picture, radii, time: time, tint: tint) {
+                spoil()
                 placeholder(name, c, rect, radii)
             }
             if loom_image_duration(id) > 0, loom_image_frame_count(id) > 1 { pace(1.0 / 60) }
-        case nil: placeholder(name, c, rect, radii)
+        case nil:
+            if images.art(name) != nil { spoil() }
+            placeholder(name, c, rect, radii)
         }
     }
 
@@ -1514,7 +1518,6 @@ final class Painter {
     }
 
     private func placeholder(_ name: String, _ c: Canvas, _ rect: CGRect, _ radii: Radii) {
-        spoil()
         guard !isFixture else { return }
         switch stand(name) {
         case .empty: break
@@ -1575,6 +1578,7 @@ final class Painter {
             return nil
         }
         Log.missing("media", name)
+        spoil()
         placeholder(name, c, rect, radii)
         return nil
     }

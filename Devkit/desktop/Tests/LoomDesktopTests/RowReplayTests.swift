@@ -113,9 +113,9 @@ final class RowReplayTests: XCTestCase {
     .fillWidth().fillHeight()
     """
 
-    private func play(_ steps: Int, reuses: Bool, _ act: @escaping (Int, Screen) -> Void) throws -> (picture: Data, replays: [Int]) {
+    private func play(_ source: String? = nil, _ steps: Int, reuses: Bool, _ act: @escaping (Int, Screen) -> Void) throws -> (picture: Data, replays: [Int]) {
         let size = CGSize(width: 260, height: 300)
-        let screen = try Screen(document: LoomCompiler.compile(list), title: "", size: size, state: ["rows": numbers(0..<40)])
+        let screen = try Screen(document: LoomCompiler.compile(source ?? list), title: "", size: size, state: ["rows": numbers(0..<40)])
         var time = 0.0, counts = [0]
         screen.painter.reusesRows = reuses
         screen.clock.uptime = { time }
@@ -133,9 +133,9 @@ final class RowReplayTests: XCTestCase {
 
     private func numbers(_ values: some Sequence<Int>) -> Value { .list(values.map(Value.int)) }
 
-    private func compare(_ steps: some Sequence<Int>, _ act: @escaping (Int, Screen) -> Void) throws {
+    private func compare(_ source: String? = nil, _ steps: some Sequence<Int>, _ act: @escaping (Int, Screen) -> Void) throws {
         for count in steps {
-            let painted = try play(count, reuses: false, act), replayed = try play(count, reuses: true, act)
+            let painted = try play(source, count, reuses: false, act), replayed = try play(source, count, reuses: true, act)
             XCTAssertEqual(replayed.picture, painted.picture, "step \(count)")
         }
     }
@@ -173,5 +173,39 @@ final class RowReplayTests: XCTestCase {
         try compare([4, 5, 9, 10, 12, 15, 16, 20, 23, 25, 27, 30, 36], act)
         let replays = try play(40, reuses: true, act).replays
         XCTAssertGreaterThanOrEqual(try XCTUnwrap(replays[5..<14].min()), 5)
+    }
+
+    func testRowsCutByTheEdgeReplayInTheirPlace() throws {
+        let source = """
+        state rows = []
+        state tall = 205
+        ScrollView {
+            VStack(spacing: 4) {
+                for row in rows key row {
+                    HStack(spacing: 6) {
+                        Rect().fill(row % 2 == 0 ? "accent" : "red").frame(width: 20, height: 40)
+                        if row == 1 { Image("icon.unknown").frame(width: 16, height: 16) }
+                        if row == 2 { Circle().fill("green").frame(width: 12, height: 12).offset(y: 170) }
+                        VStack(alignment: "leading", spacing: 2) { for line in [1, 2, 3] key line { Text("Line \\(line)").font(size: 10) } }
+                    }.padding(4).background("surface").shadow(color: "text", radius: 6, opacity: 0.5)
+                }
+            }
+        }.fillWidth().frame(height: tall)
+        """
+        func act(_ step: Int, _ screen: Screen) {
+            switch step {
+            case 4, 5: screen.scroll(CGPoint(x: 100, y: 100), dx: 0, dy: -7, precise: true)
+            case 9: screen.change(0) { $0.set("tall", .double(231)) }
+            case 13: screen.change(0) { $0.set("tall", .double(190)) }
+            case 17: screen.scroll(CGPoint(x: 100, y: 100), dx: 0, dy: -80.4, precise: true)
+            default: break
+            }
+        }
+        try compare(source, [3, 5, 6, 7, 10, 11, 14, 15, 18, 19, 22], act)
+        let replays = try play(source, 22, reuses: true, act).replays
+        XCTAssertEqual(replays[1...4], [6, 6, 6, 6])
+        XCTAssertEqual(replays[8], replays[9])
+        XCTAssertLessThan(replays[10], replays[9])
+        XCTAssertEqual(replays[21], replays[22])
     }
 }
