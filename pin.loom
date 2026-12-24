@@ -1,0 +1,8 @@
+ScrollView {
+    List(spacing: 0) {
+        for i in range(60) key i {
+            if i == 0 { Text("HEADER").font(size: 12).padding(h: 14, v: 6).fillWidth().background(.surface).sticky() }
+            Text("row \(i)").font(size: 14).padding(h: 14, v: 10).fillWidth().id("row-\(i)")
+        }
+    }
+}.frame(width: 300, height: 400).background(.background)

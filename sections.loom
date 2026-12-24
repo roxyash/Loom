@@ -1,0 +1,14 @@
+state days = ["Monday", "Tuesday", "Wednesday", "Thursday"]
+
+ScrollView {
+    List(spacing: 0) {
+        for i in range(32) key i {
+            if i % 8 == 0 { Text(days[i / 8]).font(size: 12, weight: "semibold").color(.secondary).padding(h: 14, v: 6).fillWidth().background(.surface).sticky() }
+            HStack(spacing: 10) {
+                Circle().fill(.accent).frame(width: 24, height: 24)
+                Text("Message \(i + 1)").font(size: 14)
+                Spacer()
+            }.padding(h: 14, v: 7).fillWidth()
+        }
+    }
+}.frame(width: 300, height: 400).background(.background)
