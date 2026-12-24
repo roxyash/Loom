@@ -273,4 +273,17 @@ final class RowReplayTests: XCTestCase {
         XCTAssertEqual(replays[12], 6)
         XCTAssertEqual(replays[21], 7)
     }
+
+    func testAViewThatTheHostHidesInsideARow() throws {
+        func act(_ step: Int, _ screen: Screen) {
+            guard step == 4 || step == 10 else { return }
+            var views: [Element] = []
+            screen.runtime.root.forEachDescendant { if $0.kind == .rect { views.append($0) } }
+            for view in views { screen.painter.conceal(view, step == 4) }
+        }
+        try compare([5, 6, 9, 11, 12, 15], act)
+        let replays = try play(16, reuses: true, act).replays
+        XCTAssertGreaterThan(replays[8], 5)
+        XCTAssertGreaterThan(replays[14], 5)
+    }
 }

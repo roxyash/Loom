@@ -61,8 +61,10 @@ final class Painter {
     private struct Concealed { weak var element: Element? }
 
     func conceal(_ e: Element, _ hidden: Bool) {
+        let wasHidden = concealed.contains { $0.element === e }
         concealed.removeAll { $0.element == nil || $0.element === e }
         if hidden { concealed.append(Concealed(element: e)) }
+        if hidden != wasHidden { rows.removeAll() }
     }
     var dustLimit: Int?
     private(set) var particleOverlays: [ObjectIdentifier: ParticleOverlay] = [:]
