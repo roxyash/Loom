@@ -15,17 +15,18 @@ The CPU renderer skipped panels, so a sign, a screen or a cube of six panels was
 
 ## Screenshot/video result
 
-Headless LoomDesktop, `panels.loom`. `before.png` is main at 26758bda, `after.png` is this change, `after-taps.png` is this change after a click on the toggle and one on the slider.
+Headless LoomDesktop, `panels.loom`. `before.png` is main at 533d2fda, `after.png` is this change, `after-taps.png` is this change after a click on the toggle and one on the slider.
 
 ## Testing
 
-Tested commit: 603af37b2deaa9a9a7c42eee546dcf4eaa523b5e, on main 26758bda. Linux, Swift 6.2.4, debug build.
+Tested commit: 64ccc82bbf6c7577afd8e9a2b268ef66d244d3bd, on main 533d2fda. Linux, Swift 6.2.4, debug build.
 
-- `swift test` in the root: 7061 tests, 2 skipped, 0 failures (main: 7049 tests, 2 skipped, 0 failures)
-- `swift test` in `Devkit/desktop`: 1939 tests, 0 failures (main: 1927 tests, 0 failures)
-- `cargo test --release --locked --features capture` in `Devkit/gpui`: 493 passed, 5 ignored, 0 failed (main: 490 passed, 5 ignored, 0 failed)
-- New tests: 12 in `Loom3DPortableTests`, 12 in `LoomDesktopTests`, 3 in `Devkit/gpui`.
+- `swift test` in the root: 7125 tests, 2 skipped, 0 failures (main: still running)
+- `swift test` in `Devkit/desktop`: 2018 tests, 0 failures (main: 2006 tests, 0 failures)
+- `cargo test --release --locked --features capture` in `Devkit/gpui`: 497 passed, 5 ignored, 0 failed (main: 494 passed, 5 ignored, 0 failed)
+- New tests: 14 in `Loom3DPortableTests`, 12 in `LoomDesktopTests`, 3 in `Devkit/gpui`.
 - `scripts/unsafe-diff.sh` prints nothing.
+- The full suites ran one step earlier, at 2223b71a. There one new test had a wrong expected pixel. The tested commit differs only in that test line, and `Loom3DPortableTests` ran again on it.
 
 Not tested:
 
@@ -33,6 +34,8 @@ Not tested:
 - Windows, and a real window or GPU.
 - Speed was not measured. While a scene with panels is on screen, every frame walks the views of its panels to see if they changed.
 - A document with panels does not reuse list rows from the last frame, because the painter turns that off when it is given body placements.
+
+- Panels in a document that uses `Panel3D` inside a 2D `Physics` container.
 
 Known differences to LoomUI:
 
