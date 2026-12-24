@@ -84,11 +84,13 @@ final class Painter {
     private var hidesDividers = false
     private var isCalm = false
     private var replays = false
+    private(set) var passes = false
     var reusesRows = true
     var rows: [ObjectIdentifier: RowRecording] = [:]
     var recording: RowRecording?
     var spoils = 0
     var replayed = 0
+    var passed = 0
     var lively: Set<ObjectIdentifier> = []
     var rowsShown = 0
     var opened: Set<ObjectIdentifier> = []
@@ -216,7 +218,8 @@ final class Painter {
             isCalm = false
             again(1.0 / 60)
         }
-        replays = reusesRows && isCalm && swells.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil && !animations.lending
+        let sharesRows = reusesRows && isCalm && swells.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil
+        (replays, passes) = (sharesRows && !animations.lending, sharesRows && animations.isGliding)
         startRows()
         fireTimers.removeAll(keepingCapacity: true)
         mediaPlayers.inActiveWindow = glass.keyWindow()
@@ -452,7 +455,7 @@ final class Painter {
     private var maskOwner: Element?
     private var isCopying = false
 
-    private var takesRows: Bool { replays && isCalm && !isCopying && recording == nil && bendCapture == .idle && blurDepth == 0 && maskOwner == nil && shaded == nil && !isGuarded && !hidesDividers }
+    private var takesRows: Bool { (replays || passes) && isCalm && !isCopying && recording == nil && bendCapture == .idle && blurDepth == 0 && maskOwner == nil && shaded == nil && !isGuarded && !hidesDividers }
 
     func draw(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool = false) {
         if hidesDividers, e.kind == .divider { return }
@@ -461,7 +464,7 @@ final class Painter {
         guard takesRows, isRow(e), canvas.t.isStraight else { return drawAfresh(e, look, canvas, visible, raised: raised) }
         let row = row(e)
         if isAway(row, on: canvas, visible) { return }
-        guard row.fits, let setting = setting(of: e, on: canvas) else { return drawAfresh(e, look, canvas, visible) }
+        guard replays, row.fits, let setting = setting(of: e, on: canvas) else { return drawAfresh(e, look, canvas, visible) }
         guard stands(row) else {
             opened.insert(ObjectIdentifier(e))
             return drawAfresh(e, look, canvas, visible)
@@ -853,7 +856,7 @@ final class Painter {
         }
     }
 
-    private func rest(of e: Element) -> Animations.Rest {
+    func rest(of e: Element) -> Animations.Rest {
         Animations.Rest(frame: e.frame, stamp: e.styleStamp, palette: type.generation, pressed: pressLook === e, hovered: hoverColored === e, rightToLeft: e.rightToLeft, mirrored: e.mirroredInParent)
     }
 

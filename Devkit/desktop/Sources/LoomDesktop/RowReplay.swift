@@ -105,10 +105,35 @@ extension Painter {
 
     func isAway(_ row: RowRecording, on c: Canvas, _ visible: Area) -> Bool {
         guard let reach = row.reach else { return false }
+        if passes, row.fits, c.t.area(animations.place(of: row.element)).touches(visible, within: 60) { return false }
+        if passes, row.fits, glides(row) {
+            guard !c.t.area(glidingReach(of: row.element, at: .zero)).touches(visible, within: 60) else { return false }
+            again(1.0 / 60)
+            passed += 1
+            return true
+        }
         let area = c.t.area(reach.offsetBy(dx: row.element.frame.minX, dy: row.element.frame.minY))
         guard !area.touches(visible, within: 60) else { return false }
         let isFar = !area.touches(visible, within: 400)
         return row.animated.allSatisfy { stands($0) || isFar && cycles($0) }
+    }
+
+    private func glides(_ row: RowRecording) -> Bool {
+        var glides = false
+        for e in row.animated where !stands(e) {
+            guard animations.glides(e, rest(of: e)) else { return false }
+            glides = true
+        }
+        return glides
+    }
+
+    private func glidingReach(of e: Element, at origin: CGPoint) -> CGRect {
+        let look = look(e)
+        guard !look.skipped else { return .null }
+        let isTransparent = e.kind.isTransparent, place = isTransparent ? .null : animations.place(of: e).offsetBy(dx: origin.x, dy: origin.y)
+        guard !look.clips else { return place }
+        let start = isTransparent ? origin : place.origin
+        return e.children.reduce(place) { $0.union(glidingReach(of: $1, at: start)) }
     }
 
     func replay(_ row: RowRecording, _ setting: RowRecording.Setting, on c: Canvas) -> Bool {

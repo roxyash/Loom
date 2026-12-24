@@ -666,12 +666,21 @@ final class Animations {
 
         var origin: CGPoint { CGPoint(x: center.target.x - size.target.width / 2, y: center.target.y - size.target.height / 2) }
 
+        func place(at time: Double) -> CGRect? {
+            guard size.running || center.running else { return nil }
+            let size = size.value(at: time), middle = center.value(at: time)
+            return CGRect(x: middle.x - size.width / 2, y: middle.y - size.height / 2, width: size.width, height: size.height)
+        }
+
+        func glides(at time: Double) -> Bool {
+            guard frames == nil, settling == nil, !turn.running, !blur.running, !path.running, !stroke.running, !shadow.running else { return false }
+            return center.moves(at: time) || size.moves(at: time) || padding.moves(at: time) || opacity.moves(at: time) || radii.moves(at: time)
+                || fill.moves(at: time) || border.moves(at: time) || edge.moves(at: time) || sides.moves(at: time)
+        }
+
         func look(_ model: Shown, at time: Double) -> Shown {
             var out = model
-            if size.running || center.running {
-                let size = size.value(at: time), middle = center.value(at: time)
-                out.frame = CGRect(x: middle.x - size.width / 2, y: middle.y - size.height / 2, width: size.width, height: size.height)
-            }
+            if let place = place(at: time) { out.frame = place }
             out.padding = padding.value(at: time)
             out.opacity = max(0, min(1, opacity.value(at: time)))
             out.turn = turn.value(at: time)
@@ -734,6 +743,8 @@ final class Animations {
     private var still = false
     private var tracking = false
     private(set) var lending = false
+    private(set) var isGliding = false
+    private var played = false
     private var update: (curve: LoomCurve, onlyMoves: Bool)?
     private var nextUpdate: (curve: LoomCurve, onlyMoves: Bool)?
     private var left: [ObjectIdentifier: (element: Element, frame: CGRect)] = [:]
@@ -834,6 +845,8 @@ final class Animations {
         scrolled = Scrolled()
         (update, nextUpdate) = (nextUpdate, nil)
         if lending { lending = !left.isEmpty || motions.values.contains { $0.lent } }
+        isGliding = played && timed.isEmpty && update == nil && left.isEmpty && shifts.isEmpty && !still && !tracking
+        played = false
     }
 
     func end() {
@@ -905,7 +918,19 @@ final class Animations {
         return true
     }
 
-    func play(_ e: Element, _ rest: Rest) { motions[ObjectIdentifier(e)]?.played = rest }
+    func place(of e: Element) -> CGRect { motion(of: e)?.place(at: time) ?? e.frame }
+
+    func glides(_ e: Element, _ rest: Rest) -> Bool {
+        guard let motion = motion(of: e), motion.played == rest, motion.glides(at: time) else { return false }
+        keep(motion)
+        played = true
+        return true
+    }
+
+    func play(_ e: Element, _ rest: Rest) {
+        motions[ObjectIdentifier(e)]?.played = rest
+        played = true
+    }
 
     func settle(_ e: Element, _ rest: Rest) {
         let id = ObjectIdentifier(e)
