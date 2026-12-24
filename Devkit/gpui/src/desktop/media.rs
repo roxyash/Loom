@@ -89,18 +89,51 @@ impl StillImages {
     const KEYS: usize = 4096;
     const COLLISIONS: usize = 4;
     fn fingerprint(bytes: &[u8]) -> u64 {
+        Self::sample(bytes, std::convert::identity)
+    }
+
+    fn sample(bytes: &[u8], to_bgra: impl Fn([u8; 4]) -> [u8; 4]) -> u64 {
         let pixels = bytes.as_chunks::<4>().0;
         let count = pixels.len().min(32);
         let mut hash = 0x517c_c1b7_2722_0a95u64;
         for i in 0..count {
             let at = i * (pixels.len() - 1) / (count - 1).max(1);
-            hash = (hash.rotate_left(5) ^ u64::from(u32::from_le_bytes(pixels[at])))
+            hash = (hash.rotate_left(5) ^ u64::from(u32::from_le_bytes(to_bgra(pixels[at]))))
                 .wrapping_mul(0x517c_c1b7_2722_0a95);
         }
         hash
     }
 
-    fn intern(&mut self, mut pixels: Pixmap) -> Pixmap {
+    fn intern(&mut self, pixels: Pixmap) -> Pixmap {
+        let key = (pixels.width, pixels.height, Self::fingerprint(pixels.bytes()));
+        if let Some(found) = self.find(key, |bytes| bytes == pixels.bytes()) {
+            return found;
+        }
+        self.remember(key, &pixels);
+        pixels
+    }
+
+    fn upload(&mut self, width: u32, height: u32, rgba: &[u8], convert: impl FnOnce(&[u8]) -> Vec<u8>) -> Option<Pixmap> {
+        let key = (width, height, Self::sample(rgba, red_and_blue_swapped));
+        if let Some(found) = self.find(key, |bgra| Self::same_pixels(rgba, bgra)) {
+            return Some(found);
+        }
+        let pixels = Pixmap::from_bgra(width, height, convert(rgba))?;
+        self.remember(key, &pixels);
+        Some(pixels)
+    }
+
+    fn same_pixels(rgba: &[u8], bgra: &[u8]) -> bool {
+        if rgba.len() != bgra.len() || rgba.len() % 4 != 0 {
+            return false;
+        }
+        let (rgba, tail) = rgba.as_chunks::<4>().0.as_chunks::<16>();
+        let (bgra, rest) = bgra.as_chunks::<4>().0.as_chunks::<16>();
+        rgba.iter().zip(bgra).all(|(a, b)| a.map(red_and_blue_swapped) == *b)
+            && tail.iter().zip(rest).all(|(&a, &b)| red_and_blue_swapped(a) == b)
+    }
+
+    fn find(&mut self, key: (u32, u32, u64), matches: impl Fn(&[u8]) -> bool) -> Option<Pixmap> {
         self.insertions = self.insertions.wrapping_add(1);
         if self.insertions % 256 == 0 {
             self.by_content.retain(|_, bucket| {
@@ -109,23 +142,25 @@ impl StillImages {
             });
             self.shared.retain(|_, weak| weak.strong_count() != 0);
         }
-        let key = (pixels.width, pixels.height, Self::fingerprint(pixels.bytes()));
-        if let Some(bucket) = self.by_content.get_mut(&key) {
-            bucket.retain(|weak| weak.strong_count() != 0);
-            for candidate in bucket.iter().filter_map(Weak::upgrade) {
-                if candidate.as_bytes(0) == Some(pixels.bytes()) {
-                    self.shared.entry(candidate.id).or_insert_with(|| Arc::downgrade(&candidate));
-                    pixels.image = candidate;
-                    return pixels;
-                }
+        let bucket = self.by_content.get_mut(&key)?;
+        bucket.retain(|weak| weak.strong_count() != 0);
+        for image in bucket.iter().filter_map(Weak::upgrade) {
+            if image.as_bytes(0).is_some_and(&matches) {
+                self.shared.entry(image.id).or_insert_with(|| Arc::downgrade(&image));
+                return Some(Pixmap { width: key.0, height: key.1, image });
             }
+        }
+        None
+    }
+
+    fn remember(&mut self, key: (u32, u32, u64), pixels: &Pixmap) {
+        if let Some(bucket) = self.by_content.get_mut(&key) {
             if bucket.len() < Self::COLLISIONS {
                 bucket.push(Arc::downgrade(&pixels.image));
             }
         } else if self.by_content.len() < Self::KEYS {
             self.by_content.insert(key, vec![Arc::downgrade(&pixels.image)]);
         }
-        pixels
     }
 }
 
@@ -494,6 +529,8 @@ struct Store {
     items: Vec<Media>,
     paths: HashMap<String, u32>,
     closed: VecDeque<u32>,
+    #[cfg(any(target_os = "windows", all(test, feature = "capture")))]
+    clear_closed: Option<gpui::Task<()>>,
     retired: Vec<Arc<RenderImage>>,
     still_images: StillImages,
     asked: Vec<u32>,
@@ -537,6 +574,10 @@ impl Store {
         }
         media.retire(&mut self.retired);
         self.closed.push_back(index);
+        #[cfg(any(target_os = "windows", all(test, feature = "capture")))]
+        {
+            self.clear_closed = None;
+        }
         let mut bytes: usize = self.closed.iter().map(|&index| self.items[index as usize].bytes()).sum();
         while bytes > CLOSED_PICTURES_BUDGET && let Some(oldest) = self.closed.pop_front() {
             bytes -= self.items[oldest as usize].bytes();
@@ -632,6 +673,10 @@ pub fn reset() {
             if let Ok(mut json) = pending.lock() { json.take(); }
         }
         s.paths.clear();
+        #[cfg(any(target_os = "windows", all(test, feature = "capture")))]
+        {
+            s.clear_closed = None;
+        }
         s.closed.clear();
         s.retired.clear();
         s.asked.clear();
@@ -795,6 +840,33 @@ fn remove_live_retirements(store: &Store, retired: &mut Vec<Arc<RenderImage>>) {
     retired.retain(|image| !shared.contains_key(&image.id) || candidates.remove(&image.id));
 }
 
+#[cfg(any(target_os = "windows", all(test, feature = "capture")))]
+pub fn expire_closed(cx: &mut App) {
+    STORE.with_borrow_mut(|s| {
+        if s.closed.is_empty() || s.clear_closed.is_some() {
+            return;
+        }
+        s.clear_closed = Some(cx.spawn(async move |cx| {
+            cx.background_executor().timer(Duration::from_secs(5)).await;
+            let retired = STORE.with_borrow_mut(|s| {
+                while let Some(index) = s.closed.pop_front() {
+                    s.release(index);
+                }
+                let mut retired = std::mem::take(&mut s.retired);
+                remove_live_retirements(s, &mut retired);
+                retired
+            });
+            if !retired.is_empty() {
+                cx.update(|cx| {
+                    for image in retired {
+                        cx.drop_image(image, None);
+                    }
+                });
+            }
+        }));
+    });
+}
+
 pub fn sweep(cx: &mut App, window: &mut Window) {
     let done = POOL.done.lock().map(|mut s| std::mem::take(&mut s.1)).unwrap_or_default();
     let mut retired = apply(done);
@@ -854,6 +926,10 @@ fn open_path(path: &str) -> u32 {
         if let Some(&id) = s.paths.get(path) {
             s.items[id as usize].owners += 1;
             s.closed.retain(|&closed| closed != id);
+            #[cfg(any(target_os = "windows", all(test, feature = "capture")))]
+            if s.closed.is_empty() {
+                s.clear_closed = None;
+            }
             return id + 1;
         }
         let Some(ticket) = s.last_ticket.checked_add(1) else { return 0 };
@@ -1428,6 +1504,108 @@ pub mod tests {
 
     fn handle_of(id: u32) -> u64 {
         read(id, |media| media.handle)
+    }
+
+    #[test]
+    #[cfg(feature = "capture")]
+    fn closed_pictures_expire_after_the_last_close_even_without_another_frame() {
+        use gpui::TestBackgroundExecutorExt;
+        let _guard = exclusive();
+        reset();
+        let mut cx = gpui::TestAppContext::single();
+        let path = fixture("sample.gif");
+        let id = open_path(&path);
+        wait_until(|| paint_at(id, 0.));
+        let handle = handle_of(id);
+        assert!(loom_media_width(handle) > 0);
+        let picture = Arc::downgrade(&still(id).unwrap());
+        let close = |cx: &mut gpui::TestAppContext| {
+            hosted::loom_image_close(id);
+            stage::reset();
+            cx.update(expire_closed);
+            cx.run_until_parked();
+        };
+        let advance = |cx: &mut gpui::TestAppContext, seconds| {
+            cx.executor().advance_clock(Duration::from_secs(seconds));
+            cx.run_until_parked();
+        };
+        close(&mut cx);
+        advance(&mut cx, 4);
+        assert_eq!(open_path(&path), id);
+        assert!(paint_at(id, 0.));
+        close(&mut cx);
+        advance(&mut cx, 2);
+        assert_eq!(handle_of(id), handle);
+        assert!(cpu_bytes() > 0);
+        advance(&mut cx, 4);
+        assert_eq!((cpu_bytes(), loom_media_width(handle)), (0, 0));
+        assert!(picture.upgrade().is_none());
+        let again = open_path(&path);
+        wait_until(|| paint_at(again, 0.));
+        assert_eq!(again, id);
+        let current = handle_of(again);
+        let other = open_path(&fixture("sample.png"));
+        wait_until(|| paint_at(other, 0.));
+        let other_handle = handle_of(other);
+        for _ in 0..100 {
+            close(&mut cx);
+            advance(&mut cx, 1);
+            assert_eq!(open_path(&path), again);
+            assert_eq!(handle_of(again), current);
+            assert!(paint_at(again, 0.));
+        }
+        hosted::loom_image_close(other);
+        stage::reset();
+        cx.update(expire_closed);
+        cx.run_until_parked();
+        advance(&mut cx, 6);
+        assert_eq!(loom_media_width(other_handle), 0);
+        assert_eq!(handle_of(again), current);
+        assert!(paint_at(again, 0.));
+        reset();
+        stage::reset();
+    }
+
+    #[test]
+    #[cfg(feature = "capture")]
+    fn closed_photos_expire_without_losing_shared_pixels_of_other_owners() {
+        use gpui::TestBackgroundExecutorExt;
+        let _guard = exclusive();
+        reset();
+        let mut cx = gpui::TestAppContext::single();
+        let advance = |cx: &mut gpui::TestAppContext, seconds| {
+            cx.run_until_parked();
+            cx.executor().advance_clock(Duration::from_secs(seconds));
+            cx.run_until_parked();
+        };
+        let first = Photo::new("idle-first", 512, 512);
+        let second = Photo::new("idle-second", 512, 512);
+        let (one, two) = (first.open(), second.open());
+        assert_ne!(one, two);
+        assert_eq!(second.open(), two);
+        wait_until(|| paint_scaled(one, 512., 1.) && paint_scaled(two, 512., 1.));
+        let handles = [one, two].map(handle_of);
+        let picture = Arc::downgrade(&still(one).unwrap());
+        assert!(Arc::ptr_eq(&still(one).unwrap(), &still(two).unwrap()));
+        hosted::loom_image_close(one);
+        hosted::loom_image_close(two);
+        stage::reset();
+        cx.update(expire_closed);
+        advance(&mut cx, 4);
+        assert_eq!([one, two].map(handle_of), handles);
+        advance(&mut cx, 2);
+        assert_eq!(loom_media_width(handles[0]), 0);
+        assert_eq!(handle_of(two), handles[1]);
+        assert!(paint_scaled(two, 512., 1.));
+        assert!(picture.upgrade().is_some());
+        hosted::loom_image_close(two);
+        stage::reset();
+        cx.update(expire_closed);
+        advance(&mut cx, 6);
+        assert_eq!(loom_media_width(handles[1]), 0);
+        assert!(picture.upgrade().is_none());
+        assert_eq!(cpu_bytes(), 0);
+        reset();
     }
 
     #[test]

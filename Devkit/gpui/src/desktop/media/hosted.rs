@@ -1,4 +1,4 @@
-use super::{Media, Pixmap, STORE, swap_red_blue};
+use super::{Media, Pixmap, STORE, StillImages, swap_red_blue};
 use safer_ffi::{prelude::*, slice};
 
 pub const HANDLE: u64 = u64::MAX;
@@ -31,24 +31,30 @@ pub fn loom_image_push(id: u32, width: u32, height: u32, rgba: Option<slice::Ref
     if !sides.contains(&width) || !sides.contains(&height) || rgba.len() != width as usize * height as usize * 4 {
         return false;
     }
-    show(id, width, height, swap_red_blue(&rgba))
+    show(id, width, height, rgba.len(), |pool| match pool {
+        Some(pool) => pool.upload(width, height, &rgba, swap_red_blue),
+        None => Pixmap::from_bgra(width, height, swap_red_blue(&rgba)),
+    })
 }
 
 #[cfg(target_os = "linux")]
 pub fn show_page(id: u32, (width, height): (u32, u32), bgra: Vec<u8>) -> bool {
-    show(id, width, height, bgra)
+    show(id, width, height, bgra.len(), |pool| {
+        let pixels = Pixmap::from_bgra(width, height, bgra)?;
+        Some(if let Some(pool) = pool { pool.intern(pixels) } else { pixels })
+    })
 }
 
-fn show(id: u32, width: u32, height: u32, bgra: Vec<u8>) -> bool {
+fn show(id: u32, width: u32, height: u32, length: usize, make: impl FnOnce(Option<&mut StillImages>) -> Option<Pixmap>) -> bool {
     STORE.with_borrow_mut(|s| {
         let Some(media) = hosted(&mut s.items, id) else { return false };
         let Some(ticket) = s.last_ticket.checked_add(1) else { return false };
-        let shares = media.tick == 0 && bgra.len() > SHARED_MIN_BYTES;
-        let Some(pixels) = Pixmap::from_bgra(width, height, bgra) else { return false };
+        let shares = media.tick == 0 && length > SHARED_MIN_BYTES;
+        let Some(pixels) = make(shares.then_some(&mut s.still_images)) else { return false };
         s.last_ticket = ticket;
         media.host_ticket = ticket;
         media.size = (width, height);
-        media.pixels = Some(if shares { s.still_images.intern(pixels) } else { pixels });
+        media.pixels = Some(pixels);
         media.tick += 1;
         media.stamp = super::next_stamp();
         media.reduced = None;
@@ -159,6 +165,31 @@ mod tests {
             let second_image = &store.items[second as usize - 1].pixels.as_ref().unwrap().image;
             std::sync::Arc::ptr_eq(first_image, second_image)
         })
+    }
+
+    #[test]
+    fn a_second_upload_checks_every_channel_before_allocating_pixels() {
+        use std::sync::Arc;
+        let mut pool = StillImages::default();
+        for width in 1025..=1040 {
+            let rgba = [15, 23, 31, 37].repeat(width as usize);
+            let first = pool.intern(Pixmap::from_bgra(width, 1, swap_red_blue(&rgba)).unwrap());
+            let same = pool.upload(width, 1, &rgba, |_| panic!("duplicate conversion")).unwrap();
+            assert!(Arc::ptr_eq(&first.image, &same.image));
+            assert!(pool.shared.contains_key(&first.image.id));
+            let mut changed = rgba.clone();
+            changed[4] ^= 1;
+            let other = pool.upload(width, 1, &changed, swap_red_blue).unwrap();
+            assert!(!Arc::ptr_eq(&first.image, &other.image));
+            assert_eq!(other.bytes(), swap_red_blue(&changed));
+            let again = pool.upload(width, 1, &changed, |_| panic!("second candidate")).unwrap();
+            assert!(Arc::ptr_eq(&other.image, &again.image));
+            for i in 0..changed.len() {
+                changed[i] ^= 1;
+                assert!(!StillImages::same_pixels(&changed, other.bytes()));
+                changed[i] ^= 1;
+            }
+        }
     }
 
     #[test]

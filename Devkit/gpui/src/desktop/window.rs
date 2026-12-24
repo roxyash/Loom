@@ -357,6 +357,8 @@ pub fn settle(window: &mut Window, cx: &mut App) {
     }
     field::attend(window, cx);
     drag_out::settle(window);
+    #[cfg(target_os = "windows")]
+    media::expire_closed(cx);
     let pending = PENDING.take();
     panes::settle_others(cx);
     if let Some(text) = pending.copy {
