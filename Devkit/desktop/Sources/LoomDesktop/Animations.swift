@@ -253,7 +253,7 @@ final class Moving {
         return out
     }
 
-    subscript<Value>(dynamicMember path: KeyPath<Shown, Value>) -> Value { look.shown[keyPath: path] }
+    @inline(__always) subscript<Value>(dynamicMember path: KeyPath<Shown, Value>) -> Value { look.shown[keyPath: path] }
 }
 
 private struct KeyframeFill {

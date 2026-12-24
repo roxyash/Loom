@@ -500,8 +500,8 @@ final class Painter {
 
     func draw(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool = false) {
         if hidesDividers, e.kind == .divider { return }
-        let isListed = isListing
-        defer { isListing = isListed }
+        let (isListed, isReplaying) = (isListing, replays)
+        defer { (isListing, replays) = (isListed, isReplaying) }
         if e.kind.isTransparent {
             isListing = isListed || e.kind == .forEach
             return drawChildren(e, canvas, visible)
@@ -555,9 +555,7 @@ final class Painter {
         if let entering, entering.children.contains(where: { $0 === e }) { c.alpha *= entering.opacity }
         let moving = transitions.pose(e)
         if let moving { c.alpha *= moving.opacity }
-        let isReplaying = replays
-        if isReplaying, moving != nil || frame.origin != e.frame.origin { replays = false }
-        defer { if isReplaying { replays = true } }
+        if replays, moving != nil || frame.origin != e.frame.origin { replays = false }
         let tilt = tilts.tilt(e, palette, type.generation)
         if let tilt {
             if tilt.moving { again(1.0 / 60) }
