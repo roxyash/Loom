@@ -84,3 +84,18 @@ The Qt program follows what LoomDesktop draws on Linux: inline section headers, 
 ## Clock
 
 `Runner` keeps one animation running all the time. Without it Qt starts its animation clock at zero after a pause, and an animation that begins then jumps to its end. Numbers of `search-typing`, `chat-fling-live` and the grids from before this change miss a part of that work.
+
+## GTK 4
+
+`Gtk4` plays `media-grid-zoom`, `media-grid-fling` and `search-typing` from the same exported files with GTK 4 and GSK. It is one widget that builds a tree of render nodes for what is visible. Rows and tiles keep their nodes and textures between frames.
+
+    sudo apt install libgtk-4-dev nlohmann-json3-dev
+    cmake -S Gtk4 -B out/gtk -G Ninja -DCMAKE_BUILD_TYPE=Release
+    cmake --build out/gtk
+    GSK_RENDERER=vulkan out/gtk/native-baseline-gtk --scene media-grid-zoom --data out/data --frames 240 --settle 620
+
+GTK 4.14 of Ubuntu 24.04 takes its older GL renderer when Vulkan runs in software. `GSK_RENDERER=vulkan` gives it the same kind of driver as the other programs. GTK 4.20 takes Vulkan by itself.
+
+GTK draws and submits every frame on the main thread, there is no render thread. Without a compositor its frame clock runs at 60 Hz, so a scripted frame takes 16.7 ms there. The script and the animations still advance by 1/120 s for each frame.
+
+GTK 4.14 builds its Vulkan pipelines anew when the number of textures in a frame crosses a power of two, which costs tens of milliseconds in `media-grid-zoom`. GTK 4.20 does not show this, so both versions are worth measuring.
