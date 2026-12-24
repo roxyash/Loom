@@ -9,3 +9,6 @@ Host library (Rust release) and Devkit/desktop with its tests (debug): built, no
 ## FIRST (COMMIT)
 60 run, 0 skipped, 0 failed: PreludeTests 5, CardTests 36, ChildScreenTests 19.
 ScreensTests also matches the name, but is compiled only on Windows (`#if os(Windows)`), so it did not run here.
+
+## Devkit/desktop complete (COMMIT)
+2008 run, 0 skipped, 0 failed (all listed tests of the package, in two processes of 1004 each). The HostInput and LinuxPortal tests need the PlatformServices package, which is not in this repository, so they are not part of it here. The Windows only tests are not compiled on Linux.
