@@ -53,3 +53,15 @@ Mutations on check-cheap-1, class AnimationTests (122 or 123 tests), `scripts/mu
 | parent `hidden` check, or its answer kept for the next parent | new test, on 06d98061 no test in AnimationTests failed before it |
 
 The guards pathData and svg do nothing for the picture (see above), no test can fail without them. 5bd4de71 on check-cheap-1 takes them out. AnimationTests on it: 123 run, 0 failed.
+
+## 3. Counts, first scene (06d98061 = last)
+
+callgrind 3.22, user instructions of the main thread, M per step, `tools/count.sh main:SCENE main:SCENE:RUN=2 last:SCENE` (RUN=2 only gives the second run its own folder), `scripts/table.py`. All packages have the same marked host library. p99 is the third largest step.
+
+media-grid-zoom, 10 dearest steps of main: [2, 26, 50, 51, 74, 122, 146, 194, 218, 234]
+
+| | mean 240 | 10 dearest | other 230 | p99 | max |
+|---|---|---|---|---|---|
+| main | 12.716 | 32.337 | 11.863 | 39.859 | 46.510 |
+| main again | 12.711 (-0.04 %) | 32.341 (+0.01 %) | 11.858 (-0.05 %) | 39.856 (-0.01 %) | 46.510 (+0.00 %) |
+| last | 12.669 (-0.37 %) | 31.531 (-2.49 %) | 11.849 (-0.12 %) | 38.178 (-4.22 %) | 45.082 (-3.07 %) |
