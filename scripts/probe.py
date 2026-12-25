@@ -6,7 +6,7 @@ head = "    func draw(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: A
 assert s.count(head) == 1
 kinds = ["BothNew", "BothKept", "LeavesKept", "LeavesNew", "ComesNew", "ComesKept", "OutsideBoth"]
 s = s.replace(head, """    func draw(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool = false) {
-        guard !raised, !drawsGone, e.parent?.kind == .forEach else { return drawTile(e, look, canvas, visible, raised: raised) }
+        guard !raised, !drawsGone, e.layoutParentKind == .list else { return drawTile(e, look, canvas, visible, raised: raised) }
         let body = { self.drawTile(e, look, canvas, visible, raised: raised) }
         switch probeKind(e, canvas, visible) {
 """ + "".join(f"        case {i}: probe{k}(body)\n" for i, k in enumerate(kinds[:-1])) + f"        default: probe{kinds[-1]}(body)\n        }}\n    }}\n\n" + """    @inline(never) private func probeKind(_ e: Element, _ canvas: Canvas, _ visible: Area) -> Int {
