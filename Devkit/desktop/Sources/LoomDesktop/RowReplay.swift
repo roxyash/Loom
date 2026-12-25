@@ -120,7 +120,7 @@ extension Painter {
     }
 
     func isAway(_ row: RowRecording, on c: Canvas, _ visible: Area) -> Bool {
-        guard let area = reach(of: row, on: c), !area.touches(visible, within: 60) else { return false }
+        guard let area = reach(of: row, on: c), !area.touches(visible, within: Painter.nearby) else { return false }
         row.isUsed = true
         let isFar = !area.touches(visible, within: 400)
         return row.animated.allSatisfy { !transitions.changes($0) && (stands($0) || isFar && cycles($0)) }

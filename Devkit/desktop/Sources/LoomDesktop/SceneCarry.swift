@@ -156,7 +156,8 @@ final class SceneCarry {
     }
 
     @discardableResult
-    func enter(_ area: Area, flying element: Element? = nil, by scale: Double = 1, slides: Bool = false, margin: Double = .infinity, cuts: Bool = false, snaps: Bool = false, isSeen: Bool = true, isLive: Bool = false) -> UInt32 {
+    func enter(_ area: Area, flying element: Element? = nil, by scale: Double = 1, slides: Bool = false, margin: Double = .infinity, cuts: Bool = false, snaps: Bool = false,
+               isSeen: Bool = true, isLive: Bool = false) -> UInt32 {
         let part = loom_carry_enter(LoomPart(x: area.left, y: area.top, width: area.width, height: area.height, margin: margin, cuts: cuts, snaps: snaps, is_seen: isSeen, is_live: isLive))
         if let element, !isResuming { flying.append(Flying(part: part, owner: owner, element: element, scale: scale, slides: slides)) }
         isResuming = false
@@ -249,7 +250,7 @@ final class SceneCarry {
     }
 
     func postpone(row e: Element, _ area: Area, _ canvas: Canvas, _ visible: Area) {
-        enter(area, margin: 60, isSeen: false)
+        enter(area, margin: Painter.nearby, isSeen: false)
         postpone(e, canvas, visible, row: area)
         leave()
     }

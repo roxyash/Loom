@@ -379,6 +379,8 @@ final class Painter {
 
     private var paintsAlone: Bool { bendCapture == .idle && blurDepth == 0 && maskOwner == nil && shaded == nil && !isCopying && !drawsGone && entering == nil }
 
+    static let nearby = 60.0
+
     func shows(_ isVisible: Bool) -> Bool {
         if !isVisible { carry.rest() }
         return isVisible
@@ -399,6 +401,10 @@ final class Painter {
             if paintsAlone { carry.postpone(e, canvas, visible, photo: photo) } else { carry.wait() }
         }
         carry.leave()
+    }
+
+    private func fliesPlainly(_ e: Element, _ shown: Moving, _ place: Affine, from outer: Affine) -> Bool {
+        animations.flies(e, shown) && place == outer.moved(shown.frame.origin.x.native, shown.frame.origin.y.native)
     }
 
     private func fly(if isFlight: @autoclosure () -> Bool) {
@@ -941,8 +947,8 @@ final class Painter {
             let isCarrying = carry.isOpen && (look.clips || leaf)
             defer { if isCarrying { leave(e, canvas, visible) } }
             if look.clips || leaf {
-                let area = c.t.area(bounds), isSeen = area.touches(visible, within: 60) || carry.isResuming
-                if isCarrying { carry.enter(area, margin: 60, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty, isSeen: isSeen) }
+                let area = c.t.area(bounds), isSeen = area.touches(visible, within: Self.nearby) || carry.isResuming
+                if isCarrying { carry.enter(area, margin: Self.nearby, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty, isSeen: isSeen) }
                 if !isSeen { return postpone(e, canvas, visible) }
             }
             return paint(e, look, nil, c, bounds, look.radii(e, frame.size), resting: c.place, visible)
@@ -1019,9 +1025,9 @@ final class Painter {
             animations.note(e, c.place.bounds(bounds), e.kind == .circle ? look.radii(e, frame.size) : shown?.radii.clamped(frame.size) ?? look.radii(e, frame.size))
         }
         let blur = shown?.blur ?? look.blur
-        let isBounded = (look.clips || leaf) && look.path == nil, cuts = look.clips || e.kind.isScroll, margin = 60 + 3 * blur * c.t.magnitude
+        let isBounded = (look.clips || leaf) && look.path == nil, cuts = look.clips || e.kind.isScroll, margin = Self.nearby + 3 * blur * c.t.magnitude
         let isSeen = !isBounded || area.touches(visible, within: margin) || carry.isResuming || bend != nil && c.reaches(visible.wider(margin), bounds, bend)
-        if carry.isOpen, bend != nil || look.guarded || look.isFractional || !c.t.isEven || shown.map({ !animations.flies(e, $0) || c.t != canvas.t.moved(frame.origin.x.native, frame.origin.y.native) }) == true { carry.halt() }
+        if carry.isOpen, bend != nil || look.guarded || look.isFractional || !c.t.isEven || shown.map({ fliesPlainly(e, $0, c.t, from: canvas.t) }) == false { carry.halt() }
         let isCarrying = carry.isOpen && (shown != nil || isBounded || cuts)
         defer { if isCarrying { leave(e, canvas, visible) } }
         if isCarrying { carry.enter(area, flying: shown == nil ? nil : e, by: canvas.t.a, margin: isBounded ? margin : .infinity, cuts: cuts, snaps: !c.clips.isEmpty, isSeen: isSeen) }
@@ -2322,7 +2328,7 @@ final class Painter {
     }
 
     private func endsOutside(_ e: Element) -> Bool {
-        !Self.window(e, bodies).area(CGRect(origin: .zero, size: e.frame.size)).touches(Area(CGRect(origin: .zero, size: screen)), within: 60)
+        !Self.window(e, bodies).area(CGRect(origin: .zero, size: e.frame.size)).touches(Area(CGRect(origin: .zero, size: screen)), within: Self.nearby)
     }
 
     func hosted(_ name: String, _ c: Canvas, _ rect: CGRect, _ radii: Radii, mode: String, tint: Ink?, first: FirstPicture.Request? = nil) -> Bool {
