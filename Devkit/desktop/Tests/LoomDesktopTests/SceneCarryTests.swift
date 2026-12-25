@@ -253,6 +253,26 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    func testACornerRadiusThatChangesDuringAZoomIsShown() throws {
+        for (look, least) in [("", 60), (".background(\"accent\")", 0), (".clip()", 0)] {
+            let source = """
+            state columns = 3
+            ScrollView {
+                LazyGrid(columns: columns, spacing: 2) {
+                    for n in range(60) key n {
+                        ZStack {
+                            ZStack { Rect().fill("red").fillWidth().fillHeight() }.clip().margin(6)
+                        }.frame(width: "100%").aspect(1).cornerRadius(columns < 4 ? 16 : 2)\(look).animation(.snappy)
+                    }
+                }
+            }.fillWidth().fillHeight().background(.background)
+            """
+            try disturb(source, "radius \(look)", carried: least) { step, stage in
+                if step == 20 { stage.zoom(3) }
+            }
+        }
+    }
+
     func testACaretBlinksBesideAZoom() throws {
         for lead in [0, 40] {
             for steps in [11, 30, 62, 80, 100, 124] {
