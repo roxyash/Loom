@@ -277,12 +277,31 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
-    func testAPartOfATileThatLeftTheWindowFliesWhenTheTileComesBack() throws {
-        for turn in [8, 12, 16, 20] {
-            try compare(turn + 1...turn + 20, of: tiles(""), carried: 14, "turn \(turn)") { step, stage in
-                if step == 0 { stage.zoom(5, 0) }
-                if step == 2 { stage.zoom(3, 0.3) }
-                if step == turn { stage.zoom(5, 0.2) }
+    func testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack() throws {
+        let source = """
+        state columns = 5
+        state picked = -1
+        ScrollView {
+            VStack(spacing: 0) {
+                Rect().fill("red").fillWidth().frame(height: columns == 3 ? 400 : 10)
+                for n in range(12) key n {
+                    ZStack { Rect().fill(picked < 0 ? "accent" : "red").fillWidth().fillHeight() }.clip().frame(width: 100, height: columns == 3 ? 60 : 30)
+                }
+                Rect().fill("red").fillWidth().frame(height: 600)
+            }
+        }.fillWidth().fillHeight().background(.background)
+        """
+        for turn in [16, 22] {
+            for picks in [false, true] {
+                try compare(turn + 1...turn + 8, of: source, carried: 10, "turn \(turn), picks \(picks)") { step, stage in
+                    if step == 2 { stage.zoom(3, 0.3) }
+                    guard step == turn else { return }
+                    wheel(stage, -200)
+                    stage.screen.change(0.2) {
+                        $0.set("columns", .int(5))
+                        if picks { $0.set("picked", .int(1)) }
+                    }
+                }
             }
         }
     }
@@ -308,22 +327,24 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
-    func testAPictureThatWaitsOutsideTheWindowIsShownWhenItComesIn() throws {
-        let size = ".fillWidth().fillHeight()"
-        func tiles(_ content: String) -> String {
+    func testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn() throws {
+        func list(_ content: String) -> String {
             """
             state columns = 3
             ScrollView {
-                LazyGrid(columns: columns, spacing: 2) { for n in range(60) key n { ZStack { \(content) }.frame(width: "100%").aspect(1) } }
+                VStack(spacing: 0) {
+                    Rect().fill("red").fillWidth().frame(height: columns == 3 ? 900 : 40)
+                    \(content)
+                }
             }.fillWidth().fillHeight().background(.background)
             """
         }
-        let empty = try play(alone(tiles("")), 22, carries: false) { step, stage in if step == 2 { stage.zoom(5) } }
+        let empty = try play(alone(list("")), 30, carries: false) { step, stage in if step == 2 { stage.zoom(5, 0.3) } }
         for content in ["MetalView(\"gradient\")", "MetalView(\"blob\", \"red\", [7], animated: true)", "Rect().fill(\"red\").alphaMorphology(radius: 2, color: \"#0000FF\")",
                         "VoiceBlob(level: 0.5, animated: true)", "Particles(engine: \"spritekit\", size: 12, velocity: 0, lifetime: 100, birthRate: 40)",
                         "Slider(0.5, min: 0, max: 1, lineWidth: 8).linear([:]).playback([\"duration\": 1])", "Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target: [0, 0, 0])) { Mesh(.box) }"] {
-            let shown = try compare(1...22, of: tiles("if n == 12 { \(content)\(size) }"), carried: 0, content) { step, stage in
-                if step == 2 { stage.zoom(5) }
+            let shown = try compare(14...30, of: list("\(content).fillWidth().frame(height: 60)"), carried: 8, content) { step, stage in
+                if step == 2 { stage.zoom(5, 0.3) }
             }
             XCTAssertNotEqual(shown.painted.picture, empty.picture, content)
         }
@@ -553,23 +574,17 @@ final class SceneCarryTests: XCTestCase {
 
     func testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList() throws {
         let source = """
-        state columns = -1
-        ScrollView {
-            VStack(spacing: 4) {
-                for n in range(40) key n {
-                    HStack {
-                        if n == 6 { Rect().fill("accent").frame(width: columns == n ? 190 : 20, height: 20) }
-                        Spacer()
-                    }
-                    .frame(height: 23).fillWidth().background("red")
-                }
-            }
-        }
-        .fillWidth().fillHeight().cornerRadius(40)
+        state columns = 3
+        VStack(spacing: 0) {
+            Rect().fill("accent").frame(width: columns == 3 ? 20 : 190, height: 20)
+            ScrollView {
+                VStack(spacing: 4) { for n in range(40) key n { HStack { Spacer() }.frame(height: 23).fillWidth().background("red") } }
+            }.fillWidth().fillHeight().cornerRadius(40)
+        }.fillWidth().fillHeight()
         """
-        try compare(3...26, of: source, carried: 8) { step, stage in
-            if step == 2 { stage.zoom(6) }
-            if step >= 8, step < 14 { wheel(stage, -5.3) }
+        try compare(3...30, of: source, carried: 12) { step, stage in
+            if step == 2 { stage.zoom(5, 0.3) }
+            if step >= 8, step < 14 { wheel(stage, -5.3, at: 150) }
         }
     }
 
