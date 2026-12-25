@@ -550,6 +550,7 @@ thread_local! {
     static STORE: RefCell<Store> = RefCell::default();
 }
 
+#[derive(Clone)]
 pub struct Draw {
     pub bounds: Bounds<Pixels>,
     pub image: Bounds<Pixels>,

@@ -95,7 +95,7 @@ enum Step {
     Close,
 }
 
-#[derive(PartialEq)]
+#[derive(Clone, PartialEq)]
 enum Shape {
     Masked(Box<Shape>, std::sync::Arc<[Bounds<Pixels>]>),
     Quad(Bounds<Pixels>, Corners<Pixels>, Fill, Edges<Pixels>, Hsla),
@@ -887,7 +887,7 @@ impl Scene {
                 })
             };
             let shape = match &item.shape {
-                shape if now == then => replay::moved(shape, Point::default(), |start, _| start)?,
+                shape if now == then => shape.clone(),
                 Shape::Quad(bounds, radii, fill, edges, color) => Shape::Quad(area(carried(bounds)), *radii, *fill, *edges, *color),
                 Shape::Image(draw) if keeps => Shape::Image(media::Draw { bounds: area(carried(&draw.bounds)), image: area(carried(&draw.image)), radii: draw.radii, opacity: draw.opacity, data: draw.data.clone() }),
                 Shape::Image(draw) => {
@@ -922,8 +922,7 @@ impl Scene {
     fn owned(&mut self) -> Option<&mut Frame> {
         let kept = self.frame.as_mut()?;
         if Rc::get_mut(kept).is_none() {
-            let copied = |item: &Item| Some(Item { clip: item.clip, shape: replay::moved(&item.shape, Point::default(), |start, _| start)?, curve: item.curve });
-            let items = kept.items.iter().map(copied).collect::<Option<Vec<_>>>()?;
+            let items = kept.items.iter().map(|item| Item { clip: item.clip, shape: item.shape.clone(), curve: item.curve }).collect();
             *kept = Rc::new(Frame { items, stops: kept.stops.to_vec(), specks: kept.specks });
         }
         Rc::get_mut(kept)
