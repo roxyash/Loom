@@ -242,7 +242,7 @@ final class SceneCarryTests: XCTestCase {
                 if step == 2 { stage.zoom(5) }
                 if step == 9 { stage.show(8) }
             }
-            let missing = try play(grid, steps, carries: true) { step, stage in if step == 2 { stage.zoom(5) } }
+            let missing = try play(alone(grid), steps, carries: true) { step, stage in if step == 2 { stage.zoom(5) } }
             XCTAssertNotEqual(shown.carried.picture, missing.picture, "step \(steps)")
         }
     }
@@ -259,7 +259,7 @@ final class SceneCarryTests: XCTestCase {
                         RenderWindows.current.redraw()
                     }
                 }
-                let kept = try play(grid, steps, carries: true) { step, stage in
+                let kept = try play(alone(grid), steps, carries: true) { step, stage in
                     if step == 0 { stage.show(8) }
                     if step == 2 { stage.zoom(5) }
                 }
