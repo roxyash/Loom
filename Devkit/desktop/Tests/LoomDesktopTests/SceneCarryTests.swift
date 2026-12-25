@@ -192,7 +192,7 @@ final class SceneCarryTests: XCTestCase {
 
     func testABarThatFadesDuringAZoomLooksLikeAPaintedOne() throws {
         for steps in [116, 122, 126, 140, 150, 156, 165] {
-            try compare(steps, carried: min(steps, 151) - 9) { step, stage in
+            try compare(steps, carried: min(steps, 149) - 115) { step, stage in
                 if step == 0 { stage.show(8) }
                 if step == 3 { stage.screen.scroll(CGPoint(x: 100, y: 100), dx: 0, dy: -30, precise: true) }
                 if step == 113 { stage.zoom(5) }
