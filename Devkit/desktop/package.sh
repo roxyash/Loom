@@ -27,6 +27,7 @@ build_library() (
         python3 ../desktop/package-library.py "$name"
 )
 
+[[ -n "${LOOM_HOST_PROFILE:-}" ]] && export RUSTFLAGS="${RUSTFLAGS:-} -Cprofile-use=$LOOM_HOST_PROFILE"
 library=$(build_library)
 avx2=
 if [[ "$(uname -sm)" == "Linux x86_64" && "${LOOM_HOST_AVX2:-1}" != 0 ]]; then
