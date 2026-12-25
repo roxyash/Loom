@@ -873,7 +873,7 @@ final class Painter {
         if !concealed.isEmpty, concealed.contains(where: { $0.element === e }) { return }
         if !rowMoves.isEmpty, carried(e, canvas, { drawAfresh(e, look, $0, visible, raised: raised) }) { return }
         var canvas = look.isFractional && !canvas.isShifted ? shaken(e, canvas).anchored(above: e) : shaken(e, canvas), c = canvas
-        if isCalm, look.isPlain, !canvas.isShifted, look.children == nil, !isGuarded, swells.isEmpty, externalGlassPresses.isEmpty, !e.rightToLeft, canvas.t.isEven, animations.leaves(e), !isMoving || !animations.matchesViews && transitions.pose(e) == nil {
+        if isCalm, look.isPlain, !canvas.isShifted, look.children == nil, !isGuarded, swells.isEmpty, externalGlassPresses.isEmpty, !e.rightToLeft, canvas.t.isEven, animations.leaves(e), !isMoving || transitions.pose(e) == nil {
             let frame = e.layerFrame, leaf = !e.hasChildren
             c.t = canvas.t.moved(frame.origin.x.native, frame.origin.y.native)
             if look.isFrameOnly { return leaf ? () : drawChildren(e, c, visible) }
