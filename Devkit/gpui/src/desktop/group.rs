@@ -93,6 +93,15 @@ pub fn begin_frame() {
     });
 }
 
+#[cfg(test)]
+pub fn draw_one() -> Rc<EffectImage> {
+    KEPT.with_borrow_mut(|kept| {
+        let image = kept.take([SIDE_STEP; 2]);
+        kept.drawn.push(Rc::clone(&image));
+        image
+    })
+}
+
 pub fn reset() {
     KEPT.with_borrow_mut(|kept| *kept = Kept::default());
 }

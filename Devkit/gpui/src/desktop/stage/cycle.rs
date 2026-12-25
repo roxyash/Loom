@@ -139,19 +139,32 @@ impl Scene {
     }
 }
 
-struct Still {
+pub(super) struct Still {
     scene: Scene,
     items: Range<usize>,
+    begins: bool,
+}
+
+impl Still {
+    pub(super) fn of(scene: Scene, items: Range<usize>) -> Self {
+        Self { scene, items, begins: false }
+    }
+
+    pub(super) fn prepaint(still: &Entity<Self>, bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) -> AnyElement {
+        let mut element = still.clone().cached(StyleRefinement::default().size_full()).into_any_element();
+        element.prepaint_as_root(bounds.origin, bounds.size.into(), window, cx);
+        element
+    }
 }
 
 impl Render for Still {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        let (scene, items) = (self.scene.clone(), self.items.clone());
+        let (scene, items, begins) = (self.scene.clone(), self.items.clone(), self.begins);
         canvas(
             |_, _, _| {},
             move |_, _, window, cx| {
                 panes::enter(window);
-                if items.start == 0 {
+                if begins {
                     group::begin_frame();
                 }
                 scene.paint_items(items, window, cx);
@@ -171,17 +184,12 @@ impl Steps {
         let turning = scene.turning();
         let starts = std::iter::once(0).chain(turning.iter().map(|items| items.end));
         let ends = turning.iter().map(|items| items.start).chain([scene.items().len()]);
-        let stills = starts.zip(ends).map(|(start, end)| cx.new(|_| Still { scene: scene.clone(), items: start..end })).collect();
+        let stills = starts.zip(ends).map(|(start, end)| cx.new(|_| Still { scene: scene.clone(), items: start..end, begins: start == 0 })).collect();
         Self { stills, turning }
     }
 
     pub fn prepaint(&self, bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) -> Vec<AnyElement> {
-        let prepaint = |still: &Entity<Still>| {
-            let mut element = still.clone().cached(StyleRefinement::default().size_full()).into_any_element();
-            element.prepaint_as_root(bounds.origin, bounds.size.into(), window, cx);
-            element
-        };
-        self.stills.iter().map(prepaint).collect()
+        self.stills.iter().map(|still| Still::prepaint(still, bounds, window, cx)).collect()
     }
 
     pub fn paint(&self, scene: &Scene, stills: Vec<AnyElement>, window: &mut Window, cx: &mut App) {

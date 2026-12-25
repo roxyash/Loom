@@ -158,7 +158,7 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
-    private func play(_ open: Opening, _ steps: Int, carries: Bool, _ act: (Int, Stage) -> Void) throws -> Shown {
+    private func play(_ open: Opening, _ steps: Int, carries: Bool, reuses: Bool = true, _ act: (Int, Stage) -> Void) throws -> Shown {
         let size = CGSize(width: 240, height: 320), stage = try open(size), screen = stage.root, photo = stage.photo, album = stage.album
         defer {
             loom_image_close(photo)
@@ -169,6 +169,7 @@ final class SceneCarryTests: XCTestCase {
             let host = shown.images.host
             shown.images.host = { name, size in name.hasPrefix("photo") ? album.hidesPhoto ? nil : HostPicture(id: photo) : name == "film" ? HostPicture(id: photo, next: 1.0 / 30) : name.hasPrefix("album:") ? album.picture(name, size) : host?(name, size) }
             shown.clock.uptime = { time }
+            shown.painter.reusesRows = reuses
         }
         screen.clock.uptime = { time }
         #if LOOM_PORTABLE
@@ -278,6 +279,25 @@ final class SceneCarryTests: XCTestCase {
                 if step >= 6, step < 12 { wheel(stage, dy) }
                 if change, step == 12 { stage.zoom(4) }
             }
+        }
+    }
+
+    func testAWheelDuringAZoomAndAZoomDuringAFlingLookLikePaintedRows() throws {
+        for (name, zooms, wheels) in [("wheel in a zoom", [2: 5], [6..<12, 26..<38]), ("zoom in a fling", [6: 5, 30: 3], [1..<14, 24..<34])] as [(String, [Int: Int], [Range<Int>])] {
+            var replayed = 0, carried = 0
+            for steps in 1...54 {
+                let act = { (step: Int, stage: Stage) in
+                    if step == 0 { stage.show(8) }
+                    if let columns = zooms[step] { stage.zoom(columns) }
+                    if wheels.contains(where: { $0.contains(step) }) { self.wheel(stage, step % 5 == 4 ? 9 : -23) }
+                }
+                let kept = try play(alone(grid), steps, carries: true, act), painted = try play(alone(grid), steps, carries: false, reuses: false, act)
+                guard kept.picture == painted.picture else { return XCTFail("\(name) differs after step \(steps)") }
+                (replayed, carried) = (kept.replayed, painted.painted - kept.painted)
+                XCTAssertEqual(painted.replayed, 0)
+            }
+            XCTAssertGreaterThan(replayed, 100, name)
+            XCTAssertGreaterThan(carried, 8, name)
         }
     }
 

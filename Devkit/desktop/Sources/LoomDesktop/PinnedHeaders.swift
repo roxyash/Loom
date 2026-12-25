@@ -2,6 +2,7 @@ import Foundation
 import LoomCore
 
 struct PinnedRow {
+    let row: Element
     let views: [Element]
     let dy: CGFloat
 
@@ -17,7 +18,7 @@ struct PinnedRow {
             if parent.kind == .forEach { return nil }
             node = parent.parent
         }
-        (views, dy) = (loop.stickyViews(in: pin.row), pin.dy)
+        (row, views, dy) = (pin.row, loop.stickyViews(in: pin.row), pin.dy)
     }
 
     func canvas(_ canvas: Canvas, slid: CGFloat) -> Canvas {
@@ -35,14 +36,16 @@ struct PinnedRow {
         return pin
     }
 
-    static func around(_ parent: Element) -> PinnedRow? {
+    static func loop(around parent: Element) -> Element? {
         var loop = parent
         while loop.kind != .forEach {
             guard loop.kind.isTransparent, let next = loop.parent else { return nil }
             loop = next
         }
-        return PinnedRow(loop)
+        return loop
     }
+
+    static func around(_ parent: Element) -> PinnedRow? { loop(around: parent).flatMap { PinnedRow($0) } }
 
     static func shift(of e: Element) -> CGFloat {
         var child = e
@@ -55,9 +58,15 @@ struct PinnedRow {
 }
 
 extension Painter {
-    func pin(of loop: Element) -> PinnedRow? { loop.kind == .forEach ? PinnedRow(loop, headers.pinnedHeader(of: loop)) : nil }
+    func pin(of loop: Element) -> PinnedRow? {
+        guard loop.kind == .forEach else { return nil }
+        if let known = framePins?[ObjectIdentifier(loop)] { return known }
+        let pin = PinnedRow(loop, headers.pinnedHeader(of: loop))
+        framePins?[ObjectIdentifier(loop)] = .some(pin)
+        return pin
+    }
 
-    func pin(around parent: Element) -> PinnedRow? { headers.mayHoldHeader(parent) ? PinnedRow.around(parent) : nil }
+    func pin(around parent: Element) -> PinnedRow? { headers.mayHoldHeader(parent) ? PinnedRow.loop(around: parent).flatMap(pin(of:)) : nil }
 
     func pins(in list: Element) -> [PinnedRow] {
         guard headers.mayPin(in: list) else { return [] }

@@ -67,6 +67,8 @@ final class SceneCarry {
     var newRows: [Element] = []
     var restingWake: Double?
 
+    var isBusyWithScene: Bool { isOpen || isInPlace || isLate || isResuming }
+
     func finish(at time: Double) {
         dropLeft()
         noteSlide()

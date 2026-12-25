@@ -123,6 +123,7 @@ struct Shown {
     scale: f32,
     scene: stage::Scene,
     steps: Option<Rc<stage::Steps>>,
+    ground: Option<Rc<stage::Ground>>,
 }
 
 #[derive(Default)]
@@ -341,18 +342,25 @@ fn restage(window: &mut Window, cx: &mut App) {
         return window.refresh();
     };
     let Some(scene) = carried_frame(window, cx).or_else(|| stage_frame(shown.bounds, window, cx)) else { return };
-    let is_still = || !field::moved() && !access::changed();
-    if scene == shown.scene && is_still() {
+    let is_still = !field::moved() && !access::changed();
+    let same = scene.same_start(&shown.scene);
+    if is_still && scene.is_same(&shown.scene, same) {
         surface::unchanged();
-        settle(window, cx);
-    } else if scene.points_like(&shown.scene) && is_still() && apart::send(&scene, shown.bounds.size, window) {
+        return settle(window, cx);
+    }
+    if is_still && scene.points_like(&shown.scene) && apart::send(&scene, shown.bounds.size, window) {
         surface::painted(scene.len());
-        SHOWN.set(Some(Shown { scene, steps: None, ..shown }));
-        settle(window, cx);
+        SHOWN.set(Some(Shown { scene, steps: None, ground: None, ..shown }));
+        return settle(window, cx);
+    }
+    let is_whole = window.is_a11y_active() || apart::is_active(window);
+    let ground = if is_whole { None } else { stage::Ground::under(&scene, same, shown.ground.as_ref(), shown.scale, cx) };
+    if ground.is_some() {
+        cx.notify(shown.view);
     } else {
-        NEXT.set(Some(Shown { scene, steps: None, ..shown }));
         window.refresh();
     }
+    NEXT.set(Some(Shown { scene, steps: None, ground, ..shown }));
 }
 
 fn next_turn() -> Option<f64> {
@@ -373,12 +381,12 @@ fn turn_scene(window: &mut Window, cx: &mut App) {
     let scene = shown.scene.at(time);
     if apart::send(&scene, shown.bounds.size, window) {
         surface::painted(scene.len());
-        SHOWN.set(Some(Shown { scene, steps: None, ..shown }));
+        SHOWN.set(Some(Shown { scene, steps: None, ground: None, ..shown }));
         return settle(window, cx);
     }
     let steps = shown.steps.clone().unwrap_or_else(|| Rc::new(stage::Steps::new(&shown.scene, cx)));
     cx.notify(shown.view);
-    NEXT.set(Some(Shown { scene, steps: Some(steps), ..shown }));
+    NEXT.set(Some(Shown { scene, steps: Some(steps), ground: None, ..shown }));
 }
 
 fn await_turn(window: &mut Window, cx: &mut App) {
@@ -760,11 +768,11 @@ impl Render for Screen {
                         let staged = next.or_else(|| {
                             stage::expect_single_frame();
                             let scene = stage_frame(bounds, window, cx)?;
-                            Some(Shown { window: handle, view: window.current_view(), bounds, scale, scene, steps: None })
+                            Some(Shown { window: handle, view: window.current_view(), bounds, scale, scene, steps: None, ground: None })
                         });
                         let Some(shown) = staged else {
                             if !window.is_visible() {
-                                return (SHOWN.with_borrow(Option::clone).filter(matches).map(|s| s.scene).unwrap_or_default(), None);
+                                return (SHOWN.with_borrow(Option::clone).filter(matches).map(|s| s.scene).unwrap_or_default(), None, None);
                             }
                             SHOWN.set(None);
                             return Default::default();
@@ -772,16 +780,18 @@ impl Render for Screen {
                         surface::painted(shown.scene.len());
                         SHOWN.set(Some(shown.clone()));
                         let stills = shown.steps.map(|steps| (steps.prepaint(bounds, window, cx), steps));
-                        (shown.scene, stills)
+                        let ground = shown.ground.map(|ground| (ground.prepaint(bounds, window, cx), ground));
+                        (shown.scene, stills, ground)
                     },
-                    |bounds, (scene, stills), window, cx| {
+                    |bounds, (scene, stills, ground), window, cx| {
                         panes::enter(window);
                         if PENDING.with_borrow_mut(|p| p.shield.take_if(|wanted| *wanted)).is_some() {
                             shield::settle(window, cx, panes::shield(true));
                         }
-                        match stills {
-                            Some((stills, steps)) => steps.paint(&scene, stills, window, cx),
-                            None => apart::paint(&scene, bounds.size, window, cx),
+                        match (stills, ground) {
+                            (Some((stills, steps)), _) => steps.paint(&scene, stills, window, cx),
+                            (_, Some((still, ground))) => ground.paint(&scene, still, window, cx),
+                            _ => apart::paint(&scene, bounds.size, window, cx),
                         }
                         listen(window);
                         drops::listen(window);
@@ -1723,6 +1733,8 @@ pub mod x11_tests;
 
 #[cfg(all(test, feature = "capture"))]
 mod step_tests;
+#[cfg(all(test, feature = "capture"))]
+mod ground_tests;
 
 #[cfg(all(test, feature = "capture"))]
 mod tests {

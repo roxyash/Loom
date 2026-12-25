@@ -160,6 +160,10 @@ pub fn begin(size: Size<Pixels>, window: &Window) {
     keep(id, link);
 }
 
+pub fn is_active(window: &Window) -> bool {
+    is_running(id(window))
+}
+
 pub fn draws_effects(window: &Window) -> bool {
     with_link(id(window), |link| link.draws_effects).unwrap_or_else(|| window.supports_backdrop_effects())
 }

@@ -4,10 +4,11 @@ mod cycle;
 mod hidden;
 mod layer;
 mod drawing;
+mod ground;
 mod replay;
 pub(super) mod soft;
 
-pub use cycle::Steps;
+pub use {cycle::Steps, ground::Ground};
 #[cfg(all(test, feature = "capture"))]
 pub use {cycle::loom_path_cycle, layer::{loom_fade_begin, loom_fade_end, loom_mix_end, loom_round_begin, loom_round_end}, soft::{loom_blur_begin, loom_blur_end}};
 
@@ -248,6 +249,9 @@ struct Frame {
     stops: Vec<Stop>,
     colors: Vec<u32>,
     cycles: Vec<cycle::Cycling>,
+    cuts: Vec<(u32, Bounds<Pixels>)>,
+    known: Vec<(u32, u32)>,
+    number: u32,
     specks: usize,
 }
 
@@ -257,6 +261,9 @@ impl Frame {
         self.stops.clear();
         self.colors.clear();
         self.cycles.clear();
+        self.cuts.clear();
+        self.known.clear();
+        self.number = 0;
         self.specks = 0;
     }
 }
@@ -400,6 +407,7 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
         s.text_scales[0].clear();
         s.replay.begin();
         s.carry.begin();
+        s.frame.number = s.replay.number();
     });
 }
 
@@ -992,7 +1000,7 @@ impl Scene {
                         CornerCurve::Circular => item.shape.paint(stops, window, cx, &mut letters),
                         curve => window.with_corner_curve(curve, |window| item.shape.paint(stops, window, cx, &mut letters)),
                     };
-                    match items.get(at + 1).and_then(|next| item.hidden_by(next, window.scale_factor())) {
+                    match items[..range.end].get(at + 1).and_then(|next| item.hidden_by(next, window.scale_factor())) {
                         Some(hidden) => hidden::around(clip, hidden).for_each(|bounds| window.with_content_mask(Some(ContentMask { bounds }), &mut paint)),
                         None => paint(window),
                     }

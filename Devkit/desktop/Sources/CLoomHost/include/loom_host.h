@@ -83,13 +83,15 @@ uint32_t loom_text_extents(uint32_t id, uint32_t line, uint32_t from, uint32_t t
 float loom_text_extent_edge(uint32_t id, uint32_t line, uint32_t from, uint32_t to, uint32_t index, bool end);
 void loom_text_paint(uint32_t id, uint32_t line, float x, float baseline, float scale, float opacity, bool tinted, uint32_t color);
 
-typedef struct { uint32_t start; uint32_t end; bool whole; bool cut; } LoomStretch;
+typedef struct { uint32_t start; uint32_t end; bool whole; bool cut; bool stays; } LoomStretch;
 uint32_t loom_replay_number(void);
 void loom_record_begin(void);
+void loom_record_begin_uncut(void);
 LoomStretch loom_record_end(void);
 typedef struct { uint32_t id; uint32_t content; uint32_t tint; float grows; uint32_t item; } LoomPhoto;
 LoomPhoto loom_record_photo(uint32_t index);
 LoomStretch loom_replay(uint32_t number, uint32_t start, uint32_t end, float dx, float dy);
+LoomStretch loom_replay_across(uint32_t number, uint32_t start, uint32_t end, float dx, float dy);
 typedef struct { double from_x; double from_y; double to_x; double to_y; uint32_t curve; } LoomLeg;
 typedef struct { double x; double y; double width; double height; double margin; bool cuts; bool is_seen; bool is_live; bool in_place; } LoomPart;
 bool loom_carry_begin(bool (*_Nonnull pass)(double time), double (*_Nonnull progress)(uint32_t curve, double elapsed), void (*_Nonnull fly)(void), void (*_Nonnull paint)(uint32_t part));

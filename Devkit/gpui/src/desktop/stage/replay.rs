@@ -1,4 +1,4 @@
-use super::{Fill, Frame, Group, Item, Shape, Stage, carry::is_kept, stage};
+use super::{Fill, Frame, Group, Item, Shape, Stage, carry::is_kept, soft::boundless, stage};
 use crate::desktop::{media::{Draw, LoomPhoto}, window::loom_host_redraw};
 use gpui::{Bounds, Pixels, Point, point, px};
 use safer_ffi::prelude::*;
@@ -18,6 +18,7 @@ struct Open {
     start: usize,
     depth: usize,
     outer: Bounds<Pixels>,
+    view: Option<Bounds<Pixels>>,
     is_whole: bool,
     is_cut: bool,
 }
@@ -30,9 +31,14 @@ pub struct LoomStretch {
     pub end: u32,
     pub whole: bool,
     pub cut: bool,
+    pub stays: bool,
 }
 
 impl Replay {
+    pub(super) fn number(&self) -> u32 {
+        self.number
+    }
+
     pub(super) fn begin(&mut self) {
         self.number = self.number.wrapping_add(1);
         (self.open, self.was_lost, self.is_lost) = (None, self.is_lost, false);
@@ -89,6 +95,10 @@ fn is_within(inner: &Bounds<Pixels>, outer: &Bounds<Pixels>) -> bool {
     inner.left() >= outer.left() && inner.top() >= outer.top() && inner.right() <= outer.right() && inner.bottom() <= outer.bottom()
 }
 
+fn shared(clip: &Bounds<Pixels>, outer: &Bounds<Pixels>) -> Bounds<Pixels> {
+    if clip.intersects(outer) { clip.intersect(outer) } else { Bounds::new(outer.origin, Default::default()) }
+}
+
 pub(super) fn moves(item: &Item) -> bool {
     match &item.shape {
         Shape::Quad(..) | Shape::Shadow(..) | Shape::Path(..) | Shape::Text(..) | Shape::Image(_) => true,
@@ -121,7 +131,7 @@ impl Stage {
         self.depth() > 0 || self.layers.is_open()
     }
 
-    fn replay(&mut self, start: usize, end: usize, by: Point<Pixels>) -> Option<LoomStretch> {
+    fn replay(&mut self, start: usize, end: usize, by: Point<Pixels>, crosses: bool) -> Option<LoomStretch> {
         let outer = *self.clips.last()?;
         let last = self.replay.last.clone()?;
         let items = last.items.get(start..end)?;
@@ -132,7 +142,9 @@ impl Stage {
             return None;
         }
         let from = self.frame.items.len();
-        for item in items {
+        let mut is_same = from == start;
+        let mut cuts = last.cuts[last.cuts.partition_point(|(at, _)| (*at as usize) < start)..].iter().peekable();
+        for (index, item) in (start..).zip(items) {
             let mut shape = moved(&item.shape, by, |start, len| {
                 let at = self.frame.stops.len() as u32;
                 self.frame.stops.extend_from_slice(&last.stops[start as usize..start as usize + len as usize]);
@@ -140,14 +152,29 @@ impl Stage {
             })?;
             if let Shape::Text(_, _, _, _, scale, zooms, ..) = &mut shape {
                 *zooms = self.zooms(*scale);
+                is_same &= *scale == 1.;
             }
-            let clip = if item.clip == outer { outer } else { item.clip + by };
-            if clip != outer && !is_within(&clip, &outer) {
+            let whole = cuts.next_if(|(at, _)| *at as usize == index).map(|(_, whole)| *whole);
+            let clip = match whole {
+                None if item.clip == outer => outer,
+                whole => whole.unwrap_or(item.clip) + by,
+            };
+            let is_cut = clip != outer && !is_within(&clip, &outer);
+            if is_cut && !(crosses && !matches!(item.shape, Shape::Group(..))) {
                 return None;
             }
+            if is_cut {
+                self.frame.cuts.push((self.frame.items.len() as u32, clip));
+            }
+            let clip = if is_cut { shared(&clip, &outer) } else { clip };
+            is_same &= clip == item.clip;
             self.frame.items.push(Item { clip, shape, curve: item.curve });
         }
-        Some(LoomStretch { start: from as u32, end: self.frame.items.len() as u32, whole: true, cut: false })
+        let end = self.frame.items.len();
+        if is_same && end > from {
+            self.frame.known.push((from as u32, end as u32));
+        }
+        Some(LoomStretch { start: from as u32, end: end as u32, whole: true, cut: false, stays: false })
     }
 }
 
@@ -162,7 +189,19 @@ pub fn loom_record_begin() {
         let outer = s.clips.last().copied().unwrap_or_default();
         let is_whole = !s.is_layered() && s.blend.is_none() && s.stops.is_empty() && !outer.is_empty();
         s.replay.photos.clear();
-        s.replay.open = Some(Open { start: s.frame.items.len(), depth: s.clips.len(), outer, is_whole, is_cut: false });
+        s.replay.open = Some(Open { start: s.frame.items.len(), depth: s.clips.len(), outer, view: None, is_whole, is_cut: false });
+    });
+}
+
+#[ffi_export]
+pub fn loom_record_begin_uncut() {
+    loom_record_begin();
+    stage(|s| {
+        s.clips.push(boundless());
+        let depth = s.clips.len();
+        if let Some(open) = &mut s.replay.open {
+            (open.view, open.outer, open.depth) = (Some(open.outer), boundless(), depth);
+        }
     });
 }
 
@@ -171,8 +210,22 @@ pub fn loom_record_end() -> LoomStretch {
     stage(|s| {
         let Some(open) = s.replay.open.take() else { return LoomStretch::default() };
         let items = s.frame.items.get(open.start..).unwrap_or_default();
-        let whole = open.is_whole && open.depth == s.clips.len() && s.clips.last() == Some(&open.outer) && !s.is_layered() && items.iter().all(moves);
-        LoomStretch { start: open.start as u32, end: s.frame.items.len() as u32, whole, cut: open.is_cut }
+        let mut whole = open.is_whole && open.depth == s.clips.len() && s.clips.last() == Some(&open.outer) && !s.is_layered() && items.iter().all(moves);
+        let stays = items.iter().any(|item| matches!(item.shape, Shape::Path(..)));
+        if let Some(view) = open.view {
+            s.clips.pop();
+            let Frame { items, cuts, .. } = &mut s.frame;
+            for (index, item) in items.iter_mut().enumerate().skip(open.start) {
+                if item.clip == open.outer {
+                    item.clip = view;
+                } else if !is_within(&item.clip, &view) {
+                    whole &= !matches!(item.shape, Shape::Group(..));
+                    cuts.push((index as u32, item.clip));
+                    item.clip = shared(&item.clip, &view);
+                }
+            }
+        }
+        LoomStretch { start: open.start as u32, end: s.frame.items.len() as u32, whole, cut: open.is_cut, stays }
     })
 }
 
@@ -183,12 +236,22 @@ pub fn loom_record_photo(index: u32) -> LoomPhoto {
 
 #[ffi_export]
 pub fn loom_replay(number: u32, start: u32, end: u32, dx: f32, dy: f32) -> LoomStretch {
+    replay(number, start, end, point(px(dx), px(dy)), false)
+}
+
+#[ffi_export]
+pub fn loom_replay_across(number: u32, start: u32, end: u32, dx: f32, dy: f32) -> LoomStretch {
+    replay(number, start, end, point(px(dx), px(dy)), true)
+}
+
+fn replay(number: u32, start: u32, end: u32, by: Point<Pixels>, crosses: bool) -> LoomStretch {
     let (shown, zooms) = stage(|s| {
         if s.replay.number != number.wrapping_add(1) {
             return (LoomStretch::default(), false);
         }
-        let (items, stops, scales) = (s.frame.items.len(), s.frame.stops.len(), s.text_scales[0].len());
-        let Some(shown) = s.replay(start as usize, end as usize, point(px(dx), px(dy))) else {
+        let (items, stops, scales, cuts) = (s.frame.items.len(), s.frame.stops.len(), s.text_scales[0].len(), s.frame.cuts.len());
+        let Some(shown) = s.replay(start as usize, end as usize, by, crosses) else {
+            s.frame.cuts.truncate(cuts);
             s.frame.items.truncate(items);
             s.frame.stops.truncate(stops);
             s.text_scales[0].truncate(scales);
@@ -209,7 +272,7 @@ pub fn loom_replay(number: u32, start: u32, end: u32, dx: f32, dy: f32) -> LoomS
 mod tests {
     use super::*;
     use crate::desktop::stage::{
-        LoomSpeck, Scene, begin, conic::{LoomConic, loom_conic}, end, layer::{loom_fade_begin, loom_fade_end, loom_round_begin, loom_round_end}, loom_clip_pop, loom_clip_push, loom_gradient, loom_gradient_stop, loom_group_begin,
+        LoomSpeck, STAGE, Scene, begin, conic::{LoomConic, loom_conic}, end, layer::{loom_fade_begin, loom_fade_end, loom_round_begin, loom_round_end}, loom_clip_pop, loom_clip_push, loom_gradient, loom_gradient_stop, loom_group_begin,
         loom_group_end, loom_group_next, loom_path_begin, loom_path_close, loom_path_fill, loom_path_line, loom_path_move, loom_quad, loom_specks, loom_text_paint, rect, reset,
     };
     use crate::desktop::{glass::set_window_effects, media::tests::exclusive, text};
@@ -348,6 +411,220 @@ mod tests {
             assert!(row_at.whole && row_at.cut);
             let replayed = frame(|| assert!(loom_replay(number, row_at.start, row_at.end, 0., 0.).whole));
             assert_eq!(places(&replayed), places(&painted));
+        }
+        reset();
+    }
+
+    #[test]
+    fn a_row_recorded_uncut_moves_across_both_edges() {
+        let seen = |scene: &Scene| places(scene).into_iter().filter(|(clip, bounds)| clip.intersects(bounds)).collect::<Vec<_>>();
+        for (from, to) in [(180., 100.), (195., 175.), (230., 170.), (100., -25.), (-20., 5.), (100., 190.)] {
+            reset();
+            let (mut row_at, mut number) = (LoomStretch::default(), 0);
+            let first = frame(|| {
+                loom_record_begin_uncut();
+                row(from);
+                row_at = loom_record_end();
+                number = loom_replay_number();
+            });
+            assert_eq!(seen(&first), seen(&frame(|| row(from))));
+            let half = (from + to) / 2.;
+            reset();
+            frame(|| {
+                loom_record_begin_uncut();
+                row(from);
+                row_at = loom_record_end();
+                number = loom_replay_number();
+            });
+            assert!(row_at.whole && !row_at.cut);
+            for (last, y) in [(from, half), (half, to)] {
+                let moved = frame(|| {
+                    row_at = loom_replay_across(number, row_at.start, row_at.end, 0., y - last);
+                    number = loom_replay_number();
+                });
+                assert!(row_at.whole);
+                let at = (number, row_at);
+                let painted = STAGE.with_borrow_mut(|s| std::mem::take(s));
+                assert_eq!(seen(&moved), seen(&frame(|| row(y))), "{from} to {y}");
+                STAGE.with_borrow_mut(|s| *s = painted);
+                (number, row_at) = at;
+            }
+        }
+        reset();
+    }
+
+    #[test]
+    fn the_start_that_is_the_same_ends_at_the_first_change() {
+        for (by, color, same) in [(0., 0x101010ff, 5), (0., 0x202020ff, 3), (-1., 0x101010ff, 1)] {
+            reset();
+            let (mut row_at, mut number) = (LoomStretch::default(), 0);
+            let before = frame(|| {
+                row_at = recorded(|| row(50.));
+                loom_quad(0., 0., 9., 9., 0., 0., 0., 0., 0x101010ff, 0., 0);
+                loom_quad(0., 0., 5., 5., 0., 0., 0., 0., 0x303030ff, 0., 0);
+                number = loom_replay_number();
+            });
+            let after = frame(|| {
+                assert!(loom_replay_across(number, row_at.start, row_at.end, 0., by).whole);
+                loom_quad(0., 0., 9., 9., 0., 0., 0., 0., color, 0., 0);
+                loom_quad(0., 0., 5., 5., 0., 0., 0., 0., 0x303030ff, 0., 0);
+            });
+            assert_eq!(after.frame.as_ref().unwrap().known.len(), usize::from(by == 0.));
+            assert_eq!(after.same_start(&before), same);
+            assert_eq!(after.items().iter().zip(before.items()).take_while(|(a, b)| a == b).count(), same);
+        }
+        reset();
+    }
+
+    #[test]
+    fn only_a_stretch_in_its_place_is_known_to_be_the_same() {
+        let quad = |x: f32, color: u32| loom_quad(x, 0., 9., 9., 0., 0., 0., 0., color, 0., 0);
+        let compared = |a: &Scene, b: &Scene| a.items().iter().zip(b.items()).take_while(|(a, b)| a == b).count();
+        let kept = |before: &dyn Fn() -> LoomStretch, after: &dyn Fn(u32, LoomStretch)| {
+            reset();
+            let (mut row_at, mut number) = (LoomStretch::default(), 0);
+            let first = frame(|| {
+                row_at = before();
+                number = loom_replay_number();
+            });
+            let second = frame(|| after(number, row_at));
+            assert_eq!(second.same_start(&first), compared(&second, &first));
+            (first, second)
+        };
+        let two = || {
+            quad(20., 1);
+            recorded(|| (0..2).for_each(|_| quad(40., 2)))
+        };
+        kept(&two, &|number, row| assert!(loom_replay_across(number, row.start, row.end, 0., 0.).whole));
+        kept(&two, &|number, row| {
+            quad(20., 1);
+            assert!(loom_replay_across(number, row.start, row.end, 0., 0.).whole);
+        });
+        kept(&two, &|number, row| {
+            quad(20., 1);
+            assert!(loom_replay_across(number, row.start, row.end, 5., 0.).whole);
+        });
+        kept(&|| recorded(|| {
+            quad(40., 1);
+            loom_clip_push(30., 0., 5., 9.);
+            quad(20., 2);
+            loom_clip_pop();
+        }), &|number, row| {
+            loom_clip_push(0., 0., 45., 200.);
+            assert!(loom_replay_across(number, row.start, row.end, 0., 0.).whole);
+            loom_clip_pop();
+        });
+        let (first, _) = kept(&|| recorded(|| {
+            quad(20., 1);
+            quad(40., 2);
+        }), &|number, row| {
+            assert!(loom_replay_across(number, row.start, row.end, 0., 0.).whole);
+            STAGE.with_borrow_mut(|s| s.frame.items.pop());
+            quad(40., 3);
+        });
+        let (mut row_at, mut number) = (LoomStretch::default(), 0);
+        let other = frame(|| {
+            row_at = recorded(|| {
+                quad(30., 4);
+                quad(40., 2);
+            });
+            number = loom_replay_number();
+        });
+        let last = frame(|| assert!(loom_replay_across(number, row_at.start, row_at.end, 0., 0.).whole));
+        assert_eq!((last.same_start(&first), last.same_start(&other)), (1, 3));
+        reset();
+    }
+
+    #[test]
+    fn a_text_that_stops_zooming_is_not_the_same() {
+        let _guard = exclusive();
+        reset();
+        text::reset();
+        text::tests::install_bundled();
+        text::loom_text_begin();
+        text::loom_text_span(c"o".into(), c"IBM Plex Sans".into(), 14., 400., 0, 0xff, 0., 0.);
+        text::loom_text_line(0, u32::MAX, false, 0, 0);
+        let id = text::loom_text_end();
+        let (mut row_at, mut number) = (LoomStretch::default(), 0);
+        let first = frame(|| {
+            row_at = recorded(|| {
+                loom_text_paint(id, 0, 96., 104., 0.9, 1., false, 0);
+                loom_quad(20., 0., 9., 9., 0., 0., 0., 0., 1, 0., 0);
+            });
+            number = loom_replay_number();
+        });
+        let second = frame(|| assert!(loom_replay_across(number, row_at.start, row_at.end, 0., 0.).whole));
+        assert!(first.items()[1] != second.items()[1]);
+        assert_eq!(second.same_start(&first), 1);
+        reset();
+        text::reset();
+    }
+
+    #[test]
+    fn a_wheel_with_other_colors_is_not_the_same() {
+        reset();
+        let wheel = |colors: [u32; 2]| frame(|| {
+            loom_path_begin();
+            loom_path_move(10., 10.);
+            loom_path_line(30., 30.);
+            assert!(crate::desktop::stage::loom_path_cycle(colors.as_slice().into(), 0., 1000.));
+            crate::desktop::stage::loom_path_stroke(colors[0], 3., 1, 1);
+        });
+        let [first, again, other] = [[1, 2], [1, 2], [1, 3]].map(wheel);
+        assert!(first.items() == other.items());
+        assert!(again.is_same(&first, again.same_start(&first)));
+        assert!(!other.is_same(&first, other.same_start(&first)));
+        reset();
+    }
+
+    #[test]
+    fn a_group_ends_the_plain_start() {
+        reset();
+        let scene = frame(|| {
+            loom_quad(20., 0., 9., 9., 0., 0., 0., 0., 1, 0., 0);
+            assert!(loom_group_begin(10., 10., 60., 40., true));
+            loom_quad(20., 15., 20., 20., 0., 0., 0., 0., 0xff0000ff, 0., 0);
+            loom_group_end(1, 0.5);
+        });
+        assert_eq!([0, 1, 2, 9].map(|same| scene.plain_start(same)), [0, 1, 2, 2]);
+        reset();
+    }
+
+    #[test]
+    fn a_start_with_other_stops_is_not_the_same() {
+        reset();
+        let [first, second] = [0xff0000ff, 0x00ff00ff].map(|color| frame(|| {
+            loom_gradient(0.);
+            loom_gradient_stop(0., color);
+            loom_gradient_stop(1., 0x0000ffff);
+            loom_quad(10., 10., 20., 20., 0., 0., 0., 0., 0, 0., 0);
+        }));
+        assert!(first.items() == second.items());
+        assert_eq!(second.same_start(&first), 0);
+        assert!(!second.is_same(&first, 0));
+        reset();
+    }
+
+    #[test]
+    fn a_group_is_not_moved_across_the_edge() {
+        let grouped = |y: f32| {
+            assert!(loom_group_begin(10., y, 60., 40., true));
+            loom_quad(20., y + 5., 20., 20., 0., 0., 0., 0., 0xff0000ff, 0., 0);
+            loom_group_next();
+            loom_quad(20., y + 5., 20., 10., 0., 0., 0., 0., 0xffffffff, 0., 0);
+            loom_group_end(0, 1.);
+        };
+        for (y, by, records, moves) in [(50., 20., true, true), (50., 140., true, false), (170., -20., false, false)] {
+            reset();
+            let (mut row_at, mut number) = (LoomStretch::default(), 0);
+            frame(|| {
+                loom_record_begin_uncut();
+                grouped(y);
+                row_at = loom_record_end();
+                number = loom_replay_number();
+            });
+            assert_eq!(row_at.whole, records, "{y}");
+            frame(|| assert_eq!(records && loom_replay_across(number, row_at.start, row_at.end, 0., by).whole, moves, "{y} by {by}"));
         }
         reset();
     }

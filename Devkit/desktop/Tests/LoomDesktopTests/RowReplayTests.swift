@@ -242,11 +242,12 @@ final class RowReplayTests: XCTestCase {
     .fillWidth().fillHeight()
     """
 
-    private func play(of source: String? = nil, _ steps: Int, scale: Float = 2, reuses: Bool, _ act: @escaping (Int, Screen) -> Void) throws -> (picture: Data, replays: [Int]) {
+    private func play(of source: String? = nil, _ steps: Int, scale: Float = 2, reuses: Bool, bands: Bool = false, _ act: @escaping (Int, Screen) -> Void) throws -> (picture: Data, replays: [Int]) {
         let size = CGSize(width: 260, height: 300)
         let screen = try Screen(document: LoomCompiler.compile(source ?? list), title: "", size: size, state: ["rows": numbers(0..<40)])
         var time = 0.0, counts: [Int] = []
         screen.painter.reusesRows = reuses
+        screen.painter.reusesChildren = !bands
         screen.clock.uptime = { time }
         let picture = try picture(Film(size: size, scale: scale, frame: { screen.frame(size, scale: $0, time: time) }, step: { step in
             counts.append(screen.painter.replayed)
@@ -264,6 +265,7 @@ final class RowReplayTests: XCTestCase {
         for count in steps {
             let painted = try play(of: source, count, scale: scale, reuses: false, act), replayed = try play(of: source, count, scale: scale, reuses: true, act)
             XCTAssertEqual(replayed.picture, painted.picture, "step \(count) at \(scale)x")
+            XCTAssertEqual(try play(of: source, count, scale: scale, reuses: true, bands: true, act).picture, painted.picture, "step \(count) at \(scale)x in a band")
         }
     }
 
