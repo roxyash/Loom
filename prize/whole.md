@@ -1,5 +1,7 @@
 # KEY whole: everything for the zoom in one branch on the newest main, the candidate for the pull request
 
+STATE 21:55 UTC: `check-wheel-26` = 7ffb3b47 takes the place of check-wheel-25 (one more commit for the same fault). Count that one.
+
 STATE 21:35 UTC: `check-wheel-25` = 486396af is check-wheel-24 plus the fix of a wrong picture (a row that a wheel built was not painted when it came in, found by KEY base). It can paint steps in full that were moved wrongly before, so the last number of the zoom has to come from it: when your count of check-wheel-23 is done, count check-wheel-25 in media-grid-zoom (moved steps, mean, change frames, p99, max, 240 pictures).
 
 STATE 20:40 UTC, comes before everything below: 4.13 and the cause of steps 64 and 184, thank you, both used. `check-wheel-23` = 57c7ce06 answers them: a tile that left and comes back during its flight is moved to its end place, a photo held in its old size is painted again alone. It stands on check-wheel-21 (the five commits for the change frames) and 22 (tests for guards).

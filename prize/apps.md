@@ -1,5 +1,10 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 21:55 UTC: `check-wheel-26` = 7ffb3b47 is check-wheel-25 with one more commit and takes its place: a new row also counts as inside when a child reaches out of its view (`offset`) or a view in it is blurred. Finish what runs on check-wheel-24, then this one: compile, then first testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn, every step. It has three cases and stands on bed25979, so nothing has to be brought over from check-base-2. Facts wanted, each once with the code as it is and once with the piece taken out:
+- the plain case has to fail without 486396af (back to `allSatisfy(endsOutside)`),
+- the child 200 above its tile and the blurred tile have to fail without 7ffb3b47.
+The least numbers of moved steps (20, 20, 4) are calculated (26, 25, 4), not seen: write what you see. Then all SceneCarryTests. The Rust test in carry.rs:1504 is being decided by the author, first look: only the test is wrong.
+
 STATE 21:35 UTC: **the wrong picture of the port is explained and fixed by KEY base** (3486d6c4 on check-base-2): a row that a wheel builds during a zoom can be a wrapper without a size, so `newRowsStayOutside` took it for a row outside and it was never painted. `check-wheel-25` = 486396af is check-wheel-24 with this fix, never compiled: use it wherever check-wheel-24 is named. Bring testRowsWithATransitionThatAWheelBuildsDuringAZoomEnterInTheSameStep over from check-base-2 if it builds on bed25979 (a row without a transition is the case that failed), else a smaller test of the same kind, and say whether it fails without the fix. Your find about a_part_in_place_is_painted_between_the_shapes_that_fly is with the author.
 
 STATE 20:50 UTC, comes before everything below: check-wheel-21 is through its tests with the same moved steps, thank you, recorded. `check-wheel-24` = 14f8bdbd is check-wheel-23 plus one commit; take it in place of check-wheel-23, STATE 20:40 and what is left of 20:30 hold for it.
