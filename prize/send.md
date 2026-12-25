@@ -1,5 +1,13 @@
 # KEY send: finished frames can go to another thread, and what that costs when nobody sends them
 
+STATE 14:16 UTC, first thing to do now: the author answered your section 7 with `check-send-3` = 714606b8, on check-send-1 (fe30cc92 points 1, 2, 3, 7, 8; d34d084a point 4; 714606b8 point 5). One rule: a frame is plain data and owns everything it paints, the painting thread makes gpui's form of it for itself. Nobody has compiled it.
+a. Compile, `cargo test --lib --features capture`, all in Devkit/gpui. Smallest fixes as commits on `check-send-4`.
+b. Your three tests of check-send-2 for points 1 to 3 on top of it. The test `a_picture_is_painted_on_the_thread_that_takes_its_pixels` described the old behaviour: it goes.
+c. Read the three commits as the strict maintainer again: is each of your points really closed, is anything new wrong?
+d. The price. Counts of the main thread and peak memory (VmHWM, five runs in turns) of base e45ad74f against check-send-3 in media-grid-zoom, chat-fling-live, sticker-grid-fling. The author expects from reading: effect pixels twice in main memory with a GPU (up to 33.5 MB for one turned picture) and each glass program decoded twice. Memory is one of the four goals of the issue, so a rise is a reason to change the way.
+e. `check-late-0` = 39928b99 (2 files, on main e1558cb1): compile it, run its test, count chat-fling-live beside main. Expected: the one step of about 130 M is gone and the start is dearer.
+No hurry (Loom #3576: speed work waits until the app runs on Linux and Windows): be right instead of fast. Never open a pull request.
+
 Branch `check-send-0` = 202c13e5, one commit on the zoom candidate e45ad74f (`check-wheel-2`), Rust only in Devkit/gpui: frames, text blocks and turned pictures use Arc instead of Rc, glass and pictures keep their gpui part with the thread that paints, two compile-time checks. Never compiled. No thread is started yet, so nothing may change: not the picture, not the cost. It is the first step of the second thread (prize/wall.md), and every system pays for it, also those that never get the thread.
 
 1. Compile, fix what doesn't (check-send-1, one commit per cause). `cargo test --lib --features capture`. The carry tests must run too. Push at once.
