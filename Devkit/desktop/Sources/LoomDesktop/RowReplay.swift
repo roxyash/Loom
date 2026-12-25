@@ -151,7 +151,6 @@ extension Painter {
         row.notes.forEach(images.keep)
         row.blocks.forEach(type.keep)
         row.changes.forEach { $0.keep(turn: turn) }
-        if !row.pictures.isEmpty { carry.halt() }
         return true
     }
 
@@ -186,9 +185,11 @@ extension Painter {
     }
 
     func spoil() {
-        if recording != nil { spoils &+= 1 }
+        spoilRecording()
         carry.halt()
     }
+
+    func spoilRecording() { if recording != nil { spoils &+= 1 } }
 
     func cull() { if recording != nil { culls &+= 1 } }
 

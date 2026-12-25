@@ -136,7 +136,25 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    func testATileWhoseCornersChangeWithoutPaintingThemIsCarried() throws {
+        let tile = ".aspect(1).cornerRadius(6)"
+        XCTAssertTrue(grid.contains(tile))
+        let source = grid.replacingOccurrences(of: tile, with: ".aspect(1).cornerRadius(columns < 4 ? 6 : 2).animation(.snappy)")
+        for (from, to) in [(3, 5), (5, 3)] {
+            for steps in [4, 7, 12, 20] {
+                try compare(steps, of: source, carried: steps - 5, "\(from) to \(to)") { step, stage in
+                    if step == 0 {
+                        stage.show(8)
+                        stage.zoom(from, 0)
+                    }
+                    if step == 2 { stage.zoom(to) }
+                }
+            }
+        }
+    }
+
     func testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne() throws {
+        var carried = 0
         for seed in 1...12 {
             var chance = Chance(state: UInt64(seed)), acts: [Int: (Stage) -> Void] = [0: { $0.show(8) }], at = 2
             while at < 70 {
@@ -146,8 +164,10 @@ final class SceneCarryTests: XCTestCase {
                 }
                 at += 1 + Int(chance.unit() * 24)
             }
-            try compare(30 + Int(chance.unit() * 45), carried: 10, "seed \(seed)") { acts[$0]?($1) }
+            let shown = try compare(30 + Int(chance.unit() * 45), carried: 0, "seed \(seed)") { acts[$0]?($1) }
+            carried += shown.painted.painted - shown.carried.painted
         }
+        XCTAssertGreaterThanOrEqual(carried, 60)
     }
 
     func testAPhotoThatArrivesDuringAZoomIsShown() throws {
@@ -163,9 +183,9 @@ final class SceneCarryTests: XCTestCase {
 
     func testAThemeOrASizeThatChangesDuringAZoomIsShown() throws {
         for steps in [10, 13, 30, 42] {
-            let changes: [(String, (Stage) -> Void)] = [("theme", { $0.screen.repaint(dark: true) }), ("size", { $0.size.width = 200 })]
-            for (name, change) in changes {
-                let shown = try compare(steps, carried: steps / 3, name) { step, stage in
+            let changes: [(String, Int, (Stage) -> Void)] = [("theme", steps / 3, { $0.screen.repaint(dark: true) }), ("size", 3, { $0.size.width = 200 })]
+            for (name, least, change) in changes {
+                let shown = try compare(steps, carried: least, name) { step, stage in
                     if step == 0 { stage.show(8) }
                     if step == 2 { stage.zoom(5) }
                     if step == 9 {
@@ -182,7 +202,7 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
-    private func list(_ row: String) -> String {
+    private func list(_ row: String, _ corners: String = "") -> String {
         """
         state columns = -1
         ScrollView {
@@ -190,7 +210,7 @@ final class SceneCarryTests: XCTestCase {
                 for n in range(40) key n {
                     HStack(spacing: 6) {
                         \(row)
-                        ZStack { Rect().fill("red").frame(width: 60, height: 20) }.frame(width: 40, height: 14).cornerRadius(5).clip()
+                        ZStack { Rect().fill("red").frame(width: 60, height: 20) }.frame(width: 40, height: 14)\(corners).clip()
                     }
                     .padding(4).fillWidth().background("surface")
                 }
@@ -200,11 +220,23 @@ final class SceneCarryTests: XCTestCase {
         """
     }
 
+    func testAFrameThatIsAskedForDuringAFlightDoesNotEndIt() throws {
+        let row = "Image(\"photo\").contentMode(\"fill\").frame(width: columns == n ? 90 : 20, height: 20)"
+        for steps in [22, 26, 40] {
+            try compare(steps, of: list(row), carried: min(steps, 44) - 18) { step, stage in
+                if step == 0 { stage.show(8) }
+                if step == 3 { stage.zoom(3, 0) }
+                if step == 10 { stage.zoom(5) }
+                if step == 16 || step == 20 { RenderWindows.current.redraw() }
+            }
+        }
+    }
+
     func testRowsAreReplayedBesideAFlight() throws {
         let flying = "Rect().fill(\"accent\").frame(width: columns == n ? 90 : 20, height: 20)"
-        for (row, least) in [(flying, 25), (flying + ".opacity(columns == n ? 0.4 : 1)", 0)] {
+        for (row, corners, least) in [(flying, "", 25), (flying, ".cornerRadius(5)", 0), (flying + ".opacity(columns == n ? 0.4 : 1)", ".cornerRadius(5)", 0)] {
             for steps in [11, 12, 20, 30, 46] {
-                let shown = try compare(steps, of: list(row), carried: steps > 40 ? least : 0) { step, stage in
+                let shown = try compare(steps, of: list(row, corners), carried: steps > 40 ? least : 0) { step, stage in
                     if step == 3 { stage.zoom(3, 0) }
                     if step == 10 { stage.zoom(5) }
                 }

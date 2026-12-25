@@ -789,9 +789,13 @@ final class Animations {
 
         var running: Bool { center.running || size.running || dressing }
 
-        var dressing: Bool {
-            opacity.running || turn.running || radii.running || fill.running || border.running || edge.running || blur.running || path.running || stroke.running || sides.running || shadow.running
+        var dressing: Bool { radii.running || recoloring }
+
+        private var recoloring: Bool {
+            opacity.running || turn.running || fill.running || border.running || edge.running || blur.running || path.running || stroke.running || sides.running || shadow.running
         }
+
+        func onlyMoves(_ e: Element) -> Bool { frames == nil && settling == nil && !recoloring && (!radii.running || Animations.isHollow(e)) }
     }
 
     private final class Timing {
@@ -967,16 +971,18 @@ final class Animations {
         if painted < motions.count { motions = motions.filter { $0.value.paint == paint } }
     }
 
+    private static func isHollow(_ e: Element) -> Bool { (e.renderObject as? Look).map { $0.isPlain && $0.isFrameOnly } == true }
+
     var onlyFlies: Bool { timed.isEmpty && matching.isEmpty }
 
     func flies(_ e: Element, _ shown: Moving) -> Bool {
-        lag == 0 && tail == 0 && (shown.isKept || motion(of: e).map { !$0.dressing && $0.frames == nil && $0.settling == nil } == true)
+        lag == 0 && tail == 0 && (shown.isKept || motion(of: e)?.onlyMoves(e) == true)
     }
 
     func isSliding(_ e: Element) -> Bool { lag == 0 && tail == 0 && slides[ObjectIdentifier(e)]?.element === e }
 
     func flight(of e: Element) -> Flight? {
-        guard lag == 0, tail == 0, let motion = motion(of: e), !motion.dressing, motion.frames == nil, motion.settling == nil else { return nil }
+        guard lag == 0, tail == 0, let motion = motion(of: e), motion.onlyMoves(e) else { return nil }
         return (motion.center.leg, motion.size.leg)
     }
 
@@ -1169,7 +1175,7 @@ final class Animations {
             motion.center.carry(to: carried.isNear(center) ? center : carried)
             carriers.insert(ObjectIdentifier(e))
         }
-        let hollow = curve != nil && !arrives && motion.lent && motion.origin.isNear(rest.frame.origin) && !motion.running && (e.renderObject as? Look).map { $0.isPlain && $0.isFrameOnly } == true
+        let hollow = curve != nil && !arrives && motion.lent && motion.origin.isNear(rest.frame.origin) && !motion.running && Self.isHollow(e)
         let slide = hollow || holdsStill?(e) == true ? nil : curve
         let size = motion.size.aim(rest.frame.size, pace: pace(slide, from: time), at: time, keeps: keeps, tail: tail), middle = motion.center.aim(center, pace: pace(slide, from: time), at: time, keeps: keeps, tail: tail)
         let moves = motion.size.running || motion.center.running

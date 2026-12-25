@@ -132,10 +132,12 @@ final class SceneCarry {
         return missing.photo
     }
 
-    func last(until pace: Pace?) {
+    func last(until end: Double?) {
         guard isOpen else { return }
-        if let pace { loom_carry_until(pace.end - time) } else { halt() }
+        if let end { loom_carry_until(end - time) } else { halt() }
     }
+
+    func last(for seconds: Double) { if isOpen { loom_carry_until(seconds) } }
 
     func postpone(_ e: Element, _ canvas: Canvas, _ visible: Area, photo: UInt32 = 0) {
         guard let part = open.last else { return }

@@ -282,6 +282,12 @@ final class Painter {
         wake = min(wake ?? seconds, seconds)
     }
 
+    private func rest(_ seconds: Double) {
+        spoilRecording()
+        wake = min(wake ?? seconds, seconds)
+        carry.last(for: seconds)
+    }
+
     func pace(_ seconds: Double) {
         spoil()
         expect(seconds)
@@ -379,7 +385,8 @@ final class Painter {
     }
 
     private func fly(if isFlight: @autoclosure () -> Bool) {
-        if recording != nil || !carry.follows(isFlight()) { again(1.0 / 60) }
+        guard carry.follows(isFlight()) else { return again(1.0 / 60) }
+        spoilRecording()
     }
 
     func handFlights() { carry.hand(animations) }
@@ -879,6 +886,7 @@ final class Painter {
             isListing = true
             return drawAfresh(e, look, canvas, visible)
         }
+        if carry.isOpen, !row.pictures.isEmpty { return drawAfresh(e, look, canvas, visible) }
         let origin = canvas.t.apply(e.frame.origin)
         if replay(row, setting, at: origin, on: canvas, visible) { return }
         if row.setting != nil, row.age == 0 { postpone(row) }
@@ -2287,7 +2295,7 @@ final class Painter {
     private func asking(_ e: Element, _ look: Look, shown: CGSize, _ draw: () -> Void) {
         let size = e.layerFrame.size
         if look.asked != size {
-            if look.asked == nil || shown == size || !endsOutside(e) { look.asked = size } else { carry.last(until: animations.flight(of: e)?.size?.pace) }
+            if look.asked == nil || shown == size || !endsOutside(e) { look.asked = size } else { carry.last(until: animations.flight(of: e)?.size?.pace.end) }
         }
         restingSize = look.asked
         draw()
@@ -2487,7 +2495,7 @@ final class Painter {
             knob = CGRect(x: knob.minX - wider, y: knob.minY, width: knob.width + wider, height: knob.height)
         } else if let scrolled {
             let age = time - scrolled.at
-            again(age < LoomScroller.hold ? LoomScroller.hold - age : 1.0 / 60)
+            if age < LoomScroller.hold { rest(LoomScroller.hold - age) } else { again(1.0 / 60) }
         }
         c.fill(knob, Radii(Double(knob.width) / 2), ink)
     }
