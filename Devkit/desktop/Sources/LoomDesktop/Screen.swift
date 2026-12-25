@@ -666,6 +666,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         awaitsFrame = false
         painter.transitions.awaitsRows = session.awaitsRows
         painter.transitions.laterRows = session.takeLaterRows()
+        painter.mayCarry = parent == nil && RenderWindows.current.screen === self && nestedBefore.isEmpty && lifted.isEmpty && raised.isEmpty
         let wake = timed(.painter) { painter.paint(root, size: size, background: paintsBackground ? background : .clear, on: canvas) }
         lifted.values.forEach { $0.painter.finishLifted() }
         raised.values.forEach { $0.screen.painter.finishRaised() }
@@ -704,7 +705,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         movesUnderPointer = false
         if let child = pinchedChild, !nested.values.contains(where: { $0 === child }) { cancelPinch() }
         if hoveredChild == nil, let pointer {
-            let drawsAgainSoon = swiping || scrolling || !slides.isEmpty || [wake, painter.paced].contains { $0.map { $0 <= 1.0 / 30 } == true }
+            let drawsAgainSoon = swiping || scrolling || !slides.isEmpty || painter.carry.flies || [wake, painter.paced].contains { $0.map { $0 <= 1.0 / 30 } == true }
             if cursorChecks.isDue(at: pointer, time: time, drawsAgainSoon: drawsAgainSoon) {
                 let kind = cursor(at: pointer)
                 shownCursor = kind
