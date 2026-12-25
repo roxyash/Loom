@@ -9,7 +9,9 @@ Branch `check-cheap-2` = 2b57fd69 on main e1558cb1. Ubuntu 24.04 x86_64, 4 cores
 - AnimationTests 123, LayerStageTests 32, RowReplayTests 34, RingTests 6, SpinnerTests 6: 201 run, 0 failed (`scripts/next.sh`; the root suite of 2b57fd69 had ended before).
 - The complete Devkit/desktop suite: 3655 run, 3 skipped, 0 failed (`scripts/suite.sh ~/r/tree-test/Devkit/desktop desk4 3`, a Release build beside it). Skipped: testReadingAHundredRowsIsShort (needs LOOM_BENCH), testTheSettingsScreenOfTelegramOpensThePeerPage (needs a Telegram checkout), testOpenWindowsDrawEveryStep (needs a display).
 - `scripts/unsafe-diff.sh 08f25ffb f203fbb9`: exit 0.
-- The other Linux steps of xplat.yml on a Release package: running.
+- The Linux steps of xplat.yml, job loom-desktop, on a Release package of f203fbb9 (`scripts/package.sh`, `scripts/ci.sh`): package.sh, two pictures without a window, backdrop, ime replay, drop, selection exit 0; the window opens under Xvfb and 878 pixels change after the press (the workflow wants a difference). Not like the workflow: no AVX2 library (LOOM_HOST_AVX2=0), ffmpeg from Ubuntu, Swift from the Docker image.
+- Not run here: macOS and Windows, the job rust (a debug `cargo build` of gpui and the media crate, not touched by the diff), the LoomTests part of the root suite on f203fbb9 (it ran on 2b57fd69).
+- With 0006 and 0007 on top (the two commits of check-cheap-3, optional): AnimationTests and StopMotionTests, 131 run, 0 failed.
 
 The conflict in Look.swift was also resolved here on its own, before check-cheap-4 was seen: `git diff` between those five commits (`on-08f25ffb/` 0001 to 0005) and f203fbb9 is empty. 0006 and 0007 are the two commits of check-cheap-3 on the same base. `scripts/unsafe-diff.sh 08f25ffb` for all seven: exit 0. Everything below is on e1558cb1.
 

@@ -1,0 +1,5 @@
+same drop in order outer(true) inner(true, 2) DROPPED inner(false, 2) outer(false)
+same outer only outer(true) outer(false)
+same leave outer(true) inner(true, 2) inner(false, 2) outer(false)
+same text only
+same one after another outer(true) inner(true, 1) inner(false, 1) outer(false) inner(true, 2) inner(false, 2)

@@ -1,0 +1,57 @@
+same literal --help for --type
+same literal --help for --commit
+same help flag standalone
+same help flag after screen
+same help flag after value
+same unknown flag after literal --help
+same commit "a日本b" 3 3 2
+same cancel "ab" 1 1 1
+same escape "ab" 2 2 1
+same undo "a" 1 1 1
+same undo-preedit "a" 1 1 1
+same combining "éx" 3 3 1
+same emoji "👨‍👩‍👧" 8 8 2
+same selection "ab二" 3 3 2
+same preedit-caret "東京にほん" 3 3 1
+same multiline caret keys "ab4\n56\nab"
+same caret keys past the line limit "1\n2\n3\n4\n5\n6\n!7\n8"
+same blur and secure field
+same caret after retyping equivalent text
+same up 9 9
+same column 4 4
+same past-first 0 0
+same past-last 14 14
+same home 5 5
+same end 9 9
+same extend 14 5
+same document 0 0
+same page 34 34
+same wrapped line (200, 208.6220703125) (150, 193.6220703125) (100, 193.6220703125) (150, 193.6220703125)
+same menu undo "" 0 0
+same menu select all "hello world" 0 11
+same menu delete "" 0 0
+same menu copy and paste "hellohello world world" 16 16
+same menu escape "hello world" 11 11
+same menu click "hello world" 0 11
+same menu click outside "hello! world" 6 6
+same new line and send "d"
+painted 62.00 241.00..256.00 host 62.48 240.62..256.14 error 0.48
+painted 62.00 164.00..179.00 host 62.48 163.62..179.14 error 0.48
+painted 62.00 240.00..256.00 host 62.48 240.49..256.00 error 0.49
+painted 101.00 123.00..138.00 host 101.00 122.62..138.14 error 0.38
+painted 47.00 179.00..194.00 host 47.00 178.62..194.14 error 0.38
+painted 62.40 240.80..256.00 host 62.48 240.62..256.14 error 0.18
+painted 62.40 164.00..179.20 host 62.48 163.62..179.14 error 0.38
+painted 62.40 240.80..256.00 host 62.48 240.49..256.00 error 0.31
+painted 100.80 122.40..138.40 host 101.00 122.62..138.14 error 0.26
+painted 47.20 178.40..194.40 host 47.00 178.62..194.14 error 0.26
+painted 62.67 240.67..256.00 host 62.48 240.62..256.14 error 0.18
+painted 62.67 164.00..179.33 host 62.48 163.62..179.14 error 0.38
+painted 62.67 240.67..256.00 host 62.48 240.49..256.00 error 0.18
+painted 100.67 122.67..138.00 host 101.00 122.62..138.14 error 0.33
+painted 46.67 178.67..194.00 host 47.00 178.62..194.14 error 0.33
+painted 62.50 240.50..256.00 host 62.48 240.62..256.14 error 0.14
+painted 62.50 164.00..179.00 host 62.48 163.62..179.14 error 0.38
+painted 62.50 240.50..256.00 host 62.48 240.49..256.00 error 0.02
+painted 101.00 122.50..138.00 host 101.00 122.62..138.14 error 0.14
+painted 47.00 178.50..194.00 host 47.00 178.62..194.14 error 0.14

@@ -1,0 +1,16 @@
+same drag to the end
+same drag a line copied "Héllo brave new_world, again"
+same drag back by word copied "Héllo brave"
+same drag over lines copied "First paragraph\nSecond paragraph"
+same double click copied "Héllo"
+same double click a name copied "new_world"
+same double click and drag copied "Héllo brave"
+same triple click copied "Second paragraph"
+same whole copied "Centered words"
+same beside centered
+same plain
+same click clears
+same tap event tap()
+same covered link event cover()
+same drag over a tap copied "Tap me"
+same double click a link event link()
