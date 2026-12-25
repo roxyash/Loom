@@ -1,0 +1,16 @@
+main-chat-fling-live rc 0, parts 890, 204 s, main fe095f75 host library, the Swift program of 1170c5e7 (same sources, only Devkit/gpui differs)
+main-media-grid-fling rc 0, parts 890, 215 s, main fe095f75 host library, the Swift program of 1170c5e7 (same sources, only Devkit/gpui differs)
+main-sticker-grid-fling rc 0, parts 890, 236 s, main fe095f75 host library, the Swift program of 1170c5e7 (same sources, only Devkit/gpui differs)
+main-media-grid-zoom rc 0, parts 890, 252 s, main fe095f75 host library, the Swift program of 1170c5e7 (same sources, only Devkit/gpui differs)
+main-search-typing rc 0, parts 890, 148 s, main fe095f75 host library, the Swift program of 1170c5e7 (same sources, only Devkit/gpui differs)
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-chat-fling-live                        8.155   7.678   15.45   22.19  128.61     240    8.16      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-media-grid-zoom                       12.363  11.682   19.25   39.21   45.84     238   12.46      0   0.000     2  0.346
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-sticker-grid-fling                     8.089   9.611   16.10   17.50   17.93     164   11.83      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+main-media-grid-fling                       4.944   4.059    8.30    9.38   11.56     240    4.94      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-search-typing                         10.329   7.667   34.95   50.64   52.37     240   10.33      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

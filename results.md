@@ -2,6 +2,13 @@
 
 Runs are named: off = `wall:SCENE`, on = `wall:SCENE:LOOM_FLIGHT=7:GPUI_RENDERER=cpu`. All of commit 1170c5e7.
 
+## 4b. Scatter of off against off, all threads, and off against real main
+`all.sh wallk:SCENE` (wallk is a copy of the same package). Sum of the second run minus the first: chat +0.053, zoom -0.041, stickers +0.106, media fling -0.071, search -0.024 M. Against that, on minus off is +0.157 in the chat, +0.128 in the media fling and +0.049 in the search: a little outside the scatter of these two runs, 0.8 % at most. Zoom is inside it, stickers are 0.133 less.
+
+Main thread of main itself, `count.sh main:SCENE` (host library of fe095f75 with mark.patch only, same Swift program, because nothing but Devkit/gpui differs), mean of 240 steps: chat 8.155, zoom 12.363, stickers 8.089, media fling 4.944, search 10.329. Off is 8.110, 12.353, 8.089, 4.979, 10.283: within 0.05 M. A second run of off in the chat gave 8.112.
+
+Step 5 of the chat without the thread (128 M, kept part of a second run): 117.9 M are in WgpuRenderer::draw, 77.9 M of them create_render_pipeline and 37.8 M create_shader_module. A pipeline is made at its first use. With the thread the main thread does not pay for it.
+
 ## 4. All threads together, M instructions per step
 `all.sh wall:SCENE wall:SCENE:LOOM_FLIGHT=7:GPUI_RENDERER=cpu:LOOM_APART_STATS=1`: callgrind, sum of all thread files, (run of 240 steps minus run of 1 step) / 239, LP_NO_RAST=1 on both sides.
 
@@ -9,7 +16,7 @@ Runs are named: off = `wall:SCENE`, on = `wall:SCENE:LOOM_FLIGHT=7:GPUI_RENDERER
 |---|---|---|---|---|---|---|---|---|
 | chat-fling-live | 7.829 | 11.220 | 19.048 | 4.129 | 15.076 | 19.205 | +0.157 | 307 / 92 |
 | media-grid-zoom | 14.858 | 35.204 | 50.063 | 12.924 | 37.111 | 50.035 | -0.028 | 305 / 5 |
-| sticker-grid-fling | 8.521 | 1.494 | 10.015 | 6.150 | 3.732 | 9.882 | -0.133 | see logs/all-1.out |
+| sticker-grid-fling | 8.521 | 1.494 | 10.015 | 6.150 | 3.732 | 9.882 | -0.133 | 482 / 387, so only 95 more frames than the run of 1 step: not a cost per step |
 | media-grid-fling | 5.586 | 23.046 | 28.632 | 4.107 | 24.652 | 28.760 | +0.128 | 316 / 42 |
 | search-typing | 11.674 | 8.104 | 19.778 | 6.487 | 13.340 | 19.827 | +0.049 | 360 / 27 |
 

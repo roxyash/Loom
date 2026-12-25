@@ -1,0 +1,16 @@
+wallk-chat-fling-live frames 1 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wallk-media-grid-zoom frames 1 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wallk-chat-fling-live frames 240 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wallk-sticker-grid-fling frames 1 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wallk-media-grid-zoom frames 240 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wallk-sticker-grid-fling frames 240 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wallk-media-grid-fling frames 240 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wallk-media-grid-fling frames 1 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wallk-search-typing frames 1 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wallk-search-typing frames 240 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+                                                                   main   others      sum
+wallk-chat-fling-live                                             7.832   11.269   19.101
+wallk-media-grid-zoom                                            14.852   35.170   50.022
+wallk-sticker-grid-fling                                          8.618    1.504   10.121
+wallk-media-grid-fling                                            5.550   23.011   28.561
+wallk-search-typing                                              11.674    8.080   19.754
