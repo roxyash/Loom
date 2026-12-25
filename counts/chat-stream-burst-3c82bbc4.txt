@@ -1,0 +1,18 @@
+main-chat-stream-burst rc 0, parts 890, 234 s, main bed2597945bfa048617b45770abc6ebe97177810
+main-chat-stream-burst-AGAIN_1 rc 0, parts 890, 234 s, main bed2597945bfa048617b45770abc6ebe97177810
+carry-chat-stream-burst rc 0, parts 890, 235 s, carry 3c82bbc4884bbb592c60c98ffa98cff88a536fd7
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-chat-stream-burst                     13.280   9.905   23.87   24.75  128.85     240   13.28      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-chat-stream-burst-AGAIN_1             13.279   9.905   23.87   24.75  128.81     240   13.28      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+carry-chat-stream-burst                    13.289   9.915   23.87   24.76  128.80     240   13.29      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main   mean 13.280  change frames 34.831  p99 24.75  max 128.85
+main+  mean 13.279  change frames 34.825  p99 24.75  max 128.81
+other  mean 13.289  change frames 34.829  p99 24.76  max 128.80
+change frames [0, 56, 82, 104, 170, 184, 194, 200, 210, 222]
+ main  [128.8, 24.5, 24.4, 24.0, 24.1, 24.4, 24.3, 24.1, 24.8, 24.8]
+ other [128.8, 24.5, 24.4, 24.0, 24.1, 24.4, 24.3, 24.1, 24.8, 24.8]
+largest single step difference main+ against main 0.054
+steps where other is dearest against main [(40, 0.05), (216, 0.05), (212, 0.04), (208, 0.04), (190, 0.03), (80, 0.02), (186, 0.02), (236, 0.02)]
