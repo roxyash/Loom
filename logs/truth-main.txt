@@ -1,0 +1,10 @@
+7 reused/painted 0 None | reused/tall 0 None | painted/tall 0 None
+8 reused/painted 0 None | reused/tall 2482 (387, 606, 460, 640) | painted/tall 2482 (387, 606, 460, 640)
+9 reused/painted 4322 (144, 565, 411, 640) | reused/tall 8690 (0, 529, 460, 640) | painted/tall 13012 (0, 529, 460, 640)
+10 reused/painted 5124 (93, 562, 379, 640) | reused/tall 13034 (0, 518, 460, 640) | painted/tall 18158 (0, 518, 460, 640)
+11 reused/painted 5411 (190, 483, 373, 621) | reused/tall 35232 (0, 444, 460, 640) | painted/tall 40643 (0, 444, 460, 640)
+12 reused/painted 5844 (121, 405, 386, 538) | reused/tall 54792 (0, 372, 460, 640) | painted/tall 60636 (0, 372, 460, 640)
+13 reused/painted 6570 (142, 286, 397, 458) | reused/tall 81514 (0, 300, 460, 640) | painted/tall 88084 (0, 286, 460, 640)
+14 reused/painted 7961 (236, 205, 409, 326) | reused/tall 99776 (0, 230, 460, 640) | painted/tall 107737 (0, 205, 460, 640)
+15 reused/painted 7203 (214, 171, 419, 291) | reused/tall 105091 (0, 207, 460, 640) | painted/tall 112294 (0, 171, 460, 640)
+16 reused/painted 6868 (195, 139, 429, 256) | reused/tall 113252 (0, 185, 460, 640) | painted/tall 120120 (0, 139, 460, 640)

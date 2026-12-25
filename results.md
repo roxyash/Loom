@@ -1,7 +1,14 @@
 # rows: results, newest first
 
-## State 18:32 UTC
-Main 6e5d415f, library and tests compiled. The fault is there, but **the other way round than it was described**: the app's way (rows reused) draws tiles 18 to 20 right, the window that paints all rows draws them wrong.
+## State 18:42 UTC
+**check-rows-1 = 30089c56, one commit on main 6e5d415f, one changed line and a test.** The complete suite runs, the packages for the counts are building.
+The fault is **the other way round than it was described**: the app's way (rows reused) draws tiles 18 to 20 right, the window that paints all rows draws them wrong. The commit repairs that. **It does not repair tiles 21 to 23, which are wrong in both ways, so also in the app's (section 1).**
+
+## 3, 4. The repair and its test
+- Painter.isOwnShown: an element that has a place but no look yet counts as shown if it is not hidden. Before, it counted as not shown and its old place was dropped. Asked only in the frame of an animated change, never in a plain scroll.
+- One implementation: onAnimatedUpdate of LoomCore has one reader, LoomDesktop/Painter.swift, which is the same code on Linux, Windows and the portable window of the Mac. The layers of the Mac do not go through it (read).
+- New test testTilesThatAWheelBringsInDuringAZoomLookLikePaintedOnes: 3 to 5 and 5 to 3 columns, wheel up and down, with and without a change back, every step (steps 7 to 27, with the change back 15 to 34). **Without the repair 29 failures** (logs/new-test-without-repair.txt, all of them 3 to 5 with the wheel down, the other directions never showed it), with it none. It takes 37 s here in debug, beside a release build.
+- Classes complete, debug, 0 failures: RowReplayTests 37, TransitionTests 38, TransitionSideTests 27, AnimationTests 125, MatchedGeometryTests 23 (scripts/rows-test.sh).
 
 ## 1, 2. Newest main and the cause (trace, logs/trace-main.log.gz)
 - Main 6e5d415f shows the difference in the same place, steps 9 to 16 (logs/truth-main.txt, scripts/rows-trace.sh).
@@ -15,4 +22,4 @@ Main 6e5d415f, library and tests compiled. The fault is there, but **the other w
 **No grid of the app changes its columns with an animation.** Shared media: packages/PeerMediaUI/Sources/PeerMediaUI/Loom/peermedia.window.loom:4, mediaColumns(w) = clamp(floor(w / 92), 1, 7), only from the width of the window; the rows are a List of HStacks, peermedia.photos.loom:353. The same in stories.media.grid.loom:65 and stars.peer_gifts.loom:315. There is no zoom of the grid, no pinch, no animation at it. A change of the window's size starts no motion (Animations.begin, still).
 
 ## 6. Open issue or request
-Two searches (open issues with grid, scroll, tiles; requests with LoomDesktop, rows, animation, offscreen): none about it. Main titles since 5985f907 read as well. Three API requests more were refused by the form of the query.
+Two searches (open issues with grid, scroll, tiles; requests with LoomDesktop, rows, animation, offscreen): none about it. The titles of main since 5985f907 that name a row were read as well. Three API requests more were refused by the form of the query.
