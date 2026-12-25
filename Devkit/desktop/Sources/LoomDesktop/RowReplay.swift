@@ -142,7 +142,7 @@ extension Painter {
         }
         let record = loom_replay(row.number, row.record.start, row.record.end, Float(dx.rounded() / c.scale), Float(dy.rounded() / c.scale))
         guard record.whole else { return false }
-        carry.hold()
+        if row.isCut { carry.hold() }
         row.record = record
         row.number = loom_replay_number()
         row.origin = origin
