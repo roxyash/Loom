@@ -67,7 +67,7 @@ impl Replay {
     }
 }
 
-fn is_within(inner: &Bounds<Pixels>, outer: &Bounds<Pixels>) -> bool {
+pub(super) fn is_within(inner: &Bounds<Pixels>, outer: &Bounds<Pixels>) -> bool {
     inner.left() >= outer.left() && inner.top() >= outer.top() && inner.right() <= outer.right() && inner.bottom() <= outer.bottom()
 }
 

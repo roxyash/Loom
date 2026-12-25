@@ -938,7 +938,11 @@ impl Scene {
                         CornerCurve::Circular => item.shape.paint(stops, window, cx, &mut last_text, &mut letters),
                         curve => window.with_corner_curve(curve, |window| item.shape.paint(stops, window, cx, &mut last_text, &mut letters)),
                     };
-                    match items.get(at + 1).and_then(|next| item.hidden_by(next, window.scale_factor())) {
+                    let next = items.get(at + 1);
+                    if next.is_some_and(|next| item.is_under(next, window.scale_factor())) {
+                        continue;
+                    }
+                    match next.and_then(|next| item.hidden_by(next, window.scale_factor())) {
                         Some(hidden) => hidden::around(clip, hidden).for_each(|bounds| window.with_content_mask(Some(ContentMask { bounds }), &mut paint)),
                         None => paint(window),
                     }
