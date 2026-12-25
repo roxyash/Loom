@@ -26,7 +26,7 @@ use std::{
     collections::HashMap,
     hash::{BuildHasherDefault, Hasher},
     mem::take,
-    sync::Arc,
+    sync::{Arc, Mutex, PoisonError},
 };
 use text::finite;
 
@@ -208,7 +208,20 @@ struct Frame {
 
 const fn crosses_threads<T: Send + Sync>() {}
 
-const _: () = crosses_threads::<Frame>();
+const _: () = crosses_threads::<Scene>();
+
+#[derive(Clone, Default)]
+struct Returned(Arc<Mutex<Vec<Frame>>>);
+
+impl Returned {
+    fn put(&self, frame: Frame) {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner).push(frame);
+    }
+
+    fn take(&self) -> Option<Frame> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner).pop()
+    }
+}
 
 struct OpenGroup {
     bounds: Bounds<Pixels>,
@@ -224,6 +237,7 @@ pub struct Stage {
     scale: f32,
     frame: Frame,
     spares: Vec<Frame>,
+    returned: Returned,
     oversized_cap: usize,
     low_frames: u8,
     clips: Vec<Bounds<Pixels>>,
@@ -253,6 +267,7 @@ pub struct Stage {
 pub struct Scene {
     frame: Option<Arc<Frame>>,
     cursor: u32,
+    home: Returned,
 }
 
 impl PartialEq for Scene {
@@ -267,19 +282,10 @@ impl PartialEq for Scene {
 
 impl Drop for Scene {
     fn drop(&mut self) {
-        let Some(rc) = self.frame.take() else { return };
-        let Ok(mut frame) = Arc::try_unwrap(rc) else { return };
-        if frame.items.capacity() == 0 && frame.stops.capacity() == 0 {
-            return;
-        }
+        let Some(mut frame) = self.frame.take().and_then(Arc::into_inner) else { return };
         frame.items.clear();
         frame.stops.clear();
-        frame.specks = 0;
-        let _ = STAGE.try_with(|stage| {
-            if let Ok(mut s) = stage.try_borrow_mut() {
-                s.recycle(frame);
-            }
-        });
+        self.home.put(frame);
     }
 }
 
@@ -304,6 +310,9 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
     STAGE.with_borrow_mut(|s| {
         s.scale = scale;
         s.layers.begin();
+        while let Some(frame) = s.returned.take() {
+            s.recycle(frame);
+        }
         s.frame.items.clear();
         s.frame.stops.clear();
         if s.frame.items.capacity() == 0
@@ -390,12 +399,12 @@ pub fn end() -> Scene {
         }
         let frame = (!s.frame.items.is_empty()).then(|| Arc::new(take(&mut s.frame)));
         s.carry.close(frame.as_ref());
-        if let Some(mut old) = s.replay.keep(frame.clone()).and_then(|old| Arc::try_unwrap(old).ok()) {
+        if let Some(mut old) = s.replay.keep(frame.clone()).and_then(Arc::into_inner) {
             old.items.clear();
             old.stops.clear();
             s.recycle(old);
         }
-        (Scene { frame, cursor: pointer::show(s.cursor) }, s.layers.asks_again())
+        (Scene { frame, cursor: pointer::show(s.cursor), home: s.returned.clone() }, s.layers.asks_again())
     });
     if moves {
         loom_host_redraw();
@@ -2374,6 +2383,7 @@ mod tests {
         drop(extra_a);
         drop(extra_b);
         drop(extra_c);
+        begin(viewport, 1.);
         STAGE.with_borrow(|s| {
             assert!(s.frame.items.capacity() >= 300);
             assert!(s.spares.len() <= SPARE_ITEM_BUFFERS);
@@ -2388,6 +2398,21 @@ mod tests {
             assert_eq!(s.low_frames, 0);
             assert_eq!(s.oversized_cap, 0);
         });
+    }
+
+    #[test]
+    fn a_scene_dropped_on_another_thread_gives_its_buffers_to_the_stage_that_made_it() {
+        reset();
+        let viewport = rect(0., 0., 800., 600.);
+        let buffers = |scene: &Scene| [scene.items().as_ptr() as usize, scene.stops().as_ptr() as usize];
+        let first = stage_sample_frame(viewport, 240, 60);
+        let known = buffers(&first);
+        let second = stage_sample_frame(viewport, 240, 60);
+        assert_ne!(buffers(&second), known);
+        std::thread::spawn(move || drop(first)).join().unwrap();
+        assert_eq!(buffers(&stage_sample_frame(viewport, 240, 60)), known);
+        drop(second);
+        reset();
     }
 
     #[test]

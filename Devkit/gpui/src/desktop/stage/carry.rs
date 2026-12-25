@@ -596,11 +596,11 @@ impl Carried {
             }
         }
         let frame = Arc::new(frame);
-        let cursor = stage(|s| {
+        let (cursor, home) = stage(|s| {
             s.carry.sent.push(Arc::clone(&frame));
-            s.cursor
+            (s.cursor, s.returned.clone())
         });
-        Some(Scene { frame: Some(frame), cursor: pointer::show(cursor) })
+        Some(Scene { frame: Some(frame), cursor: pointer::show(cursor), home })
     }
 }
 
