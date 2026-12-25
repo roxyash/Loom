@@ -633,34 +633,27 @@ final class Painter {
         case idle, active, cancelled
     }
 
-    private final class Postponed {
+    private struct Postponed {
         let element: Element
-        let look: Look
-        let shown: Moving?
         let canvas: Canvas
-        let visible: Area
         let scrolled: Animations.Scrolled
-
-        init(_ element: Element, _ look: Look, _ shown: Moving?, _ canvas: Canvas, _ visible: Area, _ scrolled: Animations.Scrolled) {
-            (self.element, self.look, self.shown, self.canvas, self.visible, self.scrolled) = (element, look, shown, canvas, visible, scrolled)
-        }
     }
 
     private var postponed: [Postponed] = []
-    private var resumed: Postponed?
+    private var isResumed = false
 
-    private func postpone(_ e: Element, _ look: Look, _ shown: Moving?, _ canvas: Canvas, _ visible: Area) {
+    private func postpone(_ e: Element, _ look: Look, _ canvas: Canvas) {
         guard let places, places.paintsLate, isCalm, bendCapture == .idle, blurDepth == 0, maskOwner == nil, shaded == nil, recording == nil,
               !isCopying, !drawsGone, !isGuarded, !look.guarded, entering == nil, shakes.isEmpty else { return }
-        postponed.append(Postponed(e, look, shown, canvas, visible, animations.scrolled))
+        postponed.append(Postponed(element: e, canvas: canvas, scrolled: animations.scrolled))
         places.postpone()
     }
 
     private func paintPostponed(_ index: Int) {
         let late = postponed[index], outer = animations.scrolled
-        (resumed, animations.scrolled) = (late, late.scrolled)
-        places?.resume(index) { drawAfresh(late.element, late.look, late.canvas, late.visible) }
-        (resumed, animations.scrolled) = (nil, outer)
+        (isResumed, animations.scrolled) = (true, late.scrolled)
+        places?.resume(index) { drawAfresh(late.element, look(late.element), late.canvas, .everywhere) }
+        (isResumed, animations.scrolled) = (false, outer)
     }
 
     private var bendCapture = BendCapture.idle
@@ -704,8 +697,8 @@ final class Painter {
         if let flights, flights.holdsBack(e) { return }
         if !concealed.isEmpty, concealed.contains(where: { $0.element === e }) { return }
         if !rowMoves.isEmpty, carried(e, canvas, { drawAfresh(e, look, $0, visible, raised: raised) }) { return }
-        let late = resumed
-        if late != nil { resumed = nil }
+        let isLate = isResumed
+        isResumed = false
         var canvas = shaken(e, canvas), c = canvas
         if isCalm, look.isPlain, look.children == nil, !isGuarded, swells.isEmpty, externalGlassPresses.isEmpty, !e.rightToLeft, canvas.t.isEven, animations.leaves(e) {
             let frame = e.layerFrame, leaf = !e.hasChildren
@@ -715,7 +708,7 @@ final class Painter {
             if look.clips || leaf {
                 if let places {
                     guard places.enter(c.t, bounds, frame, nil, within: 60, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty) else {
-                        postpone(e, look, nil, canvas, visible)
+                        postpone(e, look, canvas)
                         places.leave()
                         return cull()
                     }
@@ -726,12 +719,12 @@ final class Painter {
             return paint(e, look, nil, c, bounds, look.radii(e, frame.size), resting: c.place, visible)
         }
         if !raised, let tabs, tabs.pickup === e { return }
-        if late == nil { arrive(e, in: canvas.place) }
+        if !isLate { arrive(e, in: canvas.place) }
         let moving = transitions.pose(e)
         if let offset = moving?.offset { canvas.t = canvas.t.moved(Double(offset.x), Double(offset.y)) }
         if let tabs, e === tabs.container, e !== tabs.group { drawMarker(tabs, canvas.moved(Double(e.frame.minX), Double(e.frame.minY), opacity: 1)) }
         let leaf = !e.hasChildren
-        let (shown, wakesUnlessCulled) = late == nil ? animated(e, deferringWake: leaf) : (look: late?.shown, wakesUnlessCulled: false)
+        let (shown, wakes) = animated(e, deferringWake: leaf), wakesUnlessCulled = wakes && !isLate
         var culled = false
         defer { if wakesUnlessCulled, !culled { again(1.0 / 60) } }
         let swipe = swipes.swipe(e), tab = tabs?.pose(of: e, at: time), pin = rowPins?.pose(of: e, at: time)
@@ -793,7 +786,7 @@ final class Painter {
             let margin = 60 + 3 * blur * c.t.magnitude
             if let places {
                 guard enter(e, look, shown, c, bounds, within: margin) else {
-                    if moving == nil { postpone(e, look, shown, canvas, visible) }
+                    if moving == nil { postpone(e, look, canvas) }
                     places.leave()
                     culled = true
                     return cull()
@@ -967,8 +960,9 @@ final class Painter {
     }
 
     private func enter(_ e: Element, _ look: Look, _ shown: Moving?, _ c: Canvas, _ bounds: CGRect, within margin: Double?) -> Bool {
-        places?.enter(c.t, bounds, shown?.frame ?? e.layerFrame, shown == nil ? nil : animations.legs(e), of: e, within: margin,
-                      cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty, style: shown == nil ? 0 : animations.style(e)) == true
+        guard let places else { return false }
+        let course = shown == nil ? nil : animations.course(e)
+        return places.enter(c.t, bounds, shown?.frame ?? e.layerFrame, course?.legs, of: e, within: margin, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty, style: course?.style ?? 0)
     }
 
     private func paint(_ e: Element, _ look: Look, _ shown: Moving?, _ c: Canvas, _ bounds: CGRect, _ radii: Radii, resting: Affine, _ visible: Area) {

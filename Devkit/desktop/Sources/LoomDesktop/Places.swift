@@ -5,9 +5,13 @@ import LoomCore
 @_silgen_name("loom_flight_pace")
 private func loom_flight_pace(_ samples: UnsafePointer<Double>?, _ size: Int)
 @_silgen_name("loom_flight_enter")
-private func loom_flight_enter(_ numbers: UnsafePointer<Double>?, _ size: Int, _ count: UInt32) -> UInt32
+private func loom_flight_enter(_ x: Double, _ y: Double, _ across: Double, _ down: Double, _ wide: Double, _ high: Double, _ margin: Double, _ flags: UInt32, _ count: UInt32) -> UInt32
+@_silgen_name("loom_flight_fly")
+private func loom_flight_fly(_ x: Double, _ y: Double, _ across: Double, _ down: Double, _ toAcross: Double, _ toDown: Double, _ wide: Double, _ high: Double, _ toWide: Double, _ toHigh: Double, _ margin: Double,
+                             _ center: UInt32, _ size: UInt32, _ flags: UInt32, _ count: UInt32) -> UInt32
 @_silgen_name("loom_flight_await")
-private func loom_flight_await(_ id: UInt32, _ wish: UInt32, _ later: UInt32, _ placed: Bool, _ numbers: UnsafePointer<Float>?, _ size: Int, _ tint: UInt32, _ count: UInt32)
+private func loom_flight_await(_ id: UInt32, _ wish: UInt32, _ later: UInt32, _ placed: Bool, _ x: Float, _ y: Float, _ w: Float, _ h: Float, _ a: Float, _ b: Float, _ c: Float, _ d: Float, _ opacity: Float, _ grows: Float,
+                               _ fills: Bool, _ tint: UInt32, _ count: UInt32)
 @_silgen_name("loom_flight_ask")
 private func loom_flight_ask(_ ask: @convention(c) (UInt32) -> UInt32)
 @_silgen_name("loom_flight_leave")
@@ -54,6 +58,7 @@ final class Places {
     private static var callers: Set<Int> = []
     private static let splices = ProcessInfo.processInfo.environment["LOOM_FLIGHT_SPLICE"] != nil
     private static var paces: [Pace] = []
+    private var latest: (pace: Pace, number: UInt32)?
     private static var wishes: [(name: String, size: CGSize, look: Look?)] = []
     private var later: (look: Look, size: CGSize)?
     private static var host: ((String, CGSize) -> HostPicture?)?
@@ -120,17 +125,25 @@ final class Places {
         unseen.removeAll(keepingCapacity: true)
         (isInside, isPending, entered, open) = ([], false, 0, [])
         Self.paces.removeAll(keepingCapacity: true)
+        latest = nil
         Self.wishes.removeAll(keepingCapacity: true)
         Self.fades.removeAll(keepingCapacity: true)
     }
 
-    private func index(_ pace: Pace) -> Double {
+    private func number(_ pace: Pace) -> UInt32 {
+        if let latest, latest.pace === pace { return latest.number }
+        let number = UInt32(index(pace)) + 1
+        latest = (pace, number)
+        return number
+    }
+
+    private func index(_ pace: Pace) -> Int {
         let known = Self.isLazy ? Self.paces.lastIndex { $0 === pace || $0.start == pace.start && $0.curve == pace.curve } : Self.paces.firstIndex { $0 === pace }
-        if let known { return Double(known) }
+        if let known { return known }
         let later: [Double] = (0..<Self.samples).map { pace.curve.progress(at: time + Double($0) / 30 - pace.start) }
         later.withUnsafeBufferPointer { loom_flight_pace($0.baseAddress, $0.count) }
         Self.paces.append(pace)
-        return Double(Self.paces.count - 1)
+        return Self.paces.count - 1
     }
 
     var movesScrolls: Bool { Self.slides }
@@ -227,18 +240,18 @@ final class Places {
             isPending = margin != nil
             return true
         }
-        let at = t.apply(CGPoint.zero)
-        let flags: Int = (cuts ? 1 : 0) + (snaps ? 2 : 0) + (lasts ? 4 : 0) + style * 8
-        var numbers: [Double] = [Double(at.x), Double(at.y), Double(frame.midX), Double(frame.midY), Double(frame.midX), Double(frame.midY), -1,
-                       Double(bounds.width), Double(bounds.height), Double(bounds.width), Double(bounds.height), -1,
-                       margin ?? -1, Double(flags), Double(Self.samples)]
-        if let center = legs?.center {
-            (numbers[2], numbers[3], numbers[4], numbers[5], numbers[6]) = (Double(center.from.x), Double(center.from.y), Double(center.to.x), Double(center.to.y), index(center.pace))
+        let flags = UInt32((cuts ? 1 : 0) + (snaps ? 2 : 0) + (lasts ? 4 : 0) + style * 8)
+        let answer: UInt32
+        if let legs, legs.center != nil || legs.size != nil {
+            let middle = CGPoint(x: frame.midX, y: frame.midY)
+            var center: (from: CGPoint, to: CGPoint, pace: UInt32) = (middle, middle, 0), size: (from: CGSize, to: CGSize, pace: UInt32) = (bounds.size, bounds.size, 0)
+            if let leg = legs.center { center = (leg.from, leg.to, number(leg.pace)) }
+            if let leg = legs.size { size = (leg.from, leg.to, number(leg.pace)) }
+            answer = loom_flight_fly(t.tx, t.ty, center.from.x.native, center.from.y.native, center.to.x.native, center.to.y.native, size.from.width.native, size.from.height.native, size.to.width.native, size.to.height.native,
+                                     margin ?? -1, center.pace, size.pace, flags, loom_flight_count())
+        } else {
+            answer = loom_flight_enter(t.tx, t.ty, frame.midX.native, frame.midY.native, bounds.width.native, bounds.height.native, margin ?? -1, flags, loom_flight_count())
         }
-        if let size = legs?.size {
-            (numbers[7], numbers[8], numbers[9], numbers[10], numbers[11]) = (Double(size.from.width), Double(size.from.height), Double(size.to.width), Double(size.to.height), index(size.pace))
-        }
-        let answer = numbers.withUnsafeBufferPointer { loom_flight_enter($0.baseAddress, $0.count, loom_flight_count()) }
         if let element, legs != nil { flying.append((entered, element)) }
         isInside.append(answer & 2 != 0)
         open.append(entered)
@@ -262,8 +275,8 @@ final class Places {
     func expects(_ id: UInt32, _ c: Canvas, _ rect: CGRect, _ radii: Radii, fills: Bool, tint: Ink?, wish: UInt32 = 0, later: UInt32 = 0, placed: Bool = false) {
         let (r, round) = c.shaped(rect, radii)
         guard r.width > 0, r.height > 0 else { return }
-        let numbers = [r.left, r.top, r.width, r.height, round.tl, round.tr, round.br, round.bl, c.alpha, max(1, 1 / c.t.magnitude), fills ? 1 : 0].map { Float($0) }
-        numbers.withUnsafeBufferPointer { loom_flight_await(id, wish, later, placed, $0.baseAddress, $0.count, tint?.packed ?? 0, loom_flight_count() - (placed ? 1 : 0)) }
+        loom_flight_await(id, wish, later, placed, Float(r.left), Float(r.top), Float(r.width), Float(r.height), Float(round.tl), Float(round.tr), Float(round.br), Float(round.bl),
+                          Float(c.alpha), Float(max(1, 1 / c.t.magnitude)), fills, tint?.packed ?? 0, loom_flight_count() - (placed ? 1 : 0))
     }
 
     func postpones(_ name: String, _ size: CGSize, from host: ((String, CGSize) -> HostPicture?)?, _ c: Canvas, _ rect: CGRect, _ radii: Radii, fills: Bool, tint: Ink?) -> Bool {

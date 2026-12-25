@@ -1034,8 +1034,6 @@ final class Animations {
 
     typealias Legs = (center: (from: CGPoint, to: CGPoint, pace: Pace)?, size: (from: CGSize, to: CGSize, pace: Pace)?)
 
-    func legs(_ e: Element) -> Legs? { motion(of: e).map { ($0.center.leg, $0.size.leg) } }
-
     func land(_ e: Element) { motion(of: e)?.land() }
 
     func slideLeg(_ e: Element) -> (from: CGPoint, to: CGPoint, pace: Pace)? { slides[ObjectIdentifier(e)].flatMap { $0.element === e ? $0.track.leg : nil } }
@@ -1044,8 +1042,11 @@ final class Animations {
         if lastOffsets[ObjectIdentifier(e)] != nil { lastOffsets[ObjectIdentifier(e)] = offset }
     }
 
-    func style(_ e: Element) -> Int {
-        guard let motion = motion(of: e) else { return 0 }
+    func course(_ e: Element) -> (legs: Legs, style: Int)? {
+        motion(of: e).map { (($0.center.leg, $0.size.leg), Self.style($0)) }
+    }
+
+    private static func style(_ motion: Motion) -> Int {
         if motion.opacity.running || motion.turn.running || motion.blur.running || motion.frames != nil || motion.settling != nil { return 2 }
         return motion.dressing ? 1 : 0
     }

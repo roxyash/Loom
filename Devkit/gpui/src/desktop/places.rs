@@ -6,6 +6,7 @@ use std::io::Write;
 
 const WARM: i32 = 30;
 const LAST: i32 = 245;
+const SAMPLES: usize = 11;
 const PHOTOS: std::time::Duration = std::time::Duration::from_millis(300);
 const NOWHERE: Edges = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
 
@@ -19,9 +20,8 @@ struct Leg {
 }
 
 impl Leg {
-    fn new(numbers: &[f64]) -> Self {
-        let pace = (numbers[4] >= 0.).then_some(numbers[4] as usize);
-        Self { from: [numbers[0], numbers[1]], to: [numbers[2], numbers[3]], pace }
+    fn new(from: [f64; 2], to: [f64; 2], pace: u32) -> Self {
+        Self { from, to, pace: (pace as usize).checked_sub(1) }
     }
 
     fn at(&self, progress: &[f64], lands: bool) -> [f64; 2] {
@@ -117,8 +117,7 @@ struct Later {
     owner: usize,
     at: usize,
     after: usize,
-    open: Vec<usize>,
-    cut: Vec<usize>,
+    cut: Option<usize>,
     clip: Bounds<Pixels>,
 }
 
@@ -136,6 +135,7 @@ struct Book {
     all: String,
     laters: Vec<Option<Later>>,
     is_part: bool,
+    is_styled: bool,
     photos: Vec<(usize, media::Photo)>,
     seen: Vec<bool>,
     before: Vec<[bool; 2]>,
@@ -314,6 +314,9 @@ impl Book {
     }
 
     fn is_plain(&self) -> bool {
+        if !self.is_styled {
+            return true;
+        }
         let ends = self.marks.iter().skip(1).map(|mark| mark.first).chain([self.base.len() as usize]);
         let mut painted = self.marks.iter().zip(ends).filter(|(mark, end)| *end > mark.first).filter_map(|(mark, _)| mark.owner);
         painted.all(|owner| self.is_bare(owner))
@@ -336,7 +339,18 @@ impl Book {
 
     fn resume(&mut self, index: usize) -> Option<Held> {
         let later = self.laters[index].take()?;
-        (self.open, self.cut, self.is_part) = (later.open.clone(), later.cut.clone(), true);
+        let line = |mut next: Option<usize>, above: &dyn Fn(usize) -> Option<usize>| {
+            let mut line = Vec::new();
+            while let Some(at) = next {
+                line.push(at);
+                next = above(at);
+            }
+            line.reverse();
+            line
+        };
+        self.open = line(Some(later.owner), &|at| self.owners[at].parent);
+        self.cut = line(later.cut, &|at| self.clips[at].parent);
+        self.is_part = true;
         let (marks, waits) = (std::mem::take(&mut self.marks), std::mem::take(&mut self.waits));
         self.note(0);
         Some(Held { later, marks, waits, owners: self.owners.len(), paces: self.paces, fades: self.fades.len() })
@@ -451,17 +465,15 @@ pub fn loom_flight_pace(samples: c_slice::Ref<'_, f64>) {
     });
 }
 
-#[ffi_export]
-pub fn loom_flight_enter(numbers: c_slice::Ref<'_, f64>, count: u32) -> u32 {
+fn enter(at: [f64; 2], center: Leg, size: Leg, margin: f64, flags: u32, count: u32) -> u32 {
     BOOK.with_borrow_mut(|book| {
         let parent = book.open.last().copied();
-        let flags = numbers[13] as u32;
         let mut owner = Owner {
             parent,
             shift: [0.; 2],
-            center: Leg::new(&numbers[2..7]),
-            size: Leg::new(&numbers[7..12]),
-            margin: (numbers[12] >= 0.).then_some(numbers[12]),
+            center,
+            size,
+            margin: (margin >= 0.).then_some(margin),
             cuts: flags & 1 > 0,
             snaps: flags & 2 > 0,
             lasts: flags & 4 > 0,
@@ -473,23 +485,26 @@ pub fn loom_flight_enter(numbers: c_slice::Ref<'_, f64>, count: u32) -> u32 {
             asks: false,
             later: None,
         };
-        book.samples.resize_with(numbers[14] as usize, Vec::new);
+        book.is_styled |= owner.style > 0;
         let reach = REACH.take();
         let from = parent.map_or_else(|| book.root(), |parent| book.spots[parent]);
         let [left, top, ..] = owner.spot(from, &book.samples[0]).edges;
-        owner.shift = [numbers[0] - left, numbers[1] - top];
+        owner.shift = [at[0] - left, at[1] - top];
         let now = owner.spot(from, &book.samples[0]);
-        let trail = match is_late() || now.inside && reach == [0.; 2] && is_lazy() {
-            true => Vec::new(),
-            false => book.trace(&owner, now, reach),
-        };
-        owner.painted = book.is_part || now.inside || trail.iter().any(|spot| spot.inside);
+        if !is_late() {
+            let trail = match now.inside && reach == [0.; 2] && is_lazy() {
+                true => Vec::new(),
+                false => book.trace(&owner, now, reach),
+            };
+            owner.painted = trail.iter().any(|spot| spot.inside);
+            book.trail.push(trail);
+        }
+        owner.painted |= book.is_part || now.inside;
         owner.ahead = !now.visited;
         (owner.gone, owner.came) = (owner.ahead, now.inside);
         let answer = u32::from(owner.painted) | u32::from(now.inside) << 1;
         book.owners.push(owner);
         book.spots.push(now);
-        book.trail.push(trail);
         book.open.push(book.owners.len() - 1);
         book.note(count as usize);
         answer
@@ -497,10 +512,26 @@ pub fn loom_flight_enter(numbers: c_slice::Ref<'_, f64>, count: u32) -> u32 {
 }
 
 #[ffi_export]
-pub fn loom_flight_await(id: u32, wish: u32, later: u32, placed: bool, numbers: c_slice::Ref<'_, f32>, tint: u32, count: u32) {
+pub fn loom_flight_enter(x: f64, y: f64, across: f64, down: f64, wide: f64, high: f64, margin: f64, flags: u32, count: u32) -> u32 {
+    enter([x, y], Leg::new([across, down], [across, down], 0), Leg::new([wide, high], [wide, high], 0), margin, flags, count)
+}
+
+#[ffi_export]
+pub fn loom_flight_fly(
+    x: f64, y: f64, across: f64, down: f64, to_across: f64, to_down: f64, wide: f64, high: f64, to_wide: f64, to_high: f64, margin: f64,
+    center: u32, size: u32, flags: u32, count: u32,
+) -> u32 {
+    enter([x, y], Leg::new([across, down], [to_across, to_down], center), Leg::new([wide, high], [to_wide, to_high], size), margin, flags, count)
+}
+
+#[ffi_export]
+pub fn loom_flight_await(
+    id: u32, wish: u32, later: u32, placed: bool, x: f32, y: f32, w: f32, h: f32, a: f32, b: f32, c: f32, d: f32, opacity: f32, grows: f32, fills: bool, tint: u32, count: u32,
+) {
     BOOK.with_borrow_mut(|book| {
         let after = book.marks.len().saturating_sub(1);
-        book.waits.push(Wait { id, wish, later, placed, owner: book.open.last().copied(), at: count as usize, after, numbers: std::array::from_fn(|i| numbers[i]), tint });
+        let numbers = [x, y, w, h, a, b, c, d, opacity, grows, f32::from(u8::from(fills))];
+        book.waits.push(Wait { id, wish, later, placed, owner: book.open.last().copied(), at: count as usize, after, numbers, tint });
     });
 }
 
@@ -510,13 +541,18 @@ pub fn loom_flight_postpone(count: u32) {
     BOOK.with_borrow_mut(|book| {
         let Some(&owner) = book.open.last().filter(|_| !book.is_part) else { return };
         book.owners[owner].later = Some(book.laters.len());
-        book.laters.push(Some(Later { owner, at: count as usize, after: book.marks.len() - 1, open: book.open.clone(), cut: book.cut.clone(), clip }));
+        book.laters.push(Some(Later { owner, at: count as usize, after: book.marks.len() - 1, cut: book.cut.last().copied(), clip }));
     });
 }
 
 #[ffi_export]
 pub fn loom_flight_late(paint: extern "C" fn(u32)) {
     LATE.set(Some(paint));
+}
+
+fn emptied<T>(mut list: Vec<T>) -> Vec<T> {
+    list.clear();
+    list
 }
 
 fn is_late() -> bool {
@@ -700,7 +736,23 @@ pub fn begin(view: Bounds<Pixels>) {
                 AHEAD.with_borrow_mut(|all| all.push_str(&format!(" {}:{}/{}", TICK.get(), met.len(), missed.len())));
             }
             let before = book.owners.iter().map(Owner::fate).collect();
-            *book = Book { view, before, slid_before: book.slid, ..Book::default() };
+            let old = std::mem::take(book);
+            *book = Book {
+                view,
+                before,
+                slid_before: old.slid,
+                laters: emptied(old.laters),
+                photos: emptied(old.photos),
+                waits: emptied(old.waits),
+                owners: emptied(old.owners),
+                spots: emptied(old.spots),
+                clips: emptied(old.clips),
+                marks: emptied(old.marks),
+                open: emptied(old.open),
+                cut: emptied(old.cut),
+                samples: vec![Vec::new(); if is_late() { 1 } else { SAMPLES }],
+                ..Book::default()
+            };
         });
     }
 }
