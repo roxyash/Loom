@@ -121,6 +121,12 @@ public final class LoomLayoutSession {
             settleVisibleRows(in: viewport, holding: anchors, except: kept)
             for rows in runtime.lazyForEaches { rows.renderedRange = rows.isConcealed ? 0..<0 : RowWindow(rows, in: viewport)?.shownRows ?? 0..<0 }
             recordPlacedRows(in: viewport)
+            if reflowsLater, scrolls(leaving: engine.leftOffsets, since: before).contains(where: { $0.slid != .zero }) {
+                buildAllRows()
+                settleVisibleRows(in: viewport, holding: anchors, except: kept)
+                for rows in runtime.lazyForEaches { rows.renderedRange = rows.isConcealed ? 0..<0 : RowWindow(rows, in: viewport)?.shownRows ?? 0..<0 }
+                recordPlacedRows(in: viewport)
+            }
         }
         announce(result, rowsChanged: rowsChanged, since: before)
         return runtime.root
@@ -257,6 +263,17 @@ public final class LoomLayoutSession {
         return !runtime.document.hasAppearanceHandlers || !runtime.document.handlesAppearance(under: rows.node)
     }
 
+    private func evenHeight(of rows: Element) -> CGFloat? {
+        guard rows.sectionRows?.isEmpty != false else { return nil }
+        var height: CGFloat?
+        for row in rows.children {
+            guard let index = row.locals.last?.asInt, rows.rowHeights.indices.contains(index), LayoutEngine.measured(rows.rowHeights[index]) else { continue }
+            guard height == nil || height == rows.rowHeights[index] else { return nil }
+            height = rows.rowHeights[index]
+        }
+        return height
+    }
+
     private func changesWithItsWindow(_ rows: Element, in viewport: CGSize) -> Bool {
         guard let window = RowWindow(rows, in: viewport), window.length.isFinite, window.scroll != nil, !runtime.hasLoadMore else { return false }
         return !runtime.document.hasAppearanceHandlers || !runtime.document.handlesAppearance(under: rows.node)
@@ -273,8 +290,9 @@ public final class LoomLayoutSession {
             }
             for rows in runtime.lazyForEaches where rows.isLazyGrid && rows.realizedSpan != nil {
                 let columns = rows.gridGeometry?.columns
-                if mayReflowLater, asked != nil, rows.lazyState.openedAhead == nil, let built = rows.lazyState.builtColumns, built != columns, changesWithItsWindow(rows, in: viewport) {
+                if mayReflowLater, asked != nil, rows.lazyState.openedAhead == nil, let built = rows.lazyState.builtColumns, built != columns, changesWithItsWindow(rows, in: viewport), let height = evenHeight(of: rows) {
                     rows.lazyState.openedAhead = 0
+                    rows.lazyState.plannedHeight = height
                     reflowsLater = true
                 }
                 rows.lazyState.builtColumns = columns
@@ -323,6 +341,17 @@ public final class LoomLayoutSession {
         rows.lazyState.plannedRows = (first..<max(first, rows.rowOffsets.upperBound(of: window.top + window.length * (1 + margin))), rows.rowCount)
     }
 
+    private func extendPlan(_ rows: Element, in window: RowWindow, ahead margin: CGFloat) -> Bool {
+        let first = window.firstBuiltRow(from: window.top - window.length * margin)
+        let asked = first..<max(first, rows.rowOffsets.upperBound(of: window.top + window.length * (1 + margin)))
+        let known = rows.lazyState.plannedRows?.rows ?? asked, plan = min(known.lowerBound, asked.lowerBound)..<max(known.upperBound, asked.upperBound)
+        guard plan != rows.lazyState.plannedRows?.rows else { return false }
+        rows.lazyState.plannedRows = (plan, rows.rowCount)
+        rows.lazyState.reflowFrom = min(rows.lazyState.reflowFrom, plan.lowerBound)
+        rows.layoutParent?.invalidateLayout()
+        return true
+    }
+
     private func buildPlannedRows(_ rows: Element, in window: RowWindow, ahead: CGFloat) -> Bool {
         var changed = false, next = 0
         while let index = missingPlannedRow(rows, in: window, from: next, ahead: ahead), let row = runtime.realize(rows, row: index) {
@@ -343,7 +372,11 @@ public final class LoomLayoutSession {
             let needsEstimate = window != nil && rows.estimatedRowHeight == 0 && rows.realizedSpan == nil
             if let window, !needsEstimate, let opened = rows.lazyState.openedAhead {
                 if opened == 0 {
-                    planRows(rows, in: window, ahead: margin)
+                    if rows.lazyState.plannedHeight != nil {
+                        if extendPlan(rows, in: window, ahead: margin) { changed = true }
+                    } else {
+                        planRows(rows, in: window, ahead: margin)
+                    }
                 } else {
                     let built = buildPlannedRows(rows, in: window, ahead: opened < margin ? ahead : .infinity)
                     if opened >= margin { rows.lazyState.plannedRows = nil }

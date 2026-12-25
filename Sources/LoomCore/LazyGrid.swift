@@ -238,7 +238,12 @@ extension Element {
 extension LayoutEngine {
     func gridHeight(_ c: Element, _ i: Int, estimate: CGFloat) -> CGFloat {
         let h = c.lazyState.rowHeights[i]
-        return LayoutEngine.measured(h) ? h : estimate
+        return LayoutEngine.measured(h) ? h : plannedHeight(c.lazyState, i) ?? estimate
+    }
+
+    private func plannedHeight(_ s: ScrollState, _ i: Int) -> CGFloat? {
+        guard let height = s.plannedHeight, s.plannedRows?.rows.contains(i) == true else { return nil }
+        return height
     }
 
     func fillGrid(_ c: Element, from: Int, _ g: GridGeometry) {
@@ -299,7 +304,7 @@ extension LayoutEngine {
                     while i < stop {
                         os[i] = y
                         let h = hs[i]
-                        rowH = max(rowH, LayoutEngine.measured(h) ? h : estimate)
+                        rowH = max(rowH, LayoutEngine.measured(h) ? h : plannedHeight(s, i) ?? estimate)
                         i += 1
                     }
                     y += rowH + g.rowSpacing

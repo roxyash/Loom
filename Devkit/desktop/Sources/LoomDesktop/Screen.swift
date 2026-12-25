@@ -309,6 +309,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     }
 
     func change(_ animation: Double, _ body: (LoomRuntime) -> Void) {
+        finishReflow()
         if animation > 0 { runtime.animateNextFlush(animation) }
         body(runtime)
     }
@@ -1690,6 +1691,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     }
 
     func down(_ p: CGPoint, button: UInt32, clicks: Int, modifiers: UInt32, keepingFocus: Bool? = nil) {
+        finishReflow()
         cancelTextDrag()
         if button == 0 { pressedLink = nil }
         tooltips.dismiss()
@@ -1923,6 +1925,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     var reducesMotion: Bool { probe != nil || runtime.value(of: "env.reduceMotion")?.isTruthy == true || LoomStandardLibrary.reduceMotion }
 
     func up(_ p: CGPoint, button: UInt32, clicks: Int, modifiers: UInt32) {
+        finishReflow()
         let actionOnPress = pressedTextAction
         if button == 0 { pressedTextAction = nil }
         let linkOnPress = pressedLink, ended = pointerPress, dragged = ended?.isDrag == true
@@ -2264,6 +2267,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     }
 
     func change(_ e: Element, _ value: Value) {
+        finishReflow()
         if let slot = e.style.binding { runtime.set(slot: Int(slot), value) }
         if let action = e.style.onChange { runtime.perform(action: action, on: e, arguments: [value], directInput: true) }
         loom_host_redraw()
@@ -2541,6 +2545,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
 
     @discardableResult
     func scroll(_ p: CGPoint, dx: Double, dy: Double, precise: Bool, isHeldBack: Bool = false, modifiers: UInt32 = 0) -> Bool {
+        finishReflow()
         if !isHeldBack { announce(.wheel(dx: dx, dy: dy, precise: precise, momentum: false), at: p) }
         tooltips.dismiss()
         endGlide()
@@ -2864,6 +2869,13 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     }
 
     func relayout() { _ = layout(in: size) }
+
+    private func finishReflow() {
+        guard session.reflowsLater, session.awaitsRows, !drawing else { return }
+        finishOpening()
+        painter.readLooks(ofRowsIn: runtime.lazyForEaches)
+        loom_host_redraw()
+    }
 
     func finishOpening() {
         guard session.awaitsRows else { return }
@@ -3912,6 +3924,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     }
 
     func key(_ name: String, modifiers: UInt32) {
+        finishReflow()
         hideTooltips()
         if let menu = painter.hostMenu {
             if name == "space" { menu.type(" ") } else { menu.press(LoomMenuKeyPress(key: Self.documented[name], modifiers: Self.flags(modifiers), isRepeat: modifiers & 32 != 0)) }
@@ -4083,6 +4096,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     }
 
     func perform(_ node: Access.Node, _ action: Access.Action, value: Double, text: String) {
+        finishReflow()
         guard node.panel === openPanel else { return }
         if node.owner != nil { return performHosted(node, action, value: value) }
         if node.panel != nil {

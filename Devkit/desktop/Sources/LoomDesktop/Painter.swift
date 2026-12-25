@@ -2599,6 +2599,10 @@ final class Painter {
         return carry.newRows.count - met
     }
 
+    func readLooks(ofRowsIn loops: [Element]) {
+        for loop in loops { loop.children.filter { $0.renderObject == nil }.forEach(readLooks) }
+    }
+
     private func readLooks(of e: Element) {
         let look = look(e)
         if !look.skipped, !look.clips, !e.kind.isScroll { e.children.forEach(readLooks) }
