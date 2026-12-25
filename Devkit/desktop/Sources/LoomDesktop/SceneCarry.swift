@@ -31,7 +31,7 @@ final class SceneCarry {
     private(set) var isOpen = false
     private(set) var flies = false
     private(set) var isLate = false
-    private var isResuming = false
+    private(set) var isResuming = false
     private var waits = false
     private var awaited: (part: UInt32, photo: UInt32)?
     private var time = 0.0
