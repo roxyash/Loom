@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:20:22.783
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:20:22.788
+Test Case 'SceneCarryTests.testATileThatLeavesAndIsInterruptedFliesFromItsPlace' started at 2026-12-25 14:20:22.788
+Test Case 'SceneCarryTests.testATileThatLeavesAndIsInterruptedFliesFromItsPlace' passed (49.523 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:21:12.311
+	 Executed 1 test, with 0 failures (0 unexpected) in 49.523 (49.523) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:21:12.311
+	 Executed 1 test, with 0 failures (0 unexpected) in 49.523 (49.523) seconds

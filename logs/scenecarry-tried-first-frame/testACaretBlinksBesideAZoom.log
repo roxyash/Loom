@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:19:47.255
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:19:47.256
+Test Case 'SceneCarryTests.testACaretBlinksBesideAZoom' started at 2026-12-25 14:19:47.256
+Test Case 'SceneCarryTests.testACaretBlinksBesideAZoom' passed (4.964 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:19:52.220
+	 Executed 1 test, with 0 failures (0 unexpected) in 4.964 (4.964) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:19:52.220
+	 Executed 1 test, with 0 failures (0 unexpected) in 4.964 (4.964) seconds

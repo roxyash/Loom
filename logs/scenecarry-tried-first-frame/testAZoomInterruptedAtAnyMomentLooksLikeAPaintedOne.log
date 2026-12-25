@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:21:57.628
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:21:57.629
+Test Case 'SceneCarryTests.testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne' started at 2026-12-25 14:21:57.629
+Test Case 'SceneCarryTests.testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne' passed (124.856 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:24:02.485
+	 Executed 1 test, with 0 failures (0 unexpected) in 124.856 (124.856) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:24:02.485
+	 Executed 1 test, with 0 failures (0 unexpected) in 124.856 (124.856) seconds

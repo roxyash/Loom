@@ -34,7 +34,7 @@ Cause of every failure, from a throwaway trace (scripts/trace.py, the last step 
 
 **What this means for an app: a zoom that starts with a tap is painted in full for the first 0.2 s, as long as the tile fades back. A zoom of 0.3 s then keeps about a third of its frames, one of 0.2 s none.** The wanted numbers of the tap tests can not be reached without moving a kept scene while something fades.
 
-Second finding: in a view the first frame of a flight is painted in full twice (`interrupt`, then kept). The window's screen starts to paint before the view knows of its animation: `awaitsChange` asks `nextUpdate`, that is only set in the layout of the view, later in the same frame. In a screen of its own it is one frame.
+Second finding, corrected: in a view the window's screen starts to paint before the view knows of its animation (`awaitsChange` asks `nextUpdate`, that is only set in the layout of the view), so the first frame of a flight is not kept. I tried to keep it (ask the runtime for a waiting animation, 2 lines). All pictures stay equal and the number of moved steps stays the same in every failing test, because the second frame is painted in full in any case, also in a screen of its own (trace: "asked true" in the frame after the change). So the change gains nothing and is not pushed.
 
 ## c. SceneCarryTests on 3c5e2889 (the new tests, without the fixes), debug, each test in its own process, four side by side, once
 Command: `scripts/carrytests.sh 3c5e2889 BUNDLE LIB SceneCarryTests 4`. The host library is that of c2f5b6a5, its Rust is the same. Logs: logs/scenecarry-3c5e2889. 27 tests: 16 pass, 11 fail.
