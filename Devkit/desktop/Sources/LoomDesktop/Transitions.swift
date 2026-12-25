@@ -107,6 +107,13 @@ final class Transitions {
 
     func changes(_ e: Element) -> Bool { !isEmpty && (pose(e) != nil || hosts.contains(ObjectIdentifier(e))) }
 
+    func spread(of e: Element) -> Double {
+        if hosts.contains(ObjectIdentifier(e)) { return .infinity }
+        guard let pose = pose(e) else { return 0 }
+        guard pose.offset == .zero else { return .infinity }
+        return max(0, pose.scale - 1) * Double(max(e.frame.width, e.frame.height))
+    }
+
     func drop(_ e: Element) { moving[ObjectIdentifier(e)] = nil }
 
     func leaving(before e: Element) -> [Element] { before.isEmpty ? [] : before[ObjectIdentifier(e)] ?? [] }
