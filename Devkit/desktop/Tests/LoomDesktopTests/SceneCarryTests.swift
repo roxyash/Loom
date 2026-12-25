@@ -135,6 +135,20 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    func testARadiusThatNothingShowsMovesWithAZoom() throws {
+        let rounded = grid.replacingOccurrences(of: ".aspect(1).cornerRadius(6)", with: ".aspect(1).cornerRadius(columns < 5 ? 8 : 2)")
+        XCTAssertNotEqual(rounded, grid)
+        for (source, moves) in [(rounded, true), (rounded.replacingOccurrences(of: "columns < 5 ? 8 : 2)", with: "columns < 5 ? 8 : 2).background(\"surface\")"), false)] {
+            for steps in [4, 12, 29, 42] {
+                try compare(steps, of: source, carried: moves ? min(steps, 19) - 5 : 0, "moves \(moves)") { step, stage in
+                    if step == 0 { stage.show(8) }
+                    if step == 2 { stage.zoom(5) }
+                    if step == 20 { stage.zoom(6) }
+                }
+            }
+        }
+    }
+
     func testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne() throws {
         var carried = 0
         for seed in 1...12 {

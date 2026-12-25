@@ -788,8 +788,10 @@ final class Animations {
 
         var running: Bool { center.running || size.running || dressing }
 
-        var dressing: Bool {
-            opacity.running || turn.running || radii.running || fill.running || border.running || edge.running || blur.running || path.running || stroke.running || sides.running || shadow.running
+        var dressing: Bool { radii.running || changesInk }
+
+        var changesInk: Bool {
+            opacity.running || turn.running || fill.running || border.running || edge.running || blur.running || path.running || stroke.running || sides.running || shadow.running
         }
     }
 
@@ -969,7 +971,8 @@ final class Animations {
 
     func flies(_ e: Element) -> Bool {
         guard lag == 0, tail == 0, let motion = motion(of: e) else { return false }
-        return !motion.dressing && motion.frames == nil && motion.settling == nil
+        guard motion.frames == nil, motion.settling == nil, !motion.changesInk else { return false }
+        return !motion.radii.running || (e.renderObject as? Look).map { $0.isPlain && $0.isFrameOnly } == true
     }
 
     func isSliding(_ e: Element) -> Bool { lag == 0 && tail == 0 && slides[ObjectIdentifier(e)]?.element === e }
