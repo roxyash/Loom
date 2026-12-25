@@ -2544,7 +2544,7 @@ final class Painter {
 
     func slides(_ e: Element) -> Bool { carry.flies && carry.slide(e) }
 
-    var newRowsStayOutside: Bool { carry.newRows.allSatisfy(endsOutside) }
+    func newRowsStayOutside(in e: Element) -> Bool { carry.newRows.isEmpty || !carry.isFlying(above: e) && carry.newRows.allSatisfy(endsOutside) }
 
     func meetRows(in loops: [Element]) {
         for loop in loops {
