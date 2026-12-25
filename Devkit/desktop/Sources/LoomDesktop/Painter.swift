@@ -968,7 +968,7 @@ final class Painter {
     }
 
     private func drawKept(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area) -> Bool {
-        guard isCalm, paintsAlone, !isGuarded, !canvas.isShifted, !canvas.isBetween, canvas.alpha == 1, canvas.t.isEven, Self.mayKeep(e, look), look.seat.foreground == inherited(e) else { return false }
+        guard isCalm, recording == nil, paintsAlone, !isGuarded, !canvas.isShifted, !canvas.isBetween, canvas.alpha == 1, canvas.t.isEven, Self.mayKeep(e, look), look.seat.foreground == inherited(e) else { return false }
         let size = e.layerFrame.size, asked = e.kind == .image ? look.asked : nil, keepsPhoto = asked != nil && asked != size
         if e.kind == .text || e.kind == .image && asked == nil, look.seat.size != size { return false }
         if keepsPhoto, !endsOutside(e) { return false }

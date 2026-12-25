@@ -253,7 +253,7 @@ final class SceneCarryTests: XCTestCase {
             ("another size of a text", other(badge, "Text(\"0:\\(n)\").font(size: isLate ? 12 : 9).color(.white)"), 16),
             ("another colour from above", other(badge, "Text(\"0:\\(n)\").font(size: 9)").replacingOccurrences(of: tile, with: ".aspect(1).cornerRadius(6).color(isLate ? \"red\" : \"green\")"), 16),
             ("another fill", other(rect, "Rect().fill(isLate ? \"red\" : \"accent\")"), 0),
-            ("a gradient", other(rect, "Rect().fill(gradient(colors: [\"red\", \"blue\"], angle: 90))"), 0),
+            ("a gradient", other(rect, "Rect().gradient(colors: [\"red\", \"blue\"], angle: 90)"), 0),
             ("a shadow", other(rect, "Rect().fill(\"accent\").shadow(color: .black, radius: 4, y: 2, opacity: 0.4)"), 0),
             ("another opacity", other(tile, ".aspect(1).cornerRadius(6).opacity(isLate ? 0.5 : 1)"), 0),
             ("a part that comes", other(rect, "if isLate { Rect().fill(\"red\").frame(width: 20, height: 20) }; Rect().fill(\"accent\")"), 4),
