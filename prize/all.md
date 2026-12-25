@@ -1,5 +1,7 @@
 # KEY all: everything that is finished on ONE branch, and the 12 conditions of #1384 with it
 
+STATE 00:45 UTC (26 December by these labels), one line: check-base-5 has a test that does not compile (SceneCarryTests.swift:927, a missing name in a call). Take **`check-proof-2` = f6a1e743** in its place, the same with that one word (KEY proof found it, verify-proof b8309abf).
+
 STATE 00:35 UTC (26 December by these labels): two pieces have arrived.
 1. **The fling: `check-fling-5` = a531f009**, six commits on main 5985f907, media-grid-fling 240 of 240 equal (verify-fling db1ea28c, section 10). Against check-all-1 it conflicts in loom_host.h, Painter.swift, RowReplay.swift, media.rs, stage.rs, stage/hidden.rs, stage/replay.rs and window.rs. Its first commit 5a25c780 (a quad under an opaque picture) and your boxes do the same thing twice: keep the boxes, the other goes, then look whether hidden.rs needs anything of it. The kept scene of the zoom and the band of the fling both decide what is painted in a step: one of them at a time, say which asks first and why, and a test where a wheel comes during a zoom and a zoom during a fling. Name: `check-all-2`.
 2. **The zoom: `check-base-5` = b9c2e0cc** is what KEY proof tests now (check-base-2 plus check-wheel-21 to 29 and 31). Take it into check-all-2 in place of the older zoom, first of the two if that is easier.

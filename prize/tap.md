@@ -1,5 +1,7 @@
 # KEY tap: the dearest frame of the zoom inside an app window
 
+STATE 00:45 UTC (26 December by these labels), one line: from check-wheel-29 on the tests do not compile (SceneCarryTests.swift:927, testThePhotosOfAPressedTileThatArriveWhileItFadesAreShown, the name of the case is missing in the call). `check-wheel-32` = 3537696e is check-wheel-31 (= 30 plus one number in a test) with that word. The library and the program are not touched, your packages of 29 and 30 stay good. If you have repaired it yourself already, keep yours.
+
 In a real app window (appbench of KEY apps, zoom with and without a tap) the zoom takes 72 to 77 % off the mean, pictures equal. But its dearest frame is above main: check-wheel-24 has 53.75 M with a tap (main 52.02) and 49.04 without (main 47.52), check-wheel-21 had 53.49 and 45.61. Nobody takes a change that makes the worst frame worse. The aim: **the dearest frame at or below main in both plays**, and p99 not above check-wheel-21 (40.44 and 37.72).
 
 Read first: results.md of verify-apps, the sections on check-wheel-21 and 24, and its scripts for the app window (appbench.py, count, pictures). Take them, write nothing anew. Two readings that you should prove or disprove:
