@@ -192,6 +192,10 @@ final class SceneCarry {
         for index in scrolls.indices where isLate || open.contains(scrolls[index].part) { scrolls[index].isHeld = true }
     }
 
+    func isFlying(above e: Element) -> Bool {
+        sequence(first: e, next: \.parent).contains { holder in flying.contains { $0.element === holder } }
+    }
+
     var scrolling: Element? { loom_carry_slides() ? slid?.element : nil }
 
     private func noteSlide() {
@@ -285,7 +289,7 @@ extension Screen {
         relayout()
         guard scroll.contentSize == content, scroll.scrollOffset == offset, built.allSatisfy({ Self.holds($0.rows, $0.span) }) else { return false }
         if generation != session.rowGeneration { painter.meetRows(in: runtime.lazyForEaches) }
-        guard painter.newRowsStayOutside, !session.runAppearanceHandlers(), !runtime.publishGeometry(feedback: .heldUntilSettled) else { return false }
+        guard painter.newRowsStayOutside(in: scroll), !session.runAppearanceHandlers(), !runtime.publishGeometry(feedback: .heldUntilSettled) else { return false }
         loadMore.check(runtime) { _ = runtime.handle("loadMore", [.string($0)]) }
         return !runtime.hasPendingChanges
     }
