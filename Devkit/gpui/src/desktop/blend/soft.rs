@@ -130,8 +130,9 @@ impl Look for Pattern {
     }
 
     fn change(&self, below: Texels, place: &Place) -> Texels {
-        let EffectContents::Pixels(bytes) = &self.picture.contents else { return vec![[0.; 4]; below.len()] };
-        let (pixels, [width, height]) = (bytes.as_chunks::<4>().0, self.picture.texture.size);
+        let Some(image) = self.picture.image() else { return vec![[0.; 4]; below.len()] };
+        let EffectContents::Pixels(bytes) = &image.contents else { return vec![[0.; 4]; below.len()] };
+        let (pixels, [width, height]) = (bytes.as_chunks::<4>().0, self.picture.size());
         let [left, top] = [self.tile.origin.x - self.bounds.origin.x, self.tile.origin.y - self.bounds.origin.y].map(f32::from);
         let [across, down] = [self.tile.size.width, self.tile.size.height].map(f32::from);
         let texel = |x: f32, y: f32| {
