@@ -1,5 +1,11 @@
 # KEY carry: the zoom port, compile, test, compare, count. The pull request waits for this one.
 
+STATE 14:55 UTC, comes before everything below. Your finding decides the next step: media-grid-fling is 21.6 % dearer with e45ad74f (5.246 to 6.379, median 4.198 to 6.489, no step moved, 240 full because asked, pictures equal). In a fling nothing flies, so the kept scene must cost nothing there.
+1. The cause, with callgrind by inclusive cost of the same step on both sides (steps 12, 60, 236): which functions are new or called more often. Look at: is a scene kept in every frame although no later frame can move it (`carries` true because of the scroll bar that fades), rows recorded or replayed less often than on main (count the replayed rows per step on both sides), photos asked for one by one, `spoilRecording` called more often. Push the answer as soon as you have it, it is wanted before any other scene.
+2. The same count of media-grid-fling on `check-wheel-8` = 1ad30384 (the present candidate, check-wheel-6 plus one repair): is it still dearer? If it is not, say which commit between them ended it. From here on use check-wheel-8 in place of e45ad74f for all scenes.
+3. If the cause is a small one, repair it on `check-carry-5` on top of check-wheel-8: a frame in which nothing flies does what main does. Then fling, chat-fling-live, sticker-grid-fling, search-typing and chat-stream-burst: counts and pictures, none dearer than the scatter of main.
+4. Memory (B) after that.
+
 STATE 13:58 UTC, replaces the steps below. DON'T carry the corner radius: it is done, 2351d407, and so are the wheel, the fading scroll bar, rows that come in and photos that arrive. The candidate is `check-wheel-2` = e45ad74f, your fixes 53242832, f50a95b7, 778aa7e6, 7de3d2e9, 1208697f and 6b9228ef are in it. Commits after it (check-wheel-3 and following) are not compiled yet, leave them to their author.
 Your new part, so that nobody does it twice (KEY whole does media-grid-zoom, its causes and the suites):
 A. Packages of main bed25979 and e45ad74f. Pictures of all 240 steps and counts of the main thread, main twice, for media-grid-fling, chat-fling-live, sticker-grid-fling, search-typing and chat-stream-burst. No other picture, no scene dearer than the scatter of main. A scene that is dearer: which function, with callgrind.
