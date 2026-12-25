@@ -5,7 +5,7 @@ Newest first. Times are ms per step of the main thread, 240 steps, cores 2 and 3
 ## 0. State
 **Done, all six steps.** In short:
 - With the second thread on (check-mix-2) 9 of 12 conditions are met, main meets 7. Open: the fling's main thread (1.01 in the first five rounds, 1.18 in eight more) and the zoom's time of all threads (mean 1.16, p99 1.19).
-- The time that instructions do not show is cold code: a step fetches about 1 MB of code again, GTK's stays in the 2 MB cache. The thread halves it.
+- The time that instructions do not show is most likely cold code: in the simulation a step fetches about 1 MB of code again, GTK's stays in the 2 MB cache, and the thread halves it. The clock rules out the kernel, the driver's threads and (up to 5 %) the address table. It is not measured with counters, this machine has none.
 - Pictures equal to main byte for byte in all 240 steps: check-mix-2 in the zoom, check-clock-1 in the zoom and the fling, each with the thread off and on. The search was not compared.
 - check-clock-1 is correct as far as tested, but brings nothing that the clock can see.
 - Not measured, next in line for the fling: the fling candidate (check-fling-4) together with the thread. It takes away the walk over resting rows that is half of what is left there.
@@ -25,7 +25,7 @@ Clock, ms of the main thread, mean over the steps of the per-step medians of the
 
 - **Zoom: only the change is dearer than GTK now.** GTK does a part of that work one step later, both steps together are 7.5 ms (on) against 4.3 ms. The ten changes are the reason for p95 and p99 in section 5, in the mean they are 0.13 ms of a step (3.2 ms more, ten times in 240).
 - What a change is made of, thread on, under perf (8.11 ms): the painter 4.45, layout and state 2.17, the rest of Swift 0.65, the stage 0.19, everything else 0.65. The driver and wgpu are no part of it. Without the thread copies of photos into the atlas are another 0.51 ms, the thread takes them.
-  By function, a caller holds what it calls, so these do not add up: `Animations.shown` 1.58 (called by `Painter.animated`, 1.45), layout 2.33 with `settleVisibleRows` 0.93 and `realizeVisibleRows` 0.62, `applyChangedSlots` 0.51, retain 1.06 and release 0.87 over all of it, malloc 0.51.
+  Lines of d8b826d7: Animations.swift:1157 `shown`, Painter.swift:1514 `animated`, Typesetter.swift:1011 `measureText`, ClusterLine.swift:821 `breaker`. By function, a caller holds what it calls, so these do not add up: `Animations.shown` 1.58 (called by `Painter.animated`, 1.45), layout 2.33 with `settleVisibleRows` 0.93 and `realizeVisibleRows` 0.62, `applyChangedSlots` 0.51, retain 1.06 and release 0.87 over all of it, malloc 0.51.
 - Search, a key, thread on, under perf (7.92 ms): measuring text (`Typesetter.measureText`) 2.56, of it splitting into clusters and lines 1.04 (`LoomClusterText.breaker` 0.93) and shaping 0.58; new values in the rows (`applyChangedSlots`) 1.61; retain 0.98. At 6.36 against 7.99 ms the key steps are below GTK already, with GTK's first shader builds (steps 0, 10 and 196) in its number.
 - The search as a whole is met. p95 (1.60) is not, and that is these key steps against GTK's cheaper ones after the first.
 
@@ -251,13 +251,13 @@ ms from the resting and the whole steps of 3c and 6, under perf. "Thread" = the 
 
 | what | ms per step | where | whose, and what helps |
 |---|---|---|---|
-| walk of the painter over rows that did not change | 0.86 with check-mix-2 on, 0.39 with 5713b46a | Painter.swift, `drawAfresh`, `drawOnce`, `replay` | ours, check-fling-4 (KEY fling) has it |
+| walk of the painter over rows that did not change | 0.86 with check-mix-2 on, 0.39 with 5713b46a | Painter.swift:955 `drawAfresh`, :799 `drawOnce`, `replay` (lines of d8b826d7) | ours, check-fling-4 (KEY fling) has it |
 | wgpu frees the command buffer and the descriptor sets of the last frame | 0.107 | gpui_renderer_wgpu group_targets.rs `prepare` calls `Device::poll` | pinned fork and driver: every descriptor set of llvmpipe is an mmap and a munmap. Thread |
 | wgpu encoding, submit, renderer, instances, acquire, present | 0.337 | wgpu_renderer.rs `draw` | pinned fork. Thread. GTK pays for the same work about as much: 0.62 ms for nodes to ops, submit, wait and present in a resting step |
 | GPUI's own frame, damage, scene to GPUI | 0.185 | Window::draw | pinned fork. Thread |
-| layout and state | 0.10 to 0.12 | LayoutSession | ours, mostly in scroll steps |
+| layout and state | 0.10 to 0.12 | LayoutSession.swift:258 `settleVisibleRows`, :320 `realizeVisibleRows`, Runtime.swift:5024 `applyChangedSlots` | ours, mostly in scroll steps |
 | event loop and X11 | 0.075 to 0.095 | calloop, epoll, timerfd | GTK has its own (poll, ppoll, recvmsg), about the same |
-| **bookkeeping of the pictures** | **0.044 (fling, on), 0.062 (zoom, on)** | media.rs `sweep`: `retire_idle`, `shrink_unseen` | **ours, nobody has it yet: check-clock-1, section 8** |
+| **bookkeeping of the pictures** | **0.044 (fling, on), 0.062 (zoom, on)** | media.rs:834 `sweep`, :778 `retire_idle`, `shrink_unseen` | **ours, nobody has it yet: check-clock-1, section 8** |
 | pictures of the bench | 0.06 to 0.10 | BenchPictures.swift | bench |
 | stopwatch of the bench | about 0.015 | StageTimes.swift:109 | bench, 14 system calls per step |
 
