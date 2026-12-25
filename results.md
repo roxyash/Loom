@@ -2,6 +2,11 @@
 
 Branch `check-send-0` = 202c13e5 on the zoom candidate e45ad74f. Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image `swift:6.2.3-noble` (/usr copied to /opt/swift), Rust 1.100.0. Below "base" is e45ad74f and "send" is the last commit of `check-send-N`.
 
+## 4. Pictures: equal in every step of seven scenes
+
+`scripts/pictures.sh` = `pair.sh SCENE - base base+ send`, all 240 steps, byte for byte. base+ (second run of the base) against base: 240 of 240 in every scene. send against base: 240 of 240 in every scene: media-grid-zoom, media-grid-fling, chat-fling-live, sticker-grid-fling, search-typing, chat-glass-chrome (glass on the screen), nested-cards (a turned picture in all 240 steps; also in chat-fling-live and chat-glass-chrome, see 3).
+Different pictures among the 240: 240, 240, 236, 128, 240, 188, 240. media-grid-zoom moved the kept scene in 222 steps, 12 full because asked, 5 because the scene could not be moved, 1 idle, the same in all three runs, so the kept scene is covered. Not covered by these scenes: a tiled pattern (Shape::Pattern), only by the Rust tests.
+
 ## 3b. The two scenes with photos, base 6 runs, send 5 runs
 
 `scripts/more.sh`, read with `scripts/scatter.py`, `scripts/window.py`, `scripts/who.py`. Mean of all 240 steps, M per step:
