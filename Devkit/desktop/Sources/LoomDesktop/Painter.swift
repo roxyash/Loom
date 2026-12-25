@@ -239,9 +239,13 @@ final class Painter {
         portableFills = PortableFills(document)
     }
 
-    func again(_ seconds: Double, moving: Bool = false) {
+    func again(_ seconds: Double) {
+        places?.hold("o")
+        moves(in: seconds)
+    }
+
+    func moves(in seconds: Double) {
         spoil()
-        if !moving { places?.hold("o") }
         wake = min(wake ?? seconds, seconds)
     }
 
@@ -968,7 +972,7 @@ final class Painter {
                     var inner = clipped
                     let outer = animations.scrolled
                     if scrolls {
-                        if animations.enter(e) { again(1.0 / 60, moving: true) }
+                        if animations.enter(e) { moves(in: 1.0 / 60) }
                         let slide = animations.scrolled.slide
                         (inner.t, inner.viewport) = (clipped.scrolled(e.scrollOffset, slid: slide), c.place)
                         places?.enter(inner.t, slid: animations.slideLeg(e))
@@ -1156,7 +1160,7 @@ final class Painter {
         animations.play(e, rest)
         if shown.running, !animations.stands(e) {
             if deferringWake, animations.canSleepWhenCulled(e) { return (shown.look, true) }
-            again(1.0 / 60, moving: true)
+            moves(in: 1.0 / 60)
         }
         return (shown.look, false)
     }

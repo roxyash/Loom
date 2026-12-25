@@ -35,7 +35,7 @@ final class Places {
 
     private func index(_ pace: Pace) -> Double {
         if let known = Self.paces.firstIndex(where: { $0 === pace }) { return Double(known) }
-        let later = (0..<Self.samples).map { pace.curve.progress(at: time + Double($0) / 30 - pace.start) }
+        let later: [Double] = (0..<Self.samples).map { pace.curve.progress(at: time + Double($0) / 30 - pace.start) }
         later.withUnsafeBufferPointer { loom_flight_pace($0.baseAddress, $0.count) }
         Self.paces.append(pace)
         return Double(Self.paces.count - 1)
@@ -48,9 +48,10 @@ final class Places {
 
     func enter(_ t: Affine, _ bounds: CGRect, _ frame: CGRect, _ legs: Animations.Legs?, within margin: Double? = nil, cuts: Bool = false, snaps: Bool = false, style: Int = 0) -> Bool {
         let at = t.apply(CGPoint.zero)
-        var numbers = [Double(at.x), Double(at.y), Double(frame.midX), Double(frame.midY), Double(frame.midX), Double(frame.midY), -1,
+        let flags: Int = (cuts ? 1 : 0) + (snaps ? 2 : 0) + style * 4
+        var numbers: [Double] = [Double(at.x), Double(at.y), Double(frame.midX), Double(frame.midY), Double(frame.midX), Double(frame.midY), -1,
                        Double(bounds.width), Double(bounds.height), Double(bounds.width), Double(bounds.height), -1,
-                       margin ?? -1, Double((cuts ? 1 : 0) + (snaps ? 2 : 0) + style * 4), Double(Self.samples)]
+                       margin ?? -1, Double(flags), Double(Self.samples)]
         if let center = legs?.center {
             (numbers[2], numbers[3], numbers[4], numbers[5], numbers[6]) = (Double(center.from.x), Double(center.from.y), Double(center.to.x), Double(center.to.y), index(center.pace))
         }
