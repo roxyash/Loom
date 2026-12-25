@@ -2,6 +2,8 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, Swift from the Docker image `swift:6.2.3-noble`, Rust 1.100.0. "system-0" is 369655e8 (`check-system-0`), "base" is 714606b8 (`check-send-3`).
 
+Orders of STATE 23:40, going on: `check-system-2` = b99f4b14 (check-system-1, check-thread-2 merged in, one painter for all windows, text settings on Windows). Building the package, since 17:55.
+
 ## Summary (all seven points done, last code: `check-system-1` = f43eb1fd)
 
 - Compiles on Linux without a fix, types are right for Windows and macOS. f43eb1fd: 898 tests listed, 884 passed, 0 failed, 14 ignored, the ignored X11 test passes by hand, the tests of apart 10 of 10 times.
