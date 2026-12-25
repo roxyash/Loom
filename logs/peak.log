@@ -1,0 +1,11 @@
+times chat-fling-live
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+base                                                 16.683 [16.496 to 17.198]    2.213 [2.136 to 2.309]    2.033 [1.986 to 2.232]    2.939 [2.899 to 3.190]          nan [nan to nan]          nan [nan to nan]  247.863 [247.508 to 248.414] 5 runs
+send                                                 16.982 [16.556 to 17.570]    2.249 [2.121 to 2.354]    2.115 [1.942 to 2.173]    2.898 [2.726 to 3.017]          nan [nan to nan]          nan [nan to nan]  246.148 [245.625 to 246.758] 5 runs
+base+                                                17.016 [16.433 to 17.855]    2.203 [2.165 to 2.493]    1.984 [1.966 to 2.275]    2.967 [2.748 to 3.244]          nan [nan to nan]          nan [nan to nan]  248.375 [247.883 to 248.750] 5 runs
+times chat-glass-chrome
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+base                                                 18.693 [18.037 to 21.472]    2.101 [1.926 to 2.402]    1.717 [1.520 to 1.842]    2.607 [2.363 to 2.694]          nan [nan to nan]          nan [nan to nan]  233.895 [233.336 to 241.031] 5 runs
+send                                                 20.628 [16.963 to 21.001]    2.238 [1.794 to 2.379]    1.719 [1.426 to 1.829]    2.737 [1.976 to 2.996]          nan [nan to nan]          nan [nan to nan]  231.625 [231.449 to 232.121] 5 runs
+base+                                                17.586 [17.243 to 22.370]    1.976 [1.820 to 2.461]    1.527 [1.362 to 1.734]    2.542 [2.071 to 4.160]          nan [nan to nan]          nan [nan to nan]  234.008 [233.324 to 234.414] 5 runs
+DONE

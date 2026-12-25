@@ -2,6 +2,35 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, Swift from the Docker image `swift:6.2.3-noble`, Rust 1.100.0. "system-0" is 369655e8 (`check-system-0`), "base" is 714606b8 (`check-send-3`).
 
+## 7. Read as the strict maintainer (read, except where a point says measured)
+
+What I would refuse:
+1. `host.rs`, about 360 lines, hands on every method of two traits of gpui, about 190, to change five things: on_request_frame, draw, draw_if_changed, schedule_frame and the end of the window. A test reads the source of the fork through `cargo metadata` to see whether a method is missing. Every update of the fork meets this file. gpui is your own fork: one hook there (somebody else presents this window) replaces host.rs, most of backstage.rs and the test. The limit "the fork stays" makes this the price of the branch, so ask before a request is opened.
+2. `Pane` is two things in one type: the real window of main (Front) and the pretended window of the thread (Behind). A dozen methods ask `stand()` first. Two types, or see 1.
+3. `system/windows.rs` fixes gamma 1.8, contrast 1 and 0.5 and RGB order. gpui reads these from DirectWrite for the machine (direct_write.rs 74 to 77). On a machine with other ClearType settings, or a BGR screen, text looks different as soon as the option is on. `draws_subpixels` is always true there. Has to come from the same place as main's.
+4. The drag picture that is lost (7a, measured).
+5. A device, an atlas and all pipelines per window (6, measured: 18 MB for a second window with the software driver). One painting thread with one device for all windows is the shape to aim at. Linux starts with `GpuContext::default()` in every open, so the context is not shared although the type is made for that.
+6. The zoom differs by one level (3b, 4b, measured, KEY thread is on it).
+
+What could be left out of a first request: `times.rs`, LOOM_APART_TIMES, _STATS, _TICK, _WAIT and `SETTINGS` (measuring only); the split of `Slot::repaint` and `Work::Rest` if the retry were in the painter; the fake compositor in wayland.rs (about 100 lines of test for one order of requests).
+
+Written twice: `Canvas` on Linux and Windows is the same six methods that hand on to a renderer, only `draw` differs. "Cover the parent, take no input, fit, go with the mount" is there three times, but in three languages of three systems, that is the smallest step I would accept. `open` in linux.rs, windows.rs and the empty one in system.rs repeat a signature. The two unsafe crates linux_surface and wayland_window both do raw handles of Wayland, one crate would do.
+
+Does apart/system.rs keep the rule "one shared implementation, every system its smallest step"? The cut is right: Easel, Mount, Open, and everything about pacing is shared. But the Mac has no step. Rule and option disagree there: `--render-thread` does nothing on macOS and says so. Four default methods of Mount (needs_main, main_presented, fit, abandon) exist for Wayland alone.
+
+`loom_host_use_render_thread` says true on Linux although a window may still be painted by main (no subcompositor, no xfixes). It is only visible on stderr. Fine for an option, not for a default.
+
+Conflict to expect: `check-thread-1` (8cc6a644) and this branch both add tests at the same place of apart/tests.rs, apart.rs and host.rs merge by themselves (`git merge-tree`). The fix there is needed here too.
+
+What speaks against turning it on for everybody:
+- With the software driver on two cores p99 of the frame time went up and frames were shown later (verify-wall point 5). KEY thread measures whether the new pacing changes that. No machine with a graphics card has run any of this.
+- Memory: 9 MB for the first window, 18 for each more (6).
+- 4 and 6 above are visible changes, 3 may be.
+- Windows was never run, only type-checked. macOS has no step.
+- 2 to 14 more sleeping threads per window (X11: 29 to 43 with the software driver, most of them the driver's).
+What speaks for it: no wake up more in a still window, equal pictures elsewhere, input, resize, hiding, covering and closing work on X11 and Wayland, and the main thread does half (verify-wall).
+My advice: off by default, first request without the Mac only if the maintainers agree with point 1, and before that points 3, 4 and 6.
+
 ## 7a. Finding: with the thread, a file drag has no picture
 `drag.sh sys drag-off` and `drag.sh sys drag-on --render-thread` (f43eb1fd, X11, demo/shelf.loom with two files put in): a row is pressed and pulled inside the window. Off: a picture of the row follows the pointer, as Devkit/desktop/README.md promises. On: the drag runs, the picture is not there (pictures/drag-off-before_off-held_on-held.png). Cause, read in the code: `Carried` in drag_out.rs is a view of GPUI, painted into the window of main, and the child lies above it. The scene of Loom does not have it. The same must be so on Wayland and Windows, not tried. Nothing else is painted outside the scene in screen_view, as far as I read. Not repaired: the picture has to become an item of the scene, which touches the path without the thread too.
 
@@ -32,6 +61,9 @@ Stack of the hanging program: logs/stuck/sys0-fifo.bt, main in JoinHandle::join 
 
 Repair, f43eb1fd on `check-system-1`: the thread holds one end of a channel. Link::start waits at most 5 s for the renderer, Link::drop at most 2 s for the end. After that the window goes and the thread stays behind: on X11 and Windows the child window is destroyed as before, on Wayland only its place in the window goes and the surface stays, because the driver still uses it (`Mount::abandon`). A test with a painter that stays in a drawing covers the close. The limit of the start is only read, no test, I found no way to make a driver hang there.
 
+## 4c. Wayland, chat-fling-live at scale 1.25 and 2, all 240 steps
+`OUT="1600 1900" wayland.sh chat-fling-live 1.25 ...` and `OUT="2200 2900" ... 2 ...`, same three runs. Off against off 240 of 240 at both. On against off: 1.25: 217 equal, 23 (187 to 209) differ in at most 25 pixels by one level. 2: 108 equal, 132 differ in at most 53 pixels by one level. No step differs by more than one level. At 1.25 the pixels lie inside a photo, so this looks like the effect of the shared atlas from the zoom. The other three scenes were not run at these scales.
+
 ## 4b. Wayland, all 240 steps at scale 1
 `wayland.sh SCENE 1 sys sys+ sys:LOOM_APART=1:LOOM_APART_WAIT=1:LOOM_APART_STATS=1` (f43eb1fd, headless sway, whole output by grim, PNG byte for byte).
 
@@ -47,6 +79,9 @@ The same as on X11, so what differs does not come from the system step.
 ## 4a. Wayland, the list by hand at scale 1, 1.25 and 2: equal
 `handw.sh sys TAG SCALE [--render-thread]`, f43eb1fd, headless sway (pixman, a virtual pointer from tools/vptr.c), pictures of the output by grim, on against off after each step: 0.2 s after the window appeared (the first frame is there, not black), start, click, wheel, five sizes during a wheel scroll, menu, menu closed, hidden, shown again, full screen, back, second window, first closed after a wheel burst. 0 different pixels in 12 of the 13 pictures at all three scales. After the wheel 81, 102 and 320 pixels differ by at most 3 levels: the scroll bar fades out at that moment. Taken 0.3 s and 2.3 s later it is the same in three runs off and three on, so no last frame is lost. The program ends with rc 0. Closing: 39 to 51 ms with the thread, 6 to 12 ms without, one run each.
 Weston, cage and a real compositor with a graphics card were not tried.
+
+## 3c. X11, the change of size on film: no black
+`resize.sh sys r-off` and `resize.sh sys r-on --render-thread`: 24 new sizes, 100 ms apart, 4 s of the X server at 60 frames per second. In both runs 0 black pixels inside the window in all 240 film frames, all 25 sizes seen and no size that was never asked. It cannot show whether the child follows the parent a frame late, because there is no window manager that draws a frame.
 
 ## 3b. X11, all 240 steps
 `window.sh SCENE sys sys+ sys:LOOM_APART=1:LOOM_APART_WAIT=1:LOOM_APART_STATS=1` (f43eb1fd, main's window with the wgpu renderer too).
@@ -82,6 +117,15 @@ Chat, 107 equal: only the moving dust over a hidden text differs. It is not a fa
 | nested-cards | 8.445 | 8.442 | -0.003 | 23.50 | 23.52 |
 
 The limit is 0.05. media-grid-zoom follows, its photos arrive at another step in every run.
+
+Peak memory of 714606b8, `CORES=0,1,2,3 times.sh SCENE 5 base send base+`, five runs each in turns, median [min to max], MB:
+
+| scene | base | send | base again |
+|---|---|---|---|
+| chat-fling-live | 247.9 [247.5 to 248.4] | 246.1 [245.6 to 246.8] | 248.4 [247.9 to 248.8] |
+| chat-glass-chrome | 233.9 [233.3 to 241.0] | 231.6 [231.4 to 232.1] | 234.0 [233.3 to 234.4] |
+
+Not higher, about 2 MB lower, why was not looked at.
 
 ## 1b. Linux: tests pass, no fix needed
 - `testbin` of 1a over 3 processes (`scripts/shards.sh`): 896 listed, 882 passed, 0 failed, 14 ignored.

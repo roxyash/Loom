@@ -1,0 +1,5 @@
+chat-fling-live scale 1.25 sys+ rc 0 pictures 240, jobs 0, last 
+chat-fling-live scale 1.25 sys rc 0 pictures 240, jobs 0, last 
+chat-fling-live scale 1.25 sys-LOOM_APART_1-LOOM_APART_WAIT_1-LOOM_APART_STATS_1 rc 0 pictures 240, jobs 282, last apart-job 282 presented 282 us 3018
+sys+ against sys: 240 equal, 0 differ, 0 missing, 236 different pictures; 
+sys-LOOM_APART_1-LOOM_APART_WAIT_1-LOOM_APART_STATS_1 against sys: 217 equal, 23 differ, 0 missing, 236 different pictures; 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209
