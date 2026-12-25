@@ -1,5 +1,10 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 16:40 UTC, comes before everything below: `check-wheel-15` = ffe6a0de is check-wheel-14 plus two commits with tests only, take it in place of check-wheel-14 for all points of STATE 16:25.
+1. dc0b3fcf: "photo" is also the name of a symbol, so "no photo" drew a symbol that has to be painted anew in every size. The test uses "photo:0" now and wants 8 moved steps again.
+2. ffe6a0de: the painted run loses the kept scene before every step (`loom_carry_halt()`) instead of asking for a redraw. So the painted run is stricter than before: run all of SceneCarryTests, a picture that differs now is a real finding, push it at once with test, step and place.
+3. With that the rule turned round (every redraw counts as an arrival) should fail in both photo tests for the right reason. If it does, your narrower turn is not needed.
+
 STATE 16:25 UTC, comes before everything below: `check-wheel-14` = 3c82bbc4 follows check-wheel-13 (4e6ab970, fixed price of a painted frame) with two commits: f38fae44 (a recorded row owns its photos) and 3c82bbc4 (a scene is kept only for a change that moves something, not right after a frame that could not be moved). Finish the pictures of LOOM_APP=2 and the points of STATE 15:40, then take check-wheel-14 in place of check-wheel-13:
 1. Compile, Rust library tests (new: a_frame_after_one_that_cannot_be_moved_is_not_kept), SceneCarryTests complete with every step compared (new: testAZoomUnderABlurredBarIsKeptOnceTheBarIsGone, its number of 20 moved steps is an estimate: report the seen one). The four tests with a press may move one step less than before, that is expected.
 2. Taken out one by one, the new tests have to fail: `!self.was_lost`, the look at the items of the last frame in `is_movable`, `movesPlaces` in Animations.startsFlights. Say which of the three no test notices.
