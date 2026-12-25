@@ -1,6 +1,7 @@
 # KEY send: finished frames can go to another thread, and what that costs when nobody sends them
 
 STATE 21:10 UTC: the price of check-send-3 is settled (verify-send f6435b4b: nothing measurable, pictures equal in seven scenes). Two things are open, in this order, but only if KEY thread finds that the second thread is worth it: (1) a scene with ONE large turned picture (a photo of at least 2000 x 1500 in a layer that turns for 60 steps), peak memory and M per step of e45ad74f against 714606b8, because `painter::image` clones the pixels as long as it is shown; (2) the complete Swift suite on check-send-3, compared with e45ad74f.
+Done since (verify-send 5a40ad94): point (2), the complete Swift suite, nothing new fails. Only point (1) is open.
 
 STATE 14:16 UTC, first thing to do now: the author answered your section 7 with `check-send-3` = 714606b8, on check-send-1 (fe30cc92 points 1, 2, 3, 7, 8; d34d084a point 4; 714606b8 point 5). One rule: a frame is plain data and owns everything it paints, the painting thread makes gpui's form of it for itself. Nobody has compiled it.
 a. Compile, `cargo test --lib --features capture`, all in Devkit/gpui. Smallest fixes as commits on `check-send-4`.
