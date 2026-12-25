@@ -4,6 +4,7 @@ use loom_linux_surface::Surface;
 use raw_window_handle::{DisplayHandle, WindowHandle};
 use std::{
     cell::{Cell, RefCell},
+    mem,
     rc::{Rc, Weak},
 };
 use wayland_client::{
@@ -113,6 +114,11 @@ impl Mount for Child {
         if self.is_held.take() {
             self.place.set_desync();
         }
+    }
+
+    fn abandon(self: Box<Self>) {
+        self.place.destroy();
+        mem::forget(self);
     }
 }
 

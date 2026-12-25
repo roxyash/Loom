@@ -101,6 +101,7 @@ struct Below {
     needs_main: bool,
     fitted: RefCell<Vec<(Size<Pixels>, f32, usize)>>,
     presented: Cell<u32>,
+    is_abandoned: Cell<bool>,
 }
 
 impl Mount for Rc<Below> {
@@ -114,6 +115,10 @@ impl Mount for Rc<Below> {
 
     fn main_presented(&self) {
         self.presented.set(self.presented.get() + 1);
+    }
+
+    fn abandon(self: Box<Self>) {
+        self.is_abandoned.set(true);
     }
 }
 
@@ -213,6 +218,25 @@ fn closing_a_window_frees_the_frame_that_waits_and_the_one_that_is_painted() {
     assert_eq!(Arc::strong_count(&painted), 1);
     assert_eq!(Arc::strong_count(&paper), 1);
     assert_eq!(paper.widths(), [1., 2.]);
+}
+
+#[test]
+fn a_painter_that_stays_in_a_drawing_does_not_keep_the_window_open() {
+    let _guard = exclusive();
+    for is_held in [false, true] {
+        let below = Rc::<Below>::default();
+        let link = painter_above(&below);
+        show(&link, 1);
+        below.paper.change(|sheets| sheets.is_held = is_held);
+        send(&link, 2, &[]);
+        below.paper.await_drawings(2);
+        let began = Instant::now();
+        drop(link);
+        assert_eq!((below.is_abandoned.get(), began.elapsed() >= LONGEST_END), (is_held, is_held));
+        assert!(began.elapsed() < LONGEST_END * 2);
+        below.paper.change(|sheets| sheets.is_held = false);
+    }
+    stage::reset();
 }
 
 #[test]

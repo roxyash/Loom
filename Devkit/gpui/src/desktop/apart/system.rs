@@ -28,6 +28,7 @@ pub trait Mount {
         false
     }
     fn main_presented(&self) {}
+    fn abandon(self: Box<Self>) {}
 }
 
 pub type Open = Box<dyn FnOnce(Size<DevicePixels>) -> gpui::Result<Rc<dyn Easel>> + Send>;

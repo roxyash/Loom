@@ -18,8 +18,11 @@ use std::{
     env,
     ffi::OsString,
     rc::Rc,
-    sync::{Arc, LazyLock, mpsc},
-    thread::{self, JoinHandle},
+    sync::{
+        Arc, LazyLock,
+        mpsc::{Receiver, RecvTimeoutError, channel},
+    },
+    thread,
     time::Duration,
 };
 use system::{Mount, Place, Repaint};
@@ -27,6 +30,7 @@ use system::{Mount, Place, Repaint};
 const TICK: Duration = Duration::from_micros(16_667);
 const LONGEST_RESIZE: Duration = Duration::from_millis(100);
 const LONGEST_FRAME: Duration = Duration::from_secs(5);
+const LONGEST_END: Duration = Duration::from_secs(2);
 
 struct Settings {
     is_wanted: bool,
@@ -57,8 +61,8 @@ pub type Slot = slot::Slot<Sheet>;
 
 struct Link {
     slot: Arc<Slot>,
-    thread: Option<JoinHandle<()>>,
-    mount: Box<dyn Mount>,
+    told: Receiver<bool>,
+    mount: Option<Box<dyn Mount>>,
     draws_effects: bool,
     extent: Cell<Option<(Size<Pixels>, f32)>>,
     is_ticking: Cell<bool>,
@@ -69,10 +73,11 @@ impl Link {
         let slot = Arc::<Slot>::default();
         let again = Arc::clone(&slot);
         let Place { mount, open } = place(Arc::new(move || again.repaint()))?;
-        let (tell, told) = mpsc::channel();
-        let thread = thread::Builder::new().name("loom-render".into()).spawn({
+        let (tell, told) = channel();
+        thread::Builder::new().name("loom-render".into()).spawn({
             let slot = Arc::clone(&slot);
             move || {
+                let _ended = tell.clone();
                 let opened = |draws_effects| {
                     let _ = tell.send(draws_effects);
                 };
@@ -80,17 +85,22 @@ impl Link {
                     eprintln!("Loom render thread: {e:#}");
                 }
             }
-        });
-        let mut link = Self { slot, thread: Some(thread.ok()?), mount, draws_effects: false, extent: Cell::default(), is_ticking: Cell::default() };
-        link.draws_effects = told.recv().ok()?;
+        })
+        .ok()?;
+        let mut link = Self { slot, told, mount: Some(mount), draws_effects: false, extent: Cell::default(), is_ticking: Cell::default() };
+        link.draws_effects = link.told.recv_timeout(LONGEST_FRAME).ok()?;
         Some(link)
+    }
+
+    fn mount<T: Default>(&self, change: impl FnOnce(&(dyn Mount + 'static)) -> T) -> T {
+        self.mount.as_deref().map(change).unwrap_or_default()
     }
 
     fn send(&self, sheet: Sheet) -> bool {
         let (size, scale) = (sheet.size, sheet.scale);
         let is_resized = self.extent.replace(Some((size, scale))) != Some((size, scale));
         if is_resized {
-            self.mount.fit(size, scale);
+            self.mount(|mount| mount.fit(size, scale));
         }
         #[cfg(feature = "capture")]
         times::sent(self.slot.last() + 1);
@@ -105,8 +115,12 @@ impl Link {
 impl Drop for Link {
     fn drop(&mut self) {
         self.slot.close();
-        if let Some(thread) = self.thread.take() {
-            let _ = thread.join();
+        let ended = std::iter::repeat_with(|| self.told.recv_timeout(LONGEST_END)).find_map(Result::err);
+        if ended == Some(RecvTimeoutError::Timeout)
+            && let Some(mount) = self.mount.take()
+        {
+            eprintln!("Loom render thread: it still paints a window that is gone");
+            mount.abandon();
         }
     }
 }
@@ -161,17 +175,17 @@ fn requested(id: WindowId, shows_again: bool, frame: impl FnOnce()) {
 }
 
 fn awaits_main(id: WindowId) -> bool {
-    with_link(id, |link| link.mount.needs_main() && link.is_ticking.get() && !link.slot.is_closed()).unwrap_or(false)
+    with_link(id, |link| link.mount(Mount::needs_main) && link.is_ticking.get() && !link.slot.is_closed()).unwrap_or(false)
 }
 
 fn present_below(id: WindowId, draw: impl FnOnce() -> DrawOutcome) -> DrawOutcome {
-    if with_link(id, |link| link.mount.needs_main()) != Some(true) {
+    if with_link(id, |link| link.mount(Mount::needs_main)) != Some(true) {
         return DrawOutcome::Presented;
     }
     let outcome = draw();
     with_link(id, |link| {
         link.is_ticking.set(false);
-        link.mount.main_presented();
+        link.mount(Mount::main_presented);
     });
     outcome
 }
