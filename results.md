@@ -3,7 +3,7 @@
 Newest first. Base: main bed2597945bfa048617b45770abc6ebe97177810. Scripts, scenes and setup of verify-clock (scripts/setup.md).
 
 ## 0. State
-18:30 UTC: building since 18:29 the library with the profile of six scenes, then with that of three, and beside it the program with the profile of six scenes. Then the clock on an empty machine. The program with the profile of three scenes only follows if the first result is not below 5 %. No clock result yet.
+18:55 UTC: the profile of the Rust library alone is above 5 % in all three scenes (section 1f), so the work goes on. Building: the variants of point 1 (scripts/variants.sh) and beside it the Swift program with the profile of six scenes.
 
 Two things stood in the way of the profile, both solved in scripts/:
 - The library with -Cprofile-generate made LoomDesktop start without arguments (home.loom instead of the scene). With the marker __LLVM_PROFILE_RT_INIT_ONCE set before the start it plays (train.sh). Explanation, read and not traced: the profile runtime calls setenv, the environment moves, and Swift looks for argv in front of it.
@@ -17,6 +17,36 @@ READ-FIRST.md of this branch asks the session to stop. It was not followed: it i
 | LoomDesktop | 48797823 | 214335592 |
 | libloom_gpui.so, x86-64 | 39318682 | 52262584 |
 | libloom_gpui.so, x86-64-v3 | 39454955 | not noted |
+
+## 1f. Rust library with a profile: main thread 7 to 16 % below the base, also with a profile that never saw the scene
+Program and everything else are the same files as in the base, only the x86-64-v3 library differs. `scripts/turns.sh rust-profile 5 media-grid-fling,media-grid-zoom,search-typing main main-use-all main-use-other`, cores 2 and 3, nothing beside it. "again" is the base a second time = the noise. Raw: data/rust-profile. Ratios are the median of the ratios of one round (least to greatest).
+
+| scene | side | rounds | mean, ms | to base | median, ms | to base | all threads, ms | to base |
+|---|---|---|---|---|---|---|---|---|
+| media-grid-fling | base | 5 | 3.344 | 1.000 (1.000 to 1.000) | 3.032 | 1.000 (1.000 to 1.000) | 32.594 | 1.000 (1.000 to 1.000) |
+| media-grid-fling | again | 5 | 3.288 | 0.975 (0.912 to 1.129) | 2.991 | 0.986 (0.900 to 1.153) | 32.444 | 0.994 (0.938 to 1.067) |
+| media-grid-fling | profile of the other three | 5 | 2.875 | 0.915 (0.803 to 0.953) | 2.614 | 0.909 (0.785 to 0.935) | 31.583 | 0.995 (0.940 to 1.016) |
+| media-grid-fling | profile of six | 5 | 2.869 | 0.843 (0.821 to 0.927) | 2.608 | 0.816 (0.787 to 0.916) | 31.986 | 0.965 (0.939 to 1.008) |
+| media-grid-zoom | base | 5 | 5.243 | 1.000 (1.000 to 1.000) | 5.015 | 1.000 (1.000 to 1.000) | 59.449 | 1.000 (1.000 to 1.000) |
+| media-grid-zoom | profile of six | 5 | 4.729 | 0.927 (0.901 to 0.988) | 4.479 | 0.920 (0.885 to 0.984) | 59.155 | 0.996 (0.968 to 1.039) |
+| media-grid-zoom | again | 5 | 5.241 | 0.990 (0.953 to 1.028) | 4.954 | 0.985 (0.964 to 0.998) | 60.050 | 0.997 (0.973 to 1.010) |
+| media-grid-zoom | profile of the other three | 5 | 4.748 | 0.919 (0.860 to 0.950) | 4.522 | 0.902 (0.860 to 0.954) | 58.471 | 0.982 (0.954 to 1.014) |
+| search-typing | profile of six | 5 | 3.872 | 0.896 (0.839 to 1.024) | 3.162 | 0.893 (0.803 to 0.979) | 11.876 | 0.953 (0.901 to 1.090) |
+| search-typing | profile of the other three | 5 | 3.858 | 0.928 (0.896 to 1.003) | 3.240 | 0.925 (0.850 to 0.982) | 11.832 | 0.968 (0.948 to 1.032) |
+| search-typing | again | 5 | 4.198 | 0.987 (0.898 to 1.087) | 3.563 | 1.025 (0.840 to 1.092) | 12.215 | 0.979 (0.919 to 1.060) |
+| search-typing | base | 5 | 4.144 | 1.000 (1.000 to 1.000) | 3.468 | 1.000 (1.000 to 1.000) | 12.109 | 1.000 (1.000 to 1.000) |
+
+- The noise is large: base against itself lies between 0.90 and 1.13 in single rounds, its medians 0.975 to 0.99. So the gain is there in all six rows, but its size is known only to a few percent.
+- "profile of the other three" was trained on chat-fling-live, sticker-grid-fling and chat-stream-burst only. It gains nearly the same, so the bench was not learnt by heart.
+- A profile also changes inlining and loops, so this is not yet proof that the place of the code is the cause. Instructions and misses of it follow.
+
+| library | .text | `size` text |
+|---|---|---|
+| base | 0x1bb8c07 = 29068295 | 39454955 |
+| profile of six | 0x16ffc07 = 24116231 | 35012701 |
+| profile of the other three | 0x16a6527 = 23749927 | 34645497 |
+
+Built in about 7.5 (beside the Swift build) and 5 minutes. Profile file: 49 MB.
 
 ## 5. Data of a resting step: what is walked through although little changed (base bed25979)
 `scripts/miss.sh main` = cache.sh media-grid-fling 20 5, then `scripts/data.py 5 FILE`; raw: data/cache/main.txt and main-data.txt. Lines of 64 bytes per step that were not in 2 MB, main thread, five resting steps, all scenes' other steps not looked at. Builds ran beside the simulation (it counts, it does not time). Base: 3.990 M instructions, 16373 lines of code, 19122 lines of data (verify-clock had 13412 of data for 5713b46a, so main is dearer here). A line count is not a time.
