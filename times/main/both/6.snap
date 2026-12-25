@@ -1,0 +1,91 @@
+snap clock 1 user 0.000000 sys 0.006500 vol 0 invol 0 minflt 1258 mono 2824.062779
+mem VmHWM:	   16080 kB
+mem VmRSS:	   16080 kB
+mem RssAnon:	    3220 kB
+mem RssFile:	   12860 kB
+mem RssShmem:	       0 kB
+mem Threads:	1
+task 20449 | LoomDesktop | 6500467 0 1 | 0 0
+snap clock 2 user 1.994051 sys 0.132672 vol 441 invol 153 minflt 38891 mono 2826.364529
+mem VmHWM:	  250780 kB
+mem VmRSS:	  250364 kB
+mem RssAnon:	   53140 kB
+mem RssFile:	  130984 kB
+mem RssShmem:	   66240 kB
+mem Threads:	24
+task 20449 | LoomDesktop | 1711674096 8507243 129 | 119 9
+task 20451 | Worker-0 | 105044 1374997 3 | 2 1
+task 20452 | Worker-1 | 204601 1301469 2 | 2 0
+task 20453 | Timer | 41164 203554 1 | 1 0
+task 20454 | Clipboard | 63520 0 1 | 1 0
+task 20455 | LoomDesktop | 75391 0 1 | 1 0
+task 20456 | LoomDesktop | 25409 43066 1 | 1 0
+task 20457 | LoomDesktop | 32412 45447 1 | 1 0
+task 20458 | LoomDesktop | 20697 54944 2 | 2 0
+task 20459 | LoomDesktop | 44728 72294 3 | 2 1
+task 20460 | LoomDesktop | 30909 40318 2 | 2 0
+task 20461 | LoomDesktop | 17023 45352 1 | 1 0
+task 20462 | LoomDesktop | 14486 17957 1 | 1 0
+task 20464 | blocking-1 | 66870 60193 2 | 2 0
+task 20465 | loom-render | 94521176 7897248 71 | 61 10
+task 20466 | LoomDesktop | 141634338 16394962 67 | 3 64
+task 20467 | loom-render | 40968888 30096773 69 | 37 32
+task 20468 | llvmpipe-0 | 54293883 41943984 72 | 60 12
+task 20469 | llvmpipe-1 | 59750133 44059688 80 | 68 12
+task 20470 | loom-render | 15153 8271 1 | 1 0
+task 20471 | loom-render | 36761 125731 2 | 2 0
+task 20472 | LoomDes:disk$0 | 39576 4111228 1 | 1 0
+task 20473 | WSI swapchain q | 17649990 10591609 67 | 56 11
+task 20474 | WSI swapchain e | 128336 691073 12 | 12 0
+snap clock 3 user 13.580460 sys 0.780203 vol 6659 invol 2277 minflt 77810 mono 2832.860534
+mem VmHWM:	  343052 kB
+mem VmRSS:	  335400 kB
+mem RssAnon:	  107392 kB
+mem RssFile:	  164204 kB
+mem RssShmem:	   63804 kB
+mem Threads:	24
+task 20449 | LoomDesktop | 1897301010 239392023 670 | 634 35
+task 20451 | Worker-0 | 105044 1374997 3 | 2 1
+task 20452 | Worker-1 | 204601 1301469 2 | 2 0
+task 20453 | Timer | 41164 203554 1 | 1 0
+task 20454 | Clipboard | 63520 0 1 | 1 0
+task 20455 | LoomDesktop | 75391 0 1 | 1 0
+task 20456 | LoomDesktop | 25409 43066 1 | 1 0
+task 20457 | LoomDesktop | 32412 45447 1 | 1 0
+task 20458 | LoomDesktop | 20697 54944 2 | 2 0
+task 20459 | LoomDesktop | 44728 72294 3 | 2 1
+task 20460 | LoomDesktop | 30909 40318 2 | 2 0
+task 20461 | LoomDesktop | 17023 45352 1 | 1 0
+task 20462 | LoomDesktop | 14486 17957 1 | 1 0
+task 20464 | blocking-1 | 181225 956219 15 | 15 0
+task 20465 | loom-render | 305583989 63066775 951 | 724 227
+task 20466 | LoomDesktop | 926937290 339901047 288 | 34 254
+task 20467 | loom-render | 368352378 293346902 1786 | 1321 465
+task 20468 | llvmpipe-0 | 5069514135 885185013 1570 | 1097 472
+task 20469 | llvmpipe-1 | 5226583845 751466751 1583 | 1076 507
+task 20470 | loom-render | 15153 8271 1 | 1 0
+task 20471 | loom-render | 36761 125731 2 | 2 0
+task 20472 | LoomDes:disk$0 | 39576 4111228 1 | 1 0
+task 20473 | WSI swapchain q | 556500884 709446376 1695 | 1391 304
+task 20474 | WSI swapchain e | 3148953 52016024 340 | 340 0
+snap exit 3 user 14.374162 sys 0.855164 vol 8327 invol 2389 minflt 80632 mono 2842.540858
+mem VmHWM:	  345352 kB
+mem VmRSS:	  266608 kB
+mem RssAnon:	  101512 kB
+mem RssFile:	  165096 kB
+mem RssShmem:	       0 kB
+mem Threads:	14
+task 20449 | LoomDesktop | 2025948703 250819107 1282 | 1246 35
+task 20451 | Worker-0 | 105044 1374997 3 | 2 1
+task 20452 | Worker-1 | 204601 1301469 2 | 2 0
+task 20453 | Timer | 41164 203554 1 | 1 0
+task 20454 | Clipboard | 63520 0 1 | 1 0
+task 20455 | LoomDesktop | 75391 0 1 | 1 0
+task 20456 | LoomDesktop | 25409 43066 1 | 1 0
+task 20457 | LoomDesktop | 32412 45447 1 | 1 0
+task 20458 | LoomDesktop | 20697 54944 2 | 2 0
+task 20459 | LoomDesktop | 44728 72294 3 | 2 1
+task 20460 | LoomDesktop | 30909 40318 2 | 2 0
+task 20461 | LoomDesktop | 17023 45352 1 | 1 0
+task 20462 | LoomDesktop | 14486 17957 1 | 1 0
+task 20464 | blocking-1 | 604922 956219 34 | 34 0

@@ -1,0 +1,96 @@
+snap clock 1 user 0.008537 sys 0.000000 vol 1 invol 1 minflt 1250 mono 2469.671294
+mem VmHWM:	   18252 kB
+mem VmRSS:	   18252 kB
+mem RssAnon:	    3216 kB
+mem RssFile:	   15036 kB
+mem RssShmem:	       0 kB
+mem Threads:	1
+task 19747 | LoomDesktop | 8537438 59252 3 | 1 1
+snap clock 2 user 1.979649 sys 0.136533 vol 282 invol 89 minflt 38406 mono 2472.058159
+mem VmHWM:	  250760 kB
+mem VmRSS:	  250760 kB
+mem RssAnon:	   50160 kB
+mem RssFile:	  133568 kB
+mem RssShmem:	   67032 kB
+mem Threads:	23
+task 19747 | LoomDesktop | 1812609324 5065458 170 | 151 18
+task 19749 | Worker-0 | 242344 820195 3 | 3 0
+task 19750 | Worker-1 | 195628 921943 3 | 3 0
+task 19751 | Timer | 42906 233477 2 | 2 0
+task 19752 | Clipboard | 19944 254243 1 | 1 0
+task 19753 | LoomDesktop | 97923 93051 1 | 1 0
+task 19754 | LoomDesktop | 63623 156369 1 | 1 0
+task 19755 | LoomDesktop | 50685 200295 1 | 1 0
+task 19756 | LoomDesktop | 35363 212231 1 | 1 0
+task 19757 | LoomDesktop | 31958 130379 2 | 2 0
+task 19758 | LoomDesktop | 70708 142099 4 | 4 0
+task 19759 | LoomDesktop | 67064 105430 3 | 3 0
+task 19760 | LoomDesktop | 55502 78048 4 | 4 0
+task 19761 | LoomDesktop | 41272877 17040587 34 | 19 15
+task 19762 | llvmpipe-0 | 48515071 36971456 25 | 19 6
+task 19763 | llvmpipe-1 | 57642113 41121253 24 | 10 14
+task 19764 | LoomDesktop | 22400 25874 3 | 3 0
+task 19765 | LoomDesktop | 30804 0 1 | 1 0
+task 19766 | LoomDes:disk$0 | 125409 23391 1 | 1 0
+task 19767 | WSI swapchain q | 7765840 6540663 43 | 43 0
+task 19768 | WSI swapchain e | 59002 92758 4 | 4 0
+task 19770 | blocking-1 | 93173 0 2 | 2 0
+task 19771 | LoomDesktop | 140154008 14582937 34 | 1 33
+snap clock 3 user 15.416762 sys 0.879881 vol 6175 invol 1150 minflt 77883 mono 2481.130107
+mem VmHWM:	  344064 kB
+mem VmRSS:	  341724 kB
+mem RssAnon:	  103440 kB
+mem RssFile:	  166592 kB
+mem RssShmem:	   71692 kB
+mem Threads:	23
+task 19747 | LoomDesktop | 2317165719 30369383 1178 | 1099 78
+task 19749 | Worker-0 | 242344 820195 3 | 3 0
+task 19750 | Worker-1 | 195628 921943 3 | 3 0
+task 19751 | Timer | 226994 1257915 10 | 10 0
+task 19752 | Clipboard | 19944 254243 1 | 1 0
+task 19753 | LoomDesktop | 97923 93051 1 | 1 0
+task 19754 | LoomDesktop | 63623 156369 1 | 1 0
+task 19755 | LoomDesktop | 50685 200295 1 | 1 0
+task 19756 | LoomDesktop | 35363 212231 1 | 1 0
+task 19757 | LoomDesktop | 31958 130379 2 | 2 0
+task 19758 | LoomDesktop | 70708 142099 4 | 4 0
+task 19759 | LoomDesktop | 67064 105430 3 | 3 0
+task 19760 | LoomDesktop | 55502 78048 4 | 4 0
+task 19761 | LoomDesktop | 444896188 239785701 1678 | 1296 382
+task 19762 | llvmpipe-0 | 5789772135 762014060 1159 | 992 167
+task 19763 | llvmpipe-1 | 6068228693 544001344 1242 | 977 265
+task 19764 | LoomDesktop | 22400 25874 3 | 3 0
+task 19765 | LoomDesktop | 30804 0 1 | 1 0
+task 19766 | LoomDes:disk$0 | 125409 23391 1 | 1 0
+task 19767 | WSI swapchain q | 673968903 82229116 1452 | 1423 29
+task 19768 | WSI swapchain e | 3580045 45035882 276 | 276 0
+task 19770 | blocking-1 | 283470 9052283 20 | 20 0
+task 19771 | LoomDesktop | 989613170 383726156 233 | 35 198
+snap exit 3 user 16.088944 sys 1.046223 vol 7731 invol 1190 minflt 80915 mono 2490.880986
+mem VmHWM:	  352876 kB
+mem VmRSS:	  352876 kB
+mem RssAnon:	  103484 kB
+mem RssFile:	  168092 kB
+mem RssShmem:	   81300 kB
+mem Threads:	21
+task 19747 | LoomDesktop | 2506275001 30384461 1910 | 1831 78
+task 19749 | Worker-0 | 242344 820195 3 | 3 0
+task 19750 | Worker-1 | 195628 921943 3 | 3 0
+task 19751 | Timer | 432091 1257915 15 | 15 0
+task 19752 | Clipboard | 19944 254243 1 | 1 0
+task 19753 | LoomDesktop | 97923 93051 1 | 1 0
+task 19754 | LoomDesktop | 63623 156369 1 | 1 0
+task 19755 | LoomDesktop | 50685 200295 1 | 1 0
+task 19756 | LoomDesktop | 35363 212231 1 | 1 0
+task 19757 | LoomDesktop | 31958 130379 2 | 2 0
+task 19758 | LoomDesktop | 70708 142099 4 | 4 0
+task 19759 | LoomDesktop | 67064 105430 3 | 3 0
+task 19760 | LoomDesktop | 55502 78048 4 | 4 0
+task 19761 | LoomDesktop | 527880028 247376222 1899 | 1489 410
+task 19762 | llvmpipe-0 | 5998402347 807799579 1390 | 1220 170
+task 19763 | llvmpipe-1 | 6304846659 558485195 1432 | 1160 272
+task 19764 | LoomDesktop | 22400 25874 3 | 3 0
+task 19765 | LoomDesktop | 30804 0 1 | 1 0
+task 19767 | WSI swapchain q | 793859805 83918422 1608 | 1577 31
+task 19768 | WSI swapchain e | 4143575 45813938 318 | 318 0
+task 19770 | blocking-1 | 684309 9052283 39 | 39 0

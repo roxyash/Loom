@@ -11,6 +11,6 @@ for i in $(seq 100); do [ -s $out/display ] && break; sleep 0.1; done; export DI
 taskset -c ${XCORES:-2,3} $R/tool/hold $scene 3600 > /dev/null 2>&1 & h=$!
 for r in $(seq $rounds); do for m in ${MODES:-off zoom both off2}; do
   o=$out/$m; mkdir -p $o; rm -f $o/$r.*; b=$(date +%s.%N)
-  (cd $R/pkg/joint && exec env ${set[$m]} SNAP=$o/$r.snap LD_PRELOAD=$R/tool/snap.so taskset -c ${CORES:-0,1} ./LoomDesktop --bench $scene --frames 240 --json $o/$r.json) > $o/$r.log 2>&1 || echo "$m round $r failed: $(tail -2 $o/$r.log)"
+  (cd $R/pkg/joint && exec env ${set[$m]} ${ENV:-} SNAP=$o/$r.snap LD_PRELOAD=$R/tool/snap.so${EXTRA:+:$EXTRA} taskset -c ${CORES:-0,1} ./LoomDesktop --bench $scene --frames 240 --json $o/$r.json) > $o/$r.log 2>&1 || echo "$m round $r failed: $(tail -2 $o/$r.log)"
   echo "$m $r $(echo "$(date +%s.%N) - $b" | bc) s load $(cut -d' ' -f1 /proc/loadavg)"
 done; done; kill $h $x; python3 -I $T/times.py $out
