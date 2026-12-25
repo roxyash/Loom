@@ -282,6 +282,12 @@ final class Painter {
         wake = min(wake ?? seconds, seconds)
     }
 
+    private func rest(_ seconds: Double) {
+        spoilRecording()
+        wake = min(wake ?? seconds, seconds)
+        carry.last(for: seconds)
+    }
+
     func pace(_ seconds: Double) {
         spoil()
         expect(seconds)
@@ -379,13 +385,8 @@ final class Painter {
     }
 
     private func fly(if isFlight: @autoclosure () -> Bool) {
-        if recording != nil || !carry.follows(isFlight()) { again(1.0 / 60) }
-    }
-
-    private func stand(for seconds: Double) {
-        guard recording == nil, carry.isOpen else { return again(seconds) }
-        wake = min(wake ?? seconds, seconds)
-        carry.last(until: time + seconds)
+        guard carry.follows(isFlight()) else { return again(1.0 / 60) }
+        spoilRecording()
     }
 
     func handFlights() { carry.hand(animations) }
@@ -2494,7 +2495,7 @@ final class Painter {
             knob = CGRect(x: knob.minX - wider, y: knob.minY, width: knob.width + wider, height: knob.height)
         } else if let scrolled {
             let age = time - scrolled.at
-            if age < LoomScroller.hold { stand(for: LoomScroller.hold - age) } else { again(1.0 / 60) }
+            if age < LoomScroller.hold { rest(LoomScroller.hold - age) } else { again(1.0 / 60) }
         }
         c.fill(knob, Radii(Double(knob.width) / 2), ink)
     }
