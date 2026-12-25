@@ -1,0 +1,19 @@
+main-media-grid-fling rc 0, parts 890, 244 s, main 5985f90707ef070957537444d1c074b5c867bd3f
+all2-media-grid-zoom rc 0, parts 890, 249 s, all2 ce84d264bfec438dde8d9b879f6c1fc2f47350e9
+main-media-grid-zoom rc 0, parts 890, 288 s, main 5985f90707ef070957537444d1c074b5c867bd3f
+all2-media-grid-fling rc 0, parts 890, 177 s, all2 ce84d264bfec438dde8d9b879f6c1fc2f47350e9
+main-search-typing rc 0, parts 890, 197 s, main 5985f90707ef070957537444d1c074b5c867bd3f
+all2-search-typing rc 0, parts 890, 161 s, all2 ce84d264bfec438dde8d9b879f6c1fc2f47350e9
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-media-grid-zoom                       13.167  12.897   20.18   39.84   47.06     238   13.27      0   0.000     2  0.345
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all2-media-grid-zoom                        3.599   2.224    6.65   39.56   45.53      10   31.05    228   2.424     2  0.345
+    sspmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmm
+main-media-grid-fling                       5.078   4.114    8.90    9.94   13.37     240    5.08      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all2-media-grid-fling                       2.528   1.402    7.20    8.52   10.21     240    2.53      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-search-typing                          9.816   7.499   29.82   45.64   51.78     240    9.82      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all2-search-typing                          8.500   6.330   27.56   43.89   50.23     240    8.50      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

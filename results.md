@@ -3,7 +3,20 @@
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
 ## State 18:39 UTC
-**check-all-2 is ready to be taken: compiled, pictures equal to main in the three scenes.** Counts of the three scenes are running since 18:39.
+**check-all-2 is ready to be taken: compiled, pictures equal to main in the three scenes, counted.** Running: the pictures with the second thread on.
+
+## 7. Counts, check-all-2 ce84d264 (thread off) against main 5985f907
+`JOBS=3 tools/count.sh main:SCENE all2:SCENE ...`, LP_NO_RAST=1, M user instructions of the main thread, all 240 steps, one run each, no build beside it. Raw: cg/*/frames.json, logs/count-first.txt.
+| scene | | mean | median | p95 | p99 | max |
+|---|---|---|---|---|---|---|
+| media-grid-zoom | main | 13.167 | 12.897 | 20.18 | 39.84 | 47.06 |
+| | check-all-2 | **3.599, -72.7 %** | 2.224 | 6.65 | 39.56 | 45.53 |
+| media-grid-fling | main | 5.078 | 4.114 | 8.90 | 9.94 | 13.37 |
+| | check-all-2 | **2.528, -50.2 %** | 1.402 | 7.20 | 8.52 | 10.21 |
+| search-typing | main | 9.816 | 7.499 | 29.82 | 45.64 | 51.78 |
+| | check-all-2 | **8.500, -13.4 %** | 6.330 | 27.56 | 43.89 | 50.23 |
+
+In the zoom 228 steps are moved (2.424 M), 10 painted (31.05 M), 2 idle. Its p99 is one of those ten painted steps, so it hardly falls. Single runs: other sessions saw main against itself up to 0.7 % apart in the fling, so the last digit of the media scenes is scatter.
 
 ## 6. Pictures, check-all-2 ce84d264 (thread off) against main 5985f907
 `ONE=1 tools/pair.sh SCENE - main main+ all2`, all 240 steps, byte for byte, one program at a time on a quiet machine (scripts/measure.sh, logs/pair-*.txt).
