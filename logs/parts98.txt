@@ -1,0 +1,92 @@
+step 74: main 25016 K, wheel-14 25389 K, difference +373 K
+   whole step                                              24168    24540    +372
+   Painter.paint(root)                                     15857    16979   +1122
+   photos of the bench delivered (loom_image_push)           554      223    -331
+   Animations.shown, whole                                  6609     6890    +282
+   Animations.found                                            0      283    +283
+   Painter.enter (parts)                                       0      421    +421
+   Painter.leave (parts)                                       0      121    +121
+   SceneCarry, all                                             0      237    +237
+   loom_carry_*, all                                           0      108    +108
+   Painter.fly / flies                                         0      374    +374
+   areShown + isOwnShown                                       0      678    +678
+   loom_image_paint                                           59       73     +15
+   loom_quad                                                  48       64     +16
+   Stage::add / Carry::keep                                    0       23     +23
+   animated update (onAnimatedUpdate, leave)                2948     2462    -486
+   media::sweep                                               87       77     -10
+   Screen.frame                                            23499    24204    +704
+   layout                                                   7181     6658    -522
+   self: exclusivity (beginAccess, AccessSet, endAccess, TLS)     3955     4054     +99
+   self: retain / release                                   5383     5351     -32
+   self: memcpy, memset                                     1791     2203    +412
+   self: malloc, free                                       1146     1137      -9
+   self: hashing, dictionary                                1149      775    -374
+step 98: main 16575 K, wheel-14 18267 K, difference +1692 K
+   whole step                                              16087    17772   +1685
+   Painter.paint(root)                                     10923    12093   +1170
+   photos of the bench delivered (loom_image_push)             0      518    +518
+   Animations.shown, whole                                  4805     5188    +383
+   Animations.found                                            0      175    +175
+   Painter.enter (parts)                                       0      370    +370
+   Painter.leave (parts)                                       0      116    +116
+   SceneCarry, all                                             0      213    +213
+   loom_carry_*, all                                           0       90     +90
+   Painter.fly / flies                                         0      369    +369
+   areShown + isOwnShown                                       0      394    +394
+   loom_quad                                                  30       43     +13
+   Stage::add / Carry::keep                                    0       11     +11
+   animated update (onAnimatedUpdate, leave)                1268     1059    -209
+   Screen.frame                                            15997    17150   +1153
+   layout                                                   4703     4473    -231
+   self: exclusivity (beginAccess, AccessSet, endAccess, TLS)     2306     2495    +190
+   self: retain / release                                   3740     3892    +152
+   self: memcpy, memset                                     1121     1466    +345
+   self: malloc, free                                       1364     1388     +24
+   self: hashing, dictionary                                 666      508    -158
+step 122: main 31881 K, wheel-14 33235 K, difference +1354 K
+   whole step                                              30834    32210   +1376
+   Painter.paint(root)                                     20563    21370    +807
+   photos of the bench delivered (loom_image_push)             0      438    +438
+   Animations.shown, whole                                  7572     7644     +72
+   Animations.found                                            0      328    +328
+   Painter.enter (parts)                                       0      423    +423
+   Painter.leave (parts)                                       0      205    +205
+   SceneCarry, all                                             0      327    +327
+   loom_carry_*, all                                           0      138    +138
+   Painter.fly / flies                                         0      386    +386
+   areShown + isOwnShown                                       0      522    +522
+   loom_quad                                                  60       84     +25
+   Stage::add / Carry::keep                                    0       22     +22
+   animated update (onAnimatedUpdate, leave)                1925     1691    -234
+   Window::draw + present                                    532      520     -13
+   Screen.frame                                            30728    31652    +924
+   layout                                                   9559     9330    -229
+   self: exclusivity (beginAccess, AccessSet, endAccess, TLS)     4790     4901    +111
+   self: retain / release                                   7553     7555      +2
+   self: memcpy, memset                                     2670     3089    +418
+   self: malloc, free                                       1804     1775     -29
+   self: hashing, dictionary                                1110      827    -282
+step 170: main 19217 K, wheel-14 20347 K, difference +1131 K
+   whole step                                              17291    18420   +1129
+   Painter.paint(root)                                     12299    14185   +1886
+   Animations.shown, whole                                  5158     5623    +465
+   Animations.found                                            0      189    +189
+   Painter.enter (parts)                                       0      368    +368
+   Painter.leave (parts)                                       0       94     +94
+   SceneCarry, all                                             0      185    +185
+   loom_carry_*, all                                           0       94     +94
+   Painter.fly / flies                                         0      332    +332
+   areShown + isOwnShown                                       0      422    +422
+   stage::end                                                  0        8      +8
+   loom_image_paint                                           61       79     +18
+   loom_quad                                                  41       55     +14
+   Stage::add / Carry::keep                                    0       21     +21
+   animated update (onAnimatedUpdate, leave)                1504     1271    -233
+   Screen.frame                                            17158    18275   +1117
+   layout                                                   4440     3577    -863
+   self: exclusivity (beginAccess, AccessSet, endAccess, TLS)     2652     2805    +154
+   self: retain / release                                   3984     4092    +108
+   self: memcpy, memset                                     2052     2421    +369
+   self: malloc, free                                       1042     1096     +54
+   self: hashing, dictionary                                 804      619    -186

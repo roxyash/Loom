@@ -1,0 +1,26 @@
+step 170, callers of ^__memcpy K main / wheel-14 / difference
+       0      396    +396  Animations.shown(_:_:_:palette:reduced:_:)
+     222        0    -222  specialized Animations.shown(_:_:_:palette:reduced:_:)
+      64        0     -64  present #1 (_:_:running:) in Animations.shown(_:_:_:palette:reduced:_:)
+       0       63     +63  present #1 (_:_:running:isKept:) in Animations.shown(_:_:_:palette:reduced:_:)
+       9       53     +44  initializeWithCopy for ClosedRange<>.Index
+       0       44     +44  partial apply for closure #1 in Painter.shown(_:)
+       0       42     +42  Animations.Motion.recoloring.getter
+     152      187     +34  Painter.drawAfresh(_:_:_:_:raised:)'2
+      24        0     -24  Animations.Motion.dressing.getter
+       0       10     +10  Animations.flies(_:_:)
+       0        7      +7  SceneCarry.postpone(_:_:_:photo:row:)
+       0        6      +6  closure #6 in Painter.paint(_:_:_:_:_:_:resting:_:)'2
+step 170, callers of ^swift_beginAccess$ K main / wheel-14 / difference
+       0      361    +361  Animations.shown(_:_:_:palette:reduced:_:)
+     361        0    -361  specialized Animations.shown(_:_:_:palette:reduced:_:)
+       0      280    +280  Animations.Motion.recoloring.getter
+     175        0    -175  Animations.Motion.dressing.getter
+       0       45     +45  Painter.enter(_:_:_:_:_:_:margin:isBent:isSeen:)
+      40        3     -37  Animations.covers(_:)
+       0       27     +27  Animations.found(_:)
+       0       26     +26  Painter.leave(_:_:_:)
+      23        0     -23  Animations.motion(of:)
+      23        0     -23  Animations.play(_:_:opacity:)
+       0       22     +22  SceneCarry.postpone(_:_:_:photo:row:)
+       0       19     +19  $defer #6 () in Painter.drawAfresh(_:_:_:_:raised:)

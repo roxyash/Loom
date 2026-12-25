@@ -22,6 +22,29 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
   - Six other SceneCarryTests, only by the number of moved steps: testAChangeThatComesWithNewPhotosIsShown 3 for 8, testATapDuringAZoomIsShown 2 for 4, testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan 5 for 24, testAZoomIsKeptAgainAfterATap 5 for 24, testAZoomThatStartsWithATapInAViewIsKept 0 for 18, testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList 0 for 12.
   - PageTests.testSelectedTextKeepsTheKeyboardFromTheSearch: fails alone 3 of 3, and on main bed25979 with main's library also 3 of 3. So it is not from this branch. It passed on this machine about half an hour earlier in the suite of check-wheel-10. Cause not known.
 
+## 9b. Why the change frames 74, 98, 122 and 170 are dearer on check-wheel-14 than on main (19:35 UTC)
+Command: `count.sh fourteen:media-grid-zoom:KEEP=1 main:media-grid-zoom:KEEP=1` with KEEP in reap.py set to these steps, then `parts98.py` and `diff98.py`. K instructions, inclusive, difference wheel-14 minus main. The lines overlap: `enter` contains a part of SceneCarry and loom_carry_*, `fly` contains `flies`, `shown` contains a part of `found`. Don't add them up.
+
+| part | 74 | 98 | 122 | 170 |
+|---|---|---|---|---|
+| Painter.paint of the root | +1122 | +1170 | +807 | +1886 |
+| Painter.enter, the parts are noted | +421 | +370 | +423 | +368 |
+| Painter.leave | +121 | +116 | +205 | +94 |
+| Painter.fly with Animations.flies | +374 | +369 | +386 | +332 |
+| Animations.shown | +282 | +383 | +72 | +465 |
+| SceneCarry, all | +237 | +213 | +327 | +185 |
+| loom_carry_*, the Rust side | +108 | +90 | +138 | +94 |
+| animated update (the four cheap commits) | -486 | -209 | -234 | -233 |
+| memcpy and memset, own cost, whole step | +412 | +345 | +418 | +369 |
+| exclusivity checks, own cost, whole step | +99 | +190 | +111 | +154 |
+| photos of the bench that arrive in this step, loom_image_push | -331 | +518 | +438 | 0 |
+| whole step | +373 | +1692 | +1354 | +1131 |
+
+- **Read the last two lines together.** How many photos arrive in a step depends on when the worker is done, in this run it moved the difference of a single step by up to 0.5 M in both directions. For step 98 about 1.17 of the 1.69 is the painter, the rest is the bench's photos.
+- The painter's part is the notes: `enter` and `leave` together 0.46 to 0.63 M, `fly` 0.33 to 0.39 M, and `shown` up to 0.47 M. The Rust side is small.
+- What the four cheap commits save (animated update, 0.21 to 0.49 M) does not cover that.
+- Callers of the additional memcpy in step 170, where no photo arrives: logs/memcpy98.txt.
+
 ## 8. check-wheel-10 c888aafc: 4.21 against 12.70, pictures equal in 240 of 240 steps (17:25 UTC)
 - Library, tests and Release compile, nothing had to be fixed. The bench is the one of main.
 - Pictures of media-grid-zoom against main bed25979 (`raw.sh`, `sums.py`): 240 of 240 byte for byte equal, 225 moved. Photos: 560 asked for on both sides, all at the same step, in the same size, with the same pixels.

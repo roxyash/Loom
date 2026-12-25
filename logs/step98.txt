@@ -1,0 +1,67 @@
+total 16.575222 18.267138 difference 1692 K
+SELF K main / other / difference, calls main / other
+        0       511     +511       0      2  loom_gpui::desktop::media::hosted::loom_image_push
+        0       423     +423       0    320  Animations.shown(_:_:_:palette:reduced:_:)
+      352         0     -352     320      0  specialized Animations.shown(_:_:_:palette:reduced:_:)
+     1102      1417     +316   26238  31138  __memcpy_avx_unaligned_erms
+     1037      1133      +96   33676  36769  swift_beginAccess
+      789       870      +81   45913  50269  swift_retain
+      908       988      +79   33676  36769  swift::runtime::AccessSet::insert(swift::runtime::Access*, void*, void*, swift::ExclusivityFlags)
+      336       263      -73    3729   2922  specialized static Hasher._hash(seed:_:)
+        0        71      +71       0    320  Painter.enter(_:_:_:_:_:_:margin:isBent:isSeen:)
+       23        90      +68     687   2708  swift_release_n
+        0        55      +55       0    354  specialized Painter.areShown(from:)
+        0        47      +47       0   1407  Animations.found(_:)
+      118        72      -47       1      1  closure #3 in Painter.follow(_:)
+        0        40      +40       0    406  Animations.Motion.recoloring.getter
+       79        47      -32    2234   1427  specialized __RawDictionaryStorage.find<A>(_:hashValue:)
+      154       185      +31    2529   3033  initializeWithCopy for Canvas
+       17        46      +29     784   1402  __memset_avx2_unaligned_erms
+        0        29      +29       0    630  Animations.flies(_:_:)
+        0        29      +29       0    154  SceneCarry.postpone(_:_:_:photo:row:)
+       37         8      -29    1785    420  specialized static Value.__derived_enum_equals(_:_:)
+        0        25      +25       0    378  <std::thread::local::LocalKey<core::cell::RefCell<loom_gpui::desktop::stage::Stage>>>::with::<<std::thread::local::LocalKey<core::cell::RefCell<loom_g
+       25         0      -25     460      0  specialized _NativeDictionary.setValue(_:forKey:isUnique:)
+        0        24      +24       0    293  present #1 (_:_:running:isKept:) in Animations.shown(_:_:_:palette:reduced:_:)
+       24         0      -24     298      0  Animations.Motion.dressing.getter
+        0        22      +22       0    289  specialized Track.aim(_:_:at:keeps:tail:)
+       22         0      -22     293      0  present #1 (_:_:running:) in Animations.shown(_:_:_:palette:reduced:_:)
+      496       475      -21    8445   8046  bool swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1> >::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::Ref
+      139       159      +20     720    751  _int_malloc
+        0        20      +20       0    376  Painter.leave(_:_:_:)
+       25        44      +20     817   1249  Element.layoutParent.getter
+       18         0      -18     315      0  Animations.play(_:_:opacity:)
+      241       259      +17   40245  43148  swift::runtime::SwiftTLSContext::get()
+INCLUSIVE K main / other / difference, calls main / other
+        0     12218   +12218       0     61  Painter.paintKept(_:_:_:_:_:_:_:)
+        0      5188    +5188       0    320  Animations.shown(_:_:_:palette:reduced:_:)
+     4805         0    -4805     320      0  specialized Animations.shown(_:_:_:palette:reduced:_:)
+     4803         0    -4803     320      0  specialized Animations.shown(_:_:_:palette:reduced:_:)
+    42682     46753    +4071     382    382  Painter.draw(_:_:_:_:raised:)
+    42435     46503    +4068     382    382  Painter.drawAfresh(_:_:_:_:raised:)
+    34486     37455    +2969     264    264  Painter.paint(_:_:_:_:_:_:resting:_:)
+    32157     35108    +2951     178    178  Painter.drawOnce(_:_:_:)
+    32168     35120    +2951     178    178  Painter.drawChildren(_:_:_:)
+    32163     35114    +2951     178    178  Painter.drawCopies(_:_:_:)
+    23819     25678    +1859     248    248  closure #8 in Painter.drawAfresh(_:_:_:_:raised:)
+    23482     25341    +1859     248    248  Painter.draw(_:_:_:_:_:_:resting:_:)
+    23837     25696    +1858     248    248  specialized softened #1 (_:) in Painter.drawAfresh(_:_:_:_:raised:)
+    16575     18267    +1692       1      2  <calloop::loop_logic::EventLoop<()>>::dispatch::<core::option::Option<core::time::Duration>>
+    16574     18261    +1688       1      1  <calloop::sources::timer::Timer as calloop::sources::EventSource>::process_events::<<core::cell::RefCell<calloop::sources::DispatcherInner<calloop::so
+    16574     18262    +1688       1      1  <core::cell::RefCell<calloop::sources::DispatcherInner<calloop::sources::timer::Timer, <gpui_platform_linux::linux::x11::client::X11ClientState>::star
+    16571     18258    +1687       5      6  <gpui::app::App>::update_window_erased
+    16573     18260    +1687       1      1  <gpui_platform_linux::linux::x11::window::X11WindowStatePtr>::refresh
+    16573     18260    +1687       1      1  <gpui::window::Window>::new::
+    16087     17772    +1685       1      1  <gpui::app::async_context::AsyncApp>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::
+    16086     17771    +1685       1      1  <loom_gpui::desktop::window::queue_frame:: as core::ops::function::FnOnce<(&mut gpui::window::Window, &mut gpui::app::App)>>::call_once::{shim:vtable#
+    16087     17772    +1685       2      2  <gpui::app::App>::update_window_id::<(), <gpui::window::Window>::new::::>::
+    16086     17771    +1685       1      1  loom_gpui::desktop::window::advance
+    16087     17772    +1685       2      2  <gpui::app::App as gpui::AppContext>::update_window::<(), <gpui::window::Window>::new::::>
+    16088     17773    +1685       2      2  <gpui::app::cell::AppCell>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::update_win
+    14013     15263    +1250      37     37  closure #6 in Painter.paint(_:_:_:_:_:_:resting:_:)
+    10923     12093    +1170       1      1  Painter.paint(_:size:background:on:)
+    16079     17238    +1158       1      1  loom_gpui::desktop::window::stage_frame
+    15999     17153    +1153       1      1  Bench.frame(_:)
+    15997     17150    +1153       1      1  Screen.frame(_:scale:time:on:rootScreen:number:)
+    16000     17154    +1153       1      1  frame(_:_:_:_:)
+    15999     17153    +1153       1      1  partial apply for implicit closure #5 in implicit closure #4 in static LoomDesktopProgram.run()
