@@ -35,6 +35,7 @@ final class SceneCarry {
     }
 
     private(set) var isOpen = false
+    private var hasOpened = false
     private(set) var flies = false
     private(set) var isLate = false
     private var isResuming = false
@@ -58,9 +59,12 @@ final class SceneCarry {
     var newRows: [Element] = []
     var restingWake: Double?
 
-    func settle() {
+    func finish(at time: Double) {
         dropLeft()
-        flies = flies && (waits || loom_carry_lasts())
+        noteSlide()
+        slid = nil
+        let lasts = hasOpened && loom_carry_finish()
+        flies = flies && (waits || lasts) && (paces.isEmpty || paces.contains { !$0.isOver(at: time) })
         flying.removeAll(keepingCapacity: true)
         handed = 0
         late.removeAll(keepingCapacity: true)
@@ -68,8 +72,6 @@ final class SceneCarry {
         settings.removeAll(keepingCapacity: true)
         scrolls.removeAll(keepingCapacity: true)
         newRows.removeAll(keepingCapacity: true)
-        noteSlide()
-        slid = nil
         owners.removeAll(keepingCapacity: true)
     }
 
@@ -82,6 +84,7 @@ final class SceneCarry {
 
     func begin(at time: Double, changes: Bool, if isPlain: Bool) {
         isOpen = isPlain && (changes || flies || reopens)
+        hasOpened = isOpen
         (self.time, flies, waits, awaited, parts, restingWake, isBusy, reopens) = (time, false, false, nil, 0, nil, !isPlain, false)
         paces.removeAll(keepingCapacity: true)
         open.removeAll(keepingCapacity: true)

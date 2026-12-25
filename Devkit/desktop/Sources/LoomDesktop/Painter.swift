@@ -307,7 +307,7 @@ final class Painter {
         shakes.removeSettled(at: time)
         pulses.removeSettled(at: time)
         rowMoves.removeSettled(at: time)
-        if carry === ownCarry { carry.settle() }
+        if carry === ownCarry { carry.finish(at: time) }
         animations.match(in: root, leaving: !transitions.isEmpty)
         if !beganAhead {
             beginAnimations(in: size)
