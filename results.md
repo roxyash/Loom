@@ -3,10 +3,18 @@
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift, swift.org is blocked here), Rust 1.100.0.
 Tested: check-base-4 7f906ed7 and check-base-5 b9c2e0cc (one number in a test differs), against main 5985f907.
 
+## In short
+- **check-base-4 and check-base-5 do not compile, one word in a test: take check-proof-2** (= check-base-5 and the fix) or check-proof-3 (and the new tests).
+- With it no test fails: all SceneCarryTests with every step (50 on check-proof-3), 3866 other LoomDesktop tests, 4165 LoomTests, 936 Rust tests. No picture differs.
+- Two pieces were not proven by their tests. `awaitsAnimation` works and has a test now (check-proof-3). `look.blur == 0` in contentEndsOutside changes no picture that could be found, and costs 2 moved steps.
+- The step after a change is painted in full only in the test window, not in a real one.
+- No fault found when a window closes or is hidden during a flight.
+
 ## 1. Compile
 - **check-base-4 7f906ed7 does not compile, the tests of LoomDesktop: SceneCarryTests.swift:927, `missing argument for parameter #6 in call`** (and `cannot convert value of type '(Int, Stage) -> Void' to expected argument type 'String'`). testThePhotosOfAPressedTileThatArriveWhileItFadesAreShown of 7f906ed7 hands its film over as an argument, not as a closure behind the call, so the name of the case has to be there. Smallest fix, one word: branches **check-proof-1** (on check-base-4) and **check-proof-2** (the same commit on check-base-5 b9c2e0cc, which has the same error). Everything below runs with it. The sources of the library and of LoomDesktop compile without a fix.
 - With it library and all tests compile, debug.
-- **SceneCarryTests, every step, each in its own process, sources of 7f906ed7: 48 tests, no picture differs, 47 pass.** The one that fails is the known number: blur(40) moves 3 steps, 4 are wanted, check-base-5 wants 3. `scripts/proof-tests.sh plain plain0 proof 4 none all`, logs/scenecarry-base-4.txt. Moved steps of each case follow from a second run.
+- **SceneCarryTests, every step, each in its own process, sources of 7f906ed7: 48 tests, no picture differs, 47 pass.** The one that fails is the known number: blur(40) moves 3 steps, 4 are wanted, check-base-5 wants 3. `scripts/proof-tests.sh plain plain0 proof 4 none all`, logs/scenecarry-base-4.txt. Moved steps of the facts are in section 2.
+- check-proof-3 034f3730, the same way: 50 tests, **50 pass, no picture differs**, logs/scenecarry-proof-3.txt.
 - `cargo test --lib --locked --features capture`: **936 passed, 0 failed, 18 ignored**.
 
 ## 2. Each fact, with the piece in and taken out
@@ -41,7 +49,9 @@ With 7ffb3b47 taken out steps 7 and 8 are moved too, with the new rows left out,
 - **What they do not prove:** `!window.is_visible()` in `carried_frame` taken out, the hidden test still passes. The canvas has a check of its own (`NEXT.take().filter(|n| window.is_visible()...)`), so the old picture stays anyway. The closing tests found no fault, and there is no piece to take out for them.
 
 ## 4. The complete LoomDesktop suite
-**3866 tests without SceneCarryTests (those are in section 1), 3 skipped, 0 failed**, sources of 7f906ed7, debug, 3 processes, `scripts/proof-suite.sh`, logs/suite-base-4.txt. Nothing failed, so nothing had to be repeated on main. The root target LoomTests is being built.
+**3866 tests without SceneCarryTests (those are in section 1), 3 skipped, 0 failed**, sources of 7f906ed7, debug, 3 processes, `scripts/proof-suite.sh`, logs/suite-base-4.txt. Nothing failed, so nothing had to be repeated on main. 
+**Root target LoomTests: 4165 tests, 2 skipped, 0 failed** (sources of check-proof-2, debug, `scripts/proof-root.sh tree-proof`, logs/root-loomtests-base-5.txt).
+**Main 5985f907 was not run, neither the desktop suite nor the root target:** with no failure on the branch there is none to look for on main.
 
 ## 5. The style of the diff against main 5985f907 (read, `scripts/proof-unused.py`, no change made)
 - No comment is added anywhere, no `unsafe`, no long dash.

@@ -1,0 +1,10 @@
+build rc 0 18:00:00
+tests 4165
+n1.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 26.695 (26.695) seconds
+n2.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 72.846 (72.846) seconds
+n1.ab rc 0 	 Executed 688 tests, with 0 failures (0 unexpected) in 68.798 (68.798) seconds
+n2.ab rc 0 	 Executed 688 tests, with 0 failures (0 unexpected) in 31.475 (31.475) seconds
+n0.aa rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 181.633 (181.633) seconds
+n0.ab rc 0 	 Executed 689 tests, with 0 failures (0 unexpected) in 169.33 (169.33) seconds
+failing:
+rc done
