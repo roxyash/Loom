@@ -2,6 +2,9 @@
 
 Newest first. Times are ms per step of the main thread, 240 steps, cores 2 and 3, nothing else running, unless a line says otherwise.
 
+## 0. State
+check-mix-2 d8b826d7: building since 17:20 UTC, then its table with the second thread off and on. Beside it the Rust library of 5713b46a alone with other compiler settings (smaller code), as a test of section 3.
+
 ## 3. First split of the fling and the search (step 3, the build of check-mix-2 runs beside the reading, not beside a clock)
 
 **Where the time is that the instructions do not show: cold code and cold data, not the kernel, not the driver, not the photos.** A step comes once every 10 to 20 ms and walks once through a lot of different code. `cache.sh media-grid-fling 20 5` (simulated: 32 KB I1, 48 KB D1, 2 MB as the L2 of one core; five resting steps of 5713b46a, main thread, per step):
@@ -17,7 +20,7 @@ Newest first. Times are ms per step of the main thread, 240 steps, cores 2 and 3
 16,320 lines of 64 bytes are 1 MB of code per step, 29,700 lines in all. The simulation says how many misses, not what one costs. This is a simulation of one shared cache, not a measurement of this processor (it has no counters for guests).
 
 What speaks for it on the clock, all of 5713b46a in the fling:
-- main 5.24 M to 2.6 M instructions saves only 0.35 ms (1.77 to 1.42). If the time is a straight line of the instructions, about 1.1 ms are there without any of them. The instructions that went were the cheap ones, loops over warm data.
+- main 5.244 M to 5713b46a 2.595 M instructions (counted by KEY fling, verify-fling section 5) saves only 0.35 ms (1.77 to 1.42). If the time is a straight line of the instructions, about 1.1 ms are there without any of them. The instructions that went were the cheap ones, loops over warm data.
 - `noraster.sh`, LP_NO_RAST=1, 3 rounds: the driver fills no pixels, so nothing pushes the main thread out of the caches or off its core. Main thread mean: main 1.73 (1.77 with pixels), 5713b46a 1.41 (1.42), GTK 1.17 (1.20). The neighbours are not it. (Zoom and search are even a little dearer without pixels, the steps then follow each other in another rhythm.)
 - Huge pages, 4 rounds, `hugetext.c`: heap 1.32, code 1.29, both 1.28, none 1.35 ms; 27 to 56 MB more memory. Rounds overlap (1.25 to 1.37 against 1.32 to 1.38). So misses of the address table are at most about 5 %.
 - Kernel: section 2, below GTK in every scene.
