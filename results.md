@@ -2,6 +2,12 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
+## check-wheel-10 c888aafc
+- Compiles, debug with all tests, and Release. `cargo test --lib --locked --features capture`: 866 passed, 0 failed, 13 ignored.
+- SceneCarryTests, every step, own processes, once: **no picture differs.** 36 tests: 28 pass, 8 fail, only for too few moved steps: the 7 of check-wheel-9 with the same numbers, and testAChangeThatComesWithNewPhotosIsShown, case "no photo" 3/8. testAChangeInAnotherViewThatComesWithPhotosIsShown passes.
+- The rule turned round (every redraw counts as an arrival): both tests fail, but **not for the reason that is asked, so this proves nothing**: the painted run forces its frames with the same redraw, with this rule it moves too, both runs are equal and the difference is 0 moved steps. A narrower turn (a redraw in the same step after an awaited photo counts as an arrival too) follows on check-wheel-13.
+- Logs: logs/check-wheel-10.
+
 ## check-wheel-9 34ec8498
 ### 1. Compile and tests
 - Compiles, debug with all tests, no fix needed. `cargo test --lib --locked --features capture`: 864 passed, 0 failed, 13 ignored.
@@ -14,6 +20,8 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image 
 | fec50f78: layers may be painted alone | testWhatWaitsInALayerComesInWithTheLayer | fails: opacity(0.5) differs after step 21. blur(4) stays equal, 14 of 42 moved, so the blur case does not reach the fault |
 | 34ec8498, Swift: a row with any picture is painted afresh while the carry is open | testRowsWithPicturesThatStandBesideAFlightAreShown | **passes, also the new count of replays: the test does not notice this half of the fix** |
 | 34ec8498, Rust: the photos do not come along with a replayed row | the same | fails: 0 moved steps, 11 wanted (pictures stay equal, the scene is painted in full) |
+| fec50f78, Rust | what_waits_in_a_layer_is_not_painted_alone | fails |
+| 34ec8498, Rust | a_replayed_row_brings_its_photos_into_a_carried_scene | fails |
 | `isFlying(above:)` in `newRowsStayOutside` | testRowsThatAWheelBuildsWhileTheirListFliesAreShown | fails: wheel -12 after step 13, -15 after 11, -18 after 12. So it is still needed |
 
 ## check-wheel-8 1ad30384

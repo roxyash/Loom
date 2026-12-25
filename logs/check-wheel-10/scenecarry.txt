@@ -1,0 +1,46 @@
+0 testACaretBlinksBesideAZoom | differs 0 few 0 photo 0 all 0 | in 10.773 
+0 testACaretInAViewBlinksBesideAZoomInAnotherView | differs 0 few 0 photo 0 all 0 | in 15.542 
+0 testAChangeInAnotherViewThatComesWithPhotosIsShown | differs 0 few 0 photo 0 all 0 | in 22.716 
+0 testABarThatFadesDuringAZoomLooksLikeAPaintedOne | differs 0 few 0 photo 0 all 0 | in 39.97 
+0 testAFrameThatIsAskedForDuringAFlightDoesNotEndIt | differs 0 few 0 photo 0 all 0 | in 5.753 
+0 testACarriedZoomLooksLikeAPaintedOne | differs 0 few 0 photo 0 all 0 | in 51.522 
+0 testAPhotoThatArrivesDuringAZoomIsShown | differs 0 few 0 photo 0 all 0 | in 14.114 
+1 testAChangeThatComesWithNewPhotosIsShown | differs 0 few 1 photo 0 all 1 | in 59.603 
+      XCTAssertGreaterThanOrEqual failed: ("3") is less than ("8") - no photo
+0 testAPointerThatHoversOverMovingTilesIsShown | differs 0 few 0 photo 0 all 0 | in 12.107 
+0 testAPartOfATileThatLeftTheWindowFliesWhenTheTileComesBack | differs 0 few 0 photo 0 all 0 | in 64.815 
+0 testAPictureThatWaitsOutsideTheWindowIsShownWhenItComesIn | differs 0 few 0 photo 0 all 0 | in 44.126 
+1 testATapDuringAZoomIsShown | differs 0 few 2 photo 0 all 2 | in 28.568 
+      XCTAssertGreaterThanOrEqual failed: ("2") is less than ("4") - tap
+      XCTAssertGreaterThanOrEqual failed: ("2") is less than ("4") - tap
+1 testAThemeOrASizeThatChangesDuringAZoomIsShown | differs 0 few 1 photo 0 all 1 | in 28.384 
+      XCTAssertGreaterThanOrEqual failed: ("3") is less than ("4") - size
+0 testATileWhoseCornersChangeWithoutPaintingThemIsCarried | differs 0 few 0 photo 0 all 0 | in 21.934 
+0 testAViewThatIsLetGoWhileItFliesIsGone | differs 0 few 0 photo 0 all 0 | in 6.867 
+0 testAVideoInATileKeepsPlayingDuringAZoom | differs 0 few 0 photo 0 all 0 | in 11.242 
+0 testAWheelDuringAFlightBesideStandingRowsLooksLikeAPaintedOne | differs 0 few 0 photo 0 all 0 | in 3.265 
+0 testAViewThatComesOrGoesDuringAZoomIsShown | differs 0 few 0 photo 0 all 0 | in 18.19 
+0 testAViewThatIsReplacedWhileItFliesShowsTheNewOne | differs 0 few 0 photo 0 all 0 | in 21.29 
+1 testAWheelDuringAZoomMovesTheKeptScene | differs 0 few 2 photo 0 all 2 | in 47.915 
+      XCTAssertGreaterThanOrEqual failed: ("21") is less than ("22") - wheel -14.0, change true
+      XCTAssertGreaterThanOrEqual failed: ("12") is less than ("14") - wheel -30.0, change false
+0 testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside | differs 0 few 0 photo 0 all 0 | in 66.152 
+1 testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan | differs 0 few 1 photo 0 all 1 | in 53.334 
+      XCTAssertGreaterThanOrEqual failed: ("5") is less than ("24") - pressed
+0 testAZoomInAViewLooksLikeAPaintedOne | differs 0 few 0 photo 0 all 0 | in 23.791 
+0 testAZoomBesideOtherViewsLooksLikeAPaintedOne | differs 0 few 0 photo 0 all 0 | in 44.863 
+1 testAZoomThatStartsWithATapInAViewIsKept | differs 0 few 1 photo 0 all 1 | in 18.715 
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("18") - 
+1 testAZoomIsKeptAgainAfterATap | differs 0 few 1 photo 0 all 1 | in 25.17 
+      XCTAssertGreaterThanOrEqual failed: ("5") is less than ("24") - 
+0 testPhotosOfAViewThatArriveDuringAZoomAreShown | differs 0 few 0 photo 0 all 0 | in 7.333 
+0 testRowsAreReplayedBesideAFlight | differs 0 few 0 photo 0 all 0 | in 8.139 
+0 testRowsThatAWheelBuildsWhileTheirListFliesAreShown | differs 0 few 0 photo 0 all 0 | in 7.789 
+1 testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList | differs 0 few 1 photo 0 all 1 | in 2.504 
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - 
+0 testRowsWithPicturesThatStandBesideAFlightAreShown | differs 0 few 0 photo 0 all 0 | in 5.01 
+0 testTheClockMovesOnInACarriedFrame | differs 0 few 0 photo 0 all 0 | in 0.32 
+0 testPhotosAreAskedForInTheSameStepAsInAPaintedZoom | differs 0 few 0 photo 0 all 0 | in 42.868 
+0 testWhatWaitsInALayerComesInWithTheLayer | differs 0 few 0 photo 0 all 0 | in 3.738 
+0 testTilesThatLeaveAndComeBackDuringAZoomAreShown | differs 0 few 0 photo 0 all 0 | in 16.957 
+0 testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne | differs 0 few 0 photo 0 all 0 | in 160.047 

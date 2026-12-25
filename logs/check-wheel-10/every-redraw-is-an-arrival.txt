@@ -1,0 +1,8 @@
+1 testAChangeInAnotherViewThatComesWithPhotosIsShown | differs 0 few 2 photo 0 all 2 | in 5.995 
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - change first true
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - change first false
+1 testAChangeThatComesWithNewPhotosIsShown | differs 0 few 4 photo 0 all 4 | in 11.738 
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - another photo
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - no photo
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - a tile
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("4") - theme

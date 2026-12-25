@@ -1,0 +1,11 @@
+== none
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 860 filtered out; finished in 0.44s
+== layer
+test desktop::stage::carry::tests::what_waits_in_a_layer_is_not_painted_alone ... FAILED
+thread 'desktop::stage::carry::tests::what_waits_in_a_layer_is_not_painted_alone' (6121) panicked at src/desktop/stage/carry.rs:1133:17:
+test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 860 filtered out; finished in 0.46s
+== photos
+test desktop::stage::carry::tests::a_replayed_row_brings_its_photos_into_a_carried_scene ... FAILED
+thread 'desktop::stage::carry::tests::a_replayed_row_brings_its_photos_into_a_carried_scene' (6146) panicked at src/desktop/stage/carry.rs:1372:35:
+test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 860 filtered out; finished in 0.46s
+rc done

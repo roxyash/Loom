@@ -33,7 +33,8 @@ final class AppWindow {
         }
     }
 
-    static var isWanted: Bool { ProcessInfo.processInfo.environment["LOOM_APP"] == "1" }
+    static var isWanted: Bool { ProcessInfo.processInfo.environment["LOOM_APP"] != nil }
+    private static let isPlain = ProcessInfo.processInfo.environment["LOOM_APP"] == "2"
     private static let grid = """
     state columns = 10
     ScrollView {
@@ -79,6 +80,10 @@ final class AppWindow {
 
     func step(_ index: Int) {
         let point = CGPoint(x: 640, y: 420)
+        if Self.isPlain {
+            if index % 48 == 5 { (views[1].surface as? Screen)?.change(0.3) { $0.set("columns", .int(index / 48 % 2 == 0 ? 14 : 10)) } }
+            return
+        }
         if index % 48 == 2 { root.down(point, button: 0, clicks: 1, modifiers: 0) }
         if index % 48 == 5 { root.up(point, button: 0, clicks: 1, modifiers: 0) }
     }
