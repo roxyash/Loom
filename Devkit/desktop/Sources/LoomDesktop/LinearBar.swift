@@ -58,7 +58,7 @@ extension Painter {
         let bar = look.linear ?? LinearBar(), s = e.style
         look.linear = bar
         let shown = bar.show(e, scrubbed: scrub.flatMap { $0.element === e ? $0.fraction : nil }, in: bounds, scale: scale,
-                             visible: !c.t.area(bounds).shared(visible).isEmpty, at: media, size: images.size)
+                             visible: shows(!c.t.area(bounds).shared(visible).isEmpty), at: media, size: images.size)
         let options = bar.geometry.options, track = shown.container, radius = bar.geometry.radius
         let loaded = palette.ink(ColorRef(options.fetchingColor), "disabledTrack"), corners = Radii(Double(radius)).clamped(track.size)
         c.clipping(track, corners) { inner in

@@ -174,7 +174,7 @@ final class Scenes {
     }
 
     func paint(_ element: Element, _ canvas: Canvas, _ bounds: CGRect, _ radii: Radii, turn: Int, visible: Area) {
-        guard let scene = shown.first(where: { $0.element === element }), canvas.t.area(bounds).touches(visible) else { return }
+        guard let scene = shown.first(where: { $0.element === element }), screen.painter.shows(canvas.t.area(bounds).touches(visible)) else { return }
         scene.turn = turn
         let magnitude = canvas.t.magnitude * canvas.scale, width = Double(bounds.width) * magnitude, height = Double(bounds.height) * magnitude
         guard width >= 1, height >= 1, width.isFinite, height.isFinite else { return }
