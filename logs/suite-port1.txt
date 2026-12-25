@@ -1,0 +1,12 @@
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 16:09:47.943
+	 Executed 529 tests, with 9 failures (0 unexpected) in 548.037 (548.037) seconds
+/root/r/tree-port/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:187: error: SceneCarryTests.testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn : failed - VoiceBlob(level: 0.5, animated: true) differs after step 21
+/root/r/tree-port/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:187: error: SceneCarryTests.testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn : failed - Slider(0.5, min: 0, max: 1, lineWidth: 8).linear([:]).playback(["duration": 1]) differs after step 23
+/root/r/tree-port/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:191: error: SceneCarryTests.testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target: [0, 0, 0])) { Mesh(.box) }
+/root/r/tree-port/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:191: error: SceneCarryTests.testATapDuringAZoomIsShown : XCTAssertGreaterThanOrEqual failed: ("2") is less than ("4") - tap
+/root/r/tree-port/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:191: error: SceneCarryTests.testATapDuringAZoomIsShown : XCTAssertGreaterThanOrEqual failed: ("2") is less than ("4") - tap
+/root/r/tree-port/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:191: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertGreaterThanOrEqual failed: ("5") is less than ("24") - pressed
+/root/r/tree-port/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:191: error: SceneCarryTests.testAZoomIsKeptAgainAfterATap : XCTAssertGreaterThanOrEqual failed: ("5") is less than ("24") - 
+/root/r/tree-port/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:191: error: SceneCarryTests.testAZoomThatStartsWithATapInAViewIsKept : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("18") - 
+/root/r/tree-port/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:191: error: SceneCarryTests.testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("12") - 

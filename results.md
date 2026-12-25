@@ -1,0 +1,54 @@
+# base: results, newest first
+
+Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift, swift.org is blocked here), Rust 1.100.0.
+
+## 3. Tests on the port, check-base-1 (debug, main 2700c9db + 226f33dd + check-wheel-15)
+- Compiles, library and tests. `cargo test --locked --lib --features capture` in Devkit/gpui: 905 passed, 0 failed, 18 ignored.
+- AnimationTests: 123 run, 0 failed.
+- LoomDesktop suite complete (`suite.sh Devkit/desktop port1 3`, 3 processes beside a Release build): 3743 run, 3 skipped, 6 tests failed, all in SceneCarryTests. That class is not on main, so they cannot be run there. They are the same six with the same numbers that KEY apps reports for check-wheel-15 on bed25979 (verify-apps):
+  - wrong picture: testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn, VoiceBlob after step 21 and Slider after step 23 (check-wheel-16 is the fix), and Scene3D 0 of 8 moved steps.
+  - only too few moved steps: tap 2/4 twice, kept again after a tap 5/24, pressed beside a view 5/24, tap starts the zoom in a view 0/18, rounded list 0/12.
+- The suite was built from ec40a0b7. The pushed head 4f3bd1ca differs only in SceneCarryTests.swift (the next point). Of the newer test file only the clock test was run again: passed.
+- testTheClockMovesOnInACarriedFrame moved 0 steps at first. Traced: `Desktop.main` is a lazy static, and making it sets `RenderWindows.current` to itself. Here that happened inside the first play of the process and took the window of the test away, so `mayCarry` was false. An app makes it at launch (read). play() now makes it before it sets its own window.
+- Lines: `lost.py 226f33dd HEAD bed25979 ffe6a0de` lists each line of main that the port lacks and that check-wheel-15 did not take out itself: 9 lines, all explained in 2b.
+
+## 2. The port: check-base-1
+A merge commit (check-again-0 with check-wheel-15), then six small commits.
+
+### 2a. What was looked at because it is new in main and could change a kept scene without a change of state
+"Painted" = the kept scene is given up. The commits are only read here unless a test is named.
+
+| new in main | what it does to a kept scene |
+|---|---|
+| a166c34e spinner turns without a paint (loom_path_cycle) | a moved frame has no cycles, the spinner would stand still. The Swift side already calls `spoil`, which ends the kept scene; the Rust side now ends it too. Test: testASpinnerTurnsBesideAZoom |
+| deefbd80 LoomScreenFrames, loom_host_link | not known to `carried_frame`, a step of the app that is due would have been moved over. FIXED: a due link paints. No test |
+| 63bb3b2f changed text, page, picture | it asks for frames through `again`, but a swap outside the window does not. FIXED: a swap ends the kept scene. Test: testTextsPagesAndViewsThatChangeDuringAZoomAreShown |
+| 70f972da views without a transition fade | in `transitions`, a scene with one is not kept. FIXED: rows that a wheel builds in a moved frame and that enter or leave are painted in the same frame. Tests: the same one and testRowsWithATransitionThatAWheelBuildsDuringAZoomEnterInTheSameStep |
+| 32880bab decorations of hosted text (tiles) | tiles are cut at the window and set on whole pixels, so they cannot be moved. FIXED: they have to rest. No test |
+| 1b460df8 emoji in text | plays by its place in the window. FIXED: has to rest, and is not painted late. No test |
+| 7b555569 hidden text of hosted views, layers in place | dust spoils already; layers are cut at the window. FIXED: they have to rest. No test |
+| ced9e011 letters that zoom | `is_painting` is false in a late paint, a zooming text would not say that it zooms. FIXED: a late paint counts as painting. No test |
+| 3c65519b scroll bars follow the skin | strength and hold time are read at the time of the frame, the bar is painted alone in each moved frame |
+| e9bb792f wallpaper, 7fa7ddd0 and 5cb34c54 instances and glyph atlases, a59d0a89 story rings, 90152c8d plates | wallpaper spoils; instances are pixels, which end the kept scene; a ring is a path under a clip, which is given up when it moves |
+| 36139f0f replaced screens, 29869a96 removeLayerAnimations | go through a redraw, so a full frame |
+| 5b499602 and f903242d scrollPath | Mac only, not in Devkit/desktop |
+| fe8d9b96 caches at rest | gpui windows of the Mac (BridgeV2), not the desktop stage |
+
+### 2b. Conflicts
+| place | kept | why |
+|---|---|---|
+| Animations.swift, `land` / `dropMotions` | both | two new functions at one place |
+| Animations.swift, `found` | check-wheel-15 | it does not write the kept answer when there is no motion and no change, otherwise the same |
+| Animations.swift, `moves` (no conflict shown) | check-wheel-15, asks through `found` | came in with the merge. 226f33dd asks the dictionary directly. NOT decided on purpose, the fling counts will say which one is right |
+| Animations.swift, first look, twice | check-again-0 | KeptLook is the repair, `lands` is new in main |
+| Animations.swift, short way | check-again-0 plus `isKept: !dressing` | the guards for path and svg have no effect (verify-cheap section 6), a kept scene needs isKept |
+| DesktopStage.swift | both | mountEmoji of main, hostAwaited of the branch |
+| Look.swift | main | the branch only had the isNull spelling of #3581, main has it too and split the line for turnsExactly |
+| Painter.swift, indicator and scroller | main's drawing with the time argument of the branch | the skin rules of 3c65519b are kept, a moved frame needs its own time |
+| Painter.swift, `entering` (no conflict shown, does not compile) | `swapSide` | main replaced the variable |
+| window.rs, `forget` | both | separate values |
+| window.rs, `staged_at` (no conflict shown) | main's place of it | both had added the same function |
+| stage/carry.rs (no conflict shown) | Frame::clear and the new field `time` of a scene | main added both |
+
+## 1. main 2700c9db and 226f33dd
+Release packages are being built.
