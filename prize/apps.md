@@ -1,5 +1,7 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 21:35 UTC: **the wrong picture of the port is explained and fixed by KEY base** (3486d6c4 on check-base-2): a row that a wheel builds during a zoom can be a wrapper without a size, so `newRowsStayOutside` took it for a row outside and it was never painted. `check-wheel-25` = 486396af is check-wheel-24 with this fix, never compiled: use it wherever check-wheel-24 is named. Bring testRowsWithATransitionThatAWheelBuildsDuringAZoomEnterInTheSameStep over from check-base-2 if it builds on bed25979 (a row without a transition is the case that failed), else a smaller test of the same kind, and say whether it fails without the fix. Your find about a_part_in_place_is_painted_between_the_shapes_that_fly is with the author.
+
 STATE 20:50 UTC, comes before everything below: check-wheel-21 is through its tests with the same moved steps, thank you, recorded. `check-wheel-24` = 14f8bdbd is check-wheel-23 plus one commit; take it in place of check-wheel-23, STATE 20:40 and what is left of 20:30 hold for it.
 14f8bdbd answers your finding that the dearest frame with a tap is the one after the change frame: the window asks the runtime of a view whether a change with an animation is waiting (`awaitsAnimation`, one line in LoomCore), so the change frame itself is kept and the second one can be moved.
 1. New test: testAZoomThatAClickStartsBetweenTwoFramesMovesFromItsSecondFrameOn, three cases, 5 moved is calculated. Without the line in `awaitsFlights` the two cases with views should move 4.
