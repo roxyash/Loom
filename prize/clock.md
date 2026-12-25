@@ -1,5 +1,11 @@
 # KEY clock: where the TIME of the main thread goes, not the instructions
 
+STATE 18:45 UTC, comes before everything below: one more side for the zoom, and it may be the one that decides. KEY boxes found that a box under an opaque photo that is not drawn takes 10.2 % off ALL threads in media-grid-zoom and 10.6 % in media-grid-fling (verify-boxes 732d89ed, section 5, instructions with the software driver drawing), nearly all of it in the driver's threads. verify-gtk has the zoom at 1.10 of GTK in all threads, so this could bring it under 1.00.
+`check-mix-0` = b6c3ad99 is the zoom candidate check-wheel-16 (06ad1ba8, compiled and tested by KEY apps) plus the two box commits, joined without a conflict, never compiled.
+1. Build it as a fourth package. Pictures of all 240 steps of media-grid-zoom against main first: wanted 240 equal.
+2. In step 2 of the task the zoom has three sides: main, check-wheel-10 (c888aafc) and check-mix-0, all against GTK 4.20. Say for each condition of the issue (frame time = processor time of all threads per frame, its p99, main thread mean, peak memory) whether check-mix-0 meets it.
+3. The fling candidate 5713b46a hides boxes under photos already (its own `is_under` in stage/hidden.rs), nothing to add there. Say what its all-thread number is against main.
+
 Why: verify-gtk cb1f2903 measured the candidates against GTK 4.20 on the clock. In the zoom the time follows the instructions (check-wheel-6: 0.64 of main in instructions, 0.61 in time). In the fling it does not: check-fling-4 at 17a7a1e3 has 0.50 of main's user instructions (5.244 to 2.642 M per step) but 0.74 of its time (2.51 to 1.90 ms, GTK 1.36, ratio 1.40). In the search 0.88 of the instructions, 0.93 of the time (3.32 to 3.10 ms, GTK 2.38, ratio 1.31). So about 1.3 ms per step of the fling are something that callgrind with LP_NO_RAST=1 does not see: the kernel, page faults, copies of photos into textures, cache misses, the part of the driver that runs on the main thread, waking up from sleep. Whoever finds this part can close the fling. All our estimates were made with instructions, they are too kind there.
 
 Everything is set up in verify-gtk (scripts/setup.md, build.sh, gtk420.sh, rounds.py, table.py): take it, don't write it anew. Cores 2 and 3 for the program, nothing else running while a clock runs.
