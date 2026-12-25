@@ -1,0 +1,8 @@
+tests 3543 bundle .build/debug/LoomDesktopPackageTests.xctest
+part /root/r/suite/final/n1.aa rc 1 	 Executed 700 tests, with 1 failure (0 unexpected) in 81.889 (81.889) seconds
+part /root/r/suite/final/n0.aa rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 172.509 (172.509) seconds
+part /root/r/suite/final/n0.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 102.87 (102.87) seconds
+part /root/r/suite/final/n1.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 219.058 (219.058) seconds
+part /root/r/suite/final/n1.ac rc 0 	 Executed 304 tests, with 0 failures (0 unexpected) in 29.847 (29.847) seconds
+part /root/r/suite/final/n0.ac rc 0 	 Executed 439 tests, with 0 failures (0 unexpected) in 93.959 (93.959) seconds
+      1 FieldSpellingTests.testMarksAreThoseOfTheWholeTextAfterAnyEdits

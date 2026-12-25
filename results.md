@@ -33,9 +33,15 @@ Steps of 240 whose picture is that of main bed25979, byte for byte (`scripts/pai
 
 No step differs anywhere, so the shared atlas moved no photo in these scenes. The processor renderer was really in use: none of its 240 pictures of media-grid-zoom has the checksum of the wgpu one. wgpu here is the software driver lavapipe.
 
+Later rounds of media-grid-zoom ran beside six callgrind processes, and there single steps (2, 26, 74, 98, 122) differ, main against main too: 238 and 236 of 240 equal; fixed 239, 239, 237, 236, 238; f0481c48 236. The raw pictures (steps 2, 26, 74, 98 were kept) differ in whole cells by up to 198 levels. Step 74 of main and main again was looked at: photos that are not decoded yet, the box in their place is visible. That is load, not the branch. QUIET
+
 ## 7a. With the calm commit, check-boxes-2 = a88fc05d (16080139 cherry-picked on check-boxes-1)
 
 Cherry-picked without a conflict, compiles. Rust library tests: 860 listed, 847 passed, 0 failed, 13 ignored. This run also has all of check-boxes-1 in it.
+
+Suite of LoomDesktop with the library of a88fc05d (so all of check-boxes-1 and the calm commit): 3543 run, 2 skipped, 1 failed: FieldSpellingTests.testMarksAreThoseOfTheWholeTextAfterAnyEdits. Alone twice: passed. It fails on main bed25979 too: `scripts/spell2.sh 85`, both libraries at the same time, three processes each on a loaded machine: main 3 of 52 runs failed, a88fc05d 0 of 54 (in another loaded round a88fc05d failed in 1 of 6). By reading: `FieldSpelling.check` stops after 4 ms of wall time and cuts its range there, so the result depends on the load. The branch has nothing to do with it, it is worth its own fix.
+
+Pictures, wgpu, calm against main: media-grid-zoom 240 of 240, media-grid-fling 240 of 240.
 
 ## 6. Correctness, check-boxes-1 = bab29742 (check-boxes-0 plus three commits)
 

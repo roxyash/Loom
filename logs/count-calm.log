@@ -1,0 +1,10 @@
+fixed-media-grid-fling rc 0, parts 890, 455 s, fixed bab29742333746c4a8bb01b539773b5492025b6f
+calm-media-grid-zoom rc 0, parts 890, 568 s, calm a88fc05d82082c892267e85454a421e2e3af22e2
+calm-media-grid-fling rc 0, parts 890, 351 s, calm a88fc05d82082c892267e85454a421e2e3af22e2
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+fixed-media-grid-fling                      5.218   4.316    8.88   10.77   14.47     240    5.22      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+calm-media-grid-zoom                       12.380  11.781   19.23   39.82   46.02     238   12.48      0   0.000     2  0.345
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+calm-media-grid-fling                       5.178   4.276    8.78    9.94   14.45     240    5.18      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

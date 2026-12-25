@@ -1,5 +1,5 @@
 # suite.sh PACKAGEDIR TAG PARTS [REGEX] : lists the test classes, splits them over PARTS processes of the built bundle
-. ~/kit/env.sh; cd $1; export LOOM_HOST_LIBRARY=$R/lib-plain LD_LIBRARY_PATH=$R/lib-plain
+. ~/kit/env.sh; cd $1; export LOOM_HOST_LIBRARY=${LIB:-$R/lib-plain} LD_LIBRARY_PATH=${LIB:-$R/lib-plain}
 out=$R/suite/$2; rm -rf $out; mkdir -p $out
 swift test list --skip-build 2>/dev/null | grep '/' | grep -E "${4:-.}" > $out/all
 bundle=$(ls -d .build/debug/*PackageTests.xctest); echo "tests $(wc -l < $out/all) bundle $bundle"
