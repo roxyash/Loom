@@ -29,3 +29,6 @@ a="        XCTAssertGreaterThanOrEqual(painted.painted - carried.painted, least,
 edit(T,a,"        fputs(\"C moved \\(painted.painted - carried.painted) of \\(painted.painted), wanted \\(least): \\(name.prefix(60))\\n\", stderr)\n"+a)
 edit(T,"            (carried, painted) = (try play(open, step","            trace(\"case \\(name.prefix(40)) steps \\(step)\")\n            (carried, painted) = (try play(open, step")
 edit(T,"                time = Double(step + 1) / 120 + stage.ahead\n","                time = Double(step + 1) / 120 + stage.ahead\n                trace(\"step \\(step) carries \\(carries)\")\n")
+W=r+"/Devkit/gpui/src/desktop/window.rs"
+edit(W,"    let time = now();\n    if ASKED.get() ||","    let time = now();\n    if std::env::var_os(\"CARRY_TRACE\").is_some() {\n        let (redraw, alone) = PENDING.with_borrow(|p| (p.redraw, p.redraw_alone));\n        eprintln!(\"T host at {time:.4}: asked {} redraw {redraw} alone {alone} due {:?} {:?} visible {} reader {}\", ASKED.get(), PACED.get(), LINKED.get(), window.is_visible(), window.is_a11y_active() || access::is_active());\n    }\n    if ASKED.get() ||")
+edit(W,"    let scene = carried.into_scene()?;\n","    let scene = carried.into_scene()?;\n    if std::env::var_os(\"CARRY_TRACE\").is_some() {\n        eprintln!(\"T host MOVED\");\n    }\n")

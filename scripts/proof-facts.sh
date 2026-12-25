@@ -1,0 +1,6 @@
+# proof-facts.sh JOBS : each fact with the piece in (none) and out, all steps, JOBS processes side by side
+. ~/kit/env.sh; export VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1) LD_LIBRARY_PATH=$R/lib-mut b=$R/bundle-mut/LoomDesktopPackageTests.xctest o=$R/runs/facts; mkdir -p $o; cd $R/tree-proof/Devkit/desktop
+E=testRowsWithATransitionThatAWheelBuildsDuringAZoomEnterInTheSameStep B=testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn T=testATextOfAnotherSizeInAPressedTileIsShown
+L=testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack C=testAZoomThatAClickStartsBetweenTwoFramesMovesFromItsSecondFrameOn P=testThePhotosOfAPressedTileThatArriveWhileItFadesAreShown
+one() { IFS=: read -r m t <<< $1; l=$o/$m-$t.log; CARRY_MUT=$m $b LoomDesktopTests.SceneCarryTests/$t > $l 2>&1; echo "== $m $t: rc $?"; grep -E '^C moved' $l | sed 's/^/   /'; grep 'error:' $l | sed -E 's/.*error: [^:]* : /   E /' | cut -c1-200; }
+export -f one; printf '%s\n' none:$E rowplain:$E rowviews:$E none:$B rowplain:$B rowviews:$B none:$T zooms:$T none:$L dropin:$L none:$C awaits:$C none:$P nophoto:$P noawait:$P | xargs -P $1 -I{} bash -c 'x=$(one {}); echo "$x"' | tee $o/summary

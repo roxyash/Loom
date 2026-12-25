@@ -1,0 +1,48 @@
+== rowplain testRowsWithATransitionThatAWheelBuildsDuringAZoomEnterInTheSameStep: rc 1
+   C moved 22 of 32, wanted 0: .transition("opacity")
+   E failed -  differs after step 12
+== rowplain testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn: rc 1
+   E failed -  differs after step 12
+   E failed - Rect().fill("red").frame(width: 20, height: 20).offset(y: -200) differs after step 8
+   E failed - if n > 54 { Rect().fill("red").fillWidth().fillHeight().blur(40) } differs after step 12
+== rowviews testRowsWithATransitionThatAWheelBuildsDuringAZoomEnterInTheSameStep: rc 0
+   C moved 22 of 32, wanted 0: 
+   C moved 22 of 32, wanted 0: .transition("opacity")
+== none testRowsWithATransitionThatAWheelBuildsDuringAZoomEnterInTheSameStep: rc 0
+   C moved 22 of 32, wanted 0: 
+   C moved 22 of 32, wanted 0: .transition("opacity")
+== none testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn: rc 0
+   C moved 22 of 32, wanted 20: 
+   C moved 22 of 32, wanted 20: Rect().fill("red").frame(width: 20, height: 20).offset(y: -2
+   C moved 3 of 32, wanted 3: if n > 54 { Rect().fill("red").fillWidth().fillHeight().blur
+== none testATextOfAnotherSizeInAPressedTileIsShown: rc 0
+   C moved 36 of 48, wanted 30: 
+== dropin testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack: rc 1
+   E failed -  differs after step 25
+== zooms testATextOfAnotherSizeInAPressedTileIsShown: rc 1
+   C moved 1 of 48, wanted 30: 
+   E XCTAssertGreaterThanOrEqual failed: ("1") is less than ("30") - 
+== none testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack: rc 0
+   C moved 28 of 42, wanted 20: 
+== awaits testAZoomThatAClickStartsBetweenTwoFramesMovesFromItsSecondFrameOn: rc 0
+   C moved 5 of 12, wanted 5: alone
+   C moved 5 of 12, wanted 5: in a page
+   C moved 5 of 12, wanted 5: in a view
+   C moved 5 of 12, wanted 5: beside a view
+== none testAZoomThatAClickStartsBetweenTwoFramesMovesFromItsSecondFrameOn: rc 0
+   C moved 5 of 12, wanted 5: alone
+   C moved 5 of 12, wanted 5: in a page
+   C moved 5 of 12, wanted 5: in a view
+   C moved 5 of 12, wanted 5: beside a view
+== rowviews testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn: rc 1
+   C moved 22 of 32, wanted 20: 
+   C moved 5 of 32, wanted 3: if n > 54 { Rect().fill("red").fillWidth().fillHeight().blur
+   E failed - Rect().fill("red").frame(width: 20, height: 20).offset(y: -200) differs after step 8
+== none testThePhotosOfAPressedTileThatArriveWhileItFadesAreShown: rc 0
+   C moved 22 of 36, wanted 21: 
+== nophoto testThePhotosOfAPressedTileThatArriveWhileItFadesAreShown: rc 1
+   C moved 14 of 36, wanted 21: 
+   E XCTAssertGreaterThanOrEqual failed: ("14") is less than ("21") - 
+== noawait testThePhotosOfAPressedTileThatArriveWhileItFadesAreShown: rc 1
+   C moved 14 of 36, wanted 21: 
+   E XCTAssertGreaterThanOrEqual failed: ("14") is less than ("21") - 
