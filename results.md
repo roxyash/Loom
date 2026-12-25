@@ -91,6 +91,22 @@ The variant without a tap, `scripts/cg2.sh` (LOOM_APP=2), main counted twice:
 
 The scatter of main is 0.06 % of the mean. The ten dearest steps of main: 34.23 on main, 29.43 on check-wheel-10. The first frame of a zoom costs 47.5 on main and 44.7 here, the second 44.7 and 45.6.
 
+check-wheel-14 3c82bbc4 (scripts/cg3.sh): tap 12.655 mean, 43.47 p99, 52.00 max, 53 moved; without a tap 3.679 mean, 40.78 p99, 45.54 max, 170 moved.
+
+## Step 5: what it costs where nothing flies (check-wheel-14 3c82bbc4 against main bed25979)
+`scripts/cg3.sh`: tools/count.sh, main thread, million user instructions per step, all 240 steps, main twice. Not 3ebe28bb and e45ad74f as first asked, because newer states replaced them.
+
+| scene | | mean | median | p95 | p99 | max |
+|---|---|---|---|---|---|---|
+| chat-fling-live | main | 8.225 | 7.471 | 15.61 | 29.29 | 136.65 |
+| | main again | 8.228 | 7.487 | 15.61 | 29.30 | 136.67 |
+| | check-wheel-14 | 8.231 | 7.487 | 15.61 | 29.18 | 136.68 |
+| search-typing | main | 9.918 | 7.545 | 30.04 | 45.57 | 51.86 |
+| | main again | 9.918 | 7.545 | 30.04 | 45.57 | 51.85 |
+| | check-wheel-14 | 9.918 | 7.560 | 30.00 | 45.46 | 51.66 |
+
+search-typing: the same mean, p99 and max a little lower. chat-fling-live: the mean is 0.003 to 0.006 above the two plays of main (0.04 to 0.07 %), the two plays of main are 0.003 apart. So strictly it is a hair above the scatter, p99 is lower. No step is moved in either scene. The later press fade (check-wheel-18) is not in these numbers.
+
 ## Step 6: complete LoomDesktop suite on check-wheel-10
 3543 tests without SceneCarryTests (scripts/suite2.sh, 2 processes side by side, other builds beside them): 2 skipped, 1 failing: ZoneDataTests.testTheProgramUsesTheFilesUnlessTheUserNamesAFolder. **That is my copy of the bundle**: the test starts the program `LoomDesktop` beside the bundle and I had not copied it. In the build folder, where the program is, it passes (run on check-wheel-13). DesktopStageTests.testATurnedPictureAndAFadeReachTheScreen passed.
 

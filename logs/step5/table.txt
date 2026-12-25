@@ -1,0 +1,18 @@
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+w14-media-grid-zoom-LOOM_APP_1             12.655  17.045   22.00   43.47   52.00     147   19.61     53   2.854    40  0.094
+    sspppppppppppppppppppppppppppppmmmmmmmmmmpssssssssppppppppppppppppppppppppppppmmmmmmmmmmmpssssssssppppppppppppppppppppppppppppmmmmmmmmmmmpsssssssspppppppppppppppppppppppppppppmmmmmmmmmmpssssssssppppppppppppppppppppppppppppmmmmmmmmmmmpssssss
+w14-media-grid-zoom-LOOM_APP_2              3.679   2.553   16.76   40.78   45.54      15   26.77    170   2.809    55  0.071
+    sssssppmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpsssssssssssppmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpsssssssssssppmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpsssssssssssppmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpsssssssssssppmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpssssss
+main-chat-fling-live                        8.225   7.471   15.61   29.29  136.65     240    8.23      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+mainb-chat-fling-live                       8.228   7.487   15.61   29.30  136.67     240    8.23      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+w14-chat-fling-live                         8.231   7.487   15.61   29.18  136.68     240    8.23      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-search-typing                          9.918   7.545   30.04   45.57   51.86     240    9.92      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+mainb-search-typing                         9.918   7.545   30.04   45.57   51.85     240    9.92      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+w14-search-typing                           9.918   7.560   30.00   45.46   51.66     240    9.92      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+rc done
