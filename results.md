@@ -2,6 +2,20 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
+## check-wheel-24 14f8bdbd
+- Compiles, host library, all Swift sources and all tests, debug, no fix needed.
+- The two new tests first, every step (scripts/carrytests.sh, "differs 0" means every picture equal):
+```
+0 testAZoomThatAClickStartsBetweenTwoFramesMovesFromItsSecondFrameOn | differs 0 few 0 photo 0 all 0 | in 3.058 
+0 testPhotosThatArriveAfterAWheelBroughtTheirTilesInAreShown | differs 0 few 0 photo 0 all 0 | in 15.822 
+C moved 5 of 12, wanted 5: alone
+C moved 5 of 12, wanted 5: in a view
+C moved 5 of 12, wanted 5: beside a view
+C moved 29 of 38, wanted 16: the old size first
+C moved 29 of 38, wanted 16: the new size first
+```
+- Running: all SceneCarryTests, gpui, the runtime tests of LoomCore, the complete suite, the app window.
+
 ## check-wheel-22 a2d9be31
 - Compiles, debug with all tests, no fix needed.
 - **`is_alone`: the author is right as far as it was tried.** My test testAPhotoThatIsStillAwaitedWhenAWheelBringsItsTileInIsShown (branch check-apps-3, 82d00c56): photos held back from the start, zoom from 5 to 3 columns, wheel -8, -14, -30 in steps 7 to 13, the old and the new size arrive at steps 9/13, 12/18, 15/16 and 20/24 in both orders, 24 cases, every step from two before the first arrival to four after the second. **Every picture is equal.** Each case also differs from the play without photos, so the photos are really shown.
