@@ -886,7 +886,7 @@ impl Scene {
         let mut last_text: Option<(u32, Rc<text::Block>)> = None;
         let mut letters = text::Letters::default();
         let scale = window.scale_factor();
-        let mut below = hidden::draws_on_the_processor(window).then(hidden::Below::default);
+        let mut below = hidden::draws_with_a_software_driver(window).then(hidden::Below::default);
         let mut i = 0;
         while i < items.len() {
             let end = clip_run_end(items, i);

@@ -10,13 +10,13 @@ const LEAST_WIDTH: f32 = 4.;
 type Area = [f32; 4];
 
 thread_local! {
-    static ON_THE_PROCESSOR: Cell<Option<bool>> = const { Cell::new(None) };
+    static SOFTWARE_DRIVER: Cell<Option<bool>> = const { Cell::new(None) };
 }
 
-pub(super) fn draws_on_the_processor(window: &Window) -> bool {
-    ON_THE_PROCESSOR.get().unwrap_or_else(|| {
-        let is_so = window.gpu_specs().is_none_or(|specs| specs.is_software_emulated);
-        ON_THE_PROCESSOR.set(Some(is_so));
+pub(super) fn draws_with_a_software_driver(window: &Window) -> bool {
+    SOFTWARE_DRIVER.get().unwrap_or_else(|| {
+        let is_so = window.gpu_specs().is_none_or(|specs| specs.is_software_emulated && specs.driver_name != "gpui_renderer_cpu");
+        SOFTWARE_DRIVER.set(Some(is_so));
         is_so
     })
 }
