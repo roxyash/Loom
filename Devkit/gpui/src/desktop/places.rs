@@ -780,7 +780,12 @@ fn moves(time: f64, progress: Progress) -> Result<stage::Scene, char> {
         FRESH.take();
         JUST.set(false);
     }
-    BOOK.with_borrow_mut(|book| book.scene(&spots, &inks, false))
+    BOOK.with_borrow_mut(|book| {
+        if super::apart::twice() {
+            std::hint::black_box(book.scene(&spots, &inks, true).is_ok());
+        }
+        book.scene(&spots, &inks, false)
+    })
 }
 
 pub fn moved(time: f64) -> Option<stage::Scene> {

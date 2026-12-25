@@ -11,6 +11,10 @@ pub struct Host(pub Rc<dyn Platform>);
 
 struct Pane(Box<dyn PlatformWindow>);
 
+impl Drop for Pane {
+    fn drop(&mut self) { super::apart::stop() }
+}
+
 impl HasWindowHandle for Pane {
     fn window_handle(&self) -> std::result::Result<Handle<'_>, HandleError> { self.0.window_handle() }
 }

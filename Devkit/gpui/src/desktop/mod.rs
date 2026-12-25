@@ -13,6 +13,8 @@ mod assistive;
 mod capabilities;
 #[cfg(target_os = "windows")]
 mod hello;
+mod apart;
+mod backstage;
 mod check;
 mod places;
 #[cfg(target_os = "linux")]

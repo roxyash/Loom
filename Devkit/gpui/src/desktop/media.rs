@@ -807,6 +807,7 @@ pub fn sweep(cx: &mut App, window: &mut Window) {
     });
     retired.extend(pixels::sweep());
     for image in retired {
+        super::apart::dropped(&image);
         cx.drop_image(image, Some(window));
     }
 }
@@ -1051,6 +1052,7 @@ pub fn sweep_kept(cx: &mut App, window: &mut Window) {
         retired
     });
     for image in retired {
+        super::apart::dropped(&image);
         cx.drop_image(image, Some(window));
     }
 }
