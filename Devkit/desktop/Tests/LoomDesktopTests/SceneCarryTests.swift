@@ -37,7 +37,7 @@ final class SceneCarryTests: XCTestCase {
         private var photos: [String: UInt32] = [:]
         private var waiting: [(photo: UInt32, side: Int, name: String)] = []
         private(set) var delivered = 0
-        var holds = false
+        var isReady: (Int) -> Bool = { _ in true }
         var hidesPhoto = false
 
         func picture(_ name: String, _ size: CGSize) -> HostPicture {
@@ -50,15 +50,15 @@ final class SceneCarryTests: XCTestCase {
         }
 
         func deliver() {
-            guard !holds else { return }
-            for (photo, side, name) in waiting {
+            let ready = waiting.filter { isReady($0.side) }
+            for (photo, side, name) in ready {
                 let pixel = [UInt8(truncatingIfNeeded: side &* 53), UInt8(truncatingIfNeeded: name.utf8.reduce(0) { $0 &* 31 &+ Int($1) }), 90, 255]
                 let pixels = [pixel, pixel, pixel, pixel].flatMap { $0 }
                 XCTAssertTrue(loom_image_show(photo, 2, 2, pixels, pixels.count))
                 RenderWindows.current.redraw()
             }
-            delivered = waiting.count
-            waiting.removeAll()
+            delivered = ready.count
+            waiting.removeAll { isReady($0.side) }
         }
 
         func close() { photos.values.forEach(loom_image_close) }
@@ -346,6 +346,23 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    func testPhotosThatArriveAfterAWheelBroughtTheirTilesInAreShown() throws {
+        let source = tiles("Image(\"album:\\(n)\").contentMode(\"fill\").fillWidth().fillHeight()")
+        let orders: [(String, (Int) -> Bool)] = [("the old size first", { $0 < 60 }), ("the new size first", { $0 > 60 })]
+        for (name, isFirst) in orders {
+            try compare(8...36, of: source, carried: 16, name) { step, stage in
+                if step == 0 {
+                    stage.album.isReady = { _ in false }
+                    stage.zoom(5, 0)
+                }
+                if step == 3 { stage.zoom(3, 0.3) }
+                if step >= 7, step < 14 { wheel(stage, -14) }
+                if step == 18 { stage.album.isReady = isFirst }
+                if step == 23 { stage.album.isReady = { _ in true } }
+            }
+        }
+    }
+
     func testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn() throws {
         func list(_ content: String) -> String {
             """
@@ -444,9 +461,9 @@ final class SceneCarryTests: XCTestCase {
                 if step == 0 { stage.show(8) }
                 if step == 2 {
                     stage.zoom(5)
-                    stage.album.holds = true
+                    stage.album.isReady = { _ in false }
                 }
-                if step == 6 { stage.album.holds = false }
+                if step == 6 { stage.album.isReady = { _ in true } }
                 guard step == 7 else { return }
                 XCTAssertGreaterThan(stage.album.delivered, 0)
                 change?(stage)
