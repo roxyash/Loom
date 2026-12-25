@@ -1,5 +1,12 @@
 # KEY carry: the zoom port, compile, test, compare, count. The pull request waits for this one.
 
+STATE 20:15 UTC, comes before everything below: your table for check-wheel-14 is complete, thank you, and the stickers are settled (239 of 239 one step late, the repeat equal). The shift in clean-pair.py is the right repair. The +0.36 % of the stickers is with the author.
+Next, on the machine you have warm: `check-wheel-21` = b51c5128 (check-wheel-20 plus five commits that make painted change frames cheaper). KEY apps compiles it first (verify-apps), KEY whole does media-grid-zoom. Yours, against main bed25979:
+1. sticker-grid-fling and media-grid-fling: count (main twice) and pictures. Do the five commits help or cost where nothing flies?
+2. chat-fling-live, chat-stream-burst and search-typing: count only, pictures only where the mean differs by more than 0.1 %.
+3. The dust that differs between two runs of main in chat-fling-live: if it is quick to see what decides it (a random seed, a clock), one line. A comparison that is not repeatable costs every session time.
+If the author has pushed a newer check-wheel-N by the time you start, take that one and say so.
+
 STATE 19:35 UTC, comes before everything below, also before STATE 19:20: the author of the zoom branch read your sticker run (f32f6cfc). It is not one sticker's clock: the whole run of 3c82bbc4 is main's run exactly one step late. The painted/idle row is main's row shifted by one in all 239 pairs, and a run that is one step late has to differ in 163 painted steps minus the 19 odd steps 9 to 45 where nothing moves = 144, which is what you saw (240 - 96).
 Probably from the start: the picture tool counts calls of advance, but Bench.frame ticks once more for a frame that no tick announced (`if !ticked`), and such frames come from window.refresh() on visibility and focus (hold.c sets the focus every 200 ms). Read, not tried.
 1. No new run at first: compare the pictures you have, step i of 3c82bbc4 with step i-1 of main. They must be equal in all 239. Push the answer at once.
