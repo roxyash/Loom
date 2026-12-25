@@ -1,0 +1,14 @@
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:245:36: error: cannot convert value of type 'String' to expected argument type '(CGSize, UInt32) throws -> SceneCarryTests.Stage'
+243 |                 if step == 9 { stage.show(8) }
+244 |             }
+245 |             let missing = try play(grid, steps, carries: true) { step, stage in if step == 2 { stage.zoom(5) } }
+    |                                    `- error: cannot convert value of type 'String' to expected argument type '(CGSize, UInt32) throws -> SceneCarryTests.Stage'
+--
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:262:37: error: cannot convert value of type 'String' to expected argument type '(CGSize, UInt32) throws -> SceneCarryTests.Stage'
+260 |                     }
+261 |                 }
+262 |                 let kept = try play(grid, steps, carries: true) { step, stage in
+    |                                     `- error: cannot convert value of type 'String' to expected argument type '(CGSize, UInt32) throws -> SceneCarryTests.Stage'
+--
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:245:36: error: cannot convert value of type 'String' to expected argument type '(CGSize, UInt32) throws -> SceneCarryTests.Stage'
+243 |                 if step == 9 { stage.show(8) }
