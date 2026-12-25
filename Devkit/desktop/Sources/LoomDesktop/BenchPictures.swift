@@ -74,6 +74,7 @@ final class BenchPictures {
         }
     }
 
+    private static let isEarly = ProcessInfo.processInfo.environment["LOOM_FLIGHT_PHOTOS"] == "now"
     static let photos = 48, stickers = 12, frames = 60
     private static let limit = 1024
     private let queue = DispatchQueue(label: "loom.bench.pictures", qos: .userInitiated)
@@ -130,7 +131,7 @@ final class BenchPictures {
         if let id = ready[key] { return id }
         let id = loom_image_create(), originals = originals
         ready[key] = id
-        if ProcessInfo.processInfo.environment["LOOM_FLIGHT_PHOTOS"] == "now" { return Self.show(originals[number % Self.photos].resized(to: width), as: id) }
+        if Self.isEarly { return Self.show(originals[number % Self.photos].resized(to: width), as: id) }
         #if os(Linux)
         let didDeliver = { [weak self] in self?.delivered += 1 }
         #endif
