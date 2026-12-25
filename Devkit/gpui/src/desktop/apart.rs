@@ -1,6 +1,6 @@
-use super::{flight, stage, text, window};
+use super::backstage::{Backstage, Easel};
+use super::{flight, stage, text};
 use gpui::*;
-use gpui_renderer_wgpu::{GpuContext, WgpuRenderer, WgpuSurfaceConfig};
 use loom_x11_surface::Surface;
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::cell::RefCell;
@@ -14,6 +14,7 @@ struct Job {
     size: Size<Pixels>,
     scale: f32,
     blocks: Vec<(u32, Arc<text::Block>)>,
+    freed: Vec<u32>,
     dropped: Vec<Arc<RenderImage>>,
 }
 
@@ -37,8 +38,8 @@ impl Drop for Link {
 thread_local! {
     static LINK: RefCell<Option<Link>> = const { RefCell::new(None) };
     static DROPPED: RefCell<Vec<Arc<RenderImage>>> = const { RefCell::new(Vec::new()) };
+    static FREED: RefCell<Vec<u32>> = const { RefCell::new(Vec::new()) };
     static CURRENT: RefCell<stage::Scene> = RefCell::default();
-    static PRESENTED: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
 }
 
 pub fn on() -> bool {
@@ -55,6 +56,12 @@ pub fn dropped(image: &Arc<RenderImage>) {
     }
 }
 
+pub fn freed(id: u32) {
+    if on() && running() {
+        FREED.with_borrow_mut(|all| all.push(id));
+    }
+}
+
 pub fn stop() {
     let link = LINK.take();
     drop(link);
@@ -63,6 +70,10 @@ pub fn stop() {
 pub fn send(window: &Window, scene: &stage::Scene, size: Size<Pixels>) {
     LINK.with_borrow_mut(|link| {
         let link = link.get_or_insert_with(|| start(window, size));
+        let freed = FREED.take();
+        for id in &freed {
+            link.sent.remove(id);
+        }
         let mut blocks = Vec::new();
         scene.texts(&mut |id| {
             if let Some(block) = text::block(id)
@@ -79,7 +90,7 @@ pub fn send(window: &Window, scene: &stage::Scene, size: Size<Pixels>) {
         if lost > 0 && std::env::var_os("LOOM_APART_LOST").is_some() {
             eprintln!("apart: {lost} effect items left out");
         }
-        let job = Job { scene, size, scale: window.scale_factor(), blocks, dropped: DROPPED.take() };
+        let job = Job { scene, size, scale: window.scale_factor(), blocks, freed, dropped: DROPPED.take() };
         if let Some(jobs) = &link.jobs {
             jobs.send(job).expect("the render thread is gone");
         }
@@ -120,50 +131,6 @@ impl Render for Screen {
     }
 }
 
-struct Painter {
-    surface: Surface,
-    gpu: GpuContext,
-    renderer: WgpuRenderer,
-}
-
-impl Painter {
-    fn new(surface: Surface, size: Size<DevicePixels>) -> gpui::Result<Self> {
-        let gpu: GpuContext = Rc::default();
-        let config = WgpuSurfaceConfig { size, transparent: false, preferred_present_mode: None };
-        let renderer = WgpuRenderer::new(gpu.clone(), &surface, config, None)?;
-        Ok(Self { surface, gpu, renderer })
-    }
-}
-
-impl PlatformHeadlessRenderer for Painter {
-    fn render_scene_to_image(&mut self, scene: &Scene, size: Size<DevicePixels>) -> gpui::Result<BgraImage> {
-        self.render_scene(scene, size)?;
-        BgraImage::from_bgra(1, 1, vec![0; 4])
-    }
-
-    fn render_scene(&mut self, scene: &Scene, size: Size<DevicePixels>) -> gpui::Result<()> {
-        if self.renderer.viewport_size() != size {
-            self.renderer.update_drawable_size(size);
-        }
-        if self.renderer.device_lost() {
-            let _ = &self.gpu;
-            self.renderer.recover(&self.surface)?;
-        }
-        if self.renderer.draw(scene) {
-            PRESENTED.set(PRESENTED.get() + 1);
-        }
-        Ok(())
-    }
-
-    fn sprite_atlas(&self) -> Rc<dyn PlatformAtlas> {
-        self.renderer.sprite_atlas().clone()
-    }
-
-    fn supports_backdrop_effects(&self) -> bool {
-        self.renderer.supports_backdrop_effects()
-    }
-}
-
 fn run(
     surface: Surface,
     fonts: Arc<dyn PlatformTextSystem>,
@@ -173,42 +140,50 @@ fn run(
     done: mpsc::Sender<()>,
 ) {
     text::install_platform(fonts.clone());
-    let device = extent.to_device_pixels(scale);
-    let mut cx = TestAppContext::builder()
-        .with_text_system(fonts)
-        .with_renderer_factory(move || Ok(Some(Box::new(Painter::new(surface.clone(), device)?) as Box<dyn PlatformHeadlessRenderer>)))
-        .build();
-    cx.update(window::load_fonts);
-    let shown: AnyWindowHandle = cx.open_headless_window(extent, |_, cx| cx.new(|_| Screen)).expect("no window").into();
-    cx.platform().window(shown).expect("no window").simulate_scale_factor_change(scale);
-    let (mut size, mut factor) = (extent, scale);
+    let easel = Easel::new(surface, extent, scale).expect("no renderer");
+    let (platform, turns) = Backstage::new(easel.clone(), fonts);
+    let app = Application::with_platform(Rc::new(platform)).run_embedded(|_| {});
+    let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(Bounds::new(Point::default(), extent))), focus: false, ..Default::default() };
+    let shown: AnyWindowHandle = app.open_window(options, |_, cx| cx.new(|_| Screen)).expect("no window").into();
+    turns.run();
+    let stats = std::env::var_os("LOOM_APART_STATS").is_some();
     let mut drawn = 0u32;
-    for job in jobs {
+    loop {
+        let job = match jobs.recv_timeout(turns.rest()) {
+            Ok(job) => job,
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                turns.run();
+                continue;
+            }
+            Err(mpsc::RecvTimeoutError::Disconnected) => break,
+        };
         let began = std::time::Instant::now();
-        if job.size != size || job.scale != factor {
-            (size, factor) = (job.size, job.scale);
-            let pane = cx.platform().window(shown).expect("no window");
-            pane.simulate_resize(size);
-            pane.simulate_scale_factor_change(factor);
+        easel.fit(job.size, job.scale);
+        CURRENT.set(job.scene.scene());
+        for id in job.freed {
+            text::release(id);
         }
         for (id, block) in job.blocks {
             text::adopt(id, block);
         }
-        CURRENT.set(job.scene.scene());
         let dropped = job.dropped;
-        cx.update_window(shown, |_, window, cx| {
-            for image in dropped {
-                cx.drop_image(image, Some(window));
-            }
-            window.refresh();
-            window.draw(cx).clear(cx);
-            let _ = window.render_to_image();
-        })
-        .expect("the window is gone");
+        if !dropped.is_empty() {
+            app.update(|cx| {
+                shown.update(cx, |_, window, cx| {
+                    for image in dropped {
+                        cx.drop_image(image, Some(window));
+                    }
+                })
+            })
+            .expect("the window is gone");
+        }
+        easel.frame();
+        turns.run();
         drawn += 1;
-        if std::env::var_os("LOOM_APART_STATS").is_some() {
-            eprintln!("apart-job {drawn} presented {} us {}", PRESENTED.get(), began.elapsed().as_micros());
+        if stats {
+            eprintln!("apart-job {drawn} presented {} us {}", easel.presented.get(), began.elapsed().as_micros());
         }
         let _ = done.send(());
     }
+    drop(app);
 }

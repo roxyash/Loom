@@ -308,6 +308,10 @@ pub fn adopt(id: u32, block: Arc<Block>) {
     STATE.with_borrow_mut(|s| s.blocks.insert(id, block));
 }
 
+pub fn release(id: u32) {
+    STATE.with_borrow_mut(|s| s.blocks.remove(&id));
+}
+
 pub fn count() -> u32 {
     STATE.with_borrow(|s| s.blocks.len() as u32)
 }
@@ -2076,6 +2080,7 @@ pub fn loom_text_free(id: u32) {
             remove_source(s, id, &removed);
         }
     });
+    super::apart::freed(id);
 }
 
 fn read<T: Default>(id: u32, f: impl FnOnce(&Block) -> T) -> T {
