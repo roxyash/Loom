@@ -167,9 +167,9 @@ final class SceneCarryTests: XCTestCase {
                 guard step < steps else { return false }
                 time = Double(step + 1) / 120 + stage.ahead
                 if step == 0 { stage.screens.forEach { $0.finishOpening() } }
+                if !carries { loom_carry_halt() }
                 album.deliver()
                 act(step, stage)
-                if !carries { RenderWindows.current.redraw() }
                 loom_host_send_frame(time)
                 return true
             }))
@@ -567,9 +567,10 @@ final class SceneCarryTests: XCTestCase {
         let photo = "Image(\"photo\").contentMode(\"fill\").frame(width: 16, height: 16)", flying = "Rect().fill(\"accent\").frame(width: columns == n ? 90 : 20, height: 20)"
         func replays(beside part: String) throws -> Int {
             let counts = try [6, 12].map { steps in
-                try play(alone(list(part + "\n" + flying)), steps, carries: false) { step, stage in
+                try play(alone(list(part + "\n" + flying)), steps, carries: true) { step, stage in
                     if step == 0 { stage.show(8) }
                     if step == 6 { stage.zoom(5) }
+                    RenderWindows.current.redraw()
                 }.replayed
             }
             return counts[1] - counts[0]
