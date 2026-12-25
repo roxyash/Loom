@@ -2,6 +2,29 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr exported to /opt/swift/usr, only its swift, clang, lld and llvm programs in PATH), Rust 1.100.0.
 
+## Where this session stopped (18:35 UTC, the round was closed by the owner)
+
+**Branch: check-keep-21 = ac5d5adb on check-wheel-26 7ffb3b47** (a99d3930 the change, 6b3e848c the test, 2119498a and ac5d5adb the repairs). check-keep-20 = 25238bbc on 3c82bbc4 is the first form and has three faults, don't use it. Results: verify-keep.
+
+Proven
+- An element whose look stays is taken out of the scene of the old flight when a new flight starts, instead of being painted. Pictures of media-grid-zoom and of media-grid-fling: 240 of 240 byte for byte those of main bed25979.
+- The ten change frames of the zoom: 31.02 and 31.18 M in the mean (two runs of check-wheel-26), 29.38 and 29.42 (two runs of earlier commits of the branch), 29.39 for ac5d5adb. That is 1.6 to 1.8 M off each, 5 to 6 %. Step 50: 44.4 to 38.7, 146: 35.6 to 32.3, 170: 19.4 to 17.3. Step 26 gains 1.0, 122 0.3, 194 0.1, step 2 nothing. p99 38.0 to 37.0, max 44.9 to 43.6.
+- By the rule of STATE 23:25 that is about 0.07 M of the mean of 240 steps, 2 %. It could not be read off the mean itself, single runs differ by more than that.
+- It covers both "LeavesNew" (the whole tile with its photo is taken over) and "BothNew" (box, badge, symbol and text are, the photo is painted). How the gain splits between the two was not counted. The largest gains are in the changes to fewer columns, where tiles fly out with their photo.
+- scripts/glide.patch (an element taken over only aims its place and size) was never compiled, it belongs to the part of the other session.
+- SceneCarryTests: no wrong picture, 42 of 45 pass, the other three fail on the base with the same numbers.
+
+Open
+- **"OutsideBoth" is not answered.** Read, not counted: such a tile starts the motion of the tile itself, of its photo box and, if it has one, of its badge, about 2.3 motions of 17 K, which is nearly all of the 40 to 47 K that it costs in table 1c (steps 2, 26, 218). It can't simply be left out: the next change comes while it still flies and must start from the place it has then. So it is the same work as making the start of a motion cheaper, or it needs a motion that is only written down and made when it is needed. The tool for the count is ready and compiles: scripts/probe2.py with table2.py (kinds by the place after the jump of the scroll anchor, tiles whose way crosses the window apart, motions apart for each kind). Its count was stopped.
+- Not run on check-keep-21: the counts of media-grid-fling, search-typing and chat-fling-live against check-wheel-26, pictures of search-typing and chat-fling-live, `cargo test`, AnimationTests, the complete suites, an app window.
+- What every painted frame pays for the notes (Look.seat, with a walk up for the colour of each text and image) was not counted, it has to be before this goes further.
+- The upload to the atlas before the change (order 3 of STATE 21:50): only looked at. gpui's paint_image returns before it asks for the atlas tile if nothing of the picture is visible, and I found no other public call for it. verify-change section 4 shows that keeping photos in the atlas changes pixels.
+
+Next step
+1. `count.sh w26:SCENE k21:SCENE` for the three scenes. If one is dearer by more than 0.2 %, write the seat only while something flies.
+2. Port ac5d5adb onto the branch of verify-change (check-change-4): both change the start of motions around `Painter.animated`, not the same lines as far as read.
+3. Then the count with probe2.py for "OutsideBoth".
+
 ## 3. The same on check-wheel-26 7ffb3b47: check-keep-21 ac5d5adb, pictures equal in 240 of 240 steps (18:35 UTC)
 Four commits on 7ffb3b47: the change of section 2, its test, and two repairs that the tests asked for. **Use this branch, not check-keep-20: that one has the three faults named below.**
 Commands: `count.sh PKG:media-grid-zoom`, `raw.sh media-grid-zoom - k21 w26`, `sums.py main.sums k21.sums`, `ten.py`. M user instructions of the main thread.
@@ -14,7 +37,8 @@ Commands: `count.sh PKG:media-grid-zoom`, `raw.sh media-grid-zoom - k21 w26`, `s
 | k21-media-grid-zoom | 3.850 | 37.02 | 43.59 | 29.39 | 5.86 | 24.4 | 37.0 | 38.7 | 22.6 | 16.0 | 31.3 | 32.3 | 17.3 | 30.8 | 43.6 |
 
 - Pictures against main bed25979: check-keep-21 240 of 240 byte for byte equal, 229 moved, check-wheel-26 itself too.
-- The ten change frames are cheaper in all nine changes after the first: compare the lines above. The mean of 240 and "step after" can't be compared between single runs: photos that arrive late make steps 75 to 79 painted ones in some runs, on both sides (1 painted step more in one run of the candidate, 5 in one of check-wheel-26).
+- The ten change frames are cheaper in all nine changes after the first: compare the lines above. The mean of 240 and "step after" can't be compared between single runs: photos that arrive late make steps 75 to 79 painted ones in some runs, on both sides (count4.log to count7.log).
+- media-grid-fling, `pair.sh media-grid-fling - main k21`: 240 of 240 byte for byte equal to main, no step moved there. Not counted.
 - SceneCarryTests, every step, each test in its own process: **no picture differs**, 42 of 45 pass. The three that fail are testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn (3 moved for 4), testATextOfAnotherSizeInAPressedTileIsShown (1 for 6) and testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack (1 for 24), by the number of moved steps, with the same numbers on 7ffb3b47 itself.
 - New test testAChangeDuringAZoomTakesWhatStaysOutOfTheKeptScene: 11 kinds of tiles, 3 zooms, with and without a wheel, 66 plays of 12 steps, every picture equal. It also counts the shapes that were taken over (`Painter.taken`), so it can't pass by painting everything where 4 or 16 are asked for. For five kinds it asks for none (a text that wraps, another fill, gradient, shadow, another opacity).
 

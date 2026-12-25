@@ -1,0 +1,25 @@
+w26-media-grid-fling rc 0, parts 890, 199 s, w26 7ffb3b478e1fd88f12e8e8aeddf3b0525351b573 
+k21-media-grid-zoom rc 0, parts 890, 199 s, k21 ac5d5adb4ad2d464a4d0219f1f4d789a1f9b534c 
+Terminated
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+k21-media-grid-zoom                         3.850   2.621    7.01   37.02   43.59      11   27.95    227   2.713     2  0.347
+    sspmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmppmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmm
+w26-media-grid-fling                        5.306   4.239    9.60   10.69   14.29     240    5.31      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+Traceback (most recent call last):
+  File "/root/kit/tools/clean-table.py", line 5, in <module>
+    rows = {r["part"]: r for r in json.load(open(path))}
+                                            ~~~~^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/root/r/cg/k21-media-grid-fling/frames.json'
+k21-media-grid-fling rc 143, , 84 s, k21 ac5d5adb4ad2d464a4d0219f1f4d789a1f9b534c 
+==19844== 
+==19844== Events    : Ir
+==19844== Collected : 4545136867
+==19844== 
+==19844== I   refs:      4,545,136,867
+w26-search-typing rc 143, , 84 s, w26 7ffb3b478e1fd88f12e8e8aeddf3b0525351b573 
+==19867== 
+==19867== Events    : Ir
+==19867== Collected : 3065585890
+==19867== 
+==19867== I   refs:      3,065,585,890
