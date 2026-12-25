@@ -38,7 +38,7 @@ final class SceneCarry {
     private var hasOpened = false
     private(set) var flies = false
     private(set) var isLate = false
-    private var isResuming = false
+    private(set) var isResuming = false
     private var waits = false
     private var isBusy = false
     private var reopens = false
