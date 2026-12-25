@@ -28,6 +28,88 @@ final class GPUIFlight {
     enum Mode { case off, collect, nudge(Int, Double), nudgeAll(Double) }
 
     static let enabled = ProcessInfo.processInfo.environment["LOOM_FLIGHT"] != nil
+    final class Nowhere: GPUIDisplaySink {
+        func begin(sequence: UInt64, time: Double) {}
+        func register(_ image: GPUIImageUpload) {}
+        func register(path: GPUIResource, commands: [GPUIPathCommand]) {}
+        func draw(_ item: GPUIItem) {}
+        func release(image: GPUIResource) {}
+        func release(path: GPUIResource) {}
+        func end() {}
+    }
+
+    static let comparesCarry = ProcessInfo.processInfo.environment["LOOM_CARRY_CHECK"] != nil
+    static var fixedNow: Double?
+    private static var compared = (frames: 0, words: 0, wrongShape: 0, otherExact: 0, unequal: 0, over: 0, largest: 0.0)
+
+    static func compare(_ own: Words, with other: Words) {
+        compared.frames += 1
+        defer { FileHandle.standardError.write(Data("carry check \(compared)\n".utf8)) }
+        guard own.exact == other.exact else { return compared.wrongShape += 1 }
+        compared.words += own.values.count
+        for word in own.values.indices {
+            if own.exact[word] {
+                if own.values[word] != other.values[word] { compared.otherExact += 1 }
+                continue
+            }
+            let gap = abs(own.values[word] - other.values[word])
+            if Float(own.values[word]) != Float(other.values[word]) { compared.unequal += 1 }
+            if gap > 1e-6 { compared.over += 1 }
+            compared.largest = max(compared.largest, gap)
+        }
+    }
+
+    static func flattened(_ items: [GPUIItem]) -> [GPUIItem] {
+        var flat: [GPUIItem] = [], stack: [CGPoint?] = [], shift = CGPoint.zero, turned = 0
+        for item in items {
+            var item = item
+            switch item {
+            case var .pushTransform(transform):
+                let isShift = transform.a == 1 && transform.b == 0 && transform.c == 0 && transform.d == 1 && turned == 0
+                stack.append(isShift ? CGPoint(x: transform.tx, y: transform.ty) : nil)
+                if isShift {
+                    shift.x += transform.tx
+                    shift.y += transform.ty
+                    continue
+                }
+                if turned == 0 {
+                    transform.tx += shift.x
+                    transform.ty += shift.y
+                    item = .pushTransform(transform)
+                }
+                turned += 1
+            case .popTransform:
+                if let own = stack.removeLast() {
+                    shift.x -= own.x
+                    shift.y -= own.y
+                    continue
+                }
+                turned -= 1
+            case var .quad(quad) where turned == 0:
+                quad.rect = quad.rect.offsetBy(dx: shift.x, dy: shift.y)
+                item = .quad(quad)
+            case var .image(image) where turned == 0:
+                image.rect = image.rect.offsetBy(dx: shift.x, dy: shift.y)
+                item = .image(image)
+            case var .text(run) where turned == 0:
+                run.rect = run.rect.offsetBy(dx: shift.x, dy: shift.y)
+                item = .text(run)
+            case var .gradient(gradient) where turned == 0:
+                gradient.rect = gradient.rect.offsetBy(dx: shift.x, dy: shift.y)
+                item = .gradient(gradient)
+            case var .backdrop(backdrop) where turned == 0:
+                backdrop.rect = backdrop.rect.offsetBy(dx: shift.x, dy: shift.y)
+                item = .backdrop(backdrop)
+            case let .pushClip(rect, radii) where turned == 0:
+                item = .pushClip(rect.offsetBy(dx: shift.x, dy: shift.y), radii)
+            default: break
+            }
+            flat.append(item)
+        }
+        return flat
+    }
+
+    static var carries = ProcessInfo.processInfo.environment["LOOM_CARRY"] != nil
     static let isLogged = ProcessInfo.processInfo.environment["LOOM_FLIGHT_LOG"] != nil
     static var mode = Mode.off
     static var isForeign = false

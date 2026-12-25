@@ -99,6 +99,8 @@ final class GPUILayerState {
     private(set) var kind = GPUIMirrorKind.plain
     private(set) var isGlassContainer = false
     private(set) var isHostedGlass = false
+    private(set) var carries = false
+    var anchor = CGPoint.zero
     private(set) var isHidden = false
     private(set) var isAnimated = false
     private(set) var opacity: Float = 1
@@ -196,6 +198,7 @@ final class GPUILayerState {
         kind = GPUIMirrorStatePolicy.kind(classified.kind, parent: parent?.kind, isSystemMaterial: mirror.isSystemMaterial(layer))
         isGlassContainer = classified.isGlassContainer
         isHostedGlass = layer is LoomGlassHostLayer
+        carries = GPUIFlight.carries && kind == .plain && ScrollLayer.holding(layer) != nil
         isAnimated = !(layer.animationKeys()?.isEmpty ?? true)
         if isAnimated { rest = GPUILayerGeometry(layer, isTransformLayer: kind == .transform) }
         if isAnimated, !isUnusual, delay == 0, GPUIMirrorStatePolicy.canRetrack(kind: kind), !isHostedGlass {

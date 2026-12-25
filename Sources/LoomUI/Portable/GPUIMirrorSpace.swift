@@ -77,6 +77,24 @@ struct GPUIMirrorSpace {
         return (transform, next)
     }
 
+    var offset: CGPoint? {
+        surface.a == 1 && surface.b == 0 && surface.c == 0 && surface.d == 1 ? CGPoint(x: surface.tx, y: surface.ty) : nil
+    }
+
+    func carried(around anchor: inout CGPoint) -> (transform: CGAffineTransform, space: GPUIMirrorSpace)? {
+        guard let pushed = pushed() else { return nil }
+        let own = pushed.transform, seen = CGPoint(x: -own.tx / own.a, y: -own.ty / own.d)
+        if abs(seen.x - anchor.x) > 1024 { anchor.x = (seen.x / 512).rounded() * 512 }
+        if abs(seen.y - anchor.y) > 1024 { anchor.y = (seen.y / 512).rounded() * 512 }
+        let transform = CGAffineTransform(translationX: anchor.x, y: anchor.y).concatenating(own)
+        var next = pushed.space
+        next.local.tx -= anchor.x
+        next.local.ty -= anchor.y
+        next.surface = transform.concatenating(surface)
+        next.clip = clip.applying(transform.inverted())
+        return (transform, next)
+    }
+
     func child(_ bounds: CGRect, anchor: CGPoint, position: CGPoint, flips: Bool) -> GPUIMirrorSpace {
         var next = GPUIMirrorSpace(local: local, surface: surface, clip: clip, flipped: flipped != flips)
         let pivot = CGPoint(x: bounds.origin.x + anchor.x * bounds.size.width, y: bounds.origin.y + anchor.y * bounds.size.height)

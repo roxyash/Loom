@@ -128,6 +128,7 @@ final class GPUIMirror {
     private var shownSequence: UInt64 = 0
     private var flight: GPUIFlight?
     private var triedFlight = false
+    private var reference: GPUIMirror?
     private var delay = 0.0
     private var onlyChild: [ObjectIdentifier: CALayer?] = [:]
     private var kinds: [ObjectIdentifier: GPUIMirrorKind] = [:]
@@ -196,6 +197,7 @@ final class GPUIMirror {
         let taking = CACurrentMediaTime()
         let taken = encoder.take()
         shownSequence = sequence
+        if GPUIFlight.comparesCarry { compareCarry(root, size: size, scale: scale, time: time) }
         if learns, result.animates {
             triedFlight = true
             if natives.isEmpty, !resources.hasPendingWork, result.animates {
@@ -237,6 +239,17 @@ final class GPUIMirror {
         return isQuiet
     }
 
+    private func compareCarry(_ root: CALayer, size: CGSize, scale: CGFloat, time: Double) {
+        let other = reference ?? GPUIMirror()
+        reference = other
+        GPUIFlight.fixedNow = now
+        GPUIFlight.carries = false
+        _ = other.frame(root: root, size: size, scale: scale, time: time, sink: GPUIFlight.Nowhere())
+        GPUIFlight.carries = true
+        GPUIFlight.fixedNow = nil
+        GPUIFlight.compare(GPUIDisplayEncoder.wide(GPUIFlight.flattened(items)), with: GPUIDisplayEncoder.wide(other.items))
+    }
+
     private func walkAgain(_ root: CALayer, size: CGSize) {
         sequence += 1
         swap(&items, &lastItems)
@@ -257,7 +270,7 @@ final class GPUIMirror {
         let started = CACurrentMediaTime()
         applyChanges()
         self.time = time
-        now = CACurrentMediaTime()
+        now = GPUIFlight.fixedNow ?? CACurrentMediaTime()
         timing = GPUIMirrorChanges.shared.timing + adoptions
         self.scale = max(1, scale)
         lastSize = size
@@ -886,11 +899,12 @@ final class GPUIMirror {
             grouped(opacity) { children(of: node, sublayers: sublayers) }
             return
         }
-        guard needsPush(node) || node.state.animatesTransform && !sublayers.isEmpty else {
+        let needs = needsPush(node) || node.state.animatesTransform && !sublayers.isEmpty, carries = !needs && node.state.carries && !sublayers.isEmpty
+        guard needs || carries else {
             return masked(node, opacity: opacity, sublayers: sublayers)
         }
-        node.state.pushesTransform = true
-        guard let pushed = node.space.pushed() else { return }
+        node.state.pushesTransform = needs
+        guard let pushed = carries ? node.space.carried(around: &node.state.anchor) : node.space.pushed() else { return }
         let inner = GPUIMirrorNode(state: node.state, space: pushed.space)
         let outer = extent
         extent = .null
@@ -1277,7 +1291,8 @@ final class GPUIMirror {
     }
 
     private func isWhole(_ target: CGRect, of text: GPUIText, in space: GPUIMirrorSpace) -> Bool {
-        space.surface.isIdentity && LoomGPUIFlatScenePlan.isWhole(minX: target.minX, minY: target.minY, width: target.width, height: target.height, scale: scale)
+        guard let offset = space.offset else { return false }
+        return LoomGPUIFlatScenePlan.isWhole(minX: target.minX + offset.x, minY: target.minY + offset.y, width: target.width, height: target.height, scale: scale)
             && (target.width * scale).rounded() == CGFloat(text.width) && (target.height * scale).rounded() == CGFloat(text.height)
     }
 
@@ -1388,11 +1403,12 @@ final class GPUIMirror {
 
     private func slices(_ contents: GPUIMirrorResources.Shown, _ part: GPUIPicturePart, center: CGRect, in node: GPUIMirrorNode) {
         isSnapped = true
-        let slices = GPUIPictureSlices(part, of: contents.size, center: center, in: node.rect,
+        let offset = node.space.offset ?? .zero
+        let slices = GPUIPictureSlices(part, of: contents.size, center: center, in: node.rect.offsetBy(dx: offset.x, dy: offset.y),
                                        scale: CGSize(width: node.space.scale, height: abs(node.space.local.d)), device: CGFloat(scale))
         for row in 0 ..< 3 {
             for column in 0 ..< 3 {
-                guard let target = slices.target(row: row, column: column), target.intersects(node.space.clip) else { continue }
+                guard let target = slices.target(row: row, column: column)?.offsetBy(dx: -offset.x, dy: -offset.y), target.intersects(node.space.clip) else { continue }
                 emit(.image(GPUIImage(resource: contents.resource, rect: target, source: slices.source(row: row, column: column))))
             }
         }
