@@ -1146,7 +1146,7 @@ final class Animations {
             }
             motion.stamp = rest.stamp
             let playing = motion.frames?.apply(e, to: &output, palette: palette, at: time, host: host, ends: ends) == true
-            return (Moving(output), playing || motion.settling != nil || running)
+            return (Moving(output, isKept: isKept && motion.frames == nil && motion.settling == nil), playing || motion.settling != nil || running)
         }
         let first = known.motion == nil ? model() : nil
         guard let motion = known.motion ?? first.flatMap({ left(e, $0) }) else {

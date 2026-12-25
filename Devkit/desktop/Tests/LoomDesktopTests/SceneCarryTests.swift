@@ -35,6 +35,7 @@ final class SceneCarryTests: XCTestCase {
         func show(_ side: UInt32) {
             let pixels: [UInt8] = (0..<side * side).flatMap { [UInt8(truncatingIfNeeded: $0 &* 37), UInt8(truncatingIfNeeded: $0 &* 91), 140, 255] }
             XCTAssertTrue(loom_image_show(photo, side, side, pixels, pixels.count))
+            loom_host_redraw()
         }
     }
 
@@ -151,7 +152,7 @@ final class SceneCarryTests: XCTestCase {
 
     func testAPhotoThatArrivesDuringAZoomIsShown() throws {
         for steps in [10, 13, 30, 42] {
-            let shown = try compare(steps, carried: 0) { step, stage in
+            let shown = try compare(steps, carried: min(steps, 38) - 5) { step, stage in
                 if step == 2 { stage.zoom(5) }
                 if step == 9 { stage.show(8) }
             }

@@ -615,6 +615,14 @@ pub fn carried(time: f64) -> Option<Carried> {
     })
 }
 
+pub fn awaits(photo: u32) -> bool {
+    stage(|s| {
+        let Carry { kept, notes, late, .. } = &s.carry;
+        let is_noted = |note: &Note| matches!(note.step, Step::Postpone(Some(awaited), _) if awaited == photo);
+        kept.is_some() && (notes.iter().any(is_noted) || late.iter().any(|late| late.photo == Some(photo)))
+    })
+}
+
 #[ffi_export]
 pub fn loom_carry_begin(progress: extern "C" fn(u32, f64) -> f64, fly: extern "C" fn(), paint: extern "C" fn(u32)) {
     stage(|s| {
