@@ -236,7 +236,7 @@ extension Screen {
 
     func performScroll(_ action: Int32, on e: Element, at local: CGPoint, dx: Double, dy: Double, precise: Bool, phase: String = "", momentum: String = "") {
         painter.followsPointer = true
-        RenderWindows.quietly(false) { runtime.perform(action: action, on: e, arguments: LoomScrollRoute.arguments(for: e, dx: dx, dy: dy, at: CGPoint(x: logicalX(local.x, in: e), y: Double(local.y)), phase: phase, momentum: momentum, time: clock.now, precise: precise, modifiers: Self.modifiers(scrollModifiers))) }
+        RenderWindows.quietly(Guards.off(76)) { runtime.perform(action: action, on: e, arguments: LoomScrollRoute.arguments(for: e, dx: dx, dy: dy, at: CGPoint(x: logicalX(local.x, in: e), y: Double(local.y)), phase: phase, momentum: momentum, time: clock.now, precise: precise, modifiers: Self.modifiers(scrollModifiers))) }
     }
 
     private func moveGlide(_ p: CGPoint, dx: Double, dy: Double) -> Bool {

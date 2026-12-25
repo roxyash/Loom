@@ -421,7 +421,7 @@ impl Media {
     }
 
     fn is_put_away(&self) -> bool {
-        !self.painted && self.prepared.is_empty() && self.used.is_empty() && self.soft.is_empty() && self.texture.is_none() && (self.handle == 0 || self.pixels.is_some())
+        super::guards::on(127, !self.painted) && super::guards::on(128, self.prepared.is_empty()) && super::guards::on(136, self.used.is_empty()) && super::guards::on(129, self.soft.is_empty()) && super::guards::on(130, self.texture.is_none()) && super::guards::on(131, self.handle == 0 || self.pixels.is_some())
     }
 
     fn can_shrink(&self) -> bool {
@@ -790,7 +790,7 @@ fn retire_idle(store: &mut Store) {
             media.idle = 0;
             media.drew = std::mem::take(&mut media.drawn);
             media.extent.settle();
-            if !std::mem::take(&mut media.keeps_all) {
+            if super::guards::on(132, !std::mem::take(&mut media.keeps_all)) {
                 store.retired.extend(
                     media
                         .prepared

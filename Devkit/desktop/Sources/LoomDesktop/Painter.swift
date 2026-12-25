@@ -351,7 +351,7 @@ final class Painter {
         skipsContainers = reusesChildren && !holdsContent && !pinsHeaders && transitions.isEmpty && rowMoves.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
         news = RenderWindows.news
         framePins = [:]
-        defer { framePins = nil }
+        defer { if !Guards.off(57) { framePins = nil } }
         startRows()
         turnedSparks = TurnedSparks()
         mediaPlayers.inActiveWindow = glass.keyWindow()
@@ -882,11 +882,11 @@ final class Painter {
     }
 
     private func drawsBand(_ e: Element, _ canvas: Canvas, _ visible: Area) -> Bool {
-        guard e.kind == .forEach, e.layoutParentKind != .fits, showsInOrder(e) else { return false }
+        guard e.kind == .forEach, on(59, e.layoutParentKind != .fits), on(60, showsInOrder(e)) else { return false }
         let pinned = pin(around: e)
         return drawBand(e, canvas, visible) { child in
             let look = look(child)
-            if pinned?.moves(child) != true, look.isShown(cutting: false) { draw(child, look, canvas, visible) }
+            if on(61, pinned?.moves(child) != true), on(62, look.isShown(cutting: false)) { draw(child, look, canvas, visible) }
         }
     }
 
@@ -969,8 +969,8 @@ final class Painter {
         let isStill = row.last == origin
         row.last = origin
         let area = canvas.t.area(e.frame)
-        if openBand != nil, row.resumes <= turn, row.isSimple, !area.isInside(visible), !area.shared(visible).isEmpty, area.height < visible.height / 2, area.width <= visible.width {
-            return record(row, setting, at: origin, on: canvas, visible, isUncut: true) { drawAfresh(e, look, canvas, visible.wider(60 + area.width + area.height)) }
+        if on(51, openBand != nil), on(52, row.resumes <= turn), on(53, row.isSimple), !area.isInside(visible), on(54, !area.shared(visible).isEmpty), on(55, area.height < visible.height / 2 && area.width <= visible.width) {
+            return record(row, setting, at: origin, on: canvas, visible, isUncut: true) { drawAfresh(e, look, canvas, Guards.off(56) ? visible : visible.wider(60 + area.width + area.height)) }
         }
         guard row.resumes <= turn, isStill || area.isInside(visible) else { return drawAfresh(e, look, canvas, visible) }
         record(row, setting, at: origin, on: canvas, visible) { drawAfresh(e, look, canvas, visible) }

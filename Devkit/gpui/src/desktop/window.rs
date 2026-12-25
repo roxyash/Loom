@@ -303,7 +303,7 @@ fn restage(window: &mut Window, cx: &mut App) {
         surface::unchanged();
         return settle(window, cx);
     }
-    let ground = if window.is_a11y_active() { None } else { stage::Ground::under(&scene, same, shown.ground.as_ref(), shown.scale, cx) };
+    let ground = if !super::guards::on(123, !window.is_a11y_active()) { None } else { stage::Ground::under(&scene, same, shown.ground.as_ref(), shown.scale, cx) };
     if ground.is_some() {
         cx.notify(shown.view);
     } else {

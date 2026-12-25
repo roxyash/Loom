@@ -1,5 +1,5 @@
 use super::{Fill, Item, Shape, as_painted, replay::is_within};
-use crate::desktop::{blur::REACH, media};
+use crate::desktop::{blur::REACH, guards::on, media};
 use gpui::{Bounds, CornerCurve, Corners, Edges, Pixels, point, px};
 
 const ARC_INSET: f32 = 0.3;
@@ -28,10 +28,10 @@ impl Item {
 
     pub(super) fn is_under(&self, next: &Item, scale: f32) -> bool {
         let (Shape::Quad(bounds, ..), Shape::Image(draw)) = (&self.shape, &next.shape) else { return false };
-        if self.clip != next.clip || draw.opacity < 1. || draw.radii != Corners::default() || *bounds != draw.bounds {
+        if !(on(101, self.clip == next.clip) && on(102, draw.opacity >= 1.) && on(103, draw.radii == Corners::default()) && on(104, *bounds == draw.bounds)) {
             return false;
         }
-        is_within(&as_painted(draw.bounds, scale), &as_painted(draw.image, scale)) && media::is_opaque(&draw.data)
+        on(105, is_within(&as_painted(draw.bounds, scale), &as_painted(draw.image, scale))) && on(106, media::is_opaque(&draw.data))
     }
 }
 

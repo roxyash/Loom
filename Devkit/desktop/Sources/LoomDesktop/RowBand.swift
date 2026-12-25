@@ -77,7 +77,7 @@ final class RowBand {
 
 extension Painter {
     func drawBand(_ loop: Element, _ canvas: Canvas, _ visible: Area, _ paint: (Element) -> Void) -> Bool {
-        guard takesRows, canvas.t.isEven, !drawsAsideOfBand, let setting = setting(of: loop, in: loop, on: canvas) else { return false }
+        guard on(1, takesRows), on(3, canvas.t.isEven), on(9, !drawsAsideOfBand), let setting = setting(of: loop, in: loop, on: canvas) else { return false }
         let id = ObjectIdentifier(loop), band = bands[id] ?? RowBand()
         bands[id] = band
         guard turn >= band.rests else {
@@ -86,12 +86,12 @@ extension Painter {
         }
         let base = RowBand.Base(setting: setting, visible: visible), number = loom_replay_number(), before = band.number, turn = turn, scale = canvas.scale
         let dx = (canvas.t.tx - band.x) * scale, dy = (canvas.t.ty - band.y) * scale, px = dx.rounded(), py = dy.rounded()
-        let isKept = band.base == base && before &+ 1 == number && abs(dx - px) < 0.001 && abs(dy - py) < 0.001
+        let isKept = band.base != nil && on(12, band.base?.setting == base.setting) && on(13, band.base?.visible == base.visible) && on(14, before &+ 1 == number) && on(16, abs(dx - px) < 0.001 && abs(dy - py) < 0.001)
         let isStill = px == 0 && py == 0, x = isKept ? px / scale : 0, y = isKept ? py / scale : 0
         (band.base, band.x, band.y, band.number, band.turn) = (base, canvas.t.tx, canvas.t.ty, number, turn)
         let hasNews = news != pictureNews, hasLeaving = !transitions.isEmpty, isChanging = animations.isChanging
         var entries: [RowBand.Entry]
-        if isKept, !loop.isRevised { (entries, band.entries) = (band.entries, []) } else { entries = band.arrange(loop.children, keeping: isKept) }
+        if isKept, on(17, !loop.isRevised) { (entries, band.entries) = (band.entries, []) } else { entries = band.arrange(loop.children, keeping: isKept) }
         var first = -1, last = -1, shown = 0
 
         func replays(_ index: Int, through end: Int) -> Bool {
@@ -110,7 +110,7 @@ extension Painter {
             guard first >= 0 else { return }
             let (from, to) = (first, last)
             first = -1
-            guard !replays(from, through: to) else { return }
+            guard !replays(from, through: to), !Guards.off(42) else { return }
             for index in from...to where entries[index].state == .whole {
                 shown -= 1
                 redraw(index)
@@ -129,7 +129,7 @@ extension Painter {
 
         func renew(_ index: Int) {
             let row = entries[index].row!
-            if !row.isRenewed { row.setting = nil }
+            if !row.isRenewed || Guards.off(48) { row.setting = nil }
             row.isRenewed.toggle()
         }
 
@@ -141,12 +141,12 @@ extension Painter {
             openBand = outer
             var entry = RowBand.Entry(child)
             defer { entries[index] = entry }
-            guard let row = band.row, row.animated.isEmpty, isAlone(row.element, in: child) else { return }
+            guard let row = band.row, on(20, row.animated.isEmpty), on(22, isAlone(row.element, in: child)) else { return }
             let frame = row.element.frame
             if band.isAway {
                 entry.state = .away
             } else {
-                guard row.number == number, row.emoji.isEmpty, !row.pictures.contains(where: \.next) else { return }
+                guard on(25, row.number == number), on(79, row.emoji.isEmpty), on(26, !row.pictures.contains(where: \.next)) else { return }
                 let pictures = row.pictures.filter { $0.id != 0 }
                 entry.state = .whole
                 (entry.start, entry.end, entry.isCut, entry.stays) = (row.record.start, row.record.end, row.isCut, row.stays)
@@ -160,23 +160,23 @@ extension Painter {
             entry.row = row
             entry.area = row.reach.map { canvas.t.area($0.offsetBy(dx: frame.minX, dy: frame.minY)) } ?? .everywhere
             var node = row.element.parent
-            while let e = node, e !== loop {
+            while !Guards.off(49), let e = node, e !== loop {
                 e.acceptRevision()
                 node = e.parent
             }
         }
 
         func holds(_ index: Int) -> Bool {
-            guard !entries[index].child.isRevised else { return false }
+            guard on(27, !entries[index].child.isRevised) else { return false }
             guard isChanging || hasLeaving else { return true }
             let e = entries[index].row!.element
-            return !(isChanging && animations.displaces(e)) && transitions.leaving(before: e).isEmpty && !holdsLeaving(e, in: entries[index].child) && !transitions.changes(e)
+            return on(29, !(isChanging && animations.displaces(e))) && on(30, transitions.leaving(before: e).isEmpty) && on(31, !holdsLeaving(e, in: entries[index].child)) && on(32, !transitions.changes(e))
         }
 
         func holdsPictures(_ index: Int) -> Bool {
-            if hasNews, !entries[index].pictures.allSatisfy(isAnsweredAsBefore) { return false }
-            guard entries[index].picture == 0 || loom_image_keep(entries[index].picture) == entries[index].stamp else { return false }
-            return entries[index].others.allSatisfy { loom_image_keep($0.id) == $0.stamp }
+            if hasNews, !on(33, entries[index].pictures.allSatisfy(isAnsweredAsBefore)) { return false }
+            guard on(34, entries[index].picture == 0 || loom_image_keep(entries[index].picture) == entries[index].stamp) else { return false }
+            return on(35, entries[index].others.allSatisfy { loom_image_keep($0.id) == $0.stamp })
         }
 
         for index in entries.indices {
@@ -187,7 +187,7 @@ extension Painter {
             }
             if !isStill { entries[index].area = entries[index].area.moved(x, y) }
             let isHeld = holds(index)
-            if isHeld, !entries[index].area.touches(visible, within: 60) {
+            if isHeld, !entries[index].area.touches(visible, within: Guards.off(41) ? -60 : 60) {
                 if entries[index].state == .whole { (entries[index].state, entries[index].pictures, entries[index].others) = (.away, [], []) }
                 shown += 1
                 continue
@@ -201,19 +201,19 @@ extension Painter {
             entries[index].y += y
             let isShown = isHeld && holdsPictures(index)
             if isHeld, !isShown { renew(index) }
-            guard isShown, entries[index].until >= turn, isStill || !entries[index].isCut && !entries[index].stays, !entries[index].keeps || keepsRow(entries[index].row!) else {
+            guard isShown, on(36, entries[index].until >= turn), isStill || on(37, !entries[index].isCut) && on(38, !entries[index].stays), on(39, !entries[index].keeps || keepsRow(entries[index].row!)) else {
                 flush()
                 redraw(index)
                 continue
             }
-            if first >= 0, entries[last].end != entries[index].start { flush() }
+            if first >= 0, !on(40, entries[last].end == entries[index].start) { flush() }
             if first < 0 { first = index }
             last = index
             shown += 1
         }
         flush()
         rowsShown += shown
-        loop.acceptRevision()
+        if !Guards.off(50) { loop.acceptRevision() }
         band.entries = entries
         band.judge()
         return true
@@ -221,9 +221,9 @@ extension Painter {
 
     private func isAnsweredAsBefore(_ picture: RowRecording.Picture) -> Bool {
         guard let hosted = picture.hosted else { return true }
-        if picture.id == 0, picture.isPending != images.hostHandles(hosted.name) { return false }
+        if picture.id == 0, !on(43, picture.isPending == images.hostHandles(hosted.name)) { return false }
         let shown = images.host?(hosted.name, hosted.size)
-        return shown?.next == nil && (picture.isHeld || shown?.id ?? 0 == picture.id)
+        return on(44, shown?.next == nil) && (on(45, shown?.id ?? 0 == picture.id) || picture.isHeld && !Guards.off(46))
     }
 
     private func holdsLeaving(_ row: Element, in child: Element) -> Bool {
@@ -242,7 +242,7 @@ extension Painter {
     }
 
     private func keepsRow(_ row: RowRecording) -> Bool {
-        guard row.notes.allSatisfy(\.isHeld) else { return false }
+        guard on(47, row.notes.allSatisfy(\.isHeld)) else { return false }
         row.notes.forEach(images.keep)
         row.blocks.forEach(type.keep)
         row.changes.forEach { $0.keep(turn: turn) }

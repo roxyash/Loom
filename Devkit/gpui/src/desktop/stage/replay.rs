@@ -1,5 +1,5 @@
 use super::{Fill, Frame, Group, Item, Shape, Stage, soft::boundless, stage};
-use crate::desktop::{media::Draw, window::loom_host_redraw};
+use crate::desktop::{guards::{is_off, on}, media::Draw, window::loom_host_redraw};
 use gpui::{Bounds, Pixels, Point, point, px};
 use safer_ffi::prelude::*;
 use std::{rc::Rc, sync::Arc};
@@ -123,7 +123,7 @@ impl Stage {
             return None;
         }
         let from = self.frame.items.len();
-        let mut is_same = from == start;
+        let mut is_same = on(111, from == start);
         let mut cuts = last.cuts[last.cuts.partition_point(|(at, _)| (*at as usize) < start)..].iter().peekable();
         for (index, item) in (start..).zip(items) {
             let mut shape = moved(&item.shape, by, |start, len| {
@@ -133,7 +133,7 @@ impl Stage {
             })?;
             if let Shape::Text(_, _, _, _, scale, zooms, ..) = &mut shape {
                 *zooms = self.zooms(*scale);
-                is_same &= *scale == 1.;
+                is_same &= on(112, *scale == 1.);
             }
             let whole = cuts.next_if(|(at, _)| *at as usize == index).map(|(_, whole)| *whole);
             let clip = match whole {
@@ -141,14 +141,14 @@ impl Stage {
                 whole => whole.unwrap_or(item.clip) + by,
             };
             let is_cut = clip != outer && !is_within(&clip, &outer);
-            if is_cut && !(crosses && !matches!(item.shape, Shape::Group(..))) {
+            if is_cut && !(on(107, crosses) && on(108, !matches!(item.shape, Shape::Group(..)))) {
                 return None;
             }
-            if is_cut {
+            if is_cut && !is_off(109) {
                 self.frame.cuts.push((self.frame.items.len() as u32, clip));
             }
             let clip = if is_cut { shared(&clip, &outer) } else { clip };
-            is_same &= clip == item.clip;
+            is_same &= on(113, clip == item.clip);
             self.frame.items.push(Item { clip, shape, curve: item.curve });
         }
         let end = self.frame.items.len();
@@ -199,7 +199,7 @@ pub fn loom_record_end() -> LoomStretch {
                 if item.clip == open.outer {
                     item.clip = view;
                 } else if !is_within(&item.clip, &view) {
-                    whole &= !matches!(item.shape, Shape::Group(..));
+                    whole &= on(115, !matches!(item.shape, Shape::Group(..)));
                     cuts.push((index as u32, item.clip));
                     item.clip = shared(&item.clip, &view);
                 }

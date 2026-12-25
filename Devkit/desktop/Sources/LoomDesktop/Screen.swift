@@ -437,12 +437,12 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     }
 
     func loomRuntime(_ runtime: LoomRuntime, emitted name: String, args: [Value]) {
-        if let emitted, RenderWindows.quietly(false, { emitted(name, args) }) { return }
+        if let emitted, RenderWindows.quietly(Guards.off(74), { emitted(name, args) }) { return }
         Log.note("event \(name)(\(args.map(\.text).joined(separator: ", ")))")
     }
 
     func loomRuntimeNeedsFlush(_ runtime: LoomRuntime) {
-        RenderWindows.quietly(false) { needsFlush?() }
+        RenderWindows.quietly(Guards.off(75)) { needsFlush?() }
         RenderWindows.quietly { redraw() }
     }
 
@@ -886,12 +886,12 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
                 if hit(view, under, { painter.paints($0, at: $1, in: view) }) != nil { return nil }
             }
         }
-        if e.kind == .forEach, painter.showsInOrder(e), e.layoutParentKind != .fits {
+        if e.kind == .forEach, on(72, painter.showsInOrder(e)), on(73, e.layoutParentKind != .fits) {
             let pinned = painter.pin(around: e)
-            let skipsRows = painter.swipes.isEmpty && painter.rowPins?.isFollowing != true
+            let skipsRows = on(68, painter.swipes.isEmpty) && on(69, painter.rowPins?.isFollowing != true)
             for child in e.children.reversed() where !(skipsRows && painter.isOutOfReach(child, of: p)) {
                 let look = painter.look(child)
-                if pinned?.moves(child) != true, look.isShown(cutting: false), let found = hit(child, look, p, match) { return found }
+                if on(70, pinned?.moves(child) != true), on(71, look.isShown(cutting: false)), let found = hit(child, look, p, match) { return found }
             }
             return nil
         }
@@ -2612,7 +2612,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         let offset = row.map(painter.swipes.offset)
         if swipe(p, dx: dx, dy: dy, precise: precise) { return true }
         #if !os(Android)
-        if hasSliders, let e = hit(p, { $0.kind == .slider && $0.style.vertical && Self.interactive($0) })?.element {
+        if on(77, hasSliders) && !Guards.off(78), let e = hit(p, { $0.kind == .slider && $0.style.vertical && Self.interactive($0) })?.element {
             nudge(e, by: CGFloat(precise ? dy : dy / Self.wheelLineHeight))
             if pointerChanged { hoverAfterScroll(p) }
             return true

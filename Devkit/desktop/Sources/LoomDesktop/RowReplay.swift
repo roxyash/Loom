@@ -66,7 +66,7 @@ extension Painter {
         if !bands.isEmpty, bands.contains(where: { $0.value.turn != turn - 1 }) { bands = bands.filter { $0.value.turn == turn - 1 } }
         if rowsShown < rows.count {
             let held = Set(bands.values.flatMap { $0.entries.compactMap { $0.row.map(ObjectIdentifier.init) } })
-            rows = rows.filter { $0.value.turn == turn - 1 || held.contains(ObjectIdentifier($0.value)) }
+            rows = rows.filter { $0.value.turn == turn - 1 || !Guards.off(63) && held.contains(ObjectIdentifier($0.value)) }
         }
         rowsShown = 0
         openBand = nil
@@ -107,7 +107,7 @@ extension Painter {
 
     func forgetRows() {
         rows.removeAll()
-        bands.removeAll()
+        if !Guards.off(64) { bands.removeAll() }
     }
 
     private func show(_ row: RowRecording) {
