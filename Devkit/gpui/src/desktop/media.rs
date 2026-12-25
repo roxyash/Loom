@@ -5,7 +5,7 @@ use gpui::{App, BgraImage, Bounds, Corners, ImageFrame, ImageId, Pixels, RenderI
 use loom_media::{MAX_LOTTIE_JSON_BYTES, STICKER_REST, loom_media_close, loom_media_duration, loom_media_frame_count, loom_media_frame_index, loom_media_frame_starts, loom_media_height, loom_media_open_lottie_json, loom_media_open_path, loom_media_refusal, loom_media_rest, loom_media_scales, loom_media_take_frame, loom_media_take_png_path, loom_media_take_still, loom_media_width};
 use safer_ffi::prelude::*;
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     collections::{HashMap, HashSet, VecDeque},
     io::Write,
     ops::Range,
@@ -567,6 +567,11 @@ impl Store {
 thread_local! {
     static STORE: RefCell<Store> = RefCell::default();
     static OPAQUE: RefCell<HashMap<usize, bool>> = RefCell::default();
+    static LOST: Cell<usize> = const { Cell::new(0) };
+}
+
+pub fn lost() -> usize {
+    LOST.get()
 }
 
 pub fn is_opaque(image: &RenderImage) -> bool {
@@ -628,7 +633,9 @@ impl Draw {
             window.paint_image(bounds, image, self.radii, data, 0, false)
         });
         if let Err(e) = painted {
-            OPAQUE.with_borrow_mut(|known| known.insert(self.data.id.0, false));
+            if OPAQUE.with_borrow_mut(|known| known.insert(self.data.id.0, false)) == Some(true) {
+                LOST.set(LOST.get() + 1);
+            }
             eprintln!("Loom image: {e}");
         }
     }

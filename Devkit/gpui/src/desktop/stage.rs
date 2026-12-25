@@ -887,6 +887,17 @@ impl Scene {
         let mut letters = text::Letters::default();
         let (mut below, scale) = (hidden::Below::default(), window.scale_factor());
         let mut i = 0;
+        let open = hidden::Open::under(items, scale);
+        let lost = media::lost();
+        if let Some(open) = &open {
+            let background = &items[0];
+            window.paint_layer(|window| {
+                for bounds in open.rectangles(scale) {
+                    window.with_content_mask(Some(ContentMask { bounds }), |window| background.shape.paint(stops, window, cx, &mut last_text, &mut letters));
+                }
+            });
+            i = 1;
+        }
         while i < items.len() {
             let end = clip_run_end(items, i);
             let clip = items[i].clip;
@@ -910,6 +921,9 @@ impl Scene {
                 }
             });
             i = end;
+        }
+        if let Some(open) = open.filter(|_| media::lost() > lost) {
+            window.with_content_mask(Some(ContentMask { bounds: open.place(scale) }), |window| self.paint(window, cx));
         }
     }
 }

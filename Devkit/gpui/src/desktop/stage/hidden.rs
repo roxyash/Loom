@@ -35,6 +35,106 @@ impl Below {
     }
 }
 
+const CELL: f32 = 8.;
+const CELLS: usize = 256;
+const WORDS: usize = CELLS / 64;
+const LEAST_HIDDEN: usize = 128;
+
+pub(super) struct Open {
+    rows: Vec<[u64; WORDS]>,
+    area: Area,
+    columns: usize,
+}
+
+impl Open {
+    pub(super) fn under(items: &[Item], scale: f32) -> Option<Self> {
+        let (back, rest) = items.split_first()?;
+        let Shape::Quad(bounds, radii, Fill::Solid(color), edges, _) = &back.shape else { return None };
+        let area = on_device(bounds.intersect(&back.clip), scale);
+        let [columns, rows] = [area[2] - area[0], area[3] - area[1]].map(|length| (length / CELL).ceil().max(0.) as usize);
+        if color.a < 1. || *radii != Corners::default() || *edges != Edges::default() || columns > CELLS || rows > CELLS {
+            return None;
+        }
+        let mut open = Self { rows: vec![[0; WORDS]; rows], area, columns };
+        let mut hidden = 0;
+        for item in rest {
+            match &item.shape {
+                Shape::Image(draw) if draw.opacity >= 1. && draw.radii == Corners::default() && media::is_opaque(&draw.data) => {
+                    hidden += open.close(on_device(draw.bounds.intersect(&draw.image).intersect(&item.clip), scale));
+                }
+                Shape::Group(..) | Shape::Backdrop(_) | Shape::Glass(_) | Shape::Blend(..) => return None,
+                _ => {}
+            }
+        }
+        (hidden >= LEAST_HIDDEN).then_some(open)
+    }
+
+    pub(super) fn place(&self, scale: f32) -> Bounds<Pixels> {
+        let [left, top, right, bottom] = self.area.map(|edge| px(edge / scale));
+        Bounds::from_corners(point(left, top), point(right, bottom))
+    }
+
+    fn close(&mut self, photo: Area) -> usize {
+        let cells = |from: f32, to: f32, start: f32, end: f32, count: usize| {
+            let first = ((from - start) / CELL).ceil().max(0.) as usize;
+            let last = if to >= end { count } else { ((to - start) / CELL).floor().max(0.) as usize };
+            first..last.max(first)
+        };
+        let across = cells(photo[0], photo[2], self.area[0], self.area[2], self.columns);
+        let down = cells(photo[1], photo[3], self.area[1], self.area[3], self.rows.len());
+        let mask: [u64; WORDS] = std::array::from_fn(|word| below(across.end, word) & !below(across.start, word));
+        let count = across.len() * down.len();
+        for row in self.rows.get_mut(down).into_iter().flatten() {
+            row.iter_mut().zip(mask).for_each(|(row, mask)| *row |= mask);
+        }
+        count
+    }
+
+    pub(super) fn rectangles(&self, scale: f32) -> Vec<Bounds<Pixels>> {
+        let (mut found, mut open, mut last) = (Vec::new(), Vec::<(usize, usize, usize)>::new(), [u64::MAX; WORDS]);
+        let whole: [u64; WORDS] = std::array::from_fn(|word| below(self.columns, word));
+        let edge = |cell: usize, start: f32, end: f32| px((start + cell as f32 * CELL).min(end) / scale);
+        for (at, row) in self.rows.iter().chain([&[u64::MAX; WORDS]]).enumerate() {
+            if *row == last {
+                continue;
+            }
+            last = *row;
+            let mut left: [u64; WORDS] = std::array::from_fn(|word| !row[word] & whole[word]);
+            let mut runs = Vec::with_capacity(open.len());
+            while let Some(run) = first_run(&left) {
+                left.iter_mut().enumerate().for_each(|(word, left)| *left &= !below(run.1, word));
+                let since = open.iter().find(|(from, to, _)| (*from, *to) == run).map_or(at, |(_, _, since)| *since);
+                runs.push((run.0, run.1, since));
+            }
+            for (from, to, since) in open.into_iter().filter(|run| !runs.contains(run)) {
+                let (left, right) = (edge(from, self.area[0], self.area[2]), edge(to, self.area[0], self.area[2]));
+                found.push(Bounds::from_corners(point(left, edge(since, self.area[1], self.area[3])), point(right, edge(at, self.area[1], self.area[3]))));
+            }
+            open = runs;
+        }
+        found
+    }
+}
+
+fn below(end: usize, word: usize) -> u64 {
+    match end.saturating_sub(word * 64) {
+        0 => 0,
+        bits @ 1..64 => (1 << bits) - 1,
+        _ => u64::MAX,
+    }
+}
+
+fn first_run(cells: &[u64; WORDS]) -> Option<(usize, usize)> {
+    let find = |from: usize, flip: u64| {
+        (from / 64..WORDS).find_map(|word| {
+            let bits = (cells[word] ^ flip) & if word == from / 64 { u64::MAX << (from % 64) } else { u64::MAX };
+            (bits != 0).then(|| word * 64 + bits.trailing_zeros() as usize)
+        })
+    };
+    let from = find(0, 0)?;
+    Some((from, find(from, u64::MAX).unwrap_or(CELLS)))
+}
+
 fn on_device(area: Bounds<Pixels>, scale: f32) -> Area {
     [area.left(), area.top(), area.right(), area.bottom()].map(|edge| snapped(edge, scale))
 }
@@ -121,8 +221,9 @@ mod tests {
     use super::*;
     use super::super::{STAGE, Scene, begin, end, loom_clip_pop, loom_clip_push, loom_gradient, loom_gradient_stop, loom_quad, loom_shadow, loom_smooth_corners, rect, reset, rgba};
     use crate::desktop::media::tests::exclusive;
-    use gpui::{AppContext, BgraImage, Context, ImageFrame, IntoElement, Render, RenderImage, Styled, TestAppContext, Window, canvas, size};
-    use std::{sync::Arc, time::Duration};
+    use gpui::{AppContext, AtlasKey, AtlasTextureId, AtlasTile, BgraImage, Context, DevicePixels, ImageFrame, IntoElement, PlatformAtlas, PlatformHeadlessRenderer, Render, RenderImage, Size, Styled, TestAppContext, Window, canvas, size};
+    use gpui_renderer_cpu::{Canvas, CpuRenderer};
+    use std::{borrow::Cow, cell::{Cell, RefCell}, rc::Rc, sync::Arc, time::Duration};
 
     const SCALES: [f32; 6] = [1., 1.1, 1.25, 1.5, 1.75, 2.];
     const WIDE: f32 = 180.;
@@ -413,6 +514,292 @@ mod tests {
         for scale in SCALES {
             hidden.into_iter().for_each(|photo| photo.check(scale, true));
             seen.into_iter().for_each(|photo| photo.check(scale, false));
+        }
+        reset();
+    }
+
+    type Upload<'a> = gpui::Result<Option<(Size<DevicePixels>, Cow<'a, [u8]>)>>;
+
+    #[derive(Clone, Default)]
+    struct Notes {
+        is_full: Rc<Cell<bool>>,
+        quads: Rc<RefCell<Vec<usize>>>,
+        backs: Rc<RefCell<Vec<usize>>>,
+    }
+
+    struct Atlas(Rc<dyn PlatformAtlas>, Notes);
+
+    impl PlatformAtlas for Atlas {
+        fn get_or_insert_with<'a>(&self, key: AtlasKey, build: &mut dyn FnMut() -> Upload<'a>) -> gpui::Result<Option<AtlasTile>> {
+            if self.1.is_full.get() { Err(std::io::Error::other("the atlas is full").into()) } else { self.0.get_or_insert_with(key, build) }
+        }
+
+        fn remove(&self, key: &AtlasKey) {
+            self.0.remove(key);
+        }
+
+        fn remove_where(&self, predicate: &mut dyn FnMut(&AtlasKey) -> bool) {
+            self.0.remove_where(predicate);
+        }
+
+        fn texture_bytes(&self, texture_id: AtlasTextureId) -> usize {
+            self.0.texture_bytes(texture_id)
+        }
+
+        fn take_glyphs_invalidated(&self) -> bool {
+            self.0.take_glyphs_invalidated()
+        }
+    }
+
+    struct Partly {
+        renderer: CpuRenderer,
+        pixels: Vec<u32>,
+        notes: Notes,
+    }
+
+    impl PlatformHeadlessRenderer for Partly {
+        fn render_scene_to_image(&mut self, scene: &gpui::Scene, size: Size<DevicePixels>) -> gpui::Result<BgraImage> {
+            let [width, height] = [size.width, size.height].map(|side| side.0 as usize);
+            self.pixels.resize(width * height, 0);
+            self.renderer.draw(scene, Canvas::new(&mut self.pixels, width, height), 1);
+            self.notes.quads.borrow_mut().push(scene.quads.len());
+            let first = scene.quads.first().and_then(|quad| quad.background.as_solid());
+            self.notes.backs.borrow_mut().push(scene.quads.iter().filter(|quad| quad.background.as_solid() == first).count());
+            BgraImage::from_bgra(width as u32, height as u32, self.pixels.iter().flat_map(|pixel| pixel.to_le_bytes()).collect())
+        }
+
+        fn render_scene(&mut self, _: &gpui::Scene, _: Size<DevicePixels>) -> gpui::Result<()> {
+            Ok(())
+        }
+
+        fn sprite_atlas(&self) -> Rc<dyn PlatformAtlas> {
+            Rc::new(Atlas(self.renderer.sprite_atlas().clone(), self.notes.clone()))
+        }
+
+        fn supports_backdrop_effects(&self) -> bool {
+            false
+        }
+    }
+
+    fn copy(item: &Item) -> Item {
+        let shape = match &item.shape {
+            Shape::Quad(bounds, radii, fill, edges, border) => Shape::Quad(*bounds, *radii, *fill, *edges, *border),
+            Shape::Image(draw) => Shape::Image(media::Draw { bounds: draw.bounds, image: draw.image, radii: draw.radii, opacity: draw.opacity, data: Arc::clone(&draw.data) }),
+            _ => panic!(),
+        };
+        Item { clip: item.clip, shape, curve: item.curve }
+    }
+
+    struct Film {
+        cx: TestAppContext,
+        window: gpui::WindowHandle<Shown>,
+        scale: f32,
+        notes: Notes,
+    }
+
+    impl Film {
+        fn new(scale: f32) -> Self {
+            let notes = Notes::default();
+            let kept = notes.clone();
+            let factory = move || Ok(Some(Box::new(Partly { renderer: CpuRenderer::default(), pixels: Vec::new(), notes: kept.clone() }) as Box<dyn PlatformHeadlessRenderer>));
+            let mut cx = TestAppContext::builder().with_text_system(gpui_platform::current_text_system()).with_renderer_factory(factory).build();
+            let scene = Self::scene(&[], scale, false);
+            let window = cx.open_headless_window(size(px(WIDE), px(HIGH)), |_, cx| cx.new(|_| Shown(scene))).unwrap();
+            cx.platform().window(window.into()).unwrap().simulate_scale_factor_change(scale);
+            Self { cx, window, scale, notes }
+        }
+
+        fn scene(items: &[Item], scale: f32, is_apart: bool) -> Scene {
+            reset();
+            begin(rect(0., 0., WIDE, HIGH), scale);
+            loom_quad(0., 0., WIDE, HIGH, 0., 0., 0., 0., 0xe8e2d0ff, 0., 0);
+            for item in items {
+                if is_apart {
+                    loom_quad(0., 0., 1., 1., 0., 0., 0., 0., 0, 0., 0);
+                }
+                STAGE.with_borrow_mut(|s| s.frame.items.push(copy(item)));
+            }
+            end()
+        }
+
+        fn show(&mut self, items: &[Item], is_apart: bool) -> (Vec<u8>, usize) {
+            let scene = Self::scene(items, self.scale, is_apart);
+            self.cx.update_window(self.window.into(), |view, window, cx| {
+                view.downcast::<Shown>().unwrap().update(cx, |shown, cx| {
+                    shown.0 = scene;
+                    cx.notify();
+                });
+                window.draw(cx).clear(cx);
+            }).unwrap();
+            let picture = self.cx.capture_screenshot(self.window.into()).unwrap().into_bytes();
+            (picture, self.notes.quads.borrow().last().unwrap() - self.notes.backs.borrow().last().unwrap())
+        }
+    }
+
+    #[test]
+    fn a_box_comes_back_when_the_photo_over_it_goes_moves_or_lets_light_through() {
+        let _guard = exclusive();
+        for scale in SCALES {
+            let [under, one] = PHOTO.items();
+            let [_, other] = PHOTO.items();
+            let [_, clear] = Photo { has_hole: true, ..PHOTO }.items();
+            let mut aside = copy(&one);
+            let Shape::Image(draw) = &mut aside.shape else { panic!() };
+            (draw.bounds.origin.x, draw.image.origin.x) = (px(60.3), px(60.3));
+            let mut fresh = Film::new(scale);
+            let mut film = Film::new(scale);
+            let mut frame = |photo: Option<&Item>, is_drawn: bool| {
+                let items: Vec<_> = [Some(&under), photo].into_iter().flatten().map(copy).collect();
+                let (picture, boxes) = film.show(&items, false);
+                assert!(picture == fresh.show(&items, true).0, "{scale}");
+                assert_eq!(boxes, usize::from(is_drawn), "{scale}");
+            };
+            for (photo, is_drawn) in [(None, true), (Some(&one), false), (Some(&one), false), (None, true), (Some(&one), false), (Some(&clear), true), (Some(&other), false), (Some(&clear), true), (Some(&aside), true), (Some(&one), false), (None, true)] {
+                frame(photo, is_drawn);
+            }
+            for turn in 0..6 {
+                let [_, live] = Photo { has_hole: turn % 2 == 1, ..PHOTO }.items();
+                frame(Some(&live), turn % 2 == 1);
+            }
+        }
+        reset();
+    }
+
+    #[test]
+    fn a_box_is_drawn_while_the_photo_over_it_finds_no_place() {
+        let _guard = exclusive();
+        let [under, photo] = PHOTO.items();
+        let mut film = Film::new(1.);
+        film.notes.is_full.set(true);
+        let alone = film.show(std::slice::from_ref(&under), false).0;
+        let items = [under, photo];
+        film.show(&items, false);
+        for _ in 0..3 {
+            assert!(film.show(&items, false) == (alone.clone(), 1));
+        }
+        reset();
+    }
+
+    fn number(state: &mut u64, below: f32) -> f32 {
+        *state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (*state >> 40) as f32 / (1u64 << 24) as f32 * below
+    }
+
+    impl Film {
+        fn play(&mut self, items: &[Item], is_plain: bool) -> (Vec<u8>, usize) {
+            reset();
+            begin(rect(0., 0., WIDE, HIGH), self.scale);
+            if is_plain {
+                loom_quad(0., 0., WIDE, HIGH / 2., 0., 0., 0., 0., 0xe8e2d0ff, 0., 0);
+                loom_quad(0., HIGH / 2., WIDE, HIGH / 2., 0., 0., 0., 0., 0xe8e2d0ff, 0., 0);
+            } else {
+                loom_quad(0., 0., WIDE, HIGH, 0., 0., 0., 0., 0xe8e2d0ff, 0., 0);
+            }
+            for item in items {
+                if is_plain {
+                    loom_quad(0., 0., 1., 1., 0., 0., 0., 0., 0, 0., 0);
+                }
+                STAGE.with_borrow_mut(|s| s.frame.items.push(copy(item)));
+            }
+            let scene = end();
+            self.cx.update_window(self.window.into(), |view, window, cx| {
+                view.downcast::<Shown>().unwrap().update(cx, |shown, cx| {
+                    shown.0 = scene;
+                    cx.notify();
+                });
+                window.draw(cx).clear(cx);
+            }).unwrap();
+            let picture = self.cx.capture_screenshot(self.window.into()).unwrap().into_bytes();
+            (picture, self.notes.quads.borrow().last().copied().unwrap())
+        }
+    }
+
+    #[test]
+    fn photos_that_fly_over_each_other_look_the_same_without_what_they_hide() {
+        let _guard = exclusive();
+        let mut state = 7;
+        for scale in SCALES {
+            let photos: Vec<_> = (0..9).map(|index| Photo { has_hole: index == 4, ..PHOTO }.items()).collect();
+            let (mut film, mut plain) = (Film::new(scale), Film::new(scale));
+            let mut most = 0;
+            for frame in 0..24 {
+                let mut items = Vec::new();
+                for [under, photo] in photos.iter().skip(frame % 3) {
+                    let side = 30. + number(&mut state, 60.);
+                    let at = rect(number(&mut state, 190.) - 40., number(&mut state, 160.) - 40., side, side);
+                    let clip = if frame % 5 == 4 { rect(10.3, 7.6, 150.1, 120.7) } else { rect(0., 0., WIDE, HIGH) };
+                    let (mut under, mut photo) = (copy(under), copy(photo));
+                    let (Shape::Quad(bounds, ..), Shape::Image(draw)) = (&mut under.shape, &mut photo.shape) else { panic!() };
+                    (*bounds, draw.bounds, draw.image) = (at, at, at);
+                    (under.clip, photo.clip) = (clip, clip);
+                    items.extend([under, photo]);
+                }
+                let (picture, quads) = film.play(&items, false);
+                assert!(picture == plain.play(&items, true).0, "{scale} {frame}");
+                most = most.max(quads);
+            }
+            assert!(most > 1 + photos.len(), "{scale} {most}");
+        }
+        reset();
+    }
+
+    #[test]
+    fn nothing_is_missing_when_photos_find_no_place_for_the_first_time() {
+        let _guard = exclusive();
+        for scale in SCALES {
+            let items: Vec<_> = [[10., 10.], [50., 40.], [70., 20.]].into_iter().flat_map(|[x, y]| {
+                let at = [x, y, 90., 90.];
+                Photo { under: at, at, image: at, ..PHOTO }.items()
+            }).collect();
+            let boxes: Vec<_> = items.iter().step_by(2).map(copy).collect();
+            let mut film = Film::new(scale);
+            let whole = film.play(&boxes, true).0;
+            film.notes.is_full.set(true);
+            for _ in 0..3 {
+                assert!(film.play(&items, false).0 == whole, "{scale}");
+            }
+        }
+        reset();
+    }
+
+    #[test]
+    fn the_open_part_of_a_background_holds_every_pixel_that_no_photo_covers() {
+        let _guard = exclusive();
+        let mut state = 3;
+        for (scale, wide, high) in [(1., 1800., 1360.), (1.25, 640., 470.), (2., 1024., 97.), (1.5, 11., 400.)] {
+            for count in [1, 4, 30] {
+                reset();
+                begin(rect(0., 0., wide, high), scale);
+                loom_quad(0., 0., wide, high, 0., 0., 0., 0., 0xe8e2d0ff, 0., 0);
+                let mut items = STAGE.with_borrow_mut(|s| std::mem::take(&mut s.frame.items));
+                for _ in 0..count {
+                    let at = [number(&mut state, wide * 1.2) - wide * 0.2, number(&mut state, high * 1.2) - high * 0.2, 20. + number(&mut state, wide / 2.), 20. + number(&mut state, high / 2.)];
+                    let [_, photo] = Photo { at, image: at, clips: [[0., 0., wide, high]; 2], ..PHOTO }.items();
+                    items.push(photo);
+                }
+                let [across, down] = [wide, high].map(|side| snapped(px(side), scale) as usize);
+                let mut painted = vec![0u8; across * down];
+                let mut fill = |area: Area, value: u8| {
+                    let [left, top, right, bottom] = area.map(|edge| edge.max(0.) as usize);
+                    for row in top.min(down)..bottom.min(down) {
+                        painted[row * across + left.min(across)..row * across + right.min(across)].iter_mut().for_each(|pixel| *pixel += value);
+                    }
+                };
+                let Some(open) = Open::under(&items, scale) else { continue };
+                open.rectangles(scale).into_iter().for_each(|part| fill(on_device(part, scale), 1));
+                assert!(painted.iter().all(|times| *times <= 1));
+                let mut fill = |area: Area, value: u8| {
+                    let [left, top, right, bottom] = area.map(|edge| edge.max(0.) as usize);
+                    for row in top.min(down)..bottom.min(down) {
+                        painted[row * across + left.min(across)..row * across + right.min(across)].iter_mut().for_each(|pixel| *pixel |= value);
+                    }
+                };
+                for item in &items[1..] {
+                    let Shape::Image(draw) = &item.shape else { panic!() };
+                    fill(on_device(draw.bounds.intersect(&item.clip), scale), 2);
+                }
+                assert!(painted.iter().all(|seen| *seen > 0), "{scale} {wide} {count}");
+            }
         }
         reset();
     }
