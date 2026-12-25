@@ -2,6 +2,7 @@ use super::{Easel, Mount, Open, Place, Repaint};
 use crate::desktop::processes;
 use gpui::{DevicePixels, DrawOutcome, GpuSpecs, Pixels, PlatformAtlas, Scene, Size, Window, WindowBackgroundAppearance, get_gamma_correction_ratios};
 use gpui_renderer_d3d11::{D3D11Renderer, D3D11Session, FontRenderingParams};
+use loom_win32_shell::Smoothing;
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{
     cell::{Cell, RefCell},
@@ -10,10 +11,6 @@ use std::{
 };
 use windows::Win32::Foundation::HWND;
 use winsafe::{HwndPlace, POINT, SIZE, co, gui::WindowMessageOnly, prelude::*};
-
-const GAMMA: f32 = 1.8;
-const GRAYSCALE_CONTRAST: f32 = 1.;
-const SUBPIXEL_CONTRAST: f32 = 0.5;
 
 struct Devices {
     check: RefCell<Box<dyn FnMut() -> gpui::Result<()>>>,
@@ -64,11 +61,12 @@ struct Canvas {
 
 impl Canvas {
     fn open(window: HWND, size: Size<DevicePixels>, repaint: Repaint) -> gpui::Result<Self> {
+        let Smoothing { gamma, grayscale_contrast, contrast, is_bgr } = Smoothing::of_the_system()?;
         let fonts = FontRenderingParams {
-            gamma_ratios: get_gamma_correction_ratios(GAMMA),
-            grayscale_enhanced_contrast: GRAYSCALE_CONTRAST,
-            subpixel_enhanced_contrast: SUBPIXEL_CONTRAST,
-            is_bgr: false,
+            gamma_ratios: get_gamma_correction_ratios(gamma),
+            grayscale_enhanced_contrast: grayscale_contrast,
+            subpixel_enhanced_contrast: contrast,
+            is_bgr,
         };
         let devices = Devices::shared()?;
         let (age, session) = devices.newest();

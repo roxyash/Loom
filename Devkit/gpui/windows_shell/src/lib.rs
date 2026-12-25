@@ -1,6 +1,7 @@
 #![allow(unsafe_code)]
 
 mod pictures;
+mod smoothing;
 pub mod assistive;
 pub mod hello;
 pub mod passkey_creation;
@@ -15,6 +16,7 @@ pub mod web;
 pub mod webcam;
 
 pub use pictures::{Picture, icon, thumbnail};
+pub use smoothing::Smoothing;
 use std::ffi::{c_void, OsStr};
 use std::os::windows::ffi::OsStrExt;
 use std::path::Path;
