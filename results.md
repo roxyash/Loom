@@ -1,5 +1,56 @@
 # cheap: four small commits for a painted frame of an animated change
 
+Newest first: the end result, then the steps in the order they were done.
+
+## Result: check-cheap-6 (9f24d157, on main ce0d1e34), four commits and one with tests
+
+The same tree as 3a2c01c0 on check-cheap-5 (0 bytes differ). Everything in this section ran on 3a2c01c0. The single commits of check-cheap-6 were not built one by one.
+
+check-cheap-0 is correct in all checks, but it should not go out as it is: its fourth commit makes every ordinary animated frame of media-grid-zoom about 0.19 M dearer (section 4), and its first commit makes media-grid-fling 0.2 % dearer. Both are repaired here. check-cheap-2, 3 and 4 in origin have the same two places (read, not counted).
+
+Changes against check-cheap-0:
+- fourth commit: the look of a new motion is passed on in a KeptLook. Frames of a known motion no longer clear and copy a large optional.
+- first commit: `moves` asks the dictionary directly, as on main.
+- fourth commit: the guards for path and svg are gone, they had no effect on the picture (section 6).
+
+### Text for a pull request
+
+One sentence per commit:
+1. A painted element looks up its motion once: the last answer is kept until the table of motions changes.
+2. An animated change asks once per parent whether its elements were shown, instead of walking up from each element.
+3. An empty style value is found by its case, without comparing whole values.
+4. An element that starts to move from its place in the frame before works out its look once and aims only at what can differ, place, size and corners; views with a shadow or with single border sides take the long way.
+
+media-grid-zoom, user instructions of the main thread in M per step, callgrind, mean of two runs each:
+
+| | main | after | |
+|---|---|---|---|
+| mean of 240 steps | 12.711 | 12.534 | -1.39 % |
+| 10 change frames (2, 26 ... 218) | 31.745 | 30.746 | -3.14 % |
+| 10 dearest steps of main | 32.328 | 31.322 | -3.11 % |
+| p99 (third largest) | 39.847 | 38.079 | -4.44 % |
+| max | 46.510 | 44.861 | -3.54 % |
+
+What each commit brings to the 10 change frames (31.74 on main): 1: -0.6 %, 2: -0.7 %, 3: -0.8 %, 4 as repaired: -1.0 %. All are above the limit of 0.5 %, none is left out. 1 to 3 were counted as in check-cheap-0, so with `moves` through the kept answer.
+
+Other scenes, one run against main (second run of main in brackets), mean of 240 steps:
+
+| scene | main | after | |
+|---|---|---|---|
+| chat-fling-live | 8.226 (8.224) | 8.217 | -0.11 % |
+| search-typing | 9.918 (9.916) | 9.902 | -0.16 % |
+| chat-stream-burst | 13.278 (13.278) | 13.276 | -0.02 % |
+| sticker-grid-fling | 8.378 (8.374) | 8.383 | +0.07 %, 0.005 M, just outside the two runs of main |
+| media-grid-fling | 5.243 to 5.257, 6 runs | 5.245, 5.250 | inside the scatter; median of the difference step by step -0.02 % |
+
+p99 and max: search-typing -0.23 % and -0.47 %, chat-fling-live -0.48 % and +0.03 %, the others within 0.1 %; media-grid-fling p99 10.21 and 10.20, main 10.22 to 10.85.
+
+Pictures: six scenes, all 240 steps, byte for byte. Four are equal to main in 240 of 240. In chat-fling-live and sticker-grid-fling main has two series of pictures by itself (see section 5); there the run is equal to the second run of main in 240 of 240.
+
+Tests on 3a2c01c0: Devkit/desktop complete 3544 run, 2 skipped, 0 failed. Root suite: complete on 06d98061 (9923 run, 6 skipped, 0 failed); after that only files in Devkit/desktop changed, and the two root test classes that name that folder were run again (OneImplementationRatchetTests 2, EditorMinimapPortableTests 7, 0 failed).
+
+Not checked: macOS, Windows, Android, wall time, memory. CPU of the other threads. The newer main under check-cheap-4. HostInputTests and LinuxPortalTests (they need PlatformServices). The mutations ran on check-cheap-1, not again on 3a2c01c0.
+
 Branch `check-cheap-0` = 06d98061 on main ce0d1e34. Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image `swift:6.2.3-noble` (/usr copied to /opt/swift), Rust 1.100.0.
 
 ## 1. Compile

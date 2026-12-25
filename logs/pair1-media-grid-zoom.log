@@ -1,0 +1,7 @@
+media-grid-zoom run cheap1 rc 0 135 s, cheap1 938e08b51d29598daa7799a6af9458655ea2b9c8
+media-grid-zoom run main rc 0 136 s, main ce0d1e349f7f275cb2525a3788e2ac4c2f83aabc
+main: 240 of 240 steps, 30 before them, 240 different pictures, size ['1800', '1360']
+  kinds ifffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+== cheap1 against main: equal in 240 of 240, others []
+  kinds ifffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'i': 1, 'f': 239}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
