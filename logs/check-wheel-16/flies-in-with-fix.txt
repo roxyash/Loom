@@ -1,0 +1,2 @@
+1 testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn | differs 0 few 1 photo 0 all 1 | in 4.029 
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target: [0, 0, 0])) { Mesh(.box) }
