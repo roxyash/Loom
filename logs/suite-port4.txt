@@ -1,0 +1,7 @@
+n0.aa.log 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 101.604 (101.604) seconds
+n0.ab.log 	 Executed 700 tests, with 0 failures (0 unexpected) in 76.107 (76.107) seconds
+n0.ac.log 	 Executed 632 tests, with 1 test skipped and 0 failures (0 unexpected) in 79.033 (79.033) seconds
+n1.aa.log 	 Executed 700 tests, with 0 failures (0 unexpected) in 44.885 (44.885) seconds
+n1.ab.log 	 Executed 700 tests, with 1 failure (0 unexpected) in 600.787 (600.787) seconds
+SceneCarryTests.swift:215: error: SceneCarryTests.testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn : XCTAssertGreaterThanOrEqual failed: ("3") is less than ("4") - if n > 54 { Rect().fill("red").fillWidth().fillHeight().blur(40) }
+n1.ac.log 	 Executed 481 tests, with 0 failures (0 unexpected) in 63.099 (63.099) seconds
