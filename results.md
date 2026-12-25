@@ -39,7 +39,17 @@ Command: `JOBS=2 tools/count.sh main:media-grid-zoom:LOOM_APP=1 w10:media-grid-z
 | main bed25979 | 16.08 | 17.94 | 22.08 | 47.64 | 52.02 | 200, mean 19.29 | 0 |
 | check-wheel-10 | **12.76 (-21 %)** | 17.20 | 22.15 | 43.66 | 52.16 | 147, mean 19.77 | 53, mean **2.86** |
 
-A moved step costs about a seventh of a painted one. The change frames (max) cost the same as on main within 0.3 %. The variant without a tap is being counted, main twice for the scatter.
+A moved step costs about a seventh of a painted one. The change frames (max) cost the same as on main within 0.3 %. 
+
+The variant without a tap, `scripts/cg2.sh` (LOOM_APP=2), main counted twice:
+
+| | mean of 240 | median | p95 | p99 | max | painted steps | moved steps |
+|---|---|---|---|---|---|---|---|
+| main bed25979 | 14.418 | 17.18 | 20.98 | 44.66 | 47.52 | 185, mean 18.68 | 0 |
+| main again | 14.426 | 17.21 | 21.07 | 44.66 | 47.52 | 185, mean 18.69 | 0 |
+| check-wheel-10 | **3.691 (-74 %)** | 2.56 | 16.84 | 40.91 | 45.62 | 15, mean 26.89 | 170, mean **2.81** |
+
+The scatter of main is 0.06 % of the mean. The ten dearest steps of main: 34.23 on main, 29.43 on check-wheel-10. The first frame of a zoom costs 47.5 on main and 44.7 here, the second 44.7 and 45.6.
 
 ## Step 6: complete LoomDesktop suite on check-wheel-10
 3543 tests without SceneCarryTests (scripts/suite2.sh, 2 processes side by side, other builds beside them): 2 skipped, 1 failing: ZoneDataTests.testTheProgramUsesTheFilesUnlessTheUserNamesAFolder. **That is my copy of the bundle**: the test starts the program `LoomDesktop` beside the bundle and I had not copied it. In the build folder, where the program is, it passes (run on check-wheel-13). DesktopStageTests.testATurnedPictureAndAFadeReachTheScreen passed.

@@ -1,0 +1,11 @@
+w10-media-grid-zoom-LOOM_APP_2 rc 0, parts 890, 243 s, w10 c888aafcd2a53915c0917402905dae01c510a71e
+mainb-media-grid-zoom-LOOM_APP_2 rc 0, parts 890, 313 s, main bed2597945bfa048617b45770abc6ebe97177810
+main-media-grid-zoom-LOOM_APP_2 rc 0, parts 890, 314 s, main bed2597945bfa048617b45770abc6ebe97177810
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-media-grid-zoom-LOOM_APP_2            14.418  17.179   20.98   44.66   47.52     185   18.68      0   0.000    55  0.072
+    ssssspppppppppppppppppppppppppppppppppppppssssssssssspppppppppppppppppppppppppppppppppppppssssssssssspppppppppppppppppppppppppppppppppppppssssssssssspppppppppppppppppppppppppppppppppppppssssssssssspppppppppppppppppppppppppppppppppppppssssss
+mainb-media-grid-zoom-LOOM_APP_2           14.426  17.212   21.07   44.66   47.52     185   18.69      0   0.000    55  0.072
+    ssssspppppppppppppppppppppppppppppppppppppssssssssssspppppppppppppppppppppppppppppppppppppssssssssssspppppppppppppppppppppppppppppppppppppssssssssssspppppppppppppppppppppppppppppppppppppssssssssssspppppppppppppppppppppppppppppppppppppssssss
+w10-media-grid-zoom-LOOM_APP_2              3.691   2.558   16.84   40.91   45.62      15   26.89    170   2.814    55  0.071
+    sssssppmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpsssssssssssppmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpsssssssssssppmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpsssssssssssppmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpsssssssssssppmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpssssss
+rc done
