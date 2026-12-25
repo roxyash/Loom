@@ -2,8 +2,8 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
-## State 17:14 UTC
-Both branches are joined and pushed: `check-all-0` 2928a67f, `check-all-1` 991f3a6c. Building since 17:00: Release package of main 5985f907, since 17:05 of check-all-0.
+## State 17:46 UTC
+Both branches are joined and pushed: `check-all-0` 2928a67f, `check-all-1` 991f3a6c. The Release package of main 5985f907 is built (2863 s beside the others). Building: Release package of check-all-0 (Rust done, Swift since about 17:35) and the Swift tests of check-all-0 (debug, since 17:46).
 
 ## 3. Rust library tests, `cargo test --lib --features capture`, 4 processes (scripts/shards.sh)
 | | listed | passed | failed | ignored |
