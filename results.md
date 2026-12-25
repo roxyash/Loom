@@ -2,6 +2,24 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (download.swift.org is blocked here), Rust 1.100.0.
 
+# State after the note of 13:58 UTC: main bed25979 against check-wheel-2 e45ad74f
+Newest first. The parts below this block are about check-carry-2 on main 82acdb12, before that note. check-carry-3 (corner radius) was pushed just before the note was read: ignore it, 2351d407 does the same.
+
+## C. Screen reader (done)
+Found a defect in e45ad74f and fixed it on check-carry-4 = c96cba68 (one commit on e45ad74f). carried_frame asks access::is_active(), but that only becomes true in the next PAINTED frame. When a reader starts during a flight, no frame is painted until the flight lands, so the tree stays empty that long. Measured with a test window: started in frame 1 or 3 of a flight of 6 frames, the tree was empty up to frame 5 and right from frame 6.
+Fix: carried_frame also asks window.is_a11y_active().
+Test: window::tests::a_screen_reader_hears_the_places_of_every_frame_of_a_flight, with and without a tick, start in frame 1 and 3, compares the places in the tree with a flight that is painted in every frame. Fails without the fix, passes with it. In the frame of the start itself the tree is empty in the painted flight too, because gpui takes the flag over at the end of a draw.
+Checked: the places in the tree of the Rust side, not a real screen reader and not the Swift side of the tree.
+Command: `cargo test --locked --lib --features capture -- a_screen_reader_hears a_flight_carries a_redraw_that pointer_input_keeps` in Devkit/gpui, 5 passed. The complete Rust suite has not run on this commit yet.
+
+## Tool
+mark.patch no longer fits window.rs of e45ad74f (a line beside it changed). mark.py puts the same mark by the name of the function, prepare.sh here uses it.
+
+## A, B: packages are building, nothing measured yet
+
+## Root suite on check-carry-2 6b9228ef (stopped by the new task)
+Half 0: 4962 tests, 0 failures. Half 1 was stopped before its end, with one failure until then: PortableMaterial3DTests.testABufferCountIncludesTheShadersAndEndsWithTheScene (4340640 is not greater than 4341736). Not repeated and not tried on main. The branch does not touch Loom3D.
+
 ## 4. Counts, media-grid-zoom, main 82acdb12 against check-carry-2 7de3d2e9 (before the radius fix)
 `JOBS=3 count.sh main:media-grid-zoom main:media-grid-zoom:AGAIN=1 carry:media-grid-zoom`, then steps.py. M instructions of the main thread. 10 steps moved, a moved step costs 3.05, a painted one about 12.
 ```
