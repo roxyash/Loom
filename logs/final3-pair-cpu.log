@@ -1,0 +1,7 @@
+media-grid-fling run fling11-GPUI_RENDERER_cpu rc 0 111 s, fling11 5713b46a506ca887e3b5cb6a28ebd86658359611
+media-grid-fling run main-GPUI_RENDERER_cpu rc 0 111 s, main bed2597945bfa048617b45770abc6ebe97177810
+main-GPUI_RENDERER_cpu: 240 of 240 steps, 30 before them, 240 different pictures, size ['1800', '1360']
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+== fling11-GPUI_RENDERER_cpu against main-GPUI_RENDERER_cpu: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle

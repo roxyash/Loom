@@ -2,6 +2,8 @@
 
 Short: 5.244 to 2.595 M per step on main bed25979 (50.5 % less), all 240 pictures equal byte for byte, branch check-fling-4 (5713b46a). check-fling-5 is the same on the newest main in few commits.
 
+Now: building the Release packages of b692297d and of check-fling-5 on it, since 16:36 UTC. b692297d because the other finished pieces (KEY ready) stand on it too. Guards are being taken out one by one beside it.
+
 Machine: Ubuntu 24.04 x86_64, 4 cores, swift:6.2.3-noble (docker), Rust 1.100.0. Numbers are user instructions of the main thread under callgrind, M = million, mean over all 240 steps unless said otherwise. No times.
 
 ## 9. Collisions, `git merge-tree`, no merge
@@ -23,6 +25,22 @@ Not seen by git, read in the code: while a kept scene is open (`carry.isOpen`) t
 With check-search-1: ce0ca7ca is not in origin any more, the branch is e31b8079 now. 5713b46a collides in Painter.swift, stage.rs, stage/replay.rs and window.rs, but the last three only with the newer main under it. check-fling-5 collides in one place, Painter.swift before startRows: the search's lines win (`isMoving`, `leavesLast`, its `skipsContainers`), `news` and `framePins` are added after them. The band asks for running transitions row by row, it can take the search's `isMoving` for its `hasLeaving`.
 
 check-fling-5 with check-wheel-6 also collides in Animations.swift, DesktopStage.swift and Look.swift. Those three are the wheel branch against the newer main, not this work.
+
+## 6. Other scenes, 5713b46a against main bed25979
+
+`tools/count.sh main:SCENE fling11:SCENE` and `tools/pair.sh SCENE - main main+ fling11`. Mean of 240 steps in M.
+
+| scene | main | 5713b46a | change | pictures equal |
+|---|---|---|---|---|
+| media-grid-zoom | 12.649 | 12.631 | -0.15 % | 240 of 240 |
+| chat-fling-live | 8.224 | 8.193 | -0.38 % | 240 of 240 |
+| sticker-grid-fling | 8.378 | 8.128 | -2.98 % | 240 of 240 |
+| emoji-picker-fling | 12.393 | 11.759 | -5.11 % | 240 of 240 |
+| search-typing | 9.918 | 9.920 | +0.02 % | 240 of 240 |
+| chat-stream-burst | 13.279 | 13.293 | +0.11 % | 240 of 240 |
+| media-grid-fling, GPUI_RENDERER=cpu | not counted | not counted | | 240 of 240 |
+
+main against main is 240 of 240 in every scene. None is dearer by more than 0.2 %. 17a7a1e3 was 0.7 % dearer in search-typing, 5713b46a (the band rests when it keeps few rows) is what repairs that. Each scene was counted once, only the fling more often.
 
 ## 5. Last state: check-fling-4 5713b46a, 50.5 % less than main
 

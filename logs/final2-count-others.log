@@ -2,3 +2,24 @@ fling11-media-grid-zoom rc 0, parts 890, 362 s, fling11 5713b46a506ca887e3b5cb6a
 main-media-grid-zoom rc 0, parts 890, 369 s, main bed2597945bfa048617b45770abc6ebe97177810
 main-chat-fling-live rc 0, parts 890, 256 s, main bed2597945bfa048617b45770abc6ebe97177810
 fling11-chat-fling-live rc 0, parts 890, 260 s, fling11 5713b46a506ca887e3b5cb6a28ebd86658359611
+main-sticker-grid-fling rc 0, parts 890, 290 s, main bed2597945bfa048617b45770abc6ebe97177810
+fling11-sticker-grid-fling rc 0, parts 890, 290 s, fling11 5713b46a506ca887e3b5cb6a28ebd86658359611
+main-emoji-picker-fling rc 0, parts 890, 446 s, main bed2597945bfa048617b45770abc6ebe97177810
+fling11-emoji-picker-fling rc 0, parts 890, 441 s, fling11 5713b46a506ca887e3b5cb6a28ebd86658359611
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-media-grid-zoom                       12.649  11.961   19.66   39.86   46.52     238   12.75      0   0.000     2  0.346
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+fling11-media-grid-zoom                    12.631  11.974   19.24   39.87   46.09     238   12.73      0   0.000     2  0.346
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-chat-fling-live                        8.224   7.475   15.61   29.30  136.63     240    8.22      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+fling11-chat-fling-live                     8.193   7.482   15.62   29.23  136.60     240    8.19      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-sticker-grid-fling                     8.378  10.117   16.56   18.08   18.55     164   12.25      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+fling11-sticker-grid-fling                  8.128   9.592   16.02   17.18   17.69     164   11.89      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+main-emoji-picker-fling                    12.393  18.093   25.04   27.51   28.58     163   18.24      0   0.000    77  0.011
+    pppppppppppsppsppsppspspppspsppppspsppsppsppspsppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppsppsppsppspspppspsppppspsppsppsppspsppppppppppppsppsppsppspspppspsppppspsppsppsppspsppppppppppppspspspspspspspspspspspspspspspspspsps
+fling11-emoji-picker-fling                 11.759  16.288   21.98   24.62   25.43     163   17.31      0   0.000    77  0.011
+    pppppppppppsppsppsppspspppspsppppspsppsppsppspsppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppsppsppsppspspppspsppppspsppsppsppspsppppppppppppsppsppsppspspppspsppppspsppsppsppspsppppppppppppspspspspspspspspspspspspspspspspspsps
