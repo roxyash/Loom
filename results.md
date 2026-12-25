@@ -5,6 +5,19 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
 # State after the note of 13:58 UTC: main bed25979 against check-wheel-2 e45ad74f
 Newest first. The parts below this block are about check-carry-2 on main 82acdb12, before that note. check-carry-3 (corner radius) was pushed just before the note was read: ignore it, 2351d407 does the same.
 
+## A. check-wheel-9 34ec8498: media-grid-fling, main bed25979
+Pictures: 240 of 240 equal, main against itself too, 0 steps moved (240 a).
+
+| | main | main again | e45ad74f | 34ec8498 |
+|---|---|---|---|---|
+| mean of 240 | 5.247 | 5.250 | 6.379 | **5.404 (+3.0 %)** |
+| 10 change frames | 10.55 | 10.40 | 12.45 | 11.13 |
+| p99 | 10.22 | 10.46 | 12.82 | 11.42 |
+| max | 14.18 | 14.18 | 14.73 | 14.80 |
+
+Most of the loss is gone, but it is NOT back at main's 5.25. What is left, M per step more than main: steps 0, 6, 12... (picked is set) 0.40, all others 0.10 to 0.12 on average, median 0.057 over the 160 steps with step mod 6 above 1.
+Step 26 is now 52 K dearer (e45ad74f: 36 K), step 40 57 K (28 K): two things are new against e45ad74f, both for photos of replayed rows: `partition_point` in `Carry::copied` 7.9 K and `Vec<(usize, Photo)>::extend` 5.1 K. Steps 26 and 40 are not steps that set picked. If the carry is closed there, as the author expects, this work is not needed: look whether `copied` runs before it asks is_open. I did not trace if it was open.
+
 ## A. Five scenes, e45ad74f against main bed25979 (scenes.sh, 240 steps each)
 Pictures: 240 of 240 equal in all five, main against itself too. No step was moved (m) in any of them, so this checks painted frames only. Main thread, M instructions:
 
