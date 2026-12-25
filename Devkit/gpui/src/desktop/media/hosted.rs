@@ -1,4 +1,5 @@
 use super::{Media, Pixmap, STORE, swap_red_blue};
+use crate::desktop::window;
 use safer_ffi::{prelude::*, slice};
 
 pub const HANDLE: u64 = u64::MAX;
@@ -54,7 +55,7 @@ pub fn show_page(id: u32, (width, height): (u32, u32), bgra: Vec<u8>) -> bool {
 }
 
 fn show(id: u32, width: u32, height: u32, bgra: Vec<u8>) -> bool {
-    STORE.with_borrow_mut(|s| {
+    let is_shown = STORE.with_borrow_mut(|s| {
         let Some(media) = hosted(&mut s.items, id) else { return false };
         let Some(ticket) = s.last_ticket.checked_add(1) else { return false };
         let shares = media.tick == 0 && bgra.len() > SHARED_MIN_BYTES;
@@ -71,7 +72,11 @@ fn show(id: u32, width: u32, height: u32, bgra: Vec<u8>) -> bool {
         media.used.clear();
         s.retired.extend(media.prepared.drain().map(|(_, image)| image));
         true
-    })
+    });
+    if is_shown {
+        window::arrive(id);
+    }
+    is_shown
 }
 
 #[ffi_export]

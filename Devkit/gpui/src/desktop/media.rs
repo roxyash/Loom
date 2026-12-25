@@ -957,6 +957,10 @@ fn read<T: Default>(id: u32, f: impl FnOnce(&Media) -> T) -> T {
     STORE.with_borrow(|s| s.items.get(id.wrapping_sub(1) as usize).map_or_else(T::default, f))
 }
 
+pub fn is_there(id: u32) -> bool {
+    read(id, |media| media.size.0 > 0)
+}
+
 #[ffi_export]
 pub fn loom_image_state(id: u32) -> u32 {
     read(id, |m| if m.failed { 2 } else { u32::from(m.handle != 0 || m.pixels.is_some()) })
@@ -1021,59 +1025,84 @@ pub fn loom_image_paint(
     opacity: f32,
     grows: f32,
 ) -> bool {
-    let shown = [iw, ih].map(|side| side * stage::scale());
-    let data = STORE.with_borrow_mut(|s| {
-        let index = id.wrapping_sub(1);
-        let media = s.items.get_mut(index as usize)?;
-        if media.handle == 0 && media.pixels.is_none() {
-            media.expects = [0, 1].map(|axis| media.expects[axis].max(shown[axis] * grows));
-            return None;
-        }
-        media.show(iw, ih, stage::scale());
-        let tick = playback_tick(time, media.duration);
-        if media.needs(tick) {
-            if media.frames == 1 && !media.extent.scales {
-                media.wanted = Some(tick);
-                media.asked = Some(0);
-                s.asked.push(index);
-            } else {
-                s.ask(index, tick);
-            }
-        }
-        let media = &mut s.items[index as usize];
-        let side = kept_side(media.size, shown.map(|side| side * grows));
-        media.ask(side);
-        media.drawn = media.drawn.max(shown[0]);
-        if media.is_smaller() && media.pixels.as_ref().is_some_and(|pixels| shown[0] > SOFT * pixels.width as f32 || shown[1] > SOFT * pixels.height as f32) {
-            media.larger = Some(media.larger.map_or(side, |larger| larger.max(side)));
-            s.asked.push(index);
-        }
-        if !media.panes.contains(&panes::current()) {
-            media.panes.push(panes::current());
-        }
-        media.painted = true;
-        media.pane = panes::current();
-        media.idle = 0;
-        let tint = if tint & 0xff == 0 { 0 } else { tint };
-        media.used.insert(tint);
-        if let Some(image) = media.prepared.get(&tint) {
-            return Some(image.clone());
-        }
-        let pixels = media.pixels.as_ref()?;
-        let image = prepare(pixels, tint)?;
-        if media.prepared.len() >= crate::budget::PREPARED_COPY_CAP {
-            let neutral = media.prepared.remove(&0);
-            s.retired.extend(media.prepared.drain().map(|(_, image)| image));
-            if let Some(neutral) = neutral {
-                media.prepared.insert(0, neutral);
-            }
-        }
-        media.prepared.insert(tint, image.clone());
-        Some(image)
-    });
-    let Some(data) = data else { return false };
-    stage::image(Draw { bounds: rect(x, y, w, h), image: rect(ix, iy, iw, ih), radii: corners(a, b, c, d), opacity: opacity.clamp(0., 1.), data });
+    let photo = LoomPhoto { id, content: loom_image_stamp(id), tint, grows, item: 0 };
+    let Some(data) = photo.drawn(time, iw, ih) else {
+        stage::carry::loom_carry_halt();
+        return false;
+    };
+    stage::photo(photo, Draw { bounds: rect(x, y, w, h), image: rect(ix, iy, iw, ih), radii: corners(a, b, c, d), opacity: opacity.clamp(0., 1.), data });
     true
+}
+
+#[derive_ReprC]
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct LoomPhoto {
+    pub id: u32,
+    pub content: u32,
+    pub tint: u32,
+    pub grows: f32,
+    pub item: u32,
+}
+
+impl LoomPhoto {
+    pub fn plays(&self) -> bool {
+        read(self.id, |media| media.frames > 1 || media.duration > 0.)
+    }
+
+    pub fn drawn(&self, time: f64, width: f32, height: f32) -> Option<Arc<RenderImage>> {
+        let Self { id, content, tint, grows, .. } = *self;
+        let shown = [width, height].map(|side| side * stage::scale());
+        STORE.with_borrow_mut(|s| {
+            let index = id.wrapping_sub(1);
+            let media = s.items.get_mut(index as usize).filter(|media| media.content == content)?;
+            if media.handle == 0 && media.pixels.is_none() {
+                media.expects = [0, 1].map(|axis| media.expects[axis].max(shown[axis] * grows));
+                return None;
+            }
+            media.show(width, height, stage::scale());
+            let tick = playback_tick(time, media.duration);
+            if media.needs(tick) {
+                if media.frames == 1 && !media.extent.scales {
+                    media.wanted = Some(tick);
+                    media.asked = Some(0);
+                    s.asked.push(index);
+                } else {
+                    s.ask(index, tick);
+                }
+            }
+            let media = &mut s.items[index as usize];
+            let side = kept_side(media.size, shown.map(|side| side * grows));
+            media.ask(side);
+            media.drawn = media.drawn.max(shown[0]);
+            if media.is_smaller() && media.pixels.as_ref().is_some_and(|pixels| shown[0] > SOFT * pixels.width as f32 || shown[1] > SOFT * pixels.height as f32) {
+                media.larger = Some(media.larger.map_or(side, |larger| larger.max(side)));
+                s.asked.push(index);
+            }
+            if !media.panes.contains(&panes::current()) {
+                media.panes.push(panes::current());
+            }
+            media.painted = true;
+            media.pane = panes::current();
+            media.idle = 0;
+            let tint = if tint & 0xff == 0 { 0 } else { tint };
+            media.used.insert(tint);
+            if let Some(image) = media.prepared.get(&tint) {
+                return Some(image.clone());
+            }
+            let pixels = media.pixels.as_ref()?;
+            let image = prepare(pixels, tint)?;
+            if media.prepared.len() >= crate::budget::PREPARED_COPY_CAP {
+                let neutral = media.prepared.remove(&0);
+                s.retired.extend(media.prepared.drain().map(|(_, image)| image));
+                if let Some(neutral) = neutral {
+                    media.prepared.insert(0, neutral);
+                }
+            }
+            media.prepared.insert(tint, image.clone());
+            Some(image)
+        })
+    }
 }
 
 #[ffi_export]
@@ -1108,6 +1137,20 @@ pub mod tests {
 
     pub fn exclusive() -> std::sync::MutexGuard<'static, ()> {
         TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    pub fn empty_photo() -> u32 {
+        hosted::loom_image_create()
+    }
+
+    pub fn show_photo(id: u32, width: u32, height: u32) {
+        assert!(hosted::loom_image_push(id, width, height, Some(vec![255; (width * height * 4) as usize].as_slice().into())));
+    }
+
+    pub fn hosted_photo(width: u32, height: u32) -> u32 {
+        let id = empty_photo();
+        show_photo(id, width, height);
+        id
     }
 
     pub fn fixture(name: &str) -> String {

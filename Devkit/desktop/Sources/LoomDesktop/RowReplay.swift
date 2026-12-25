@@ -9,6 +9,7 @@ final class RowRecording {
         let hosted: (name: String, size: CGSize)?
         var isHeld = false
         var isPending = false
+        var isAwaited = false
     }
 
     struct Setting: Equatable {
@@ -41,6 +42,7 @@ final class RowRecording {
     var record = LoomStretch()
     var age = 0
     var pictures: [Picture] = []
+    var photos: [LoomPhoto] = []
     var notes: [Images.Note] = []
     var emoji: [(pictures: () -> [InlineEmoji.Picture?], shown: [InlineEmoji.Picture?])] = []
     var blocks: [TextBlock] = []
@@ -116,10 +118,12 @@ extension Painter {
 
     func stands(_ row: RowRecording) -> Bool { row.animated.allSatisfy { stands($0) && !transitions.changes($0) } }
 
+    func reach(of row: RowRecording, on c: Canvas) -> Area? {
+        row.reach.map { c.t.area($0.offsetBy(dx: row.element.frame.minX, dy: row.element.frame.minY)) }
+    }
+
     func isAway(_ row: RowRecording, on c: Canvas, _ visible: Area) -> Bool {
-        guard let reach = row.reach else { return false }
-        let area = c.t.area(reach.offsetBy(dx: row.element.frame.minX, dy: row.element.frame.minY))
-        guard !area.touches(visible, within: 60) else { return false }
+        guard let area = reach(of: row, on: c), !area.touches(visible, within: Painter.nearby) else { return false }
         row.isUsed = true
         let isFar = !area.touches(visible, within: 400)
         return row.animated.allSatisfy { !transitions.changes($0) && (stands($0) || isFar && cycles($0)) }
@@ -142,6 +146,10 @@ extension Painter {
         }
         let record = loom_replay(row.number, row.record.start, row.record.end, Float(dx.rounded() / c.scale), Float(dy.rounded() / c.scale))
         guard record.whole else { return false }
+        if carry.isOpen {
+            if row.isCut { carry.hold() }
+            row.photos.forEach { loom_carry_photo(record.start, $0) }
+        }
         row.record = record
         row.number = loom_replay_number()
         row.origin = origin
@@ -179,6 +187,7 @@ extension Painter {
         guard row.record.whole, spoils == before.0 else {
             return postpone(row)
         }
+        row.photos = Array((0...).lazy.map { loom_record_photo($0) }.prefix { $0.id > 0 })
         row.setting = setting
         row.origin = origin
         row.visible = visible
@@ -186,15 +195,20 @@ extension Painter {
         row.number = loom_replay_number()
     }
 
-    func spoil() { if recording != nil { spoils &+= 1 } }
+    func spoil() {
+        spoilRecording()
+        carry.halt()
+    }
+
+    func spoilRecording() { if recording != nil { spoils &+= 1 } }
 
     func cull() { if recording != nil { culls &+= 1 } }
 
-    func recordPicture(_ id: UInt32, hosted: (name: String, size: CGSize)? = nil, isHeld: Bool = false) {
+    func recordPicture(_ id: UInt32, hosted: (name: String, size: CGSize)? = nil, isHeld: Bool = false, isAwaited: Bool = false) {
         guard let recording else { return }
         let stamp = loom_image_keep(id)
         if stamp == 0 { spoil() }
-        recording.pictures.append(RowRecording.Picture(id: id, stamp: stamp, hosted: hosted, isHeld: isHeld))
+        recording.pictures.append(RowRecording.Picture(id: id, stamp: stamp, hosted: hosted, isHeld: isHeld, isAwaited: isAwaited))
     }
 
     func recorded(_ id: UInt32) -> UInt32 {

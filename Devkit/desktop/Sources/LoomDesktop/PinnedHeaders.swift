@@ -61,6 +61,7 @@ extension Painter {
 
     func pins(in list: Element) -> [PinnedRow] {
         guard headers.mayPin(in: list) else { return [] }
+        carry.hold()
         var found: [PinnedRow] = []
         func visit(_ e: Element) {
             for child in e.children where child.kind.isTransparent {

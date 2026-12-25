@@ -358,6 +358,7 @@ final class Images {
     }
 
     var host: ((String, CGSize) -> HostPicture?)?
+    var hostAwaited: ((String, CGSize) -> UInt32?)?
     var hostHandles: (String) -> Bool = { _ in false }
     var isWatched: (String) -> Bool = { _ in false }
     var isDrawn: () -> Bool = { true }

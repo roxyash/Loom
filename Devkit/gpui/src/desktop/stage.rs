@@ -1,3 +1,4 @@
+pub mod carry;
 mod conic;
 mod cycle;
 mod hidden;
@@ -269,6 +270,7 @@ pub struct Stage {
     is_single: bool,
     is_painting: bool,
     replay: replay::Replay,
+    carry: carry::Carry,
     lingering: Vec<Arc<RenderImage>>,
 }
 
@@ -355,6 +357,7 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
         s.text_scales.swap(0, 1);
         s.text_scales[0].clear();
         s.replay.begin();
+        s.carry.begin();
     });
 }
 
@@ -408,7 +411,11 @@ pub fn end() -> Scene {
                 s.low_frames = 0;
             }
         }
+        if s.replay.is_lost() {
+            s.carry.lose();
+        }
         let frame = (!s.frame.items.is_empty()).then(|| Rc::new(take(&mut s.frame)));
+        s.carry.close(frame.as_ref());
         if let Some(mut old) = s.replay.keep(frame.clone()).and_then(|old| Rc::try_unwrap(old).ok()) {
             old.clear();
             s.recycle(old);
@@ -471,12 +478,41 @@ pub fn corners(a: f32, b: f32, c: f32, d: f32) -> Corners<Pixels> {
 
 impl Stage {
     fn visible_clip(&mut self, bounds: Option<Bounds<Pixels>>) -> Option<Bounds<Pixels>> {
+        let clip = self.shown_clip(bounds);
+        if clip.is_none() {
+            self.carry.lose();
+        }
+        clip
+    }
+
+    fn shown_clip(&mut self, bounds: Option<Bounds<Pixels>>) -> Option<Bounds<Pixels>> {
         let clip = self.clips.last().filter(|_| self.frame.items.len() < MAX_ITEMS);
         let visible = clip.filter(|clip| !clip.is_empty() && bounds.is_none_or(|b| b.intersects(clip)));
         if visible.is_none() {
             self.replay.cull(clip);
         }
         visible.copied()
+    }
+
+    fn item_clip(&mut self, bounds: Option<Bounds<Pixels>>) -> Option<(Bounds<Pixels>, bool)> {
+        if let Some(clip) = self.shown_clip(bounds) {
+            return Some((clip, true));
+        }
+        if self.is_layered() {
+            self.carry.lose();
+            return None;
+        }
+        self.clips.last().filter(|_| self.carry.is_open() && self.frame.items.len() < MAX_ITEMS).map(|clip| (*clip, false))
+    }
+
+    fn add(&mut self, item: Item, is_shown: bool) {
+        if !self.carry.is_open() {
+            return self.frame.items.push(item);
+        }
+        if self.is_layered() {
+            self.carry.lose();
+        }
+        self.frame.items.extend(self.carry.keep(self.frame.items.len(), item, is_shown));
     }
 
     fn blend(&mut self, blend: Blend, bounds: Bounds<Pixels>, radii: Corners<Pixels>, fill: Fill, clip: Bounds<Pixels>, curve: CornerCurve) -> bool {
@@ -528,8 +564,8 @@ impl Stage {
 
     fn push(&mut self, bounds: Option<Bounds<Pixels>>, shape: Shape) {
         let curve = take(&mut self.curve);
-        let Some(clip) = self.visible_clip(bounds) else { return };
-        self.frame.items.push(Item { clip, shape, curve });
+        let Some((clip, is_shown)) = self.item_clip(bounds) else { return };
+        self.add(Item { clip, shape, curve }, is_shown);
     }
 
     fn sweep_long_paths(&mut self) {
@@ -1045,7 +1081,23 @@ pub fn forget_glyphs() {
 }
 
 pub fn image(draw: media::Draw) {
-    stage(|s| s.push(Some(draw.bounds), Shape::Image(draw)));
+    stage(|s| {
+        s.carry.lose();
+        s.push(Some(draw.bounds), Shape::Image(draw));
+    });
+}
+
+pub fn photo(photo: media::LoomPhoto, draw: media::Draw) {
+    stage(|s| {
+        if s.carry.is_open() {
+            s.carry.photo(photo);
+        }
+        let first = s.frame.items.len();
+        s.push(Some(draw.bounds), Shape::Image(draw));
+        if s.frame.items.len() > first && !s.is_layered() {
+            s.replay.record(first, photo);
+        }
+    });
 }
 
 pub fn backdrop(backdrop: Backdrop) -> bool {
@@ -1079,6 +1131,9 @@ pub fn loom_clip_push(x: f32, y: f32, w: f32, h: f32) {
         if let Some(outer) = s.clips.last() {
             s.replay.cut(&clip, outer);
         }
+        if s.carry.is_open() {
+            s.carry.cut(clip, s.frame.items.len());
+        }
         let clip = s.clips.last().map_or(clip, |c| c.intersect(&clip));
         s.clips.push(clip);
     });
@@ -1089,6 +1144,9 @@ pub fn loom_clip_pop() {
     stage(|s| {
         if s.clips.len() > 1 {
             s.clips.pop();
+            if s.carry.is_open() {
+                s.carry.uncut(s.frame.items.len());
+            }
         }
     });
 }
@@ -1195,7 +1253,8 @@ pub fn loom_quad(x: f32, y: f32, w: f32, h: f32, a: f32, b: f32, c: f32, d: f32,
         let bounds = rect(x, y, w, h);
         let curve = take(&mut s.curve);
         let blend = take(&mut s.blend).filter(|_| s.stops.len() <= MAX_STOPS);
-        let Some(clip) = s.visible_clip(Some(bounds)) else {
+        let clip = if blend.is_some() { s.visible_clip(Some(bounds)).map(|clip| (clip, true)) } else { s.item_clip(Some(bounds)) };
+        let Some((clip, is_shown)) = clip else {
             s.clear_stops(s.stops.len());
             return;
         };
@@ -1212,7 +1271,7 @@ pub fn loom_quad(x: f32, y: f32, w: f32, h: f32, a: f32, b: f32, c: f32, d: f32,
             _ => fill,
         };
         let shape = Shape::Quad(bounds, radii, fill, edges, rgba(border_color).into());
-        s.frame.items.push(Item { clip, shape, curve });
+        s.add(Item { clip, shape, curve }, is_shown);
     });
 }
 
@@ -1535,7 +1594,7 @@ fn build(s: &mut Stage, style: PathStyleKey, builder: impl FnOnce(PathBuilder, &
 #[ffi_export]
 pub fn loom_path_fill(color: u32, even_odd: bool) {
     stage(|s| {
-        if s.visible_clip(None).is_none() {
+        if s.item_clip(None).is_none() {
             s.clear_stops(s.stops.len());
             return;
         }
@@ -1555,7 +1614,7 @@ pub fn loom_path_fill(color: u32, even_odd: bool) {
 #[ffi_export]
 pub fn loom_path_stroke(color: u32, width: f32, cap: u32, join: u32) {
     stage(|s| {
-        if s.visible_clip(None).is_none() {
+        if s.item_clip(None).is_none() {
             s.clear_stops(s.stops.len());
             return;
         }
@@ -1593,7 +1652,7 @@ pub fn loom_path_kept() -> u64 {
 #[ffi_export]
 pub fn loom_path_again(kept: u64, color: u32) -> bool {
     stage(|s| {
-        let Some(clip) = s.visible_clip(None) else {
+        let Some((clip, _)) = s.item_clip(None) else {
             s.clear_stops(s.stops.len());
             return true;
         };

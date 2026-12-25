@@ -491,7 +491,7 @@ pub fn loom_conic(x: f32, y: f32, w: f32, h: f32, fill: LoomConic) -> bool {
         let height = snapped(bounds.bottom(), s.scale) - snapped(bounds.top(), s.scale);
         let count = s.stops.len();
         let mut drawn = true;
-        if s.visible_clip(Some(bounds)).is_some()
+        if s.item_clip(Some(bounds)).is_some()
             && count > 0
             && let Some(size) = dimensions(width, height)
         {

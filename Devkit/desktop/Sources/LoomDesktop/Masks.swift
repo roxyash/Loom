@@ -155,6 +155,7 @@ extension Painter {
         let area = mask.extent(bounds, in: c.t)
         guard !area.isEmpty, area.touches(visible) else {
             cull()
+            carry.rest()
             return true
         }
         return c.grouped(area, clears: false) {

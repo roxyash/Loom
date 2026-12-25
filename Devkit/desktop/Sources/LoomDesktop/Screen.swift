@@ -215,7 +215,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     var described: [Described: Access.Node] = [:]
     var hostedOwners = HostedOwners()
     var busySpeech = BusySpeech()
-    private let loadMore = LoomLoadMoreTracker()
+    let loadMore = LoomLoadMoreTracker()
     private var unrevealed: Element?
     private(set) weak var focused: Element?
     private var wantedFocus: (id: String, selectAll: Bool)?
@@ -667,6 +667,8 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         awaitsFrame = false
         painter.transitions.awaitsRows = session.awaitsRows
         painter.transitions.laterRows = session.takeLaterRows()
+        (painter.carry, painter.startsInside) = (rootScreen.painter.ownCarry, nestedBefore.values.contains(where: \.awaitsFlights))
+        painter.mayCarry = RenderWindows.current.screen === rootScreen && lifted.isEmpty && raised.isEmpty
         let wake = timed(.painter) { painter.paint(root, size: size, background: paintsBackground ? background : .clear, on: canvas) }
         lifted.values.forEach { $0.painter.finishLifted() }
         raised.values.forEach { $0.screen.painter.finishRaised() }
@@ -699,13 +701,13 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
             exitChild(at: nil)
             hoverAfterScroll(childPointer)
         } else if let pointer {
-            if rowsChanged || hoverHandler.element.map(hoverUnavailable) == true { hoverAfterScroll(pointer) }
+            if rowsChanged || hoverHandler.element.map(hoverUnavailable) == true { hoverAfterScroll(pointer, redraws: !painter.carry.flies) }
         }
         if movesUnderPointer || nested.values.contains(where: { $0.painter.rowPins?.moved == true }), let p = hoveredChild == nil ? pointer : childPointer { hoverAfterScroll(p) }
         movesUnderPointer = false
         if let child = pinchedChild, !nested.values.contains(where: { $0 === child }) { cancelPinch() }
         if hoveredChild == nil, let pointer {
-            let drawsAgainSoon = swiping || scrolling || !slides.isEmpty || [wake, painter.paced].contains { $0.map { $0 <= 1.0 / 30 } == true }
+            let drawsAgainSoon = swiping || scrolling || !slides.isEmpty || painter.carry.flies || [wake, painter.paced].contains { $0.map { $0 <= 1.0 / 30 } == true }
             if cursorChecks.isDue(at: pointer, time: time, drawsAgainSoon: drawsAgainSoon) {
                 let kind = cursor(at: pointer)
                 shownCursor = kind
@@ -2689,18 +2691,19 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         let moved = result.steps.last?.targetID ?? scrollRouter.ownerID
         glideOwner = GlideOwner(of: moved, in: elements, field: editor?.id == moved ? editor?.field : nil)
         if precise, parent == nil, result.lockedAxis == .vertical, abs(result.unconsumed) > ElasticEdge.smallestPull { stretchEdge(p, by: -result.unconsumed) }
-        if !result.steps.isEmpty || (parent == nil && pointerChanged) { hoverAfterScroll(p) }
+        let isSlid = result.steps.count == 1 && elements[result.steps[0].targetID].map(slidesInPlace) == true
+        if !result.steps.isEmpty || (parent == nil && pointerChanged) { hoverAfterScroll(p, redraws: !isSlid) }
         return turnsTitles || !result.steps.isEmpty
     }
 
-    func hoverAfterScroll(_ p: CGPoint) {
+    func hoverAfterScroll(_ p: CGPoint, redraws: Bool = true) {
         guard parent == nil || parent?.hoveredChild === self else { return }
         if let child = child(p) {
             enterChild(child, at: p)
             child.hoverAfterScroll(child.local(p))
         } else {
             exitChild(at: p)
-            hover(p)
+            hover(p, redraws: redraws)
         }
     }
 

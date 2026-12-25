@@ -32,6 +32,8 @@ struct Input {
 #[derive(Default, PartialEq)]
 struct Pending {
     redraw: bool,
+    flight: bool,
+    arrival: bool,
     quit: bool,
     paste: bool,
     paste_selection: bool,
@@ -78,6 +80,7 @@ thread_local! {
     static STEP: Cell<Option<extern "C" fn(f32, f32, f32, f32) -> bool>> = const { Cell::new(None) };
     static HOOKS: Cell<Option<Hooks>> = const { Cell::new(None) };
     static PENDING: RefCell<Pending> = RefCell::default();
+    static ARRIVED: Cell<Option<bool>> = const { Cell::new(None) };
     static GLIDE: RefCell<Glide> = RefCell::default();
     static GLIDE_FRAME: Cell<Option<GlideFrame>> = const { Cell::new(None) };
     static GLIDE_GENERATION: Cell<u64> = const { Cell::new(0) };
@@ -89,7 +92,9 @@ thread_local! {
     static SHOWN: RefCell<Option<Shown>> = const { RefCell::new(None) };
     static NEXT: RefCell<Option<Shown>> = const { RefCell::new(None) };
     static STAGING: Cell<bool> = const { Cell::new(false) };
+    static ASKED: Cell<bool> = const { Cell::new(false) };
     static GENERATION: Cell<u64> = const { Cell::new(0) };
+    static WOKEN: Cell<Option<f64>> = const { Cell::new(None) };
     static STAGED_AT: Cell<f64> = const { Cell::new(0.) };
     static REFRESH: Cell<f64> = const { Cell::new(0.) };
     static TURN_AT: Cell<Option<f64>> = const { Cell::new(None) };
@@ -102,6 +107,8 @@ thread_local! {
     static TICK_TIME: Cell<Option<f64>> = const { Cell::new(None) };
     #[cfg(feature = "capture")]
     static DUE: Cell<Option<f64>> = const { Cell::new(None) };
+    #[cfg(feature = "capture")]
+    static FLIES: Cell<bool> = const { Cell::new(false) };
     #[cfg(feature = "capture")]
     static QUEUE: RefCell<Vec<Step>> = RefCell::default();
 }
@@ -128,7 +135,9 @@ pub struct Kept {
     shown: Option<Shown>,
     next: Option<Shown>,
     staging: bool,
+    asked: bool,
     generation: u64,
+    woken: Option<f64>,
     staged_at: f64,
     turn_at: Option<f64>,
     paced: Option<f64>,
@@ -149,6 +158,7 @@ pub fn asks() -> bool {
 pub fn swap(kept: &mut Kept) {
     use std::mem::swap;
     PENDING.with_borrow_mut(|v| swap(v, &mut kept.pending));
+    ARRIVED.take();
     GLIDE.with_borrow_mut(|v| swap(v, &mut kept.glide));
     SHOWN.with_borrow_mut(|v| swap(v, &mut kept.shown));
     NEXT.with_borrow_mut(|v| swap(v, &mut kept.next));
@@ -158,7 +168,9 @@ pub fn swap(kept: &mut Kept) {
     kept.momentum = MOMENTUM.replace(kept.momentum);
     kept.active = ACTIVE.replace(kept.active);
     kept.staging = STAGING.replace(kept.staging);
+    kept.asked = ASKED.replace(kept.asked);
     kept.generation = GENERATION.replace(kept.generation);
+    kept.woken = WOKEN.replace(kept.woken);
     kept.staged_at = STAGED_AT.replace(kept.staged_at);
     kept.turn_at = TURN_AT.replace(kept.turn_at);
     kept.paced = PACED.replace(kept.paced);
@@ -168,7 +180,7 @@ pub fn swap(kept: &mut Kept) {
 
 pub fn share(kept: &mut Kept) {
     PENDING.with_borrow(|asked| {
-        kept.pending.redraw |= asked.redraw;
+        kept.pending.redraw |= asked.redraw || asked.arrival;
         kept.pending.wake = kept.pending.wake.into_iter().chain(asked.wake).reduce(f64::min);
     });
 }
@@ -186,6 +198,8 @@ fn stage_frame(bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) -> Opt
     if drawn {
         let time = now();
         STAGED_AT.set(time);
+        ASKED.set(false);
+        WOKEN.set(None);
         PACED.set(None);
         LINKED.set(None);
         REFRESH.set(window.refresh_interval(cx).map_or(0., |interval| interval.as_secs_f64()));
@@ -198,11 +212,31 @@ fn stage_frame(bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) -> Opt
         media::read_asked();
         stage::sweep(cx, window);
     }
+    ARRIVED.take();
     let scene = stage::end();
     drawn.then_some(scene)
 }
 
+pub fn staged_at() -> f64 {
+    STAGED_AT.get()
+}
+
+fn carried_frame(window: &mut Window, cx: &mut App) -> Option<stage::Scene> {
+    let time = now();
+    if ASKED.get() || PENDING.with_borrow(|p| p.redraw) || PACED.get().is_some_and(|due| time >= due) || !window.is_visible() || window.is_a11y_active() || access::is_active() {
+        return None;
+    }
+    let carried = stage::carry::carried(time)?;
+    media::sweep(cx, window);
+    let scene = carried.into_scene()?;
+    media::read_asked();
+    ARRIVED.take();
+    loom_host_fly();
+    Some(scene)
+}
+
 fn request_frame(window: &mut Window) {
+    ASKED.set(true);
     #[cfg(feature = "capture")]
     DUE.set(Some(f64::MIN));
     queue_frame(window);
@@ -257,8 +291,9 @@ fn idles() -> bool {
     let Some(tick) = TICK.get() else { return false };
     let time = tick();
     TICK_TIME.set(Some(time));
-    let asked = PENDING.with_borrow_mut(|p| std::mem::take(&mut p.redraw));
-    !asked && DUE.get().is_none_or(|due| time < due)
+    let (asked, arrived) = PENDING.with_borrow_mut(|p| (std::mem::take(&mut p.redraw), std::mem::take(&mut p.arrival)));
+    ASKED.set(ASKED.get() || asked || DUE.get().is_some_and(|due| time >= due));
+    !FLIES.take() && !arrived && !ASKED.get()
 }
 
 fn advance(window: &mut Window, cx: &mut App) {
@@ -280,7 +315,7 @@ fn restage(window: &mut Window, cx: &mut App) {
     else {
         return window.refresh();
     };
-    let Some(scene) = stage_frame(shown.bounds, window, cx) else { return };
+    let Some(scene) = carried_frame(window, cx).or_else(|| stage_frame(shown.bounds, window, cx)) else { return };
     if scene == shown.scene && !field::moved() && !access::changed() {
         surface::unchanged();
         settle(window, cx);
@@ -288,10 +323,6 @@ fn restage(window: &mut Window, cx: &mut App) {
         NEXT.set(Some(Shown { scene, steps: None, ..shown }));
         window.refresh();
     }
-}
-
-pub fn staged_at() -> f64 {
-    STAGED_AT.get()
 }
 
 fn next_turn() -> Option<f64> {
@@ -343,6 +374,7 @@ fn await_turn(window: &mut Window, cx: &mut App) {
 
 pub fn forget() {
     PENDING.take();
+    ARRIVED.take();
     GLIDE.with_borrow_mut(Glide::stop);
     GLIDE_FRAME.take();
     MOMENTUM.take();
@@ -352,6 +384,8 @@ pub fn forget() {
     NEXT.set(None);
     STAGING.set(false);
     TURN_AT.set(None);
+    ASKED.set(false);
+    WOKEN.set(None);
     PACED.set(None);
     LINKED.set(None);
     FOLLOWING.set(false);
@@ -360,6 +394,7 @@ pub fn forget() {
         TICK.set(None);
         TICK_TIME.set(None);
         DUE.set(None);
+        FLIES.set(false);
     }
 }
 
@@ -367,6 +402,7 @@ pub fn forget() {
 enum Step {
     Input(gpui::PlatformInput),
     Text(u32, String, Option<std::ops::Range<usize>>),
+    Frame(f64),
 }
 
 fn now() -> f64 {
@@ -388,6 +424,7 @@ fn hooks(f: impl FnOnce(Hooks)) {
 }
 
 fn input(f: impl FnOnce(Input)) {
+    ARRIVED.take();
     if let Some(input) = HOOKS.get().and_then(|h| h.input) {
         f(input);
     }
@@ -507,6 +544,10 @@ pub fn settle(window: &mut Window, cx: &mut App) {
     }
     if pending.redraw && surface::request_redraw() {
         request_frame(window);
+    } else if (pending.flight || pending.arrival) && surface::request_redraw() {
+        #[cfg(feature = "capture")]
+        FLIES.set(true);
+        queue_frame(window);
     }
     let delay = pending.wake.into_iter().chain(access::next_update(now())).reduce(f64::min);
     let due = |wait: f64| STAGED_AT.get() + wait - EARLY;
@@ -529,6 +570,11 @@ pub fn settle(window: &mut Window, cx: &mut App) {
     }
     await_turn(window, cx);
     let Some(delay) = delay else { return };
+    let woken = (delay > 0.02).then(|| now() + delay);
+    if woken.is_some_and(|due| WOKEN.get().is_some_and(|armed| armed <= due)) {
+        return;
+    }
+    WOKEN.set(woken);
     let generation = GENERATION.get() + 1;
     GENERATION.set(generation);
     if delay <= 0.02 {
@@ -542,8 +588,11 @@ pub fn settle(window: &mut Window, cx: &mut App) {
             cx.background_executor().timer(Duration::from_secs_f64(delay.min(3600.))).await;
             let _ = cx.update(|window, _| {
                 panes::enter(window);
-                if GENERATION.get() == generation && surface::request_redraw() {
-                    request_frame(window);
+                if GENERATION.get() == generation {
+                    WOKEN.set(None);
+                    if surface::request_redraw() {
+                        request_frame(window);
+                    }
                 }
             });
         })
@@ -1184,6 +1233,7 @@ pub fn loom_host_capture(
 ) -> bool {
     HOOKS.set(Some(Hooks { frame, input: Some(Input { mouse, scroll, key }) }));
     CUT.set(None);
+    TICK_TIME.set(None);
     drag_out::released();
     let result = (|| -> gpui::Result<()> {
         let loaded = CAPTURE_FONTS.with(|fonts| fonts.get().is_some());
@@ -1213,7 +1263,9 @@ pub fn loom_host_capture(
             if !step(index) {
                 break;
             }
+            let mut is_drawn = false;
             for step in QUEUE.take() {
+                is_drawn = matches!(step, Step::Frame(_));
                 cx.update_window(window, |_, window, cx| match step {
                     Step::Input(gpui::PlatformInput::KeyDown(event)) => {
                         let keystroke = event.keystroke.with_simulated_ime();
@@ -1226,10 +1278,17 @@ pub fn loom_host_capture(
                         window.dispatch_event(event, cx);
                     }
                     Step::Text(kind, text, selected) => field::replay(kind, &text, selected, window, cx),
+                    Step::Frame(time) => {
+                        TICK_TIME.set(Some(time));
+                        let shown = SHOWN.with_borrow(Option::clone);
+                        NEXT.set(shown.and_then(|shown| Some(Shown { scene: carried_frame(window, cx)?, ..shown })));
+                    }
                 })?;
                 draw(&mut cx)?;
             }
-            draw(&mut cx)?;
+            if !is_drawn {
+                draw(&mut cx)?;
+            }
         }
         let image = cx.update_window(window, |_, window, _| window.render_to_image())??;
         let extent = image.size();
@@ -1281,6 +1340,12 @@ pub fn loom_host_send_files(x: f32, y: f32, paths: char_p::Ref<'_>, released: bo
             q.push(Step::Input(gpui::PlatformInput::FileDrop(event)));
         }
     });
+}
+
+#[cfg(feature = "capture")]
+#[ffi_export]
+pub fn loom_host_send_frame(time: f64) {
+    QUEUE.with_borrow_mut(|q| q.push(Step::Frame(time)));
 }
 
 #[cfg(feature = "capture")]
@@ -1413,7 +1478,12 @@ pub fn retain_probe_text() {
 
 #[ffi_export]
 pub fn loom_host_redraw() {
-    PENDING.with_borrow_mut(|p| p.redraw = true);
+    let is_arrival = ARRIVED.take() == Some(true);
+    PENDING.with_borrow_mut(|p| if is_arrival { p.arrival = true } else { p.redraw = true });
+}
+
+pub fn arrive(photo: u32) {
+    ARRIVED.set(Some(ARRIVED.get() != Some(false) && stage::carry::awaits(photo)));
 }
 
 #[ffi_export]
@@ -1460,6 +1530,11 @@ pub fn loom_host_hide() {
 pub fn loom_host_attention() {
     PENDING.with_borrow_mut(|p| p.attention = true);
     loom_host_signal();
+}
+
+#[ffi_export]
+pub fn loom_host_fly() {
+    PENDING.with_borrow_mut(|p| p.flight = true);
 }
 
 #[ffi_export]
@@ -1891,6 +1966,315 @@ mod tests {
         PACES.set(false);
         assert_eq!(counts, [(0, 0), (1, 1), (0, 0), (1, 1), (0, 0), (1, 1)]);
         assert_eq!(touched, [(1, 1); 6]);
+    }
+
+    extern "C" fn flown(_: u32, elapsed: f64) -> f64 {
+        (staged_at() + elapsed - 10.) * 20.
+    }
+
+    thread_local! {
+        static PHOTOS: Cell<[u32; 2]> = const { Cell::new([0; 2]) };
+        static LATE: Cell<u32> = const { Cell::new(0) };
+        static IS_LATE: Cell<bool> = const { Cell::new(false) };
+    }
+
+    extern "C" fn paint_late(part: u32) {
+        LATE.set(LATE.get() + 1);
+        IS_LATE.set(true);
+        paint_photo(part as usize - 1);
+    }
+
+    fn paint_photo(index: usize) {
+        let (photo, y) = (PHOTOS.get()[index], 100. + 60. * index as f32);
+        stage::carry::loom_carry_enter(stage::carry::LoomPart { y: y.into(), width: 40., height: 40., margin: 60., is_seen: true, ..Default::default() });
+        if media::is_there(photo) {
+            assert!(media::loom_image_paint(photo, 0., 0., y, 40., 40., 0., y, 40., 40., 0., 0., 0., 0., 0, 1., 1.));
+        } else {
+            stage::carry::loom_carry_postpone(photo);
+        }
+        stage::carry::loom_carry_leave();
+    }
+
+    extern "C" fn pass(time: f64) -> bool {
+        time > staged_at() && time == now()
+    }
+
+    extern "C" fn fly() {
+        let progress = flown(1, 0.);
+        if progress < 1. && !IS_LATE.take() {
+            let curve = stage::carry::loom_carry_curve(progress, 10.05 - staged_at());
+            let center = stage::carry::LoomLeg { from_x: 20., from_y: 20., to_x: 220., to_y: 20., curve };
+            stage::carry::loom_carry_fly(0, center, stage::carry::LoomLeg::default());
+        }
+    }
+
+    extern "C" fn flying(_: f32, _: f32, _: f32, _: f64) {
+        PREPARED.set(PREPARED.get() + 1);
+        stage::carry::loom_carry_begin(pass, flown, fly, paint_late);
+        let progress = flown(1, 0.).min(1.);
+        stage::carry::loom_carry_enter(stage::carry::LoomPart { x: 200. * progress, width: 40., height: 40., margin: 60., is_seen: true, ..Default::default() });
+        stage::loom_quad((200. * progress) as f32, 0., 40., 40., 0., 0., 0., 0., 0xff00_00ff, 0., 0);
+        stage::carry::loom_carry_leave();
+        if access::loom_access_active() {
+            access::place_for_test((200. * progress) as f32);
+        }
+        (0..2).for_each(paint_photo);
+        show_other();
+        if progress < 1. {
+            loom_host_fly();
+        }
+    }
+
+    fn redraw() {
+        loom_host_redraw();
+    }
+
+    fn fly_on() {
+        loom_host_fly();
+    }
+
+    fn wake_at_once() {
+        loom_host_wake(0.);
+    }
+
+    fn flights(asks: &[(u32, &[fn()])], ticks: bool) -> Vec<(u32, u32)> {
+        flights_heard(asks, ticks, None).into_iter().map(|(painted, shown, _)| (painted, shown)).collect()
+    }
+
+    fn flights_heard(asks: &[(u32, &[fn()])], ticks: bool, listener: Option<(u32, bool, bool)>) -> Vec<(u32, u32, Vec<f32>)> {
+        extern "C" fn tick() -> f64 {
+            TEST_TIME.get().unwrap_or_default()
+        }
+        let _guard = media::tests::exclusive();
+        forget();
+        surface::recycle();
+        PREPARED.set(0);
+        LATE.set(0);
+        PHOTOS.set([(); 2].map(|_| media::tests::empty_photo()));
+        TEST_TIME.set(Some(10.));
+        install_hooks(flying, mouse, scroll, key);
+        if ticks {
+            loom_host_on_tick(tick);
+        }
+        let mut cx = TestAppContext::builder().with_text_system(gpui_platform::current_text_system()).build();
+        let handle = cx.open_window(size(px(480.), px(320.)), screen_view);
+        let mut visual = gpui::VisualTestContext::from_window(handle.into(), &cx);
+        visual.update(|window, _| window.activate_window());
+        visual.run_until_parked();
+        visual.update(|window, cx| window.draw(cx).clear(cx));
+        visual.run_until_parked();
+        let counts = (1..=8)
+            .map(|frame| {
+                let before = (PREPARED.get(), surface::snapshot().frames);
+                for (_, asks) in asks.iter().filter(|(asked, _)| *asked == frame) {
+                    visual.update(|window, cx| {
+                        asks.iter().for_each(|ask| ask());
+                        settle(window, cx);
+                    });
+                }
+                TEST_TIME.set(Some(10. + f64::from(frame) / 120.));
+                if listener.is_some_and(|(_, _, paints)| paints) {
+                    visual.update(|window, cx| {
+                        loom_host_redraw();
+                        settle(window, cx);
+                    });
+                }
+                if let Some((_, waits, _)) = listener.filter(|(from, ..)| *from == frame) {
+                    visual.simulate_accessibility_activation();
+                    if waits {
+                        visual.run_until_parked();
+                    }
+                }
+                visual.platform_window().simulate_scheduled_frame();
+                visual.run_until_parked();
+                (PREPARED.get() - before.0, surface::snapshot().frames - before.1, access::shown_places())
+            })
+            .collect();
+        drop(visual);
+        drop(cx);
+        forget();
+        access::reset();
+        surface::recycle();
+        TEST_TIME.set(None);
+        counts
+    }
+
+    #[test]
+    fn a_screen_reader_hears_the_places_of_every_frame_of_a_flight() {
+        for ticks in [false, true] {
+            for from in [1, 3] {
+                for waits in [false, true] {
+                    let heard = |paints| flights_heard(&[], ticks, Some((from, waits, paints)));
+                    let (carried, painted) = (heard(false), heard(true));
+                    for (frame, (carried, painted)) in (1..).zip(carried.iter().zip(&painted)) {
+                        let name = format!("ticks {ticks} from {from} waits {waits} frame {frame}");
+                        assert_eq!(carried.2, painted.2, "{name}");
+                        assert_eq!(carried.0 > 0, frame > from && frame <= 6, "{name}");
+                        assert_eq!(carried.2.len(), usize::from(frame > from), "{name}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_flight_carries_the_finished_scene_until_it_lands_or_a_frame_is_asked_for() {
+        let asks: [&[fn()]; 2] = [&[redraw], &[fly_on, wake_at_once]];
+        for ticks in [false, true] {
+            assert_eq!(flights(&[], ticks), CARRIED);
+            for asks in asks {
+                assert_eq!(flights(&[(3, asks)], ticks), PAINTED);
+            }
+        }
+    }
+
+    fn show_photo(index: usize) {
+        media::tests::show_photo(PHOTOS.get()[index], 4, 4);
+    }
+
+    fn show_first() {
+        show_photo(0);
+    }
+
+    fn show_second() {
+        show_photo(1);
+    }
+
+    fn show_other() {
+        media::tests::show_photo(media::tests::empty_photo(), 4, 4);
+    }
+
+    fn first_arrives() {
+        show_first();
+        redraw();
+    }
+
+    fn second_arrives() {
+        show_second();
+        redraw();
+    }
+
+    fn press() {
+        input(|h| (h.mouse)(1, 0., 0., 0, 1, 0));
+        redraw();
+    }
+
+    const CARRIED: [(u32, u32); 8] = [(0, 1), (0, 1), (0, 1), (0, 1), (0, 1), (1, 1), (0, 0), (0, 0)];
+    const PAINTED: [(u32, u32); 8] = [(0, 1), (0, 1), (1, 1), (0, 1), (0, 1), (1, 1), (0, 0), (0, 0)];
+
+    #[test]
+    fn awaited_photos_that_arrive_leave_the_flight_alone() {
+        let asks: [(&[fn()], u32); 3] = [(&[first_arrives], 1), (&[first_arrives, second_arrives], 2), (&[show_first, show_second, redraw], 2)];
+        for ticks in [false, true] {
+            for (index, (asks, late)) in asks.into_iter().enumerate() {
+                for frame in [1, 3] {
+                    assert_eq!((flights(&[(frame, asks)], ticks), LATE.get()), (CARRIED.to_vec(), late), "{index}, frame {frame}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_redraw_beside_a_photo_that_arrives_paints_the_frame() {
+        fn arrives_in_another_window() {
+            let mut other = stage::Stage::default();
+            stage::swap(&mut other);
+            first_arrives();
+            stage::swap(&mut other);
+        }
+        fn show_and_change_the_window() {
+            show_first();
+            let mut other = Kept::default();
+            swap(&mut other);
+            swap(&mut other);
+        }
+        fn show_on_another_thread() {
+            let photo = PHOTOS.get()[0];
+            assert!(!std::thread::spawn(move || media::loom_image_push(photo, 4, 4, Some([255; 64].as_slice().into()))).join().unwrap());
+        }
+        let asks: [&[fn()]; 13] = [
+            &[redraw, first_arrives],
+            &[first_arrives, redraw],
+            &[first_arrives, redraw, second_arrives],
+            &[show_first, show_second, redraw, redraw],
+            &[show_first, press],
+            &[first_arrives, press],
+            &[first_arrives, wake_at_once],
+            &[show_other, redraw, first_arrives],
+            &[show_other, first_arrives],
+            &[show_first, show_other, redraw],
+            &[arrives_in_another_window],
+            &[show_and_change_the_window, redraw],
+            &[show_on_another_thread, redraw],
+        ];
+        for ticks in [false, true] {
+            for (index, asks) in asks.into_iter().enumerate() {
+                assert_eq!((flights(&[(3, asks)], ticks), LATE.get()), (PAINTED.to_vec(), 0), "{index}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_photo_answers_for_no_redraw_of_a_later_frame() {
+        let asks: [&[fn()]; 2] = [&[first_arrives], &[show_first]];
+        for ticks in [false, true] {
+            for asks in asks {
+                let counts = flights(&[(3, asks), (4, &[redraw])], ticks);
+                assert_eq!((counts, LATE.get()), (vec![(0, 1), (0, 1), (0, 1), (1, 1), (0, 1), (1, 1), (0, 0), (0, 0)], 1));
+            }
+        }
+    }
+
+    #[test]
+    fn a_photo_that_one_window_awaits_is_painted_by_the_others_too() {
+        let mut other = Kept::default();
+        PENDING.with_borrow_mut(|p| p.arrival = true);
+        share(&mut other);
+        assert!(other.pending.redraw && !PENDING.take().redraw);
+    }
+
+    #[test]
+    fn the_earlier_of_two_wakes_paints_the_next_frame() {
+        extern "C" fn still(_: f32, _: f32, _: f32, _: f64) {
+            PREPARED.set(PREPARED.get() + 1);
+            stage::loom_quad(PREPARED.get() as f32, 0., 10., 10., 0., 0., 0., 0., 0xff00_00ff, 0., 0);
+        }
+        let _guard = media::tests::exclusive();
+        forget();
+        surface::recycle();
+        TEST_TIME.set(Some(10.));
+        install_hooks(still, mouse, scroll, key);
+        let mut cx = TestAppContext::builder().with_text_system(gpui_platform::current_text_system()).build();
+        let handle = cx.open_window(size(px(480.), px(320.)), screen_view);
+        let mut visual = gpui::VisualTestContext::from_window(handle.into(), &cx);
+        visual.update(|window, _| window.activate_window());
+        visual.run_until_parked();
+        visual.update(|window, cx| window.draw(cx).clear(cx));
+        visual.run_until_parked();
+        let mut time = 10.;
+        for wakes in [[0.1, 0.5], [0.5, 0.1]] {
+            for wake in wakes {
+                visual.update(|window, cx| {
+                    loom_host_wake(wake);
+                    settle(window, cx);
+                });
+            }
+            for painted in [1, 0] {
+                PREPARED.set(0);
+                time += 0.1 + f64::from(1 - painted);
+                TEST_TIME.set(Some(time));
+                visual.executor().advance_clock(Duration::from_millis(100 + 1000 * (1 - u64::from(painted))));
+                visual.run_until_parked();
+                visual.platform_window().simulate_scheduled_frame();
+                visual.run_until_parked();
+                assert_eq!(PREPARED.get(), painted, "{wakes:?}");
+            }
+        }
+        TEST_TIME.set(None);
+        drop(visual);
+        drop(cx);
+        forget();
+        surface::recycle();
     }
 
     #[test]

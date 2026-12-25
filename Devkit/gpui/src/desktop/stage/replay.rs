@@ -1,5 +1,5 @@
 use super::{Fill, Frame, Group, Item, Shape, Stage, stage};
-use crate::desktop::{media::Draw, window::loom_host_redraw};
+use crate::desktop::{media::{Draw, LoomPhoto}, window::loom_host_redraw};
 use gpui::{Bounds, Pixels, Point, point, px};
 use safer_ffi::prelude::*;
 use std::{rc::Rc, sync::Arc};
@@ -9,6 +9,9 @@ pub(super) struct Replay {
     number: u32,
     last: Option<Rc<Frame>>,
     open: Option<Open>,
+    photos: Vec<LoomPhoto>,
+    is_lost: bool,
+    was_lost: bool,
 }
 
 struct Open {
@@ -32,7 +35,7 @@ pub struct LoomStretch {
 impl Replay {
     pub(super) fn begin(&mut self) {
         self.number = self.number.wrapping_add(1);
-        self.open = None;
+        (self.open, self.was_lost, self.is_lost) = (None, self.is_lost, false);
     }
 
     pub(super) fn keep(&mut self, frame: Option<Rc<Frame>>) -> Option<Rc<Frame>> {
@@ -40,7 +43,22 @@ impl Replay {
         std::mem::replace(&mut self.last, frame)
     }
 
+    pub(super) fn is_lost(&self) -> bool {
+        self.is_lost
+    }
+
+    pub(super) fn is_movable(&self) -> bool {
+        !self.was_lost && self.last.iter().flat_map(|last| last.items.iter().rev()).all(moves)
+    }
+
+    pub(super) fn record(&mut self, item: usize, photo: LoomPhoto) {
+        if let Some(open) = &self.open {
+            self.photos.push(LoomPhoto { item: (item - open.start) as u32, ..photo });
+        }
+    }
+
     pub(super) fn lose(&mut self) {
+        self.is_lost = true;
         if let Some(open) = &mut self.open {
             open.is_whole = false;
         }
@@ -71,7 +89,7 @@ fn is_within(inner: &Bounds<Pixels>, outer: &Bounds<Pixels>) -> bool {
     inner.left() >= outer.left() && inner.top() >= outer.top() && inner.right() <= outer.right() && inner.bottom() <= outer.bottom()
 }
 
-fn moves(item: &Item) -> bool {
+pub(super) fn moves(item: &Item) -> bool {
     match &item.shape {
         Shape::Quad(..) | Shape::Shadow(..) | Shape::Path(..) | Shape::Text(..) | Shape::Image(_) => true,
         Shape::Group(group, _) => matches!(group, Group::Keep { .. } | Group::Mask),
@@ -79,7 +97,8 @@ fn moves(item: &Item) -> bool {
     }
 }
 
-fn moved(shape: &Shape, by: Point<Pixels>, stops: impl FnOnce(u32, u16) -> u32) -> Option<Shape> {
+#[inline]
+pub(super) fn moved(shape: &Shape, by: Point<Pixels>, stops: impl FnOnce(u32, u16) -> u32) -> Option<Shape> {
     let filled = |fill: &Fill| match *fill {
         Fill::Gradient { angle, start, len } => Fill::Gradient { angle, start: stops(start, len), len },
         solid => solid,
@@ -142,6 +161,7 @@ pub fn loom_record_begin() {
     stage(|s| {
         let outer = s.clips.last().copied().unwrap_or_default();
         let is_whole = !s.is_layered() && s.blend.is_none() && s.stops.is_empty() && !outer.is_empty();
+        s.replay.photos.clear();
         s.replay.open = Some(Open { start: s.frame.items.len(), depth: s.clips.len(), outer, is_whole, is_cut: false });
     });
 }
@@ -157,6 +177,11 @@ pub fn loom_record_end() -> LoomStretch {
 }
 
 #[ffi_export]
+pub fn loom_record_photo(index: u32) -> LoomPhoto {
+    stage(|s| s.replay.photos.get(index as usize).copied().unwrap_or_default())
+}
+
+#[ffi_export]
 pub fn loom_replay(number: u32, start: u32, end: u32, dx: f32, dy: f32) -> LoomStretch {
     let (shown, zooms) = stage(|s| {
         if s.replay.number != number.wrapping_add(1) {
@@ -169,6 +194,9 @@ pub fn loom_replay(number: u32, start: u32, end: u32, dx: f32, dy: f32) -> LoomS
             s.text_scales[0].truncate(scales);
             return (LoomStretch::default(), false);
         };
+        if s.carry.is_open() {
+            s.carry.copied(&s.frame.items[items..], items, s.clips.last().copied().unwrap_or_default());
+        }
         (shown, s.frame.items[items..].iter().any(|item| matches!(item.shape, Shape::Text(_, _, _, _, _, true, ..))))
     });
     if zooms {

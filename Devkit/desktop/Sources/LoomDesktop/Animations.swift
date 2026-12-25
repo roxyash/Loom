@@ -147,6 +147,8 @@ final class Pace {
 
     init(_ curve: LoomCurve, from start: Double) { (self.curve, self.start) = (curve, start) }
 
+    var end: Double { start + curve.delay + curve.duration }
+
     func isOver(at time: Double, after tail: Double = 0) -> Bool { time - start >= curve.delay + curve.duration + tail }
 
     func progress(at time: Double) -> Double {
@@ -155,6 +157,12 @@ final class Pace {
         latest = (time, progress)
         return progress
     }
+}
+
+struct Leg<Value> {
+    let from: Value
+    let to: Value
+    let pace: Pace
 }
 
 struct Track<Value: Blended> {
@@ -186,6 +194,8 @@ struct Track<Value: Blended> {
     var running: Bool { start != nil }
 
     func moves(at time: Double) -> Bool { start.map { !$0.pace.isOver(at: time) } ?? false }
+
+    var leg: Leg<Value>? { start.map { Leg(from: $0.value, to: target, pace: $0.pace) } }
 }
 
 extension Track where Value == CGPoint {
@@ -256,11 +266,12 @@ final class LaidLook {
 @dynamicMemberLookup
 final class Moving {
     let frame: CGRect
+    let isKept: Bool
     private let look: KeptLook
 
-    init(_ look: KeptLook, _ frame: CGRect) { (self.look, self.frame) = (look, frame) }
+    init(_ look: KeptLook, _ frame: CGRect, isKept: Bool = true) { (self.look, self.frame, self.isKept) = (look, frame, isKept) }
 
-    convenience init(_ shown: Shown) { self.init(KeptLook(shown), shown.frame) }
+    convenience init(_ shown: Shown, isKept: Bool = false) { self.init(KeptLook(shown), shown.frame, isKept: isKept) }
 
     var shown: Shown {
         var out = look.shown
@@ -723,6 +734,8 @@ final class Animations {
 
     struct Known { fileprivate let motion: Motion? }
 
+    typealias Flight = (center: Leg<CGPoint>?, size: Leg<CGSize>?)
+
     fileprivate final class Motion {
         let link: ElementLink
         let host: ObjectIdentifier?
@@ -787,9 +800,13 @@ final class Animations {
 
         var running: Bool { center.running || size.running || dressing }
 
-        var dressing: Bool {
-            opacity.running || turn.running || radii.running || fill.running || border.running || edge.running || blur.running || path.running || stroke.running || sides.running || shadow.running
+        var dressing: Bool { radii.running || recoloring }
+
+        private var recoloring: Bool {
+            opacity.running || turn.running || fill.running || border.running || edge.running || blur.running || path.running || stroke.running || sides.running || shadow.running
         }
+
+        func onlyMoves(_ e: Element) -> Bool { frames == nil && settling == nil && !recoloring && (!radii.running || Animations.isHollow(e)) }
     }
 
     private final class Timing {
@@ -942,7 +959,7 @@ final class Animations {
     func begin(at time: Double, mediaOffset: Double, size: CGSize, tracking: Bool) {
         self.mediaOffset = mediaOffset
         if !slides.isEmpty { slides = slides.filter { $0.value.element != nil } }
-        if painted < motions.count { motions = motions.filter { $0.value.paint == paint } }
+        dropUnpainted()
         if !timings.isEmpty { timings = timings.filter { $0.value.paint == paint } }
         painted = 0
         paint += 1
@@ -961,11 +978,46 @@ final class Animations {
         (update, left, shifts, carriers) = (nil, [:], [:], [])
     }
 
+    func showed(_ e: Element, at offset: CGPoint) {
+        let id = ObjectIdentifier(e)
+        if offsets[id] != nil { offsets[id] = offset } else if lastOffsets[id] != nil { lastOffsets[id] = offset }
+    }
+
+    func dropUnpainted() {
+        if painted < motions.count { motions = motions.filter { $0.value.paint == paint } }
+    }
+
+    private static func isHollow(_ e: Element) -> Bool { (e.renderObject as? Look).map { $0.isPlain && $0.isFrameOnly } == true }
+
+    var onlyFlies: Bool { timed.isEmpty && matching.isEmpty }
+
+    func flies(_ e: Element, _ shown: Moving) -> Bool {
+        lag == 0 && tail == 0 && (shown.isKept || motion(of: e)?.onlyMoves(e) == true)
+    }
+
+    func isSliding(_ e: Element) -> Bool { lag == 0 && tail == 0 && slides[ObjectIdentifier(e)]?.element === e }
+
+    func flight(of e: Element) -> Flight? {
+        guard lag == 0, tail == 0, let motion = motion(of: e), motion.onlyMoves(e) else { return nil }
+        return (motion.center.leg, motion.size.leg)
+    }
+
+    func slideFlight(of e: Element) -> Flight? {
+        guard isSliding(e), let slide = slides[ObjectIdentifier(e)] else { return nil }
+        return (slide.track.leg.map { Leg(from: CGPoint.zero - $0.from, to: CGPoint.zero - $0.to, pace: $0.pace) }, nil)
+    }
+
     var isChanging: Bool { update != nil }
+
+    private var movesPlaces: Bool { !left.isEmpty || !shifts.isEmpty }
+
+    var startsFlights: Bool { isChanging && movesPlaces }
+
+    var awaitsFlights: Bool { nextUpdate != nil && movesPlaces }
 
     func displaces(_ e: Element) -> Bool { lending && (!left.isEmpty && left[ObjectIdentifier(e)] != nil || moves(e)) }
 
-    func moves(_ e: Element) -> Bool { motions[ObjectIdentifier(e)].map { $0.center.running || $0.size.running || $0.turn.running } ?? false }
+    func moves(_ e: Element) -> Bool { found(e).map { $0.center.running || $0.size.running || $0.turn.running } ?? false }
     func slid(_ e: Element) -> CGPoint {
         guard let motion = motion(of: e), motion.center.running || motion.size.running else { return .zero }
         let time = clock(e, at: time), center = motion.center.value(at: time), size = motion.size.value(at: time)
@@ -979,8 +1031,17 @@ final class Animations {
         (motion.lands, motion.rest, motion.played) = (true, nil, nil)
     }
 
-    func forget(_ e: Element) {
+    private func dropMotion(of e: Element) {
         if motions.removeValue(forKey: ObjectIdentifier(e))?.paint == paint { painted -= 1 }
+    }
+
+    func dropMotions(in e: Element) {
+        dropMotion(of: e)
+        e.children.forEach(dropMotions)
+    }
+
+    func forget(_ e: Element) {
+        dropMotion(of: e)
         left[ObjectIdentifier(e)] = nil
         e.children.forEach(forget)
     }
@@ -1010,9 +1071,9 @@ final class Animations {
 
     private func found(_ e: Element) -> Motion? {
         let id = ObjectIdentifier(e)
-        if let latest, latest.id == id { return latest.motion }
+        if latest?.id == id { return latest?.motion }
         let motion = motions[id]
-        latest = (id, motion)
+        if motion != nil || isChanging { latest = (id, motion) }
         return motion
     }
 
@@ -1106,7 +1167,7 @@ final class Animations {
 
     func shown(_ e: Element, _ known: Known, _ rest: Rest, palette: Palette, reduced: Bool, _ model: () -> Shown) -> (look: Moving, running: Bool) {
         let s = e.style, now = self.time, time = clock(e, at: now), host = now - lag + mediaOffset, ends = lag == 0 && tail == 0
-        func present(_ motion: Motion, _ model: Shown, running: Bool) -> (Moving, Bool) {
+        func present(_ motion: Motion, _ model: Shown, running: Bool, isKept: Bool = false) -> (Moving, Bool) {
             guard !reduced else {
                 (motion.frames, motion.settling, motion.stamp) = (nil, nil, nil)
                 guard s.scrub == nil, let frames = s.keyframes else { return (Moving(model), running) }
@@ -1114,7 +1175,7 @@ final class Animations {
                 frames.hold(e, &held)
                 return (Moving(held), running)
             }
-            guard motion.plays(rest) else { return (Moving(model), running) }
+            guard motion.plays(rest) else { return (Moving(model, isKept: isKept), running) }
             var output = model
             if motion.settling?.apply(to: &output, at: time) == false { motion.settling = nil }
             if motion.stamp != rest.stamp, motion.frames?.source != s.keyframes || motion.frames?.movesMask == false && ElementMask.isPath(e) && s.keyframes?.movesShape == true {
@@ -1128,7 +1189,7 @@ final class Animations {
             }
             motion.stamp = rest.stamp
             let playing = motion.frames?.apply(e, to: &output, palette: palette, at: time, host: host, ends: ends) == true
-            return (Moving(output), playing || motion.settling != nil || running)
+            return (Moving(output, isKept: isKept && motion.frames == nil && motion.settling == nil), playing || motion.settling != nil || running)
         }
         let first = known.motion == nil ? KeptLook(model()) : nil
         guard let motion = known.motion ?? first.flatMap({ left(e, $0.shown) }), !motion.lands else {
@@ -1152,7 +1213,7 @@ final class Animations {
             motion.center.carry(to: carried.isNear(center) ? center : carried)
             carriers.insert(ObjectIdentifier(e))
         }
-        let hollow = curve != nil && !arrives && motion.lent && motion.origin.isNear(rest.frame.origin) && !motion.running && (e.renderObject as? Look).map { $0.isPlain && $0.isFrameOnly } == true
+        let hollow = curve != nil && !arrives && motion.lent && motion.origin.isNear(rest.frame.origin) && !motion.running && Self.isHollow(e)
         let slide = hollow || holdsStill?(e) == true ? nil : curve
         let size = motion.size.aim(rest.frame.size, pace: pace(slide, from: time), at: time, keeps: keeps, tail: tail), middle = motion.center.aim(center, pace: pace(slide, from: time), at: time, keeps: keeps, tail: tail)
         let moves = motion.size.running || motion.center.running
@@ -1170,7 +1231,7 @@ final class Animations {
             out.radii = motion.radii.aim(look.radii, arrives ? curve : dress, at: time, keeps: keeps, tail: tail)
             let dressing = motion.radii.running
             motion.kept = dressing ? nil : (rest, KeptLook(out))
-            return present(motion, out, running: moves || dressing)
+            return present(motion, out, running: moves || dressing, isKept: !dressing)
         }
         let recolor = lands ? nil : s.colorCurve ?? dress
         let state = look.fill.state || motion.fill.target.state
@@ -1197,6 +1258,6 @@ final class Animations {
         }
         let dressing = motion.dressing
         motion.kept = dressing ? nil : (rest, KeptLook(out))
-        return present(motion, out, running: moves || dressing)
+        return present(motion, out, running: moves || dressing, isKept: !dressing)
     }
 }
