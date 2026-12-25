@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """split.py FOLDER SCENE SIDE... : samples of perf.sh, main thread, only between the first and the last mark, as ms per step.
 Every sample has one place (the nearest frame of the call chain that is in a rule, from the leaf outwards, the rules in LATE only if no other one is in the chain) and one matter (kernel, malloc, copy, driver, own).
---top N lists the N largest leaf functions of each side, --chain REGEX the callers of a leaf, --kernel what the kernel was asked for, --steps FILE per step"""
+--top N lists the N largest leaf functions of each side, --chain REGEX the callers of a leaf, --kernel what the kernel was asked for, --steps EXPR only the steps i for which EXPR is true, as i%45>10 and i%6"""
 import bisect, collections, glob, json, os, re, subprocess, sys, pickle
 args = sys.argv[1:]
 def option(name, default=None):
     if name in args:
         i = args.index(name); v = args[i + 1]; del args[i:i + 2]; return v
     return default
-top = int(option("--top", 0)); chain = option("--chain"); only = option("--place"); depth = int(option("--depth", 6))
+top = int(option("--top", 0)); chain = option("--chain"); only = option("--place"); depth = int(option("--depth", 6)); chosen = option("--steps"); wanted = {i for i in range(240) if eval(chosen, {"i": i})} if chosen else set(range(240))
 folder, scene, *sides = args
 PERF = os.environ.get("PERF") or sorted(glob.glob("/usr/lib/linux-tools*/perf"))[0]
 DRIVER = re.compile(r"libvulkan_lvp|libgallium|libLLVM|libvulkan\.so|libxcb|libX11|frame_meter")
@@ -85,9 +85,10 @@ tables = {}
 for side in sides:
     memo.clear(); kind = "gtk" if side.startswith("gtk") else "loom"; rules = RULES[kind]
     runs = [load(p[:-5]) for p in sorted(glob.glob(f"{folder}/{scene}-{side}-[0-9]*.data"))]
-    steps = sum(r["steps"] for r in runs); cell = collections.Counter(); leaf = collections.Counter(); asked = collections.Counter(); callers = collections.Counter()
+    steps = len(runs) * len(wanted); cell = collections.Counter(); leaf = collections.Counter(); asked = collections.Counter(); callers = collections.Counter()
     for r in runs:
         for step, weight, frames in r["samples"]:
+            if step not in wanted: continue
             ms = weight / 1e6 / steps; user = 0
             while user < len(frames) and is_kernel(frames[user][1]): user += 1
             rest = frames[user:]; name = strip(rest[0][0]) if rest else "?"
@@ -106,7 +107,7 @@ for side in sides:
                 asked[inner, name[:80]] += ms
             if chain and re.search(chain, strip(frames[0][0])): callers[" < ".join(strip(s)[:90] for s, _ in frames[1:1 + depth])] += ms
     tables[side] = cell; whole = sum(cell.values()); matters = ["own", "driver", "malloc", "copy", "kernel"]
-    print(f"\n### {scene}, {side}: {len(runs)} runs, {whole:.3f} ms per step from samples, {sum(r['clock'] for r in runs) / steps:.3f} ms from the thread clock\n\n| part | all | " + " | ".join(matters) + " |\n|---|---|" + "---|" * len(matters))
+    print(f"\n### {scene}, {side}: {len(runs)} runs, {whole:.3f} ms per step from samples, {sum(r['clock'] for r in runs) / sum(r['steps'] for r in runs):.3f} ms from the thread clock over all steps\n\n| part | all | " + " | ".join(matters) + " |\n|---|---|" + "---|" * len(matters))
     for name in sorted({p for p, _ in cell}, key=lambda p: -sum(cell[p, m] for m in matters)): print(f"| {name} | {sum(cell[name, m] for m in matters):.3f} | " + " | ".join(f"{cell[name, m]:.3f}" for m in matters) + " |")
     print(f"| sum | {whole:.3f} | " + " | ".join(f"{sum(v for (p, x), v in cell.items() if x == m):.3f}" for m in matters) + " |")
     if top:
