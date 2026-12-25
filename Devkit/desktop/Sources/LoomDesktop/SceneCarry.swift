@@ -155,9 +155,9 @@ final class SceneCarry {
     }
 
     @discardableResult
-    func enter(_ area: Area, flying element: Element? = nil, by scale: Double = 1, slides: Bool = false, margin: Double = .infinity, cuts: Bool = false, snaps: Bool = false,
+    func enter(_ area: Area, flying element: Element? = nil, by scale: Double = 1, slides: Bool = false, margin: Double = .infinity, cuts: Bool = false,
                isSeen: Bool = true, isLive: Bool = false) -> UInt32 {
-        let part = loom_carry_enter(LoomPart(x: area.left, y: area.top, width: area.width, height: area.height, margin: margin, cuts: cuts, snaps: snaps, is_seen: isSeen, is_live: isLive))
+        let part = loom_carry_enter(LoomPart(x: area.left, y: area.top, width: area.width, height: area.height, margin: margin, cuts: cuts, is_seen: isSeen, is_live: isLive))
         if let element, !isResuming { flying.append(Flying(part: part, owner: owner, element: element, scale: scale, slides: slides)) }
         isResuming = false
         open.append(part)
@@ -171,7 +171,7 @@ final class SceneCarry {
     }
 
     func enter(contentOf e: Element, _ canvas: Canvas, at place: Affine, slides: Bool) {
-        let part = enter(place.area(.zero), flying: slides ? e : nil, by: place.a, slides: slides, snaps: !canvas.clips.isEmpty)
+        let part = enter(place.area(.zero), flying: slides ? e : nil, by: place.a, slides: slides)
         if e.kind == .scroll { scrolls.append(Scroll(part: part, owner: owner, element: e, canvas: canvas, offset: e.scrollOffset)) }
     }
 

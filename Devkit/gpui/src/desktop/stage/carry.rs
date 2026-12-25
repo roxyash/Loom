@@ -39,7 +39,6 @@ pub struct LoomPart {
     pub height: f64,
     pub margin: f64,
     pub cuts: bool,
-    pub snaps: bool,
     pub is_seen: bool,
     pub is_live: bool,
 }
@@ -412,8 +411,7 @@ impl Carry {
             if spot.inside && !part.spot.inside {
                 return Some(Some(self.spots.len()));
             }
-            let returns = part.left && spot.visited && part.flies();
-            if returns || spot.inside && part.place.snaps && spot.sides != part.spot.sides {
+            if part.left && spot.visited && part.flies() {
                 return None;
             }
             self.spots.push(spot);
@@ -1061,7 +1059,6 @@ mod tests {
             loom_path_close();
             loom_path_fill(0xff0000ff, false);
         }).is_none());
-        assert!(flown(false, 60., |part| LoomPart { snaps: true, ..part }, quad).is_none());
         assert!(flown(false, 60., |part| part, |x, width| {
             quad(x, width);
             loom_carry_halt();

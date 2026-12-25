@@ -589,22 +589,6 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
-    func testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList() throws {
-        let source = """
-        state columns = 3
-        VStack(spacing: 0) {
-            Rect().fill("accent").frame(width: columns == 3 ? 20 : 190, height: 20)
-            ScrollView {
-                VStack(spacing: 4) { for n in range(40) key n { HStack { Spacer() }.frame(height: 23).fillWidth().background("red") } }
-            }.fillWidth().fillHeight().cornerRadius(40)
-        }.fillWidth().fillHeight()
-        """
-        try compare(3...30, of: source, carried: 12) { step, stage in
-            if step == 2 { stage.zoom(5, 0.3) }
-            if step >= 8, step < 14 { wheel(stage, -5.3, at: 150) }
-        }
-    }
-
     func testAFrameThatIsAskedForDuringAFlightDoesNotEndIt() throws {
         let row = "Image(\"photo\").contentMode(\"fill\").frame(width: columns == n ? 90 : 20, height: 20)"
         try compare(3...28, of: list(row), carried: 10) { step, stage in

@@ -407,7 +407,7 @@ final class Painter {
 
     private func paintKept(_ e: Element, _ look: Look, _ canvas: Canvas, _ c: Canvas, _ bounds: CGRect, _ area: Area, _ visible: Area) {
         let isSeen = area.touches(visible, within: Self.nearby) || carry.isResuming
-        carry.enter(area, margin: Self.nearby, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty, isSeen: isSeen)
+        carry.enter(area, margin: Self.nearby, cuts: look.clips || e.kind.isScroll, isSeen: isSeen)
         if isSeen { paint(e, look, nil, c, bounds, look.radii(e, bounds.size), resting: c.place, visible) } else { postpone(e, canvas, visible) }
         leave(e, canvas, visible)
     }
@@ -416,7 +416,7 @@ final class Painter {
         if isBent || look.guarded || look.isFractional || !c.t.isEven || shown.map({ fliesPlainly(e, $0, c.t, from: canvas.t) }) == false { carry.halt() }
         let cuts = look.clips || e.kind.isScroll
         guard carry.isOpen, shown != nil || cuts || margin < .infinity else { return false }
-        carry.enter(area, flying: shown == nil ? nil : e, by: canvas.t.a, margin: margin, cuts: cuts, snaps: !c.clips.isEmpty, isSeen: isSeen)
+        carry.enter(area, flying: shown == nil ? nil : e, by: canvas.t.a, margin: margin, cuts: cuts, isSeen: isSeen)
         return true
     }
 
