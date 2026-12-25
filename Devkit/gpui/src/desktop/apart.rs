@@ -46,9 +46,8 @@ thread_local! {
     static CURRENT: RefCell<stage::Scene> = RefCell::default();
 }
 
-pub fn ticked() {
-    let step = BEGAN.get().map_or(0, |(step, _)| step + 1);
-    BEGAN.set(Some((step, std::time::Instant::now())));
+pub fn ticked(time: f64, began: std::time::Instant) {
+    BEGAN.set(Some(((time * 120.).round() as u32, began)));
 }
 
 pub fn began() -> Option<Began> {

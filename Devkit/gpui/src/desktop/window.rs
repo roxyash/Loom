@@ -228,8 +228,9 @@ fn beat() -> Beat {
     let Some(tick) = TICK.get() else { return Beat::New };
     flight::loom_flight_mark(0);
     super::places::ticked();
-    super::apart::ticked();
+    let began = std::time::Instant::now();
     let time = tick();
+    super::apart::ticked(time, began);
     TICK_TIME.set(Some(time));
     let asked = PENDING.with_borrow_mut(|p| std::mem::take(&mut p.redraw));
     match DUE.get() {
