@@ -2,6 +2,22 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0. Glibc 2.39.
 
+## 8. check-wheel-10 c888aafc: 4.21 against 12.70, pictures equal in 240 of 240 steps (17:25 UTC)
+- Library, tests and Release compile, nothing had to be fixed. The bench is the one of main.
+- Pictures of media-grid-zoom against main bed25979 (`raw.sh`, `sums.py`): 240 of 240 byte for byte equal, 225 moved. Photos: 560 asked for on both sides, all at the same step, in the same size, with the same pixels.
+- Counts, `count.sh ten:media-grid-zoom main:media-grid-zoom:AGAIN=3`, million user instructions of the main thread:
+
+| media-grid-zoom | mean of 240 | 10 change frames | step after each | p99 (third largest) | max | moved |
+|---|---|---|---|---|---|---|
+| main bed25979 | 12.70 | 31.75 | 14.77 | 39.85 | 46.52 | 0 |
+| main again | 12.72 | 31.76 | 14.83 | 39.86 | 46.53 | 0 |
+| check-wheel-10 | 4.21 | 32.35 | 5.67 | 39.50 | 46.87 | 224 |
+
+- Mean 67 % less than main, p99 not above it. Not met: the change frames are 1.9 % above main in the mean, the max is 0.34 above main (scatter of main 0.02).
+- Painted steps: [2, 26, 50, 61, 64, 74, 98, 122, 146, 170, 182, 186, 194, 218]. Dearer than main by more than 1 % (step, main, wheel-10): [(6, 5.4, 6.1), (61, 17.8, 19.2), (64, 14.7, 16.1), (74, 24.4, 25.3), (98, 16.6, 17.8), (122, 31.9, 32.8), (146, 37.3, 37.7), (170, 19.2, 20.3), (182, 8.6, 9.9), (186, 8.5, 9.5), (194, 30.8, 31.9)].
+- SceneCarryTests, debug, each alone, once: no picture differs. 8 tests fail by the number of moved steps: the seven of section 7 and testAChangeThatComesWithNewPhotosIsShown (3 for 8, "no photo").
+- The causes of the painted steps and the complete suite are next.
+
 ## 7. check-wheel-7 c066356e, and check-whole-3 70f66e6d = the same plus one fix (16:00 UTC)
 - Both compile (library, tests, Release) without a fix.
 - **Pictures of media-grid-zoom against main, all 240 steps (more than the asked ones): 240 of 240 equal on check-wheel-7, and on check-whole-3.** 191 moved in both.
