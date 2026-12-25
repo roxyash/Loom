@@ -1,0 +1,13 @@
+rows-media-grid-fling rc 0, parts 890, 203 s, rows 30089c5648518b0993a37c3076efe1d92669f3ce
+main-media-grid-fling rc 0, parts 890, 204 s, main 6e5d415f002b515b30be48583afa8c1af1c94a59
+rows-media-grid-zoom rc 0, parts 890, 234 s, rows 30089c5648518b0993a37c3076efe1d92669f3ce
+main-media-grid-zoom rc 0, parts 890, 234 s, main 6e5d415f002b515b30be48583afa8c1af1c94a59
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-media-grid-zoom                       13.160  12.760   20.35   39.68   47.10     238   13.27      0   0.000     2  0.347
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+rows-media-grid-zoom                       13.146  12.824   20.40   39.64   47.12     238   13.25      0   0.000     2  0.348
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-media-grid-fling                       5.172   4.437    8.51    9.86   13.43     240    5.17      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+rows-media-grid-fling                       5.165   4.392    8.42    9.40   13.43     240    5.17      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

@@ -1,0 +1,22 @@
+media-grid-fling run main rc 0 108 s, main 6e5d415f002b515b30be48583afa8c1af1c94a59
+media-grid-fling run rows rc 0 108 s, rows 30089c5648518b0993a37c3076efe1d92669f3ce
+media-grid-fling run main+ rc 0 108 s, main 6e5d415f002b515b30be48583afa8c1af1c94a59
+main: 240 of 240 steps, 30 before them, 240 different pictures, size ['1800', '1360']
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+== main+ against main: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== rows against main: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+media-grid-zoom run main+ rc 0 107 s, main 6e5d415f002b515b30be48583afa8c1af1c94a59
+media-grid-zoom run main rc 0 107 s, main 6e5d415f002b515b30be48583afa8c1af1c94a59
+media-grid-zoom run rows rc 0 107 s, rows 30089c5648518b0993a37c3076efe1d92669f3ce
+main: 240 of 240 steps, 30 before them, 240 different pictures, size ['1800', '1360']
+  kinds ifffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+== main+ against main: equal in 240 of 240, others []
+  kinds ifffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'i': 1, 'f': 239}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== rows against main: equal in 240 of 240, others []
+  kinds ifffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'i': 1, 'f': 239}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
