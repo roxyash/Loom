@@ -91,7 +91,7 @@ final class SceneCarryTests: XCTestCase {
         let size = CGSize(width: 240, height: 320), photo = loom_image_create()
         defer { loom_image_close(photo) }
         let screen = try Screen(document: LoomCompiler.compile(source), title: "", size: size, state: [:]), stage = Stage(screen, photo, size)
-        screen.images.host = { name, _ in name == "photo" ? HostPicture(id: photo) : nil }
+        screen.images.host = { name, _ in name == "photo" ? HostPicture(id: photo) : name == "film" ? HostPicture(id: photo, next: 1.0 / 30) : nil }
         var time = 0.0, painted = 0
         screen.clock.uptime = { time }
         let outer = RenderWindows.current
@@ -181,6 +181,92 @@ final class SceneCarryTests: XCTestCase {
                 }
                 XCTAssertNotEqual(shown.carried.picture, kept.picture, "\(name) step \(steps)")
             }
+        }
+    }
+
+    private func tiles(_ tile: String, above: String = "") -> String {
+        """
+        state columns = 3
+        state shown = true
+        state picked = -1
+        state name = "Loom"
+        VStack(spacing: 4) {
+            \(above)
+            ScrollView {
+                LazyGrid(columns: columns, spacing: 2) {
+                    for n in range(60) key n {
+                        ZStack {
+                            ZStack {
+                                Rect().fill(picked == n ? "red" : "accent").fillWidth().fillHeight()
+                                \(tile)
+                            }.clip()
+                        }.frame(width: "100%").aspect(1).cornerRadius(6).onTap { picked = n }
+                    }
+                }
+            }.fillWidth().fillHeight()
+        }.fillWidth().fillHeight().background(.background)
+        """
+    }
+
+    private func disturb(_ source: String, _ name: String, carried least: Int = 10, _ act: @escaping (Int, Stage) -> Void) throws {
+        var carried = 0
+        for steps in [11, 12, 16, 24, 36, 44] {
+            let shown = try compare(steps, of: source, carried: 0, name) { step, stage in
+                if step == 0 { stage.show(8) }
+                if step == 2 { stage.zoom(5) }
+                act(step, stage)
+            }
+            carried += shown.painted.painted - shown.carried.painted
+        }
+        XCTAssertGreaterThanOrEqual(carried, least, name)
+    }
+
+    func testATapDuringAZoomIsShown() throws {
+        for (x, y) in [(120.0, 40.0), (200.0, 150.0), (40.0, 250.0)] {
+            try disturb(tiles(""), "tap") { step, stage in
+                let point = CGPoint(x: x, y: y)
+                if step == 8 { stage.screen.down(point, button: 0, clicks: 1, modifiers: 0) }
+                if step == 11 { stage.screen.up(point, button: 0, clicks: 1, modifiers: 0) }
+            }
+        }
+    }
+
+    func testAPointerThatHoversOverMovingTilesIsShown() throws {
+        let tile = "Rect().fill(\"surface\").hoverColor(\"#0000ff\").fillWidth().fillHeight().margin(6)"
+        try disturb(tiles(tile), "hover") { step, stage in
+            if step >= 5, step % 5 == 0 { stage.screen.move(CGPoint(x: 20 + step * 5, y: 60 + step * 3), held: false) }
+        }
+        try disturb(tiles(tile), "still pointer") { step, stage in
+            if step == 1 { stage.screen.move(CGPoint(x: 100, y: 100), held: false) }
+        }
+    }
+
+    func testTilesThatLeaveAndComeBackDuringAZoomAreShown() throws {
+        try disturb(tiles("if shown || n % 3 > 0 { Circle().fill(.white).frame(width: 9, height: 9) }"), "content") { step, stage in
+            if step == 7 { stage.screen.change(0) { $0.set("shown", .bool(false)) } }
+            if step == 14 { stage.screen.change(0) { $0.set("shown", .bool(true)) } }
+        }
+        try disturb(tiles(""), "columns") { step, stage in
+            if step == 9 { stage.zoom(2) }
+            if step == 15 { stage.zoom(5) }
+            if step == 21 { stage.zoom(3) }
+        }
+    }
+
+    func testACaretBlinksBesideAZoom() throws {
+        for lead in [0, 40] {
+            for steps in [11, 30, 62, 80, 100, 124] {
+                try compare(steps, of: tiles("", above: "TextField(\"Name\", text: $name).id(\"name\").fillWidth()"), carried: 0, "caret") { step, stage in
+                    if step == 0 { _ = stage.screen.focus(on: "name") }
+                    if step == 2 + lead { stage.zoom(5, 0.6) }
+                }
+            }
+        }
+    }
+
+    func testAVideoInATileKeepsPlayingDuringAZoom() throws {
+        try disturb(tiles("if n % 2 == 0 { Image(\"film\").contentMode(\"fill\").fillWidth().fillHeight() }"), "video") { step, stage in
+            if step % 4 == 0 { stage.show(UInt32(4 + step / 4)) }
         }
     }
 
