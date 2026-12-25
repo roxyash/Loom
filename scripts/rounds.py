@@ -2,7 +2,7 @@
 """rounds.py KIND OUT SCENES ROUNDS CORES SIDE=COMMAND... : programs in turns, one JSON line per round in OUT/KIND-SCENE.jsonl
 KIND cpu: processor time per scripted frame from the frame meter, the program ends after frame 240
 KIND memory: smaps_rollup every 50 ms during the script and the 600 frames after it, plus the report of LoomDesktop itself
-from verify-qt, changed for GTK: a side whose name starts with gtk is the GTK program, every other side is a LoomDesktop. The median of the main thread and the mean without the scaling of the photos are new
+from verify-qt, changed for GTK: a side whose name starts with gtk is the GTK program, every other side is a LoomDesktop. The median of the main thread and the mean without the scaling of the photos are new. "stolen": ms of processor time that the host took from this machine during the play (/proc/stat)
 needs NB (folder Benchmarks/NativeBaseline with out/meter and out/data) and DISPLAY"""
 import json, math, os, pathlib, random, shlex, subprocess, sys, threading, time
 kind, out, scenes, count, cores = sys.argv[1:6]
@@ -29,12 +29,13 @@ def pss(pid):
     try: lines = open(f"/proc/{pid}/smaps_rollup").read().splitlines()
     except OSError: return None
     return sum(int(l.split()[1]) for l in lines if l.startswith(("Pss:", "SwapPss:"))) / 1024
+def stolen(): return sum(int(l.split()[8]) for l in open("/proc/stat") if l.startswith("cpu") and l[3] != " ") * 10
 def play(side, scene):
     tag = f"{kind}-{scene}-{side}"; path = (out / f"{tag}.meter").resolve(); path.unlink(missing_ok=True)
     report = (out / f"{tag}.report").resolve(); report.unlink(missing_ok=True)
     assert not windows(scene), "the display is not empty"
     pinned = ["taskset", "-c", cores] if cores != "-" else []
-    began = time.time(); load = os.getloadavg()[0]
+    lost = stolen(); began = time.time(); load = os.getloadavg()[0]
     p = subprocess.Popen([*pinned, *command(side, scene, str(report) if kind == "memory" else os.devnull)], env=environment(side, path, kind == "cpu"), stdout=subprocess.DEVNULL, stderr=open(out / f"{tag}.err", "w"))
     held = asked = 0; samples = []; written = None; turn = 0
     while p.poll() is None:
@@ -59,7 +60,7 @@ def play(side, scene):
     r = {"process": sum(whole) / FRAMES, "process95": rank(whole, .95), "process99": rank(whole, .99), "main": sum(main) / FRAMES, "main50": rank(main, .5), "main95": rank(main, .95), "main99": rank(main, .99),
          "driver": sum(v for n, v in threads.items() if any(s in n for s in ("libvulkan_lvp", "libgallium"))), "own": sum(whole) / FRAMES - sum(v for n, v in threads.items() if any(s in n for s in ("libvulkan_lvp", "libgallium"))), "photos": sum(t["ns"] for t in d["threads"] if t["name"] == "photos" or t["name"] == "LoomDesktop" and t["origin"] == "LoomDesktop" and t["id"] != d["pid"]) / 1e6 / FRAMES, "shown": [any(a[0] <= at < b[0] for at in d["presents"]) for a, b in steps], "presented": d["presented"], "wall": (k[-1][0] - k[0][0]) / 1e6 / FRAMES,
          "hwm": max(d["memory"]["before"], d["memory"]["peak"]) / 1024, "threads": {n: round(v, 3) for n, v in sorted(threads.items(), key=lambda x: -x[1])[:9]},
-         "usage": [[b[i] - a[i] for i in range(6)] for a, b in zip(d["usage"], d["usage"][1:])], "focus": f"{held}/{asked}", "load": load, "seconds": round(time.time() - began, 1), "eachMain": [round(v, 3) for v in main], "eachProcess": [round(v, 3) for v in whole]}
+         "usage": [[b[i] - a[i] for i in range(6)] for a, b in zip(d["usage"], d["usage"][1:])], "focus": f"{held}/{asked}", "stolen": stolen() - lost, "load": load, "seconds": round(time.time() - began, 1), "eachMain": [round(v, 3) for v in main], "eachProcess": [round(v, 3) for v in whole]}
     if kind == "memory":
         after = [m for t, m in samples if written and t >= written]
         r |= {"peakPss": max(m for t, m in samples if not written or t < written), "settledPss": max(after) if after else 0, "endPss": after[-3] if len(after) > 3 else 0}

@@ -3,7 +3,30 @@
 Newest first. Times are ms per step of the main thread, 240 steps, cores 2 and 3, nothing else running, unless a line says otherwise.
 
 ## 0. State
-17:49 UTC: building check-clock-1 (section 7, last bold line), then its clock.
+Done up to step 5. Running: pictures of the fling, then the painted steps of the zoom and the key steps of the search (step 6).
+
+## 8. check-clock-1: the bookkeeping of the pictures (step 5), no gain on the clock
+
+`check-clock-1` 2669197e, on check-mix-2 d8b826d7, one commit in media.rs. `sweep` walked over every picture ever opened in every frame. Now it visits those that were painted or went to rest less than three frames ago, all others every eighth frame, and looks for pictures to shrink every eighth frame.
+
+- perf, thread on, ms per step in `sweep`: fling 0.044 to 0.025, zoom 0.062 to 0.039.
+- **On the clock it cannot be seen**, eight rounds in turns (`scripts/sweep.sh`, `scripts/clean.py`):
+
+| scene | rounds used | side | main thread mean, ms | / mix-on | / GTK 4.20 |
+|---|---|---|---|---|---|
+| media-grid-fling | 8 of 8 | mix-on | 1.400 | 1.000 (1.00 to 1.00) | 1.176 (1.09 to 1.30) |
+| media-grid-fling | 8 of 8 | mix-on-again | 1.351 | 1.004 (0.90 to 1.13) | 1.204 (1.11 to 1.30) |
+| media-grid-fling | 8 of 8 | sweep-on | 1.352 | 0.999 (0.91 to 1.02) | 1.168 (1.05 to 1.27) |
+| media-grid-fling | 8 of 8 | gtk-4.20 | 1.152 | 0.850 (0.77 to 0.91) | 1.000 (1.00 to 1.00) |
+| media-grid-zoom | 8 of 8 | mix-on | 0.820 | 1.000 (1.00 to 1.00) | 0.965 (0.91 to 1.01) |
+| media-grid-zoom | 8 of 8 | mix-on-again | 0.822 | 1.002 (0.98 to 1.07) | 0.974 (0.94 to 1.01) |
+| media-grid-zoom | 8 of 8 | sweep-on | 0.799 | 0.987 (0.94 to 1.04) | 0.944 (0.92 to 1.00) |
+| media-grid-zoom | 8 of 8 | gtk-4.20 | 0.853 | 1.036 (0.99 to 1.10) | 1.000 (1.00 to 1.00) |
+
+  The same package against itself lies between 0.90 and 1.13 in the fling and 0.98 and 1.07 in the zoom, the change at 1.00 and 0.99. So there is no measured gain and it is not worth a place in the pull request by itself. To see 0.02 ms of 1.4 many more rounds would be needed.
+- Pictures (`window.sh`, against main): zoom 240 of 240 equal with the thread off, 240 of 240 with it on. Fling: running.
+- `cargo test --lib --features capture`, only `desktop::media`: 106 of 106 pass. The rest of the suite and the Swift tests were not run.
+- A first run of five rounds (data/sweep-noisy) is thrown away: single plays of ALL programs, GTK too, took 4 to 12 ms in place of 1 while nothing else ran here. The kernel counted 29 s of time that the host took away since the start. `rounds.py` now writes that time for each play ("stolen"), and clean.py uses a round only if no play lost 1 % or more. In the eight rounds no play did. The runs of sections 2 and 5 did not have this check; their rounds lie close together.
 
 ## 6. What the second thread leaves on the main thread (check-mix-2, on)
 
@@ -93,7 +116,7 @@ ms from the resting and the whole steps of 3c and 6, under perf. "Thread" = the 
 
 ## 5. The table of the issue: check-mix-2 with the second thread off and on, against GTK 4.20 (17:32 to 17:41 UTC)
 
-**With the second thread on 9 of 12 conditions are met, main meets 7.** Main thread mean is met in the zoom (0.95, all five rounds) and the search (0.74, all five), in the fling it is level: 1.01, one round to the other side of 1.00 is enough (0.95 to 1.04). Not met: the time of all threads in the zoom, mean 1.16 and p99 1.19, with and without the thread.
+**With the second thread on 9 of 12 conditions are met, main meets 7.** Main thread mean is met in the zoom (0.95, all five rounds) and the search (0.74, all five). In the fling it is NOT met: 1.01 (0.95 to 1.04) in these five rounds, but 1.18 and 1.20 (1.09 to 1.30) in eight more rounds of the same package half an hour later (section 8). Read the fling as 1.0 to 1.2, not as level. The zoom held in the repeat: 0.97 (0.91 to 1.01). Not met: the time of all threads in the zoom, mean 1.16 and p99 1.19, with and without the thread.
 
 `scripts/mix.sh`, 5 rounds in turns, cores 2 and 3, nothing else running. check-mix-2 d8b826d7 compiled as it is, there is no check-mix-3. main bed25979, fling 5713b46a, search e31b8079. off = no switch, on = `LOOM_APART=1 GPUI_RENDERER=cpu LOOM_APART_TICK=0`. Each cell: median in ms or MB, then the ratio to GTK as median of the ratios of one round (least to greatest). Raw: data/mix.
 

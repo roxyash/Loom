@@ -60,7 +60,7 @@ def place_of(symbol, dso, rules):
     return memo[k]
 def load(path):
     store = path + ".pickle"
-    if os.path.exists(store) and os.path.getmtime(store) > os.path.getmtime(path + ".data"): return pickle.load(open(store, "rb"))
+    if os.path.exists(store) and (not os.path.exists(path + ".data") or os.path.getmtime(store) > os.path.getmtime(path + ".data")): return pickle.load(open(store, "rb"))
     d = json.load(open(path + ".meter")); marks = [m[0] for m in d["marks"]]; pid = d["pid"]; found = []
     p = subprocess.Popen([PERF, "script", "-i", path + ".data", "--tid", str(pid), "--no-inline", "-F", "tid,time,period,ip,sym,dso", "--ns"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors="replace")
     step = None; frames = []; weight = 0
@@ -84,7 +84,7 @@ def strip(s): return re.sub(r"\+0x[0-9a-f]+$", "", s)
 tables = {}
 for side in sides:
     memo.clear(); kind = "gtk" if side.startswith("gtk") else "loom"; rules = RULES[kind]
-    runs = [load(p[:-5]) for p in sorted(glob.glob(f"{folder}/{scene}-{side}-[0-9]*.data"))]
+    runs = [load(p) for p in sorted({q.rsplit(".", 1)[0] for q in glob.glob(f"{folder}/{scene}-{side}-[0-9]*") if q.endswith((".data", ".pickle"))})]
     steps = len(runs) * len(wanted); cell = collections.Counter(); leaf = collections.Counter(); asked = collections.Counter(); callers = collections.Counter()
     for r in runs:
         for step, weight, frames in r["samples"]:
