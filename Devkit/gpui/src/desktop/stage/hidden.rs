@@ -733,6 +733,63 @@ mod tests {
         reset();
     }
 
+    #[derive(Clone, Copy, Debug)]
+    struct Back {
+        color: u32,
+        radius: f32,
+        border: f32,
+        photo: Photo,
+        is_grouped: bool,
+    }
+
+    impl Back {
+        fn record(self, scale: f32, is_plain: bool) -> bool {
+            reset();
+            begin(rect(0., 0., WIDE, HIGH), scale);
+            loom_quad(0., 0., WIDE, HIGH, self.radius, self.radius, self.radius, self.radius, self.color, self.border, 0x2040ffff);
+            if is_plain {
+                STAGE.with_borrow_mut(|s| s.frame.items.insert(0, Item { clip: rect(0., 0., 1., 1.), shape: Shape::Quad(rect(0., 0., 1., 1.), Corners::default(), Fill::Solid(rgba(0).into()), Edges::default(), rgba(0).into()), curve: CornerCurve::Circular }));
+            }
+            let [_, photo] = self.photo.items();
+            STAGE.with_borrow_mut(|s| {
+                if self.is_grouped {
+                    s.frame.items.push(Item { clip: rect(0., 0., WIDE, HIGH), shape: Shape::Group(super::super::Group::Over(0.5), rect(0., 0., WIDE, HIGH)), curve: CornerCurve::Circular });
+                }
+                s.frame.items.push(photo);
+                Open::under(&s.frame.items, scale).is_some()
+            })
+        }
+    }
+
+    #[test]
+    fn a_background_stays_whole_unless_an_opaque_photo_covers_a_part_of_it() {
+        let _guard = exclusive();
+        let large = [8.3, 9.7, 160.4, 130.9];
+        let photo = Photo { at: large, image: large, ..PHOTO };
+        let back = Back { color: 0xe8e2d0ff, radius: 0., border: 0., photo, is_grouped: false };
+        let cases = [
+            (back, true),
+            (Back { photo: Photo { image: [8.3, 9.7, 160.4, 100.2], ..photo }, ..back }, true),
+            (Back { photo: Photo { clips: [ALL, [20.1, 30.2, 120.3, 90.4]], ..photo }, ..back }, true),
+            (Back { color: 0xe8e2d080, ..back }, false),
+            (Back { radius: 20., ..back }, false),
+            (Back { border: 3., ..back }, false),
+            (Back { photo: Photo { opacity: 0.5, ..photo }, ..back }, false),
+            (Back { photo: Photo { radius: 40., ..photo }, ..back }, false),
+            (Back { photo: Photo { has_hole: true, ..photo }, ..back }, false),
+        ];
+        for scale in SCALES {
+            for (back, is_cut) in cases {
+                assert!(!back.record(scale, true), "{back:?} at {scale}");
+                let plain = drawn(end(), scale);
+                assert_eq!(back.record(scale, false), is_cut, "{back:?} at {scale}");
+                assert!(drawn(end(), scale) == plain, "{back:?} at {scale}");
+            }
+            assert!(!Back { is_grouped: true, ..back }.record(scale, false));
+        }
+        reset();
+    }
+
     #[test]
     fn nothing_is_missing_when_photos_find_no_place_for_the_first_time() {
         let _guard = exclusive();
