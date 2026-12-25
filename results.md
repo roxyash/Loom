@@ -2,8 +2,9 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift, swift.org is blocked here), Rust 1.100.0.
 
-## State 16:20 UTC (clock of this machine)
-Building since 16:18: Release packages of check-base-1 8e431c56 and of the same with check-wheel-20 on 2700c9db. Pictures of 226f33dd are running. check-base-2 is merged locally (check-base-1, check-wheel-20, main b692297d) and will be pushed when it compiles.
+## State 16:32 UTC (clock of this machine)
+Counts of main 2700c9db and 226f33dd are running, beside a Release build of check-base-2 (4466558d, on main b692297d). Queued: packages of main b692297d and check-base-1.
+**check-wheel-20 has a wrong picture, being searched:** testRowsWithATransitionThatAWheelBuildsDuringAZoomEnterInTheSameStep (new here), without a transition, differs after step 12. On check-base-1 with check-wheel-15 the same test passes in all steps. With check-wheel-20 on check-base-1 all the other SceneCarryTests pass, 41 of 42.
 
 ## 3. Tests on the port, check-base-1 (debug, main 2700c9db + 226f33dd + check-wheel-15)
 - Compiles, library and tests. `cargo test --locked --lib --features capture` in Devkit/gpui: 905 passed, 0 failed, 18 ignored.
@@ -42,7 +43,7 @@ A merge commit (check-again-0 with check-wheel-15), then six small commits.
 |---|---|---|
 | Animations.swift, `land` / `dropMotions` | both | two new functions at one place |
 | Animations.swift, `found` | check-wheel-15 | it does not write the kept answer when there is no motion and no change, otherwise the same |
-| Animations.swift, `moves` (no conflict shown) | check-wheel-15, asks through `found` | came in with the merge. 226f33dd asks the dictionary directly. NOT decided on purpose, the fling counts will say which one is right |
+| Animations.swift, `moves` (no conflict shown) | check-again-0 | the merge took the older form of the branch and undid half of the repair, 8e431c56 brings it back |
 | Animations.swift, first look, twice | check-again-0 | KeptLook is the repair, `lands` is new in main |
 | Animations.swift, short way | check-again-0 plus `isKept: !dressing` | the guards for path and svg have no effect (verify-cheap section 6), a kept scene needs isKept |
 | DesktopStage.swift | both | mountEmoji of main, hostAwaited of the branch |
@@ -55,4 +56,4 @@ A merge commit (check-again-0 with check-wheel-15), then six small commits.
 
 ## 1. main 2700c9db and 226f33dd
 Release packages of both are built (`prepare.sh 226f33dd again`, `prepare.sh 2700c9db main`), no compiler error, nothing had to be fixed. 226f33dd compiles.
-Pictures and counts are next.
+**Pictures: 226f33dd is equal to main in 240 of 240 steps, byte for byte, in media-grid-zoom and in media-grid-fling.** Main against itself 240 of 240 in both. `ONE=1 tools/pair.sh SCENE - main main+ again`. Counts are running.
