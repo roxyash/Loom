@@ -2,6 +2,22 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0, valgrind 3.22.0.
 
+## 8. The result: check-change-4 d7c4f747 on check-wheel-26 7ffb3b47
+Ideas 3 (repaired) and 1. Package `w26v`, packed only after its sources were compared with the commit (`release.sh`). Commands: `count.sh w26v:media-grid-zoom`, `raw.sh media-grid-zoom - w26v`, `steps.py main w26 w26v`. M of the main thread, change step / the step after:
+
+| | 2 | 26 | 50 | 74 | 98 | 122 | 146 | 170 | 194 | 218 | mean | p99 | max |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| main bed25979 | 24.5/10.3 | 39.9/18.6 | 46.5/20.9 | 24.5/12.6 | 16.6/9.0 | 31.9/16.9 | 37.3/20.1 | 19.2/12.6 | 30.8/9.6 | 46.4/17.6 | 12.72 | 39.86 | 46.54 |
+| 7ffb3b47 | 24.3/4.8 | 38.0/7.8 | 44.4/6.0 | 24.0/4.2 | 17.0/2.8 | 31.6/7.9 | 35.6/6.8 | 19.4/5.7 | 30.9/2.1 | 44.9/4.2 | 3.90 | 37.99 | 44.93 |
+| d7c4f747 | 20.0/9.4 | 31.0/14.4 | 40.9/6.0 | 22.1/4.3 | 14.9/3.3 | 27.6/10.7 | 33.7/6.8 | 17.5/5.7 | 30.3/2.1 | 38.7/9.7 | 3.81 | 33.70 | 40.95 |
+
+- Pictures: 240 of 240 equal to main, byte for byte, 229 moved steps as on 7ffb3b47. No step after a change is above 14.4.
+- Tests: SceneCarryTests, AnimationTests and OpeningRowsTests of d7c4f747 fail in the same 4 of 177 as 7ffb3b47 (logs/classes-13.log, classes-base26.log).
+- In a list that slides at a change, only the rows that the slide can bring in are built at once (the way of the slide, of a running one too, and a quarter more), the others a frame later. The quarter is a guess for curves that swing over, no test drives a curve that swings further.
+- 703b97b5 (idea 1) stays: with it 50 goes from 44.7 to 41.0 and 146 from 36.2 to 33.6, where idea 3 does nothing.
+- 09533aa8 (idea 2) is NOT brought over: 2339e29f and 862eee4f do a part of the same there and it does not pick. On 3dedac93 it was worth 1.0 to 2.0 M in the change steps. Not counted on this base.
+- The aim of 21 M is not reached. 33.7 is what these ideas give, section 5 says why the painting is the floor.
+
 ## 7. What a painted tile costs (STATE 22:15, point 4; a list, no code)
 main bed25979, step 51: everything is painted, nothing changes. 20.92 M for 196 tiles, 107000 for one tile. Commands: `split.py keep-82`, `inside.py keep-82 . 60` (tables/inside-main-step-51.txt). Self cost, helpers given to their callers by share, so a few percent uncertain.
 

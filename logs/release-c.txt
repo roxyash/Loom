@@ -1,0 +1,2 @@
+app six rc 0 1302 s
+w26v d7c4f7472661fbf34d7f86edb9dd42245d094fc8 d7c4f747 ideas 3 and 1 on check-wheel-26
