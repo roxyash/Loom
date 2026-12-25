@@ -23,7 +23,7 @@ Goal of the issue: in media-grid-zoom, media-grid-fling and search-typing frame 
 ## Limits
 - No pull requests, issues, comments, releases or workflow runs. No pushes to TelegramMessenger. No branch with another prefix than `verify-` and `check-`.
 - At most 5 GitHub API requests, use plain git.
-- Never end your turn while something you started still runs: a session that ends its turn to wait for a build in the background is not woken up again (KEY change lost an hour that way). Start long work in the background, then wait for it in the foreground in pieces of at most nine minutes (`for i in $(seq 50); do grep -q DONE log && break; sleep 10; done`), and use the time for reading. Your turn ends when the task is done.
+- A Release package takes long here (Swift 1596 s, the library 388 s, measured by KEY change), so build two packages side by side if memory allows, and push a line "building, since HH:MM" to results.md before a wait of more than ten minutes: a session without a sign for an hour was taken for dead once and started a second time. Use the wait for reading. Your turn ends when the task is done, not when a build starts.
 - The pinned gpui fork (Cargo.lock) stays unchanged. No new unsafe code, no comments in code, no change to benches, fixtures or arena tools.
 - Author and committer roxyash <47809943+roxyash@users.noreply.github.com>, short factual subjects, no trailers, no mention of any AI tool, no long dash in any text.
 - Don't ask questions. Decide, write the reason down and go on.
