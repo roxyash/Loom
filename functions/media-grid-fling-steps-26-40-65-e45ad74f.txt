@@ -1,0 +1,153 @@
+== part 57 (step 26)
+total 3.939 3.975 difference 35.7 K
+     18.8       0.0      18.8  loom_gpui::desktop::stage::replay::moved::<<loom_gpui::desktop::stage::Stage>::replay::{closure#1}>
+    -14.0      53.8      39.8  <loom_gpui::desktop::stage::Stage>::replay
+     10.7       1.6      12.3  <gpui::geometry::Bounds<gpui::geometry::Pixels>>::intersects
+     -9.2      21.8      12.6  <loom_gpui::desktop::stage::Scene>::paint::{closure#1}
+      5.9     103.4     109.3  Painter.draw(_:_:_:_:raised:)'2
+      5.6       5.8      11.4  Animations.moves(_:)
+      4.2       0.0       4.2  <std::thread::local::LocalKey<core::cell::RefCell<loom_gpui::desktop::media::pixels::Cache>>>::with::<<std::thread::local::LocalKey<core::cell::RefCel
+     -4.2       4.2       0.0  loom_gpui::desktop::media::pixels::enlarged
+      3.7     184.5     188.2  __memcpy_avx_unaligned_erms
+      2.3     130.1     132.4  swift_retain
+      2.1     163.2     165.3  swift_release
+      2.1       0.0       2.1  Painter.passOver(_:_:_:)
+     -1.6      53.9      52.2  Painter.drawOnce(_:_:_:)'2
+      1.5       0.0       1.5  outlined consume of (id: ObjectIdentifier, motion: Animations.Motion?)?
+      1.5       0.0       1.5  SceneCarry.hold()
+      1.2      18.5      19.7  <loom_gpui::desktop::stage::Shape>::paint
+inclusive
+    170.0   12214.5   12384.5  Painter.draw(_:_:_:_:raised:)'2
+    140.7   10488.2   10629.0  Painter.drawOnce(_:_:_:)'2
+    140.7   10514.1   10654.8  Painter.drawChildren(_:_:_:)'2
+    140.7   10501.0   10641.7  Painter.drawCopies(_:_:_:)'2
+     68.7       0.0      68.7  softened #1 (_:) in Painter.drawAfresh(_:_:_:_:raised:)
+     68.6       0.0      68.6  closure #9 in Painter.drawAfresh(_:_:_:_:raised:)
+    -68.6      68.6       0.0  softened #1 (_:) in Painter.drawAfresh(_:_:_:_:raised:)
+    -68.4      68.4       0.0  closure #8 in Painter.drawAfresh(_:_:_:_:raised:)
+     56.2    4713.3    4769.5  Painter.drawAfresh(_:_:_:_:raised:)'2
+     54.1       0.0      54.1  $defer #3 () in Painter.drawOnce(_:_:_:)
+     40.8       0.0      40.8  0x00000000122b22e0
+    -40.7      40.7       0.0  0x00000000122912e0
+     35.7    3938.8    3974.5  <calloop::loop_logic::EventLoop<()>>::dispatch::<core::option::Option<core::time::Duration>>
+     35.7    3936.6    3972.3  <gpui_platform_linux::linux::x11::window::X11WindowStatePtr>::refresh
+     35.7    3936.5    3972.2  <gpui::window::Window>::new::{closure#16}
+     35.7    3937.6    3973.2  <core::cell::RefCell<calloop::sources::DispatcherInner<calloop::sources::timer::Timer, <gpui_platform_linux::linux::x11::client::X11ClientState>::star
+     35.7    3937.5    3973.2  <calloop::sources::timer::Timer as calloop::sources::EventSource>::process_events::<<core::cell::RefCell<calloop::sources::DispatcherInner<calloop::so
+     35.7    3934.6    3970.2  <gpui::app::App>::update_window_erased
+     31.1    2596.3    2627.4  <gpui::app::async_context::AsyncApp>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::
+     31.1    2596.0    2627.1  <gpui::app::App as gpui::AppContext>::update_window::<(), <gpui::window::Window>::new::{closure#16}::{closure#5}>
+     31.1    2595.7    2626.8  <gpui::app::App>::update_window_id::<(), <gpui::window::Window>::new::{closure#16}::{closure#5}>::{closure#0}
+     31.1    2596.2    2627.4  <gpui::app::cell::AppCell>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::update_win
+     31.1    2595.5    2626.6  <loom_gpui::desktop::window::queue_frame::{closure#0} as core::ops::function::FnOnce<(&mut gpui::window::Window, &mut gpui::app::App)>>::call_once::{s
+     31.1    2595.4    2626.5  loom_gpui::desktop::window::advance
+     31.1    2485.9    2517.0  frame(_:_:_:_:)
+     31.1    2482.0    2513.1  Screen.frame(_:scale:time:on:rootScreen:number:)
+     31.1    2484.9    2516.0  Bench.frame(_:)
+     31.1    2485.9    2517.0  @objc closure #1 in closure #6 in static Desktop.run(_:_:)
+     31.1    2484.9    2516.0  partial apply for implicit closure #5 in implicit closure #4 in static LoomDesktopProgram.run()
+     31.1    2538.1    2569.2  loom_gpui::desktop::window::stage_frame
+     30.5    2387.1    2417.6  Painter.paint(_:size:background:on:)
+     28.4    2442.9    2471.3  Painterpaint first-element-marker  first-element-marker  first-element-marker  first-element-marker  first-element-marker  first-element-marker resting first-element-marker  empty-list Element first-element-marker LookMoving?CanvasCGRect
+== part 71 (step 40)
+total 3.938 3.967 difference 28.5 K
+     18.8       0.0      18.8  loom_gpui::desktop::stage::replay::moved::<<loom_gpui::desktop::stage::Stage>::replay::{closure#1}>
+    -14.0      53.8      39.8  <loom_gpui::desktop::stage::Stage>::replay
+     10.7       1.6      12.3  <gpui::geometry::Bounds<gpui::geometry::Pixels>>::intersects
+     -9.2      21.8      12.6  <loom_gpui::desktop::stage::Scene>::paint::{closure#1}
+      5.9     103.4     109.3  Painter.draw(_:_:_:_:raised:)'2
+      5.6       5.8      11.4  Animations.moves(_:)
+      4.2       0.0       4.2  <std::thread::local::LocalKey<core::cell::RefCell<loom_gpui::desktop::media::pixels::Cache>>>::with::<<std::thread::local::LocalKey<core::cell::RefCel
+     -4.2       4.2       0.0  loom_gpui::desktop::media::pixels::enlarged
+      3.7     184.4     188.1  __memcpy_avx_unaligned_erms
+      2.3     130.1     132.4  swift_retain
+      2.1     163.2     165.3  swift_release
+      2.1       0.0       2.1  Painter.passOver(_:_:_:)
+     -1.6      53.9      52.2  Painter.drawOnce(_:_:_:)'2
+      1.5       0.0       1.5  outlined consume of (id: ObjectIdentifier, motion: Animations.Motion?)?
+      1.5       0.0       1.5  SceneCarry.hold()
+      1.2      18.5      19.7  <loom_gpui::desktop::stage::Shape>::paint
+inclusive
+    169.1   12214.4   12383.5  Painter.draw(_:_:_:_:raised:)'2
+    140.3   10500.7   10641.0  Painter.drawCopies(_:_:_:)'2
+    140.3   10513.9   10654.1  Painter.drawChildren(_:_:_:)'2
+    140.3   10488.0   10628.3  Painter.drawOnce(_:_:_:)'2
+     68.7       0.0      68.7  softened #1 (_:) in Painter.drawAfresh(_:_:_:_:raised:)
+     68.5       0.0      68.5  closure #9 in Painter.drawAfresh(_:_:_:_:raised:)
+    -68.5      68.5       0.0  softened #1 (_:) in Painter.drawAfresh(_:_:_:_:raised:)
+    -68.3      68.3       0.0  closure #8 in Painter.drawAfresh(_:_:_:_:raised:)
+     55.3    4713.2    4768.5  Painter.drawAfresh(_:_:_:_:raised:)'2
+     53.9       0.0      53.9  $defer #3 () in Painter.drawOnce(_:_:_:)
+    -41.0      41.0       0.0  0x00000000122912e0
+     40.6       0.0      40.6  0x00000000122b22e0
+     32.7    3932.5    3965.2  <calloop::sources::timer::Timer as calloop::sources::EventSource>::process_events::<<core::cell::RefCell<calloop::sources::DispatcherInner<calloop::so
+     32.7    3931.6    3964.3  <gpui_platform_linux::linux::x11::window::X11WindowStatePtr>::refresh
+     32.7    3932.6    3965.2  <core::cell::RefCell<calloop::sources::DispatcherInner<calloop::sources::timer::Timer, <gpui_platform_linux::linux::x11::client::X11ClientState>::star
+     32.7    3931.5    3964.2  <gpui::window::Window>::new::{closure#16}
+     32.3    3930.0    3962.2  <gpui::app::App>::update_window_erased
+     30.2    2623.3    2653.6  <gpui::app::App as gpui::AppContext>::update_window::<(), <gpui::window::Window>::new::{closure#16}::{closure#5}>
+     30.2    2623.6    2653.8  <gpui::app::cell::AppCell>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::update_win
+     30.2    2623.6    2653.8  <gpui::app::async_context::AsyncApp>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::
+     30.2    2622.7    2652.9  loom_gpui::desktop::window::advance
+     30.2    2622.8    2653.0  <loom_gpui::desktop::window::queue_frame::{closure#0} as core::ops::function::FnOnce<(&mut gpui::window::Window, &mut gpui::app::App)>>::call_once::{s
+     30.2    2623.0    2653.3  <gpui::app::App>::update_window_id::<(), <gpui::window::Window>::new::{closure#16}::{closure#5}>::{closure#0}
+     30.2    2513.2    2543.4  frame(_:_:_:_:)
+     30.2    2513.2    2543.4  @objc closure #1 in closure #6 in static Desktop.run(_:_:)
+     30.2    2509.3    2539.5  Screen.frame(_:scale:time:on:rootScreen:number:)
+     30.2    2512.2    2542.4  partial apply for implicit closure #5 in implicit closure #4 in static LoomDesktopProgram.run()
+     30.2    2512.2    2542.4  Bench.frame(_:)
+     30.2    2565.5    2595.6  loom_gpui::desktop::window::stage_frame
+     29.8    2387.2    2417.0  Painter.paint(_:size:background:on:)
+     28.5    3938.0    3966.5  <calloop::loop_logic::EventLoop<()>>::dispatch::<core::option::Option<core::time::Duration>>
+     28.1    2234.5    2262.6  Painterpaint first-element-marker  first-element-marker  first-element-marker  first-element-marker  first-element-marker  first-element-marker resting first-element-marker  empty-list Element first-element-marker LookMoving?CanvasCGRect
+== part 96 (step 65)
+total 4.107 4.149 difference 41.1 K
+     19.0       0.0      19.0  loom_gpui::desktop::stage::replay::moved::<<loom_gpui::desktop::stage::Stage>::replay::{closure#1}>
+    -14.0      53.9      40.0  <loom_gpui::desktop::stage::Stage>::replay
+     10.5       2.0      12.6  <gpui::geometry::Bounds<gpui::geometry::Pixels>>::intersects
+     -9.0      21.6      12.6  <loom_gpui::desktop::stage::Scene>::paint::{closure#1}
+      7.1     117.0     124.2  Painter.draw(_:_:_:_:raised:)'2
+      6.4       6.7      13.2  Animations.moves(_:)
+      4.7     193.2     197.8  __memcpy_avx_unaligned_erms
+     -4.1       4.1       0.0  loom_gpui::desktop::media::pixels::enlarged
+      4.1       0.0       4.1  <std::thread::local::LocalKey<core::cell::RefCell<loom_gpui::desktop::media::pixels::Cache>>>::with::<<std::thread::local::LocalKey<core::cell::RefCel
+      2.7       0.0       2.7  Painter.passOver(_:_:_:)
+      2.6     142.1     144.7  swift_retain
+      2.4     175.2     177.6  swift_release
+     -1.8      61.7      59.8  Painter.drawOnce(_:_:_:)'2
+      1.7       0.0       1.7  outlined consume of (id: ObjectIdentifier, motion: Animations.Motion?)?
+      1.5       0.0       1.5  SceneCarry.hold()
+      1.2      18.8      20.0  <loom_gpui::desktop::stage::Shape>::paint
+inclusive
+    196.7   12793.4   12990.1  Painter.draw(_:_:_:_:raised:)'2
+    162.8   11033.1   11195.9  Painter.drawCopies(_:_:_:)'2
+    162.8   11048.2   11211.0  Painter.drawChildren(_:_:_:)'2
+    162.8   11018.6   11181.4  Painter.drawOnce(_:_:_:)'2
+     69.1       0.0      69.1  softened #1 (_:) in Painter.drawAfresh(_:_:_:_:raised:)
+     68.9       0.0      68.9  closure #9 in Painter.drawAfresh(_:_:_:_:raised:)
+    -68.9      68.9       0.0  softened #1 (_:) in Painter.drawAfresh(_:_:_:_:raised:)
+    -68.8      68.8       0.0  closure #8 in Painter.drawAfresh(_:_:_:_:raised:)
+     64.6    4962.6    5027.2  Painter.drawAfresh(_:_:_:_:raised:)'2
+     53.9       0.0      53.9  $defer #3 () in Painter.drawOnce(_:_:_:)
+     41.1    4106.1    4147.2  <calloop::sources::timer::Timer as calloop::sources::EventSource>::process_events::<<core::cell::RefCell<calloop::sources::DispatcherInner<calloop::so
+     41.1    4106.2    4147.3  <core::cell::RefCell<calloop::sources::DispatcherInner<calloop::sources::timer::Timer, <gpui_platform_linux::linux::x11::client::X11ClientState>::star
+     41.1    4107.4    4148.5  <calloop::loop_logic::EventLoop<()>>::dispatch::<core::option::Option<core::time::Duration>>
+     41.1    4105.2    4146.2  <gpui::window::Window>::new::{closure#16}
+     41.1    4103.2    4144.3  <gpui::app::App>::update_window_erased
+     41.1    4105.2    4146.3  <gpui_platform_linux::linux::x11::window::X11WindowStatePtr>::refresh
+     36.8       0.0      36.8  0x00000000122b22e0
+    -36.6      36.6       0.0  0x00000000122912e0
+     35.3    2737.5    2772.8  <gpui::app::App as gpui::AppContext>::update_window::<(), <gpui::window::Window>::new::{closure#16}::{closure#5}>
+     35.3    2737.8    2773.1  <gpui::app::cell::AppCell>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::update_win
+     35.3    2737.8    2773.1  <gpui::app::async_context::AsyncApp>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::
+     35.3    2737.3    2772.5  <gpui::app::App>::update_window_id::<(), <gpui::window::Window>::new::{closure#16}::{closure#5}>::{closure#0}
+     35.2    2737.0    2772.3  <loom_gpui::desktop::window::queue_frame::{closure#0} as core::ops::function::FnOnce<(&mut gpui::window::Window, &mut gpui::app::App)>>::call_once::{s
+     35.2    2736.9    2772.2  loom_gpui::desktop::window::advance
+     35.2    2610.6    2645.8  partial apply for implicit closure #5 in implicit closure #4 in static LoomDesktopProgram.run()
+     35.2    2611.6    2646.8  @objc closure #1 in closure #6 in static Desktop.run(_:_:)
+     35.2    2607.7    2642.9  Screen.frame(_:scale:time:on:rootScreen:number:)
+     35.2    2611.6    2646.8  frame(_:_:_:_:)
+     35.2    2610.6    2645.8  Bench.frame(_:)
+     35.2    2679.7    2714.8  loom_gpui::desktop::window::stage_frame
+     34.6    2511.8    2546.4  Painter.paint(_:size:background:on:)
+     32.6    2567.9    2600.5  Painterpaint first-element-marker  first-element-marker  first-element-marker  first-element-marker  first-element-marker  first-element-marker resting first-element-marker  empty-list Element first-element-marker LookMoving?CanvasCGRect

@@ -5,6 +5,34 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
 # State after the note of 13:58 UTC: main bed25979 against check-wheel-2 e45ad74f
 Newest first. The parts below this block are about check-carry-2 on main 82acdb12, before that note. check-carry-3 (corner radius) was pushed just before the note was read: ignore it, 2351d407 does the same.
 
+## A. Five scenes, e45ad74f against main bed25979 (scenes.sh, 240 steps each)
+Pictures: 240 of 240 equal in all five, main against itself too. No step was moved (m) in any of them, so this checks painted frames only. Main thread, M instructions:
+
+| scene | main | main again | e45ad74f | change frames main / e45 | p99 | max |
+|---|---|---|---|---|---|---|
+| media-grid-fling | 5.246 | 5.250 | **6.379 (+21.6 %)** | 10.54 / 12.45 | 10.81 / 12.82 | 14.18 / 14.73 |
+| chat-fling-live | 8.228 | 8.228 | 8.238 (+0.1 %) | 34.60 / 34.60 | 29.30 / 29.20 | 136.63 / 136.68 |
+| sticker-grid-fling | 8.376 | 8.379 | 8.406 (+0.4 %) | 17.51 / 17.55 | 18.09 / 18.12 | 18.53 / 18.60 |
+| search-typing | 9.918 | 9.917 | 9.959 (+0.4 %) | 44.25 / 44.17 | 45.57 / 45.51 | 51.86 / 51.67 |
+| chat-stream-burst | 13.279 | 13.278 | 13.290 (+0.1 %) | 34.83 / 34.83 | 24.75 / 24.77 | 128.84 / 128.84 |
+
+Main against itself scatters by 0.004 in the mean at most, so the other four are dearer too, by a little.
+
+## Point 2 of STATE 15:10: why a step with a closed carry is 0.03 to 0.04 M dearer
+functions.py on the kept profiles of media-grid-fling, steps 26, 40, 65 (parts 57, 71, 96), main against e45ad74f: 35.7, 28.5 and 41.1 K more. (Part 104 itself is not kept by reap.py.) It is not one function. Exclusive, K instructions, step 26:
+
+| more | function |
+|---|---|
+| +18.8 and -14.0 | `replay::moved` is a call of its own now, on main it is inside `Stage::replay`: together +4.8 |
+| +10.7 and -9.2 | `Bounds::intersects` is a call now, on main it is inside `Scene::paint::{closure#1}`: together +1.5 |
+| +5.9 | `Painter.draw`, the checks in front of a row |
+| +5.6 | `Animations.moves`, 5.8 to 11.4, about twice |
+| +3.7 | memcpy |
+| +4.4 | swift_retain and swift_release |
+| +2.1, +1.5 | `Painter.passOver`, `SceneCarry.hold`, both new |
+
+That the first two are only a question of inlining is read from the numbers, not proven in the machine code. Whole lists: functions/.
+
 ## C. Screen reader (done)
 Found a defect in e45ad74f and fixed it on check-carry-4 = c96cba68 (one commit on e45ad74f). carried_frame asks access::is_active(), but that only becomes true in the next PAINTED frame. When a reader starts during a flight, no frame is painted until the flight lands, so the tree stays empty that long. Measured with a test window: started in frame 1 or 3 of a flight of 6 frames, the tree was empty up to frame 5 and right from frame 6.
 Fix: carried_frame also asks window.is_a11y_active().
@@ -15,7 +43,7 @@ Command: `cargo test --locked --lib --features capture -- a_screen_reader_hears 
 ## Tool
 mark.patch no longer fits window.rs of e45ad74f (a line beside it changed). mark.py puts the same mark by the name of the function, prepare.sh here uses it.
 
-## A, B: packages are building, nothing measured yet
+## Build
 Only for whoever builds incrementally over many commits: SwiftPM kept an old plan (release.yaml from before the change of the base) and did not see the new file ModelPreviewMorphs.swift, the build failed with "cannot find type 'MorphTarget'". Not a fault of the branch. prepare.sh here removes the plan before each build.
 
 ## Root suite on check-carry-2 6b9228ef (stopped by the new task)
