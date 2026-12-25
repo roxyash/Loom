@@ -1,0 +1,31 @@
+0 testACaretBlinksBesideAZoom | differs 0 few 0 photo 0 all 0 | in 8.715 
+0 testACaretInAViewBlinksBesideAZoomInAnotherView | differs 0 few 0 photo 0 all 0 | in 12.89 
+0 testABarThatFadesDuringAZoomLooksLikeAPaintedOne | differs 0 few 0 photo 0 all 0 | in 30.615 
+0 testAChangeInAnotherViewThatComesWithPhotosIsShown | differs 0 few 0 photo 0 all 0 | in 21.0 
+0 testACarriedZoomLooksLikeAPaintedOne | differs 0 few 0 photo 0 all 0 | in 47.955 
+0 testAFrameThatIsAskedForDuringAFlightDoesNotEndIt | differs 0 few 0 photo 0 all 0 | in 9.289 
+0 testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack | differs 0 few 0 photo 0 all 0 | in 15.368 
+0 testAPhotoThatArrivesDuringAZoomIsShown | differs 0 few 0 photo 0 all 0 | in 19.995 
+1 testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn | differs 2 few 1 photo 0 all 3 | in 18.714 
+      failed - VoiceBlob(level: 0.5, animated: true) differs after step 21
+      failed - Slider(0.5, min: 0, max: 1, lineWidth: 8).linear([:]).playback(["duration": 1]) differs after step 23
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target: [0, 0, 0])) { Mesh(.box) }
+1 testAChangeThatComesWithNewPhotosIsShown | differs 0 few 1 photo 0 all 1 | in 94.075 
+      XCTAssertGreaterThanOrEqual failed: ("3") is less than ("8") - no photo
+0 testAPointerThatHoversOverMovingTilesIsShown | differs 0 few 0 photo 0 all 0 | in 18.363 
+1 testATapDuringAZoomIsShown | differs 0 few 2 photo 0 all 2 | in 37.325 
+      XCTAssertGreaterThanOrEqual failed: ("2") is less than ("4") - tap
+      XCTAssertGreaterThanOrEqual failed: ("2") is less than ("4") - tap
+0 testAThemeOrASizeThatChangesDuringAZoomIsShown | differs 0 few 0 photo 0 all 0 | in 31.749 
+0 testAVideoInATileKeepsPlayingDuringAZoom | differs 0 few 0 photo 0 all 0 | in 15.041 
+0 testATileWhoseCornersChangeWithoutPaintingThemIsCarried | differs 0 few 0 photo 0 all 0 | in 21.1 
+0 testAViewThatIsLetGoWhileItFliesIsGone | differs 0 few 0 photo 0 all 0 | in 12.964 
+0 testAViewThatComesOrGoesDuringAZoomIsShown | differs 0 few 0 photo 0 all 0 | in 32.691 
+0 testAWheelDuringAFlightBesideStandingRowsLooksLikeAPaintedOne | differs 0 few 0 photo 0 all 0 | in 6.93 
+0 testAViewThatIsReplacedWhileItFliesShowsTheNewOne | differs 0 few 0 photo 0 all 0 | in 35.542 
+0 testAWheelDuringAZoomMovesTheKeptScene | differs 0 few 0 photo 0 all 0 | in 61.057 
+0 testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside | differs 0 few 0 photo 0 all 0 | in 97.02 
+1 testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan | differs 0 few 1 photo 0 all 1 | in 102.498 
+      XCTAssertGreaterThanOrEqual failed: ("5") is less than ("24") - pressed
+0 testAZoomBesideOtherViewsLooksLikeAPaintedOne | differs 0 few 0 photo 0 all 0 | in 87.879 
+0 testAZoomInAViewLooksLikeAPaintedOne | differs 0 few 0 photo 0 all 0 | in 25.766 

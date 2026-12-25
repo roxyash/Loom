@@ -2,6 +2,9 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
+## check-wheel-13 4e6ab970 (contains 11 and 12)
+**testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn shows two wrong pictures, with the fix d16ecb54 in place:** `VoiceBlob(level: 0.5, animated: true)` differs after step 21, `Slider(0.5, ..., lineWidth: 8).linear([:]).playback(["duration": 1])` differs after step 23. `Scene3D` moves 0 of 8 steps. The other four contents are equal and move enough. One run so far. Still open: whether two painted runs of these two contents are equal, that check follows.
+
 ## Step 3: the zoom inside an app window, pictures (check-wheel-10 c888aafc against main bed25979, Release, `LOOM_HOST_AVX2=0`)
 The app (scripts/appbench.py, throwaway in both trees): `DesktopStage` with two `LoomView`s in a window of 1800 x 1360. On top a `TextField` that has the focus and a blinking caret, below it a grid of 2000 tiles with photos from a `LoomImageSource` that arrive one step after they are asked for. A zoom between 10 and 14 columns, 0.3 s, every 48 steps, 240 steps at 1/120 s. It is played by the bench, so the picture and count tools work on it.
 - **LOOM_APP=1, a tap on a tile starts the zoom:** main against itself 240 of 240 equal. **check-wheel-10 against main: 240 of 240 equal, byte for byte.** 53 steps moved, 147 painted in full, 40 without a frame (main: 200 painted, 40 without). The first 24 frames after the finger is up are full because of the press fade (see check-wheel-5, b), so only 10 or 11 of about 36 frames of a zoom are moved.
