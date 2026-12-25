@@ -24,6 +24,7 @@ final class RowBand {
         var area = Area.nowhere
         var x = 0.0
         var y = 0.0
+        var made = 0
         var until = 0
         var pictures: [RowRecording.Picture] = []
 
@@ -105,7 +106,7 @@ extension Painter {
             (row.record.start, row.record.end) = (entries[index].start, entries[index].end)
             (row.number, row.visible) = (before, visible)
             row.origin = CGPoint(x: entries[index].x - x, y: entries[index].y - y)
-            row.age = RowRecording.longest - max(0, entries[index].until - turn) - 1
+            row.age = entries[index].until < turn ? RowRecording.longest : turn - 1 - entries[index].made
             if row.age > 0 { (row.isUsed, row.wait) = (true, 1) }
             draw(index)
         }
@@ -133,7 +134,8 @@ extension Painter {
                 let pictures = row.pictures.filter { $0.id != 0 }
                 entry.state = .whole
                 (entry.start, entry.end, entry.isCut, entry.stays) = (row.record.start, row.record.end, row.isCut, row.stays)
-                (entry.x, entry.y, entry.until) = (Double(row.origin.x), Double(row.origin.y), turn + RowRecording.longest - row.age)
+                (entry.x, entry.y, entry.made) = (Double(row.origin.x), Double(row.origin.y), turn - row.age)
+                entry.until = entry.made + RowRecording.longest - index % 32
                 entry.keeps = !row.notes.isEmpty || !row.blocks.isEmpty || !row.changes.isEmpty
                 (entry.picture, entry.stamp) = pictures.first.map { ($0.id, $0.stamp) } ?? (0, 0)
                 if pictures.count > 1 { entry.others = Array(pictures.dropFirst()) }
