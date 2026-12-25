@@ -7,7 +7,9 @@ private func loom_flight_pace(_ samples: UnsafePointer<Double>?, _ size: Int)
 @_silgen_name("loom_flight_enter")
 private func loom_flight_enter(_ numbers: UnsafePointer<Double>?, _ size: Int, _ count: UInt32) -> UInt32
 @_silgen_name("loom_flight_await")
-private func loom_flight_await(_ id: UInt32, _ numbers: UnsafePointer<Float>?, _ size: Int, _ tint: UInt32, _ count: UInt32)
+private func loom_flight_await(_ id: UInt32, _ wish: UInt32, _ numbers: UnsafePointer<Float>?, _ size: Int, _ tint: UInt32, _ count: UInt32)
+@_silgen_name("loom_flight_ask")
+private func loom_flight_ask(_ ask: @convention(c) (UInt32) -> UInt32)
 @_silgen_name("loom_flight_leave")
 private func loom_flight_leave(_ count: UInt32)
 @_silgen_name("loom_flight_count")
@@ -26,7 +28,11 @@ final class Places {
     private static let samples = 11
     private static let isEarly = ProcessInfo.processInfo.environment["LOOM_FLIGHT_EARLY"] != nil
     private static var callers: Set<Int> = []
+    private static let splices = ProcessInfo.processInfo.environment["LOOM_FLIGHT_SPLICE"] != nil
     private static var paces: [Pace] = []
+    private static var wishes: [(name: String, size: CGSize)] = []
+    private static var host: ((String, CGSize) -> HostPicture?)?
+    var sends: (String) -> Bool = { _ in false }
     private var time = 0.0
     private var isInside: [Bool] = []
     private var isPending = false
@@ -42,6 +48,7 @@ final class Places {
         early.removeAll(keepingCapacity: true)
         (isInside, isPending, entered, open) = ([], false, 0, [])
         Self.paces.removeAll(keepingCapacity: true)
+        Self.wishes.removeAll(keepingCapacity: true)
     }
 
     private func index(_ pace: Pace) -> Double {
@@ -89,11 +96,19 @@ final class Places {
         loom_flight_leave(loom_flight_count())
     }
 
-    func expects(_ id: UInt32, _ c: Canvas, _ rect: CGRect, _ radii: Radii, fills: Bool, tint: Ink?) {
+    func expects(_ id: UInt32, _ c: Canvas, _ rect: CGRect, _ radii: Radii, fills: Bool, tint: Ink?, wish: UInt32 = 0) {
         let (r, round) = c.shaped(rect, radii)
         guard r.width > 0, r.height > 0 else { return }
         let numbers = [r.left, r.top, r.width, r.height, round.tl, round.tr, round.br, round.bl, c.alpha, max(1, 1 / c.t.magnitude), fills ? 1 : 0].map { Float($0) }
-        numbers.withUnsafeBufferPointer { loom_flight_await(id, $0.baseAddress, $0.count, tint?.packed ?? 0, loom_flight_count()) }
+        numbers.withUnsafeBufferPointer { loom_flight_await(id, wish, $0.baseAddress, $0.count, tint?.packed ?? 0, loom_flight_count()) }
+    }
+
+    func postpones(_ name: String, _ size: CGSize, from host: ((String, CGSize) -> HostPicture?)?, _ c: Canvas, _ rect: CGRect, _ radii: Radii, fills: Bool, tint: Ink?) -> Bool {
+        guard Self.splices, isAhead, fills, sends(name) else { return false }
+        Self.host = host
+        Self.wishes.append((name, size))
+        expects(0, c, rect, radii, fills: fills, tint: tint, wish: UInt32(Self.wishes.count))
+        return true
     }
 
     func asksEarly(_ look: Look, _ size: CGSize) {
@@ -109,6 +124,10 @@ final class Places {
     func hold(_ why: Unicode.Scalar) { loom_flight_hold(why.value) }
 
     func finish() {
+        loom_flight_ask { wish in
+            let wanted = Places.wishes[Int(wish) - 1]
+            return Places.host?(wanted.name, wanted.size)?.id ?? 0
+        }
         loom_flight_close { time, out, count in
             guard let out, Int(count) <= Places.paces.count else { return false }
             for index in 0..<Int(count) { out[index] = Places.paces[index].progress(at: time) }

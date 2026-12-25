@@ -893,13 +893,9 @@ impl Scene {
         Some(Scene { frame: Some(Rc::new(Frame { items, stops, specks: 0 })), cursor: self.cursor })
     }
 
-    pub fn with_image(&self, at: usize, draw: media::Draw) -> Option<Scene> {
-        let mut items = Vec::with_capacity(self.items().len() + 1);
-        for item in self.items() {
-            items.push(Item { clip: item.clip, shape: replay::moved(&item.shape, Point::default(), |start, _| start)?, curve: item.curve });
-        }
-        items.insert(at, Item { clip: draw.bounds, shape: Shape::Image(draw), curve: CornerCurve::Circular });
-        Some(Scene { frame: Some(Rc::new(Frame { items, stops: self.stops().to_vec(), specks: 0 })), cursor: self.cursor })
+    pub fn insert(&mut self, at: usize, draw: media::Draw) -> bool {
+        let frame = self.frame.as_mut().and_then(Rc::get_mut);
+        frame.map(|frame| frame.items.insert(at, Item { clip: draw.bounds, shape: Shape::Image(draw), curve: CornerCurve::Circular })).is_some()
     }
 
     pub fn numbers(&self) -> Vec<(u64, [f32; 18])> {

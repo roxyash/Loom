@@ -1929,6 +1929,7 @@ final class Painter {
 
     func hosted(_ name: String, _ c: Canvas, _ rect: CGRect, _ radii: Radii, mode: String, tint: Ink?, first: FirstPicture.Request? = nil) -> Bool {
         let asked = restingSize ?? rect.size, flying = flights?.picture(named: name)
+        if let places, flying == nil, first == nil, places.postpones(name, asked, from: images.host, c, rect, radii, fills: LoomImagePlacement(mode) == .fill, tint: tint) { return true }
         let picture = flying ?? images.host?(name, asked), held = flying == nil ? first?.picture(picture, turn: turn) : nil
         guard let shown = held ?? picture else {
             let pending = images.hostHandles(name)

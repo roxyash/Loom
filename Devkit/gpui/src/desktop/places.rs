@@ -90,6 +90,8 @@ struct Mark {
 #[derive(Clone, Copy)]
 struct Wait {
     id: u32,
+    wish: u32,
+    owner: Option<usize>,
     at: usize,
     after: usize,
     numbers: [f32; 11],
@@ -115,10 +117,12 @@ struct Book {
 }
 
 type Progress = extern "C" fn(f64, *mut f64, u32) -> bool;
+type Ask = extern "C" fn(u32) -> u32;
 
 thread_local! {
     static BOOK: RefCell<Book> = RefCell::default();
     static PROGRESS: Cell<Option<Progress>> = const { Cell::new(None) };
+    static ASK: Cell<Option<Ask>> = const { Cell::new(None) };
     static BINDS: Cell<bool> = const { Cell::new(false) };
     static TICK: Cell<i32> = const { Cell::new(-WARM) };
     static SHOTS: RefCell<Option<Shots>> = const { RefCell::new(None) };
@@ -162,27 +166,37 @@ impl Book {
         if !is_first {
             return Err('x');
         }
-        for index in 0..self.waits.len() {
-            if self.waits[index].id != id {
-                continue;
-            }
-            let Wait { at, after, numbers: [x, y, w, h, a, b, c, d, opacity, grows, fills], tint, .. } = self.waits[index];
-            let (wide, high) = media::sides(id);
-            let aspect = f64::from(wide) / f64::from(high);
-            let width = f64::from(w).max(f64::from(h) * aspect);
-            let (iw, ih) = (width as f32, (width / aspect) as f32);
-            if fills == 0. {
-                return Err('x');
-            }
-            let data = media::drawn(id, time, [iw, ih], tint, grows).ok_or('x')?;
-            let image = stage::rect(x + (w - iw) / 2., y + (h - ih) / 2., iw, ih);
-            let draw = media::Draw { bounds: stage::rect(x, y, w, h), image, radii: stage::corners(a, b, c, d), opacity, data };
-            self.base = self.base.with_image(at, draw).ok_or('u')?;
-            self.marks[after + 1..].iter_mut().for_each(|mark| mark.first += 1);
-            self.waits[index].id = 0;
-            self.waits[index + 1..].iter_mut().for_each(|wait| wait.at += 1);
+        (0..self.waits.len()).try_for_each(|index| if self.waits[index].id == id { self.put(index, time) } else { Ok(()) })
+    }
+
+    fn put(&mut self, index: usize, time: f64) -> Result<(), char> {
+        let Wait { id, at, after, numbers: [x, y, w, h, a, b, c, d, opacity, grows, fills], tint, .. } = self.waits[index];
+        if fills == 0. {
+            return Err('x');
         }
+        let (wide, high) = media::sides(id);
+        let aspect = f64::from(wide) / f64::from(high);
+        let width = f64::from(w).max(f64::from(h) * aspect);
+        let (iw, ih) = (width as f32, (width / aspect) as f32);
+        let data = media::drawn(id, time, [iw, ih], tint, grows).ok_or('x')?;
+        let image = stage::rect(x + (w - iw) / 2., y + (h - ih) / 2., iw, ih);
+        if !self.base.insert(at, media::Draw { bounds: stage::rect(x, y, w, h), image, radii: stage::corners(a, b, c, d), opacity, data }) {
+            return Err('u');
+        }
+        self.marks[after + 1..].iter_mut().for_each(|mark| mark.first += 1);
+        self.waits[index].id = 0;
+        self.waits[index + 1..].iter_mut().for_each(|wait| wait.at += 1);
         Ok(())
+    }
+
+    fn coming(&self, spots: &[Spot]) -> Vec<usize> {
+        let comes = |wait: &Wait| wait.wish > 0 && wait.owner.is_some_and(|owner| spots[owner].inside);
+        self.waits.iter().enumerate().filter(|(_, wait)| comes(wait)).map(|(index, _)| index).collect()
+    }
+
+    fn meet(&mut self, index: usize, id: u32, time: f64) -> Result<(), char> {
+        (self.waits[index].id, self.waits[index].wish) = (id, 0);
+        if media::sides(id) == (0, 0) { Ok(()) } else { self.put(index, time) }
     }
 
     fn is_plain(&self) -> bool {
@@ -200,7 +214,7 @@ impl Book {
         })
     }
 
-    fn scene(&mut self, progress: &[f64], is_first: bool) -> Result<stage::Scene, char> {
+    fn spots(&self, progress: &[f64]) -> Result<Vec<Spot>, char> {
         let mut spots: Vec<Spot> = Vec::with_capacity(self.owners.len());
         for owner in &self.owners {
             let spot = owner.spot(owner.parent.map_or_else(|| self.root(), |parent| spots[parent]), progress);
@@ -212,6 +226,10 @@ impl Book {
             }
             spots.push(spot);
         }
+        Ok(spots)
+    }
+
+    fn scene(&mut self, spots: &[Spot], is_first: bool) -> Result<stage::Scene, char> {
         let mut clips: Vec<Bounds<Pixels>> = Vec::with_capacity(self.clips.len());
         for clip in &self.clips {
             let outer = clip.parent.map_or(self.view, |parent| clips[parent]);
@@ -239,7 +257,7 @@ impl Book {
         }
         let made = made.ok_or('u')?;
         if !is_first {
-            for (owner, spot) in self.owners.iter_mut().zip(&spots) {
+            for (owner, spot) in self.owners.iter_mut().zip(spots) {
                 owner.gone |= owner.painted && !spot.visited && owner.margin.is_some();
                 owner.came |= spot.inside;
             }
@@ -302,15 +320,20 @@ pub fn loom_flight_enter(numbers: c_slice::Ref<'_, f64>, count: u32) -> u32 {
 }
 
 #[ffi_export]
-pub fn loom_flight_await(id: u32, numbers: c_slice::Ref<'_, f32>, tint: u32, count: u32) {
+pub fn loom_flight_await(id: u32, wish: u32, numbers: c_slice::Ref<'_, f32>, tint: u32, count: u32) {
     BOOK.with_borrow_mut(|book| {
         let after = book.marks.len().saturating_sub(1);
-        book.waits.push(Wait { id, at: count as usize, after, numbers: std::array::from_fn(|i| numbers[i]), tint });
+        book.waits.push(Wait { id, wish, owner: book.open.last().copied(), at: count as usize, after, numbers: std::array::from_fn(|i| numbers[i]), tint });
     });
 }
 
+pub fn splices() -> bool {
+    static IS_ON: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var_os("LOOM_FLIGHT_SPLICE").is_some());
+    flight::mode() == 5 && *IS_ON
+}
+
 pub fn shown(id: u32, is_first: bool) {
-    if flight::mode() == 5 && std::env::var_os("LOOM_FLIGHT_SPLICE").is_some() {
+    if splices() {
         FRESH.with_borrow_mut(|fresh| fresh.push((id, is_first)));
         JUST.set(true);
     }
@@ -357,6 +380,11 @@ pub fn loom_flight_close(progress: extern "C" fn(f64, *mut f64, u32) -> bool) {
     if PROGRESS.replace(Some(progress)).is_none() {
         eprintln!("places: open");
     }
+}
+
+#[ffi_export]
+pub fn loom_flight_ask(ask: extern "C" fn(u32) -> u32) {
+    ASK.set(Some(ask));
 }
 
 pub fn binds() -> bool {
@@ -412,7 +440,7 @@ pub fn bound(scene: stage::Scene) -> stage::Scene {
     BOOK.with_borrow_mut(|book| {
         book.base = scene.clone();
         let progress = book.samples.first().cloned().unwrap_or_default();
-        match book.scene(&progress, true) {
+        match book.spots(&progress).and_then(|spots| book.scene(&spots, true)) {
             Ok(made) => {
                 if book.why.is_none() && !book.is_plain() {
                     book.why = Some('s');
@@ -427,24 +455,40 @@ pub fn bound(scene: stage::Scene) -> stage::Scene {
     })
 }
 
-pub fn moved(time: f64) -> Option<stage::Scene> {
-    let progress = PROGRESS.get()?;
-    let made = BOOK.with_borrow_mut(|book| {
+fn moves(time: f64, progress: Progress) -> Result<stage::Scene, char> {
+    let (spots, coming) = BOOK.with_borrow_mut(|book| {
         if let Some(why) = book.why {
             return Err(why);
         }
         if book.until.is_some_and(|until| time >= until - 1e-6) {
             return Err('w');
         }
-        for (id, is_first) in FRESH.take() {
-            book.fill(id, is_first, time)?;
-        }
+        let fresh = FRESH.take();
         let mut now = vec![0.; book.paces];
-        if now.is_empty() || !progress(time, now.as_mut_ptr(), now.len() as u32) {
+        let rests = now.is_empty() && !fresh.is_empty();
+        if !rests && !progress(time, now.as_mut_ptr(), now.len() as u32) {
             return Err('p');
         }
-        book.scene(&now, false)
-    });
+        for (id, is_first) in fresh {
+            book.fill(id, is_first, time)?;
+        }
+        let spots = book.spots(&now)?;
+        let coming = book.coming(&spots).into_iter().map(|index| (index, book.waits[index].wish)).collect::<Vec<_>>();
+        Ok((spots, coming))
+    })?;
+    if let Some(ask) = ASK.get() {
+        for (index, wish) in coming {
+            let id = ask(wish);
+            BOOK.with_borrow_mut(|book| book.meet(index, id, time))?;
+        }
+        FRESH.take();
+        JUST.set(false);
+    }
+    BOOK.with_borrow_mut(|book| book.scene(&spots, false))
+}
+
+pub fn moved(time: f64) -> Option<stage::Scene> {
+    let made = moves(time, PROGRESS.get()?);
     because(made.as_ref().err().copied().unwrap_or('m'));
     made.ok()
 }
@@ -456,6 +500,7 @@ pub fn asked() {
 }
 
 pub fn ticked() {
+    JUST.set(false);
     TICK.set(TICK.get() + 1);
     if std::env::var_os("LOOM_GLYPH_LOG").is_some() {
         eprintln!("step {}", TICK.get());

@@ -232,7 +232,8 @@ fn beat() -> Beat {
     TICK_TIME.set(Some(time));
     let asked = PENDING.with_borrow_mut(|p| std::mem::take(&mut p.redraw));
     match DUE.get() {
-        due if asked || super::places::has_photo() && due.is_none_or(|due| time < due) => Beat::New,
+        _ if asked => Beat::New,
+        _ if super::places::has_photo() => Beat::Later(time),
         _ if flight::flying(time) => Beat::Later(time),
         Some(due) if time >= due => Beat::Later(time),
         _ => Beat::Idle,

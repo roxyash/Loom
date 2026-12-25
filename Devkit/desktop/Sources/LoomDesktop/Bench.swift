@@ -65,6 +65,7 @@ final class Bench: SceneStage {
         screen.clock.uptime = { 0 }
         pictures = try BenchPictures()
         screen.images.host = pictures.picture
+        screen.painter.places?.sends = { $0.hasPrefix("photo:") }
         StageTimes.current = StageTimes(frames: frames)
         loom_host_on_stage { StageTimes.current.enter(Int($0)) }
     }
