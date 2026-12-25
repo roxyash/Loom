@@ -1,5 +1,12 @@
 # KEY whole: everything for the zoom in one branch on the newest main, the candidate for the pull request
 
+STATE 14:24 UTC, first thing to do now: ONE branch again, `check-wheel-6` = 3dedac93. It has your ecb395eb (e17cd3fa) and ae702a1a (355ed6b5), all answers to the review, the screen reader, the lifetime tests. New in it, b21ce334: a flying tile that ends outside keeps its old photo size, main asks again when a wheel brings its end inside; such a step is painted in full now. Nobody has compiled it.
+1. Compile (library, Swift, tests). Smallest fixes on `check-whole-3`.
+2. media-grid-zoom against main bed25979: the pictures of all 240 steps, twice: as it is, and with an EXPERIMENT in BenchPictures.swift, photo(): loom_host_redraw() becomes loom_host_arrive(id). Every step that differs: photo asked at another step, photo of another size, other place, 1 level only. The list of photo asks (step, id, size) beside main's says it fastest. Steps 217 to 228 (the tile that ended at another height) should be repaired.
+3. Counts of both forms beside main: mean, 10 change frames, p99, max, number of moved steps. Without the experiment every photo that arrives is a full frame now.
+4. The complete LoomDesktop suite.
+Push after each step. KEY apps runs SceneCarryTests on the same commit, don't repeat them.
+
 STATE 13:58 UTC: KEY carry takes steps 4 and 5 (the other scenes and the memory) for e45ad74f. You keep media-grid-zoom: moved steps, the cause of every full one, count beside main, pictures, then the suites. There is no hurry any more (Loom #3576: speed work waits until the app runs on Linux and Windows): be right instead of fast. Never open a pull request.
 
 Branch `check-whole-0` (its newest commit): main bed25979, the four commits of `check-cheap-0`, the port of `check-kept` (b404f144 = check-notes-0 plus one commit: a kept look needs no second question), one line that joins them, the fix of SceneCarryTests from check-carry-2, and two commits for photos that arrive during a flight (7d5fd7c5, afd38979). Read prize/carry.md, prize/notes.md and prize/cheap.md first. Fixes go to `check-whole-1` and following.

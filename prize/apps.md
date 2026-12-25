@@ -1,5 +1,10 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 14:24 UTC, first thing to do now: `check-wheel-6` = 3dedac93, everything joined (KEY whole compares its big scene, don't repeat that). Nobody has compiled it.
+a. SceneCarryTests, each test in its own process, and `cargo test --lib --features capture`.
+b. Do these tests fail when their fix is taken out (git show COMMIT | git apply -R in a throwaway tree)? testRowsThatAWheelBuildsWhileTheirListFliesAreShown (93862916), testAPartOfATileThatLeftTheWindowFliesWhenTheTileComesBack (94eee3d2), testAPictureThatWaitsOutside... (d16ecb54), testPhotosAreAskedForInTheSameStep... (355ed6b5), testAWheelDuringAZoomAsksForThePhotos... (b21ce334), the Rust test nothing_of_a_flight_is_held_after_it_landed. If the named commit is the test and not the fix, take the fix right beside it. A test that passes without its fix: say so, that is as valuable.
+c. Then your step 3 and 4: the small app with two views, pictures and counts beside main bed25979. That is the number that shows the gain outside the bench.
+
 STATE 14:00 UTC, first thing to do now: `check-wheel-5` = 62e6fad5 (c2f5b6a5 plus the answers to a strict review: 3c5e2889 tests, bf840c88, 6075cb7e, de1821fd, 33dd5d58, c7e27988, 62e6fad5). Nobody has compiled it. Your fix of the two calls of play is in it.
 a. Compile, debug with tests, and `cargo test --lib --features capture` in Devkit/gpui.
 b. SceneCarryTests on 62e6fad5, each test in its own process.
