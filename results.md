@@ -10,6 +10,10 @@ Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image swift:6.2.3-nobl
 - Pictures of all scenes are compared, see the table. The counts are running.
 
 ## Counts
+The branches are on 5985f907 now, as READ-FIRST and ready.md ask: boxes 3bd4f18f, search 916937fa, again 08f72508, all 6e1c3227. Each tree is the measured one plus the one line of 5985f907, which every measured program had as a patch. So all numbers below hold for them.
+
+media-grid-zoom so far, two plays each: main 13.127, boxes 12.842 (-2.17 %), search 13.122 (-0.03 %), all 12.706 (-3.20 %).
+
 M user instructions of the main thread per step, all 240 steps (`scripts/counts.sh`, `tools/count.sh PKG:SCENE`, table by scripts/rows.py). Main b692297d.
 
 | scene | main | search | all |
