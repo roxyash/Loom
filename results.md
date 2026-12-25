@@ -2,6 +2,12 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
+## check-wheel-15 ffe6a0de (sources of check-wheel-14 3c82bbc4)
+**Two painted runs of VoiceBlob and of Slider are equal in every step 14 to 30** (as are the other five contents; switch CARRY_BOTH in scripts/mut15.py). So the two wrong pictures are real faults and both contents prove the fix of check-wheel-16. In a third and fourth run, with the stricter painted run, they differ again after the same steps:
+- VoiceBlob after step 21: 71 of 307200 pixels, x 201 to 271, y 639 (the lowest line of the picture of 480 x 640, where it comes in), largest step 25.
+- Slider after step 23: 767 pixels, x 16 to 74, y 627 to 639, largest step 203: the moved picture shows more played length.
+Pictures: logs/check-wheel-15.
+
 ## check-wheel-13 4e6ab970 (contains 11 and 12)
 **testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn shows two wrong pictures, with the fix d16ecb54 in place:** `VoiceBlob(level: 0.5, animated: true)` differs after step 21, `Slider(0.5, ..., lineWidth: 8).linear([:]).playback(["duration": 1])` differs after step 23. `Scene3D` moves 0 of 8 steps. The other four contents are equal and move enough. One run so far. Still open: whether two painted runs of these two contents are equal, that check follows.
 
