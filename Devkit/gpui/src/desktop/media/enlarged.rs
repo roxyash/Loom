@@ -126,7 +126,8 @@ pub struct Enlarged {
 }
 
 impl Enlarged {
-    pub fn sweep(&mut self, retired: &mut Vec<Arc<RenderImage>>) {
+    pub fn sweep(&mut self) -> Vec<Arc<RenderImage>> {
+        let mut retired = Vec::new();
         self.held.retain_mut(|held| {
             let painted = std::mem::take(&mut held.painted);
             if !painted {
@@ -134,6 +135,7 @@ impl Enlarged {
             }
             painted
         });
+        retired
     }
 
     pub fn find(&mut self, source: &Arc<RenderImage>, bounds: Bounds<Pixels>, image: Bounds<Pixels>, window: &Window) -> Option<(Bounds<Pixels>, Arc<RenderImage>)> {
@@ -241,7 +243,7 @@ mod tests {
         fn frame(&mut self, draws: Vec<Draw>) -> Vec<u8> {
             self.draws.replace(draws);
             self.cx.update_window(self.window, |_, window, cx| {
-                super::super::sweep(cx, window);
+                pixels::sweep_enlarged(window, cx);
                 window.refresh();
                 window.draw(cx).clear(cx);
                 window.render_to_image().unwrap().into_bytes()
@@ -311,8 +313,25 @@ mod tests {
         settle(&mut shown, || at(-10., 220.));
         assert_eq!(sizes(), [400 * 400]);
         shown.frame(Vec::new());
-        assert_eq!(pixels::sweep().len(), 1);
+        assert_eq!(pixels::with_enlarged(Enlarged::sweep).len(), 1);
         assert!(pixels::with_enlarged(|enlarged| enlarged.held.is_empty()));
+        pixels::reset();
+    }
+
+    #[test]
+    fn only_the_painter_lets_an_enlarged_picture_go() {
+        let _guard = exclusive();
+        let mut shown = Shown::new(1., true);
+        let data = Random(19).picture(12, 16);
+        let place = [0., 0., 200., 200.];
+        settle(&mut shown, || vec![draw(&data, place, place)]);
+        for _ in 0..3 {
+            assert!(pixels::sweep().is_empty());
+        }
+        assert_eq!(sizes(), [200 * 200]);
+        shown.frame(Vec::new());
+        shown.frame(Vec::new());
+        assert!(sizes().is_empty());
         pixels::reset();
     }
 
@@ -359,7 +378,7 @@ mod tests {
         let mut shown = Shown::new(4., true);
         shown.cx.update_window(shown.window, |_, window, cx| {
             for _ in 0..STILL_FRAMES {
-                super::super::sweep(cx, window);
+                pixels::sweep_enlarged(window, cx);
                 many.iter().for_each(|draw| drop(pixels::enlarged(draw, window)));
             }
         }).unwrap();

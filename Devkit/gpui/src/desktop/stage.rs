@@ -898,6 +898,7 @@ impl Scene {
         let stops = self.stops();
         group::begin_frame();
         painter::sweep();
+        media::sweep_enlarged(window, cx);
         let mut letters = text::Letters::default();
         let mut i = 0;
         while i < items.len() {

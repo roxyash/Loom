@@ -30,7 +30,7 @@ pub use hosted::{MAX_SIDE, loom_image_push};
 pub use hosted::{MAX_PAGE_SIDE, show_page};
 #[cfg(test)]
 pub use {hosted::{loom_image_close, loom_image_create}, still::loom_image_read};
-pub use pixels::{Cache as PixelCache, swap};
+pub use pixels::{Cache as PixelCache, swap, sweep_enlarged};
 use extent::Extent;
 use soft::{Soft, decoded, reduced};
 
