@@ -1,6 +1,6 @@
 # KEY whole: everything for the zoom in one branch on the newest main, the candidate for the pull request
 
-Branch `check-whole-0` = dcfdbd22: main bed25979, the four commits of `check-cheap-0`, the port of `check-kept` (b404f144 = check-notes-0 plus one commit: a kept look needs no second question), and one line that joins them. Read prize/carry.md, prize/notes.md and prize/cheap.md first. Fixes go to `check-whole-1` and following.
+Branch `check-whole-0` (its newest commit): main bed25979, the four commits of `check-cheap-0`, the port of `check-kept` (b404f144 = check-notes-0 plus one commit: a kept look needs no second question), one line that joins them, and the fix of SceneCarryTests from check-carry-2. Read prize/carry.md, prize/notes.md and prize/cheap.md first. Fixes go to `check-whole-1` and following.
 Before the first build look at `verify-carry`, `verify-notes`, `verify-cheap` and the branches `check-carry-2`, `check-notes-1`, `check-cheap-1` and later ones: take every fix that is there, name the commit you took it from. Look again before every new step. Those sessions check the parts one by one, you check the sum: don't repeat their splits.
 
 1. Compile (debug with tests, Release). Then SceneCarryTests, the carry tests in Devkit/gpui, the complete LoomDesktop suite, the root suite, `cargo test --lib --features capture`. A failure: alone twice, then on main bed25979.
