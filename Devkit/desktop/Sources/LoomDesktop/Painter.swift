@@ -393,7 +393,7 @@ final class Painter {
     private func isLeaf(_ e: Element) -> Bool { !e.hasChildren || e.kind == .scene3D }
 
     private func postpone(_ e: Element, _ canvas: Canvas, _ visible: Area) {
-        cull()
+        cull(e)
         if carry.isOpen, paintsAlone { carry.postpone(e, canvas, visible) }
     }
 
@@ -982,7 +982,7 @@ final class Painter {
             if look.clips || leaf {
                 let area = c.t.area(bounds)
                 if carry.isOpen { return paintKept(e, look, canvas, c, bounds, area, visible) }
-                if !area.touches(visible, within: Self.nearby) { return cull() }
+                if !area.touches(visible, within: Self.nearby) { return cull(e) }
             }
             return paint(e, look, nil, c, bounds, look.radii(e, frame.size), resting: c.place, visible)
         }

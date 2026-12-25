@@ -637,19 +637,20 @@ final class SceneCarryTests: XCTestCase {
         state columns = 3
         state picked = 0
         ZStack(alignment: .topLeading) {
+            Rect().fill("red").frame(width: columns * 40, height: 60)
             ZStack(alignment: .topLeading) {
                 Rect().fill("accent").fillWidth().fillHeight()
                 ZStack(alignment: .topLeading) { Rect().fill(.white).frame(width: columns * 30, height: 40) }
-                    .frame(width: 160, height: 60).clip().margin(top: (columns - 3) * 250)
+                    .frame(width: 160, height: 60).clip().margin(top: columns == 5 ? 1000 : 0)
             }.frame(width: 160, height: 80).onTap { picked = 1 }
         }.fillWidth().fillHeight().background(.background)
         """
-        try compare(44...49, of: source, carried: 24) { step, stage in
+        try compare(16...40, of: source, carried: 20) { step, stage in
             let point = CGPoint(x: 60, y: 70)
             if step == 2 { stage.zoom(5, 0.5) }
             if step == 5 { stage.screen.down(point, button: 0, clicks: 1, modifiers: 0) }
             if step == 9 { stage.screen.up(point, button: 0, clicks: 1, modifiers: 0) }
-            if step == 45 { stage.zoom(4, 0) }
+            if step == 24 { stage.zoom(4, 0) }
         }
     }
 
