@@ -1,0 +1,89 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:13:27.489
+Test Suite 'RowReplayTests' started at 2026-12-25 14:13:27.490
+Test Case 'RowReplayTests.testAChildPastTheWindowComesBackWithItsRow' started at 2026-12-25 14:13:27.490
+Test Case 'RowReplayTests.testAChildPastTheWindowComesBackWithItsRow' passed (0.389 seconds)
+Test Case 'RowReplayTests.testAChildRaisedInsideAComponentIsPaintedOnTop' started at 2026-12-25 14:13:27.879
+Test Case 'RowReplayTests.testAChildRaisedInsideAComponentIsPaintedOnTop' passed (0.118 seconds)
+Test Case 'RowReplayTests.testAGrowingTextShowsItsNewestLettersBetweenReplayedRows' started at 2026-12-25 14:13:27.997
+Test Case 'RowReplayTests.testAGrowingTextShowsItsNewestLettersBetweenReplayedRows' passed (0.486 seconds)
+Test Case 'RowReplayTests.testALeavingRowDoesNotKeepTheViewThatMovedOut' started at 2026-12-25 14:13:28.483
+Test Case 'RowReplayTests.testALeavingRowDoesNotKeepTheViewThatMovedOut' passed (2.388 seconds)
+Test Case 'RowReplayTests.testARowThatScrolledAwayLetsGoOfASecret' started at 2026-12-25 14:13:30.871
+Test Case 'RowReplayTests.testARowThatScrolledAwayLetsGoOfASecret' passed (0.124 seconds)
+Test Case 'RowReplayTests.testARowWithAMatrixIsPaintedInEveryFrame' started at 2026-12-25 14:13:30.995
+Test Case 'RowReplayTests.testARowWithAMatrixIsPaintedInEveryFrame' passed (1.448 seconds)
+Test Case 'RowReplayTests.testARowWithAMovingOrMissingMaskPictureIsPaintedInEveryFrame' started at 2026-12-25 14:13:32.442
+Test Case 'RowReplayTests.testARowWithAMovingOrMissingMaskPictureIsPaintedInEveryFrame' passed (0.069 seconds)
+Test Case 'RowReplayTests.testARowWithASpinnerIsPaintedAgain' started at 2026-12-25 14:13:32.511
+Test Case 'RowReplayTests.testARowWithASpinnerIsPaintedAgain' passed (0.09 seconds)
+Test Case 'RowReplayTests.testAViewThatMovesOutOfARowPastTheWindow' started at 2026-12-25 14:13:32.601
+Test Case 'RowReplayTests.testAViewThatMovesOutOfARowPastTheWindow' passed (0.585 seconds)
+Test Case 'RowReplayTests.testAViewThatTheHostHidesInsideARow' started at 2026-12-25 14:13:33.186
+Test Case 'RowReplayTests.testAViewThatTheHostHidesInsideARow' passed (0.448 seconds)
+Test Case 'RowReplayTests.testAnIconGivesWayToAPictureThatArrivesLate' started at 2026-12-25 14:13:33.634
+Test Case 'RowReplayTests.testAnIconGivesWayToAPictureThatArrivesLate' passed (0.112 seconds)
+Test Case 'RowReplayTests.testAnIconTurnedWithDepthIsPaintedInEveryFrame' started at 2026-12-25 14:13:33.747
+Test Case 'RowReplayTests.testAnIconTurnedWithDepthIsPaintedInEveryFrame' passed (0.157 seconds)
+Test Case 'RowReplayTests.testListedChildrenLookLikeWalkedOnes' started at 2026-12-25 14:13:33.904
+Test Case 'RowReplayTests.testListedChildrenLookLikeWalkedOnes' passed (1.85 seconds)
+Test Case 'RowReplayTests.testListedChildrenOfRandomViewsLookLikeWalkedOnes' started at 2026-12-25 14:13:35.754
+Test Case 'RowReplayTests.testListedChildrenOfRandomViewsLookLikeWalkedOnes' passed (1.705 seconds)
+Test Case 'RowReplayTests.testMasksAndRaisedChildrenAreCopiedBesideAnAnimation' started at 2026-12-25 14:13:37.458
+Test Case 'RowReplayTests.testMasksAndRaisedChildrenAreCopiedBesideAnAnimation' passed (5.636 seconds)
+Test Case 'RowReplayTests.testMasksAndRaisedChildrenAtTheEdgeAreCopiedInTheirPlace' started at 2026-12-25 14:13:43.094
+Test Case 'RowReplayTests.testMasksAndRaisedChildrenAtTheEdgeAreCopiedInTheirPlace' passed (6.755 seconds)
+Test Case 'RowReplayTests.testOverlappingRowsOfALazyListKeepTheirOrder' started at 2026-12-25 14:13:49.849
+Test Case 'RowReplayTests.testOverlappingRowsOfALazyListKeepTheirOrder' passed (0.885 seconds)
+Test Case 'RowReplayTests.testReplacingAnAtlasImageWithTheSameIDUpdatesTheRow' started at 2026-12-25 14:13:50.735
+Test Case 'RowReplayTests.testReplacingAnAtlasImageWithTheSameIDUpdatesTheRow' passed (0.04 seconds)
+Test Case 'RowReplayTests.testReplayedRowsLookLikePaintedOnes' started at 2026-12-25 14:13:50.775
+Test Case 'RowReplayTests.testReplayedRowsLookLikePaintedOnes' passed (7.91 seconds)
+Test Case 'RowReplayTests.testRowsAreDrawnAfreshOnlyWhileOneOfThemPulses' started at 2026-12-25 14:13:58.685
+Test Case 'RowReplayTests.testRowsAreDrawnAfreshOnlyWhileOneOfThemPulses' passed (0.379 seconds)
+Test Case 'RowReplayTests.testRowsBesideARaisedNeighbourAreCopied' started at 2026-12-25 14:13:59.064
+Test Case 'RowReplayTests.testRowsBesideARaisedNeighbourAreCopied' passed (0.888 seconds)
+Test Case 'RowReplayTests.testRowsCutByTheEdgeReplayInTheirPlace' started at 2026-12-25 14:13:59.952
+Test Case 'RowReplayTests.testRowsCutByTheEdgeReplayInTheirPlace' passed (3.557 seconds)
+Test Case 'RowReplayTests.testRowsOnHalfPixelsStayInPlaceWhenTheyScroll' started at 2026-12-25 14:14:03.509
+Test Case 'RowReplayTests.testRowsOnHalfPixelsStayInPlaceWhenTheyScroll' passed (1.172 seconds)
+Test Case 'RowReplayTests.testRowsReplayWhileAnotherFades' started at 2026-12-25 14:14:04.681
+Test Case 'RowReplayTests.testRowsReplayWhileAnotherFades' passed (1.635 seconds)
+Test Case 'RowReplayTests.testRowsReplayWhileAnotherRowMoves' started at 2026-12-25 14:14:06.316
+Test Case 'RowReplayTests.testRowsReplayWhileAnotherRowMoves' passed (1.237 seconds)
+Test Case 'RowReplayTests.testRowsRestWhileTheirListIsResizedAndAreCopiedAfterwards' started at 2026-12-25 14:14:07.552
+Test Case 'RowReplayTests.testRowsRestWhileTheirListIsResizedAndAreCopiedAfterwards' passed (0.408 seconds)
+Test Case 'RowReplayTests.testRowsThatEnterWithKeyframesKeepTheirClock' started at 2026-12-25 14:14:07.960
+Test Case 'RowReplayTests.testRowsThatEnterWithKeyframesKeepTheirClock' passed (0.537 seconds)
+Test Case 'RowReplayTests.testRowsThatLeaveTheWindowDuringAnAnimatedChange' started at 2026-12-25 14:14:08.497
+Test Case 'RowReplayTests.testRowsThatLeaveTheWindowDuringAnAnimatedChange' passed (2.014 seconds)
+Test Case 'RowReplayTests.testRowsThatMoveToAnEdgeBetweenPixels' started at 2026-12-25 14:14:10.511
+Test Case 'RowReplayTests.testRowsThatMoveToAnEdgeBetweenPixels' passed (0.302 seconds)
+Test Case 'RowReplayTests.testRowsWithAnIconAreCopiedLikeRowsWithoutOne' started at 2026-12-25 14:14:10.813
+Test Case 'RowReplayTests.testRowsWithAnIconAreCopiedLikeRowsWithoutOne' passed (0.235 seconds)
+Test Case 'RowReplayTests.testRowsWithMasksAndRaisedChildrenAreCopiedLikePlainOnes' started at 2026-12-25 14:14:11.048
+Test Case 'RowReplayTests.testRowsWithMasksAndRaisedChildrenAreCopiedLikePlainOnes' passed (2.944 seconds)
+Test Case 'RowReplayTests.testRowsWithOtherMasksLookLikePaintedOnes' started at 2026-12-25 14:14:13.992
+Test Case 'RowReplayTests.testRowsWithOtherMasksLookLikePaintedOnes' passed (2.112 seconds)
+Test Case 'RowReplayTests.testTheRowsOfAListTurnedWithDepthStayInPlace' started at 2026-12-25 14:14:16.104
+Test Case 'RowReplayTests.testTheRowsOfAListTurnedWithDepthStayInPlace' passed (0.064 seconds)
+Test Case 'RowReplayTests.testViewsInsideAClippedRowReplayWhileItMoves' started at 2026-12-25 14:14:16.168
+Test Case 'RowReplayTests.testViewsInsideAClippedRowReplayWhileItMoves' passed (0.169 seconds)
+Test Suite 'RowReplayTests' passed at 2026-12-25 14:14:16.337
+	 Executed 34 tests, with 0 failures (0 unexpected) in 48.846 (48.846) seconds
+Test Suite 'SpinnerTests' started at 2026-12-25 14:14:16.337
+Test Case 'SpinnerTests.testASpinnerThatIsPartOfAPictureSchedulesTwentyFiveFramesPerSecond' started at 2026-12-25 14:14:16.337
+Test Case 'SpinnerTests.testASpinnerThatIsPartOfAPictureSchedulesTwentyFiveFramesPerSecond' passed (0.001 seconds)
+Test Case 'SpinnerTests.testDesktopSpinnerAdvancesOneFinEveryFortyMilliseconds' started at 2026-12-25 14:14:16.338
+Test Case 'SpinnerTests.testDesktopSpinnerAdvancesOneFinEveryFortyMilliseconds' passed (0.0 seconds)
+Test Case 'SpinnerTests.testDesktopSpinnerUsesTheSharedTwelveFinGeometry' started at 2026-12-25 14:14:16.338
+Test Case 'SpinnerTests.testDesktopSpinnerUsesTheSharedTwelveFinGeometry' passed (0.0 seconds)
+Test Case 'SpinnerTests.testEveryFinTakesTheColorsOfTheSharedDrawingInTurn' started at 2026-12-25 14:14:16.338
+Test Case 'SpinnerTests.testEveryFinTakesTheColorsOfTheSharedDrawingInTurn' passed (0.0 seconds)
+Test Case 'SpinnerTests.testSpinnerUsesForegroundThenTintWithNoAccentFallback' started at 2026-12-25 14:14:16.338
+Test Case 'SpinnerTests.testSpinnerUsesForegroundThenTintWithNoAccentFallback' passed (0.001 seconds)
+Test Case 'SpinnerTests.testTheHostTurnsAVisibleSpinnerWithoutTheScreen' started at 2026-12-25 14:14:16.339
+Test Case 'SpinnerTests.testTheHostTurnsAVisibleSpinnerWithoutTheScreen' passed (0.102 seconds)
+Test Suite 'SpinnerTests' passed at 2026-12-25 14:14:16.441
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.105 (0.105) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:14:16.441
+	 Executed 40 tests, with 0 failures (0 unexpected) in 48.95 (48.95) seconds

@@ -6,8 +6,10 @@ Branch `check-cheap-2` = 2b57fd69 on main e1558cb1. Ubuntu 24.04 x86_64, 4 cores
 
 - Compiles and links in debug with all tests of `Devkit/desktop`, no compiler error, no warning in Animations, BoxLook, Look, Painter and AnimationTests. Host library: Devkit/gpui of f203fbb9, release, feature capture (`scripts/next.sh`).
 
-The conflict
- in Look.swift was also resolved here on its own, before check-cheap-4 was seen: `git diff` between those five commits (`on-08f25ffb/` 0001 to 0005) and f203fbb9 is empty. 0006 and 0007 are the two commits of check-cheap-3 on the same base. `scripts/unsafe-diff.sh 08f25ffb` for all seven: exit 0. Everything below is on e1558cb1.
+- AnimationTests 123, LayerStageTests 32, RowReplayTests 34, RingTests 6, SpinnerTests 6: 201 run, 0 failed (`scripts/next.sh`; the root suite of 2b57fd69 had ended before).
+- The complete Devkit/desktop suite is running.
+
+The conflict in Look.swift was also resolved here on its own, before check-cheap-4 was seen: `git diff` between those five commits (`on-08f25ffb/` 0001 to 0005) and f203fbb9 is empty. 0006 and 0007 are the two commits of check-cheap-3 on the same base. `scripts/unsafe-diff.sh 08f25ffb` for all seven: exit 0. Everything below is on e1558cb1.
 
 ## 1. Compile
 
