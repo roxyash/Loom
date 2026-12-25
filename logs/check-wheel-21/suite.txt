@@ -1,0 +1,10 @@
+tests 3543
+part n0.aa rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 84.606 (84.606) seconds
+part n1.aa rc 0 	 Executed 700 tests, with 1 failure (0 unexpected) in 148.709 (148.709) seconds
+part n0.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 81.172 (81.172) seconds
+part n0.ac rc 0 	 Executed 372 tests, with 0 failures (0 unexpected) in 84.735 (84.735) seconds
+part n1.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 155.335 (155.335) seconds
+part n1.ac rc 0 	 Executed 371 tests, with 0 failures (0 unexpected) in 14.783 (14.783) seconds
+failing:
+      1 FieldSpellingTests.testVisibleMarksFollowChangesOutsideTheVisibleLines
+rc done

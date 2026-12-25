@@ -8,7 +8,20 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image 
 - **Moved steps against check-wheel-20: the same in all 88 cases that count them.**
 - AnimationTests: 121 run, 0 failed, testAKeptLookIsTheOneOfThatFrameInEveryKindOfMotion alone too.
 - `cargo test --lib --locked --features capture`: 869 passed, 0 failed, 13 ignored.
-- The app window, the counts and the complete suite are running.
+- **The app window against main: both plays 240 of 240 equal, byte for byte**, 170 steps moved in both, 30 (tap) and 15 painted in full, as on check-wheel-18.
+- Counts, main thread, million instructions per step:
+
+| variant | | mean of 240 | median | p95 | p99 | max |
+|---|---|---|---|---|---|---|
+| tap | main | 16.079 | 17.94 | 22.08 | 47.64 | 52.02 |
+| | check-wheel-18 | 4.859 | 3.05 | 18.70 | 43.59 | 53.75 |
+| | **check-wheel-21** | **4.744 (-70 % against main)** | 2.98 | 18.44 | 40.44 | **53.49** |
+| without a tap | main | 14.418 | 17.18 | 20.98 | 44.66 | 47.52 |
+| | check-wheel-18 | 3.685 | 2.56 | 16.68 | 40.85 | 45.70 |
+| | **check-wheel-21** | **3.577 (-75 %)** | 2.50 | 16.78 | 37.72 | 45.61 |
+
+The change frame of the five zooms with a tap, main / 18 / 21: 50.2 / 47.6 / 46.2, 47.6 / 43.6 / 40.4, 37.4 / 33.8 / 31.3, 46.5 / 42.5 / 39.3, 37.2 / 33.9 / 31.4. The frame after it: 52.0 / 53.8 / 53.5, 23.3 / 25.0 / 24.7, 17.3 / 18.7 / 18.5, 23.1 / 24.8 / 24.5, 17.2 / 18.7 / 18.4. **So the frame after the change is still 1.2 to 1.5 dearer than on main, and it is the dearest frame of the play (53.49 against 52.02).**
+- Complete suite, 3543 tests without SceneCarryTests: 2 skipped, 1 failing: FieldSpellingTests.testVisibleMarksFollowChangesOutsideTheVisibleLines (["teh", "wrold"] in place of ["wrold"]). Its class passes 3 of 3 times alone on check-wheel-18 and 21, and it passed in the suites of check-wheel-10 and 18. Not run on main. TabGroupTests, that failed once on check-wheel-18, passes here.
 
 ## check-wheel-20 dc387e29
 - **Compiles: host library, all Swift sources and all tests, debug. No fix needed.**
