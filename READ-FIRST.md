@@ -1,3 +1,3 @@
-# Read before you go on (21:15 UTC)
+# Read before you go on (21:35 UTC)
 
-main b692297d does not compile on Linux (LoomLayerHost.contentSlot is missing). Take 5985f907, the next commit, which adds this one line. More in "STATE 21:15 UTC": `git fetch origin work-notes`, `git show origin/work-notes:prize/base.md`.
+Run `git fetch origin work-notes` and read `git show origin/work-notes:prize/base.md` again: "STATE 21:35 UTC" comes first now (the missing row is fixed, check-wheel-25).
