@@ -623,6 +623,54 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    private func strip(_ transition: String, item: String = "") -> String {
+        """
+        state people = \(Array(0..<12))
+        state typed = 0
+        VStack(spacing: 0) {
+            ScrollView(.horizontal) {
+                HStack(spacing: 6) {
+                    for n in people key n {
+                        VStack(spacing: 3) {
+                            ZStack { Circle().gradient(colors: ["#ff0000", "#0000ff"], angle: 90).fillWidth().fillHeight() Text("\\(n)").font(size: 15).color(.white) }.frame(width: 40, height: 40)
+                            Text("Name \\(n)").font(size: 9).lineLimit(1)
+                        }\(item).transition("\(transition)").animation(0.2)
+                    }
+                }.padding(h: 8)
+            }.frame(height: 70).fillWidth()
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    for n in range(60) key n { HStack(spacing: 6) { Circle().gradient(colors: ["#00ff00", "#ffff00"], angle: 90).frame(width: 20, height: 20) Text(typed > 0 && n % 3 == 0 ? "Row \\(n) found" : "Row \\(n)").font(size: 12) Spacer() }.padding(h: 8, v: 5).fillWidth() }
+                }
+            }.grow().fillWidth()
+        }.fillWidth().fillHeight().background(.background)
+        """
+    }
+
+    private func type(_ step: Int, _ stage: Stage) {
+        let lists = [2: [0, 2, 4, 6, 8, 10], 12: [2, 6, 20, 21, 10], 22: Array(0..<12), 30: [1, 3, 5]]
+        guard let list = lists[step] else { return }
+        stage.screen.change(0) {
+            $0.set("people", .list(list.map { .int($0) }))
+            $0.set("typed", .int(step))
+        }
+    }
+
+    func testTransitionsBesideAListMoveTheKeptScene() throws {
+        for transition in ["pop", "opacity", "slideBottom@30/0.2/linear|slideTop@30/0.2/linear", "grow@3/0.2/linear|shrink@3/0.2/linear", "springGrow/0.3|"] {
+            try compare(1...40, of: strip(transition), carried: 0, transition, type)
+            try compare(40...40, of: strip(transition), carried: 12, transition, type)
+        }
+    }
+
+    func testAWheelBesideTransitionsLooksLikeAPaintedOne() throws {
+        try compare(1...40, of: strip("pop"), carried: 0) { step, stage in
+            type(step, stage)
+            if (6...17).contains(step) || step == 33 { wheel(stage, step < 14 ? -24 : 31, at: 200) }
+            if (24...28).contains(step) { stage.screen.scroll(CGPoint(x: 100, y: 30), dx: -14, dy: 0, precise: true) }
+        }
+    }
+
     private func list(_ row: String, _ corners: String = "") -> String {
         """
         state columns = -1
