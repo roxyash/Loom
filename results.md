@@ -2,6 +2,37 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr exported to /opt/swift/usr, only its swift, clang, lld and llvm programs in PATH), Rust 1.100.0.
 
+## 1c. The change frames of 3c82bbc4 by kind of tile (17:20 UTC)
+Command: `count.sh probe:media-grid-zoom` with scripts/probe.py on 3c82bbc4, then `table.py DIR STEP...`. Number of tiles and M instructions inclusive, everything of the painter that belongs to the tile. The probe itself costs 0.4 to 1.1 M and is in the total.
+
+| part | 2 | 26 | 50 | 74 | 98 | 122 | 146 | 170 | 194 | 218 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| total | 25.50 | 41.06 | 47.83 | 26.21 | 18.85 | 34.39 | 38.71 | 20.93 | 33.00 | 48.63 |
+| tick (state set) | 0.01 | 0.01 | 0.01 | 0.24 | 0.27 | 0.01 | 0.01 | 0.01 | 0.01 | 0.01 |
+| layout, view tree | 9.31 | 12.08 | 4.80 | 6.67 | 4.48 | 9.36 | 5.60 | 4.15 | 8.86 | 11.41 |
+|   followed update | 0.19 | 0.85 | 1.61 | 1.35 | 0.95 | 0.99 | 1.38 | 1.14 | 0.87 | 1.23 |
+| painter | 14.51 | 27.54 | 32.59 | 17.79 | 12.93 | 22.79 | 28.23 | 14.19 | 16.80 | 29.90 |
+|   shown, aim | 3.49 | 9.06 | 12.86 | 6.84 | 5.14 | 7.60 | 10.92 | 5.52 | 5.73 | 10.97 |
+|   photo asked | 0.89 | 1.42 | 1.63 | 0.66 | 0.37 | 0.77 | 1.43 | 0.55 | 0.36 | 0.90 |
+|   endsOutside | 0.15 | 0.73 | 1.40 | 0.68 | 0.36 | 0.57 | 1.20 | 0.56 | 0.36 | 0.91 |
+|   carry notes | 0.27 | 0.32 | 0.23 | 0.24 | 0.21 | 0.33 | 0.23 | 0.19 | 0.24 | 0.34 |
+|   probe itself | 0.45 | 0.87 | 0.83 | 0.49 | 0.50 | 0.80 | 0.67 | 0.43 | 0.67 | 1.08 |
+| stage: Scene::paint | 1.09 | 0.56 | 8.63 | 0.40 | 0.15 | 0.44 | 2.71 | 1.43 | 5.91 | 4.73 |
+|   atlas upload | 0.01 | 0.00 | 7.34 | 0.00 | 0.00 | 0.14 | 1.82 | 1.05 | 5.61 | 4.01 |
+| renderer | 0.45 | 0.66 | 1.48 | 0.36 | 0.27 | 0.51 | 1.10 | 0.40 | 0.40 | 1.01 |
+| tiles BothNew: number, cost | 76, 9.23 | 114, 18.46 | 80, 13.57 | 0, 0.00 | 16, 2.44 | 64, 8.05 | 32, 5.55 | 14, 2.47 | 6, 0.40 | 80, 11.20 |
+| tiles BothKept: number, cost | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 24, 2.08 | 0, 0.00 |
+| tiles LeavesKept: number, cost | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 |
+| tiles LeavesNew: number, cost | 0, 0.00 | 0, 0.00 | 74, 13.35 | 0, 0.00 | 14, 1.07 | 12, 1.13 | 72, 12.58 | 42, 5.44 | 0, 0.00 | 0, 0.00 |
+| tiles ComesNew: number, cost | 4, 0.33 | 40, 2.69 | 0, 0.00 | 36, 6.34 | 40, 5.25 | 56, 7.35 | 24, 4.50 | 16, 2.81 | 60, 8.10 | 74, 9.99 |
+| tiles ComesKept: number, cost | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 | 0, 0.00 |
+| tiles OutsideBoth: number, cost | 40, 1.62 | 70, 3.28 | 36, 3.75 | 72, 9.42 | 42, 2.95 | 60, 2.79 | 24, 2.89 | 24, 2.39 | 70, 3.31 | 112, 5.17 |
+
+- "BothNew": inside before and after, its photo is asked for in another size. "LeavesNew": inside before, outside after, it KEEPS the photo that it shows (the name says only that the new size is another one). "ComesNew": outside before, inside after. "OutsideBoth": outside before and after.
+- **From step 74 on "before" is not reliable**: the list is scrolled then, and the probe does not take the jump of the scroll anchor into account. The sums are right, the kinds are for 2, 26 and 50. A tile that was only just built counts as inside before in step 26 if its first place is inside.
+- A tile that was there before costs 170 to 180 K. Its six elements in motion need 17 K each to start ("shown, aim", 767 calls in step 50): that alone is about 100 K, most of it for a look that does not change. A photo asked for costs 8 K.
+- Tiles outside before and after: 1.6 to 5.2 M (step 74 not counted).
+
 ## 1b. How many tiles keep their photo in a change: what idea D can save at best (17:05 UTC)
 Command: `kept.py DIR STEP...` on the profiles of the plain build of 3c82bbc4. First number: calls, second: M instructions, inclusive. `hosted` is a photo asked for, `keepPhoto` is a tile that flies out of the window and so keeps the photo of the old size.
 
