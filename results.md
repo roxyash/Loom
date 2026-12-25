@@ -8,6 +8,19 @@ The app (scripts/appbench.py, throwaway in both trees): `DesktopStage` with two 
 - **LOOM_APP=2, the same zoom without a tap** (the state is set from the program, as a key or a button in another view would): 170 steps moved, 15 painted in full (3 for each of the 5 zooms), 55 without a frame. **check-wheel-10 against main: 240 of 240 equal, byte for byte** (142 different pictures; one was looked at: flying photo tiles with their labels, the field and its caret).
 Command: `scripts/app10.sh` (tools/pair.sh media-grid-zoom - w10:LOOM_APP=1 w10:LOOM_APP=2). Logs: logs/app.
 
+## Step 4: the same app, instructions of the main thread, tap variant (check-wheel-10 against main)
+Command: `JOBS=2 tools/count.sh main:media-grid-zoom:LOOM_APP=1 w10:media-grid-zoom:LOOM_APP=1` (callgrind, user instructions, million per step, all 240 steps, one play each, `LP_NO_RAST=1`). Raw: logs/app/frames-tap-*.json.
+
+| | mean of 240 | median | p95 | p99 | max | painted steps | moved steps |
+|---|---|---|---|---|---|---|---|
+| main bed25979 | 16.08 | 17.94 | 22.08 | 47.64 | 52.02 | 200, mean 19.29 | 0 |
+| check-wheel-10 | **12.76 (-21 %)** | 17.20 | 22.15 | 43.66 | 52.16 | 147, mean 19.77 | 53, mean **2.86** |
+
+A moved step costs about a seventh of a painted one. The change frames (max) cost the same as on main within 0.3 %. The variant without a tap is being counted, main twice for the scatter.
+
+## Step 6: complete LoomDesktop suite on check-wheel-10
+3543 tests without SceneCarryTests (scripts/suite2.sh, 2 processes side by side, other builds beside them): 2 skipped, 1 failing: ZoneDataTests.testTheProgramUsesTheFilesUnlessTheUserNamesAFolder. **That is my copy of the bundle**: the test starts the program `LoomDesktop` beside the bundle and I had not copied it. In the build folder, where the program is, it passes (run on check-wheel-13). DesktopStageTests.testATurnedPictureAndAFadeReachTheScreen passed.
+
 ## check-wheel-10 c888aafc
 - Compiles, debug with all tests, and Release. `cargo test --lib --locked --features capture`: 866 passed, 0 failed, 13 ignored.
 - SceneCarryTests, every step, own processes, once: **no picture differs.** 36 tests: 28 pass, 8 fail, only for too few moved steps: the 7 of check-wheel-9 with the same numbers, and testAChangeThatComesWithNewPhotosIsShown, case "no photo" 3/8. testAChangeInAnotherViewThatComesWithPhotosIsShown passes.

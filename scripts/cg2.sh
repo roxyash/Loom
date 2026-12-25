@@ -1,0 +1,1 @@
+. ~/kit/env.sh; cd ~/kit/tools; [ -d $R/pkg/mainb ] || cp -a $R/pkg/main $R/pkg/mainb; JOBS=3 ./count.sh main:media-grid-zoom:LOOM_APP=2 mainb:media-grid-zoom:LOOM_APP=2 w10:media-grid-zoom:LOOM_APP=2; echo rc done
