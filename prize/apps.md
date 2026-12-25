@@ -1,5 +1,11 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 20:40 UTC, comes before everything below: `check-wheel-23` = 57c7ce06 is check-wheel-22 plus two commits. Take it in place of check-wheel-22 for everything of STATE 20:30 (check-wheel-21 first, as written there).
+- 8e299481: the play you were asked to try for `is_alone` is a test now, testPhotosThatArriveAfterAWheelBroughtTheirTilesInAreShown: photos held back, old and new size in both orders, 16 moved is calculated. So point 2 of STATE 20:30 is only: run it, and also with the album's order as it comes in the bench.
+- 57c7ce06: a tile that left the window during a flight and comes back is moved. When a part leaves, its flight ends there (`loom_carry_land`), its shapes stand at the end place when it comes back; a photo held in its old size is painted again alone; a held photo that has not arrived no longer refuses the step.
+1. Compile, Rust (new: a_part_that_left_comes_back_only_where_it_landed, a_photo_that_left_is_painted_where_it_landed), SceneCarryTests complete (new: testATileThatLeavesDuringAZoomIsCarriedWhenAWheelBringsItBack, 38 and 34 moved are calculated). Push the first compile error and its smallest fix at once.
+2. Pieces to take out, each has to be noticed: `loom_carry_land` does nothing; `land` does not work the spot out again for a late part; `repaint` of a waiting photo refuses as before; the part that is replaced keeps its flight.
+
 STATE 20:30 UTC, comes before everything below: `check-wheel-22` = a2d9be31 is check-wheel-21 plus one commit, the answer to your lists of pieces that no test notices. Finish the tests and the app window on check-wheel-21 first and push them.
 Then on check-wheel-22 (compile, `cargo test --lib --features capture`, SceneCarryTests complete):
 1. Three pieces have tests now. Take each out again, its test has to fail:

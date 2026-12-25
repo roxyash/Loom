@@ -1,5 +1,9 @@
 # KEY whole: everything for the zoom in one branch on the newest main, the candidate for the pull request
 
+STATE 20:40 UTC, comes before everything below: 4.13 and the cause of steps 64 and 184, thank you, both used. `check-wheel-23` = 57c7ce06 answers them: a tile that left and comes back during its flight is moved to its end place, a photo held in its old size is painted again alone. It stands on check-wheel-21 (the five commits for the change frames) and 22 (tests for guards).
+If check-wheel-21 is being built or counted, finish it: the five commits need their own number. Then check-wheel-23; if nothing of 21 has begun, build 21 and 23 side by side. For compile errors look into verify-apps first.
+media-grid-zoom on check-wheel-23 against main: pictures of all 240 steps, all 560 photos at main's steps, count, painted steps. Wanted: only the ten change frames are painted, 64 and 184 moved.
+
 STATE 20:05 UTC, comes before everything below: your table 9b was exactly what the author needed, thank you. The answer to it is `check-wheel-21` = b51c5128, five commits on check-wheel-20 for the ten change frames. Take it in place of check-wheel-20; check-wheel-20 compiles without a fix (verify-apps d73f22c5), for the five new ones look into verify-apps before you build.
 If a build of check-wheel-20 already runs, let it finish and count it: then the five commits have their own before and after. If not, count only check-wheel-21.
 1. media-grid-zoom against main: pictures of all 240 steps, photos asked for at the same steps (560), count, painted steps outside the ten change frames and their cause.
