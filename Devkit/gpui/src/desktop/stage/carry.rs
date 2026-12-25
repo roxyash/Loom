@@ -1552,7 +1552,7 @@ mod tests {
             scene.items().iter().filter_map(|item| if let Shape::Group(group, area) = item.shape { Some((group, area)) } else { None }).collect()
         };
         let pictures = |scene: &Scene| -> Vec<_> {
-            scene.items().iter().filter_map(|item| if let Shape::Image(draw) = &item.shape { Some(draw.data.id.0) } else { None }).collect()
+            scene.items().iter().filter_map(|item| if let Shape::Image(draw) = &item.shape { Some((draw.data.size(0), draw.data.as_bytes(0).map(<[u8]>::to_vec))) } else { None }).collect()
         };
         for keeps_groups in [true, false] {
             set_window_effects(keeps_groups);
