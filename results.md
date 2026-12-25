@@ -2,6 +2,10 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, Swift from the Docker image `swift:6.2.3-noble`, Rust 1.100.0.
 
+## 2b. The cause of the zoom pictures, and a fix: check-thread-2 = 240 of 240 equal
+
+`check-thread-2` = check-thread-1 plus one commit: every photo that main drops goes along with the next frame, the painter calls `cx.drop_image` for it BEFORE it paints, as main does without the thread. `window.sh media-grid-zoom thread drop:LOOM_APART=1:GPUI_RENDERER=cpu:LOOM_APART_WAIT=1:LOOM_APART_STATS=1 drop`: on against off 240 of 240 steps equal, 307 of 307 jobs presented. So the one level came from the place in the shared atlas, as read. 17 of 17 tests of apart pass. Open in this throwaway commit: a frame that is replaced in the box takes its list with it (gpui then lets go by the weak pointer as before), and the list keeps the photos alive as long as main sends no frame.
+
 ## 3. Times and memory, 92c876b0
 
 `alltimes.sh` = `times.sh SCENE 5 thread:T thread:LOOM_APART=1:GPUI_RENDERER=cpu:T thread:LOOM_APART=1:GPUI_RENDERER=cpu:LOOM_APART_TICK=0:T thread+:T`, T = LOOM_APART_TIMES=1. In turns, program on cores 2 and 3, X server and all else on 0 and 1, nothing else running (one git push during the first chat rounds). 200 runs, none failed. Median of 5 rounds [smallest to largest]. main ms = sum of stages.cpuMs / frames, process ms = processMs / frames, frame = frameMs, wallMs = the 240 steps, shown = from the tick to the shown frame. Raw: times.tar.xz.
