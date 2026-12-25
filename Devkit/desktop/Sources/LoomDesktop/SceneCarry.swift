@@ -13,7 +13,6 @@ final class SceneCarry {
         let element: Element
         let scale: Double
         let slides: Bool
-        var hasLeft = false
     }
 
     private struct Late {
@@ -86,8 +85,8 @@ final class SceneCarry {
     }
 
     func dropLeft() {
-        for (index, piece) in flying.enumerated() where !piece.slides && !piece.hasLeft && loom_carry_left(piece.part) {
-            flying[index].hasLeft = true
+        while case let part = loom_carry_left(), part != .max {
+            guard let piece = flying.first(where: { $0.part == part && !$0.slides }) else { continue }
             owners[piece.owner].painter?.animations.dropMotions(in: piece.element)
         }
     }

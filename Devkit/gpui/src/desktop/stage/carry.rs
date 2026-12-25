@@ -162,6 +162,7 @@ pub(super) struct Carry {
     lives: Vec<Live>,
     resumed: Option<usize>,
     entered: usize,
+    left: Vec<usize>,
     latest: Option<usize>,
     open_parts: Vec<usize>,
     open_cuts: Vec<usize>,
@@ -240,10 +241,12 @@ impl Carry {
         (self.is_open, self.is_placed, self.slides, self.lasts) = (true, false, false, false);
         self.entered = 0;
         self.parts.clear();
+        self.left.clear();
     }
 
     fn finish(&mut self) -> bool {
         self.parts.clear();
+        self.left.clear();
         self.slides = false;
         take(&mut self.lasts)
     }
@@ -510,8 +513,12 @@ impl Carry {
         for aside in asides {
             lay(&mut carried, aside)?;
         }
-        for (part, spot) in self.parts.iter_mut().zip(&spots) {
-            part.left = !spot.visited || part.left && part.flies();
+        for (index, (part, spot)) in self.parts.iter_mut().zip(&spots).enumerate() {
+            let left = !spot.visited || part.left && part.flies();
+            if left && !part.left {
+                self.left.push(index);
+            }
+            part.left = left;
         }
         (self.spots, self.clips, self.slides) = (spots, clips, false);
         Some(carried)
@@ -706,8 +713,8 @@ pub fn loom_carry_rest() {
 }
 
 #[ffi_export]
-pub fn loom_carry_left(part: u32) -> bool {
-    stage(|s| s.carry.parts.get(part as usize).is_some_and(|part| part.left))
+pub fn loom_carry_left() -> u32 {
+    stage(|s| s.carry.left.pop()).map_or(u32::MAX, |part| part as u32)
 }
 
 #[cfg(test)]
@@ -1355,11 +1362,12 @@ mod tests {
             loom_carry_leave();
             end();
             assert_eq!(moved(0.21).unwrap().items().len(), 2);
-            assert!(!loom_carry_left(1));
+            assert_eq!(loom_carry_left(), u32::MAX);
             assert_eq!(moved(0.29).unwrap().items().len(), 1);
-            assert!(loom_carry_left(1) && !loom_carry_left(0));
+            assert_eq!([loom_carry_left(), loom_carry_left()], [1, u32::MAX]);
             assert_eq!(moved(0.21).is_none(), flies);
-            assert_eq!(loom_carry_left(1), flies);
+            assert_eq!(loom_carry_left(), u32::MAX);
+            assert_eq!(moved(0.29).is_some() && loom_carry_left() == 1, !flies);
         }
         reset();
     }
