@@ -29,6 +29,7 @@ New test for both together: testAWheelDuringAZoomAndAZoomDuringAFlingLookLikePai
 |---|---|---|---|---|
 | check-all-0 2928a67f | 956 | 938 | 0 | 18 |
 | check-all-1 a33b0c85 | 980 | 960 | 2 | 18 |
+| check-all-2 ce84d264 | 1000 | 982 | 0 | 18 |
 
 The two of check-all-1, both pass on 991f3a6c (run alone): apart::host every_method_of_every_system_is_handed_on asks cargo for its metadata offline and needs `cargo fetch` first, no fault of the code; a_step_is_sent_to_the_painter_with_the_turn_of_its_time was my new test, it went back in time in one window and so had two timers for each step. 991f3a6c differs from a33b0c85 only in that test.
 **A fault of the plain merge, fixed in check-all-1**: with the thread on a spinner would have stood still, main (a166c34e) turns it without a new scene and the painter never heard of it. Without the fix the new test fails at step 1. check-mix-2 has no such spinner under it (bed25979), so it is not touched.
