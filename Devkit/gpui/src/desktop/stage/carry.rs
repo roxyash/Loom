@@ -2,7 +2,7 @@ use super::{Fill, Frame, Item, Scene, Shape, Stage, Stop, rect, replay, stage};
 use crate::desktop::{media::{self, Draw, Photo}, pointer, window};
 use gpui::{Bounds, Corners, Pixels, Point, Size};
 use safer_ffi::prelude::*;
-use std::{iter::successors, mem::{replace, take}, rc::Rc, sync::Arc};
+use std::{iter::successors, mem::{replace, take}, sync::Arc};
 
 const STEP: f64 = 1. / 256.;
 const EARLY: f64 = 1e-6;
@@ -179,10 +179,10 @@ pub(super) struct Carry {
     is_placed: bool,
     slides: bool,
     lasts: bool,
-    kept: Option<Rc<Frame>>,
+    kept: Option<Arc<Frame>>,
     spots: Vec<Spot>,
     clips: Vec<Bounds<Pixels>>,
-    sent: Vec<Rc<Frame>>,
+    sent: Vec<Arc<Frame>>,
 }
 
 #[derive(Default)]
@@ -378,7 +378,7 @@ impl Carry {
         self.note(first, Step::Live(clip));
     }
 
-    pub(super) fn close(&mut self, frame: Option<&Rc<Frame>>) {
+    pub(super) fn close(&mut self, frame: Option<&Arc<Frame>>) {
         if take(&mut self.is_open) {
             self.kept = frame.cloned();
             self.lasts = self.kept.is_some();
@@ -519,8 +519,8 @@ impl Carry {
     }
 
     fn buffer(&mut self) -> Option<Frame> {
-        let free = self.sent.iter().position(|frame| Rc::strong_count(frame) == 1)?;
-        let mut frame = Rc::into_inner(self.sent.swap_remove(free))?;
+        let free = self.sent.iter().position(|frame| Arc::strong_count(frame) == 1)?;
+        let mut frame = Arc::into_inner(self.sent.swap_remove(free))?;
         frame.items.clear();
         frame.stops.clear();
         Some(frame)
@@ -595,9 +595,9 @@ impl Carried {
                 draw.data = data;
             }
         }
-        let frame = Rc::new(frame);
+        let frame = Arc::new(frame);
         let cursor = stage(|s| {
-            s.carry.sent.push(Rc::clone(&frame));
+            s.carry.sent.push(Arc::clone(&frame));
             s.cursor
         });
         Some(Scene { frame: Some(frame), cursor: pointer::show(cursor) })

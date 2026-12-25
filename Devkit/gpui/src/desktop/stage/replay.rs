@@ -2,12 +2,12 @@ use super::{Fill, Frame, Group, Item, Shape, Stage, stage};
 use crate::desktop::{media::Draw, window::loom_host_redraw};
 use gpui::{Bounds, Pixels, Point, point, px};
 use safer_ffi::prelude::*;
-use std::{rc::Rc, sync::Arc};
+use std::sync::Arc;
 
 #[derive(Default)]
 pub(super) struct Replay {
     number: u32,
-    last: Option<Rc<Frame>>,
+    last: Option<Arc<Frame>>,
     open: Option<Open>,
     is_lost: bool,
 }
@@ -36,7 +36,7 @@ impl Replay {
         (self.open, self.is_lost) = (None, false);
     }
 
-    pub(super) fn keep(&mut self, frame: Option<Rc<Frame>>) -> Option<Rc<Frame>> {
+    pub(super) fn keep(&mut self, frame: Option<Arc<Frame>>) -> Option<Arc<Frame>> {
         self.open = None;
         std::mem::replace(&mut self.last, frame)
     }

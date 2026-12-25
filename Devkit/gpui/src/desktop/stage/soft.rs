@@ -15,6 +15,7 @@ use crate::desktop::{
     blend::{self, Blend, Tint},
     blur::{self, blur, blur_last},
     passes,
+    picture::Picture,
     shade::{Content, Kind, Shade},
     shader,
     shader_code::in_parts,
@@ -22,13 +23,12 @@ use crate::desktop::{
     turn::{MAX_CLIPS, Placement, Turned},
     window::loom_host_redraw,
 };
-use gpui::{BgraImage, Bounds, Corners, DevicePixels, Edges, EffectContents, EffectFormat, EffectImage, EffectTexture, GlyphCorrection, Hsla, ImageFrame, Pixels, RenderGlyphParams, RenderImage, Rgba, UNSMOOTHED_GLYPH, point, px, rgba};
+use gpui::{BgraImage, Bounds, Corners, DevicePixels, Edges, EffectContents, GlyphCorrection, Hsla, ImageFrame, Pixels, RenderGlyphParams, RenderImage, Rgba, UNSMOOTHED_GLYPH, point, px, rgba};
 use safer_ffi::prelude::*;
 use std::{
     array::from_fn,
     collections::{HashMap, hash_map::Entry},
     hash::{BuildHasherDefault, Hasher},
-    rc::Rc,
     sync::{Arc, LazyLock},
     time::Duration,
 };
@@ -126,7 +126,7 @@ enum Part {
     Glyph { origin: [f32; 2], params: RenderGlyphParams, color: Hsla },
     Shadow(Bounds<Pixels>, Corners<Pixels>, f32, Hsla),
     Picture(Bounds<Pixels>, Bounds<Pixels>, Corners<Pixels>, f32, Arc<RenderImage>),
-    Turned(Rc<Turned>),
+    Turned(Arc<Turned>),
     Blend(Blend, Bounds<Pixels>, Corners<Pixels>, Ink),
     Layer(Layer, Bounds<Pixels>),
 }
@@ -196,7 +196,7 @@ pub(super) struct Layers {
     lenses: lens::Lenses,
     drawn: Vec<Drawn>,
     held: FastMap<Vec<u32>, Held<Arc<RenderImage>>>,
-    turned: FastMap<Vec<u32>, Held<(u64, Rc<EffectImage>)>>,
+    turned: FastMap<Vec<u32>, Held<(u64, Picture)>>,
     canvases: FastMap<Vec<u32>, Canvas>,
     flats: FastMap<Vec<u32>, still::Flat>,
     is_moving: bool,
@@ -510,7 +510,7 @@ impl Group {
                 Shape::Image(draw) => {
                     group.add(item.clip, draw.bounds.intersect(&draw.image), Part::Picture(draw.bounds, draw.image, draw.radii, draw.opacity, draw.data.clone()));
                 }
-                Shape::Turned(turned) => group.add(item.clip, turned.bounds(), Part::Turned(Rc::clone(turned))),
+                Shape::Turned(turned) => group.add(item.clip, turned.bounds(), Part::Turned(Arc::clone(turned))),
                 Shape::Blend(blend, bounds, radii, fill) => group.add(item.clip, *bounds, Part::Blend(*blend, *bounds, *radii, Ink::new(*fill, stops))),
                 Shape::Masked(..) | Shape::Shadow(..) | Shape::Glass(_) | Shape::Pattern(_) | Shape::Backdrop(_) if partial => group.is_partial = true,
                 Shape::Masked(..) | Shape::Shadow(..) | Shape::Glass(_) | Shape::Pattern(_) | Shape::Backdrop(_) => return None,
@@ -863,7 +863,8 @@ impl Group {
                     combine(&mut map, *layer, &images);
                 }
                 Part::Turned(turned) => {
-                    let (EffectContents::Pixels(pixels), [width, height]) = (&turned.picture.contents, turned.picture.texture.size) else { return None };
+                    let image = turned.picture.image()?;
+                    let (EffectContents::Pixels(pixels), [width, height]) = (&image.contents, image.texture.size) else { return None };
                     let mut rounds: Option<Mask> = None;
                     for (clip, radii) in &turned.clips {
                         let mut path = PathBuilder::new();
@@ -2096,7 +2097,7 @@ fn turn_layer(s: &mut super::Stage, start: usize, turn: Placement, clips: Vec<fl
         s.frame.items.truncate(start);
         let clip = s.clips.last().copied().unwrap_or_else(boundless);
         let turned = Turned::new(id, place, picture, clips, opacity * alpha, clip);
-        s.push(Some(turned.bounds()), Shape::Turned(Rc::new(turned)));
+        s.push(Some(turned.bounds()), Shape::Turned(Arc::new(turned)));
         return loom_glass_supported() || flat::flatten(s, start, None, &[], 1.);
     }
     if !loom_glass_supported() {
@@ -2124,17 +2125,16 @@ fn turn_layer(s: &mut super::Stage, start: usize, turn: Placement, clips: Vec<fl
     let (id, picture) = match s.layers.turned.get_mut(key.as_slice()) {
         Some(held) => {
             held.painted = true;
-            (held.image.0, Rc::clone(&held.image.1))
+            (held.image.0, held.image.1.clone())
         }
         None => {
             let Some(map) = group.draw(scale, &s.layers.drawn, &mut s.layers.sources, &mut s.layers.glyphs, true) else {
                 s.layers.put_scratch_key(key);
                 return false;
             };
-            let texture = EffectTexture { size: [map.width(), map.height()], format: EffectFormat::Rgba8Unorm, mip_levels: 1 };
             let id = crate::desktop::turn::next_id();
-            let image = Rc::new(EffectImage { texture, contents: EffectContents::Pixels(map.take()) });
-            s.layers.turned.insert(key.clone(), Held { image: (id, Rc::clone(&image)), painted: true });
+            let image = Picture::new([map.width(), map.height()], map.take());
+            s.layers.turned.insert(key.clone(), Held { image: (id, image.clone()), painted: true });
             (id, image)
         }
     };
@@ -2142,7 +2142,7 @@ fn turn_layer(s: &mut super::Stage, start: usize, turn: Placement, clips: Vec<fl
     s.frame.items.truncate(start);
     let clip = s.clips.last().copied().unwrap_or_else(boundless);
     let turned = Turned::new(id, turn.on_grid(left, top, scale), picture, clips, opacity, clip);
-    s.push(Some(turned.bounds()), Shape::Turned(Rc::new(turned)));
+    s.push(Some(turned.bounds()), Shape::Turned(Arc::new(turned)));
     true
 }
 
@@ -2429,8 +2429,8 @@ mod tests {
         retired
     }
 
-    fn turned() -> Vec<Rc<Turned>> {
-        STAGE.with_borrow(|s| s.frame.items.iter().filter_map(|item| if let Shape::Turned(turned) = &item.shape { Some(Rc::clone(turned)) } else { None }).collect())
+    fn turned() -> Vec<Arc<Turned>> {
+        STAGE.with_borrow(|s| s.frame.items.iter().filter_map(|item| if let Shape::Turned(turned) = &item.shape { Some(Arc::clone(turned)) } else { None }).collect())
     }
 
     fn quarter(x: f32, y: f32) -> bool {
@@ -2438,8 +2438,7 @@ mod tests {
     }
 
     fn texel(turned: &Turned, x: u32, y: u32) -> [u8; 4] {
-        let EffectContents::Pixels(pixels) = &turned.picture.contents else { panic!() };
-        pixels.as_chunks::<4>().0[(y * turned.picture.texture.size[0] + x) as usize]
+        turned.picture.bytes().as_chunks::<4>().0[(y * turned.picture.size()[0] + x) as usize]
     }
 
     fn at(image: &RenderImage, across: f32, down: f32) -> [u8; 4] {
@@ -3084,10 +3083,10 @@ mod tests {
             turned().pop().unwrap()
         };
         let first = frame(300.);
-        assert_eq!((first.picture.texture.size, first.bounds()), ([42, 42], rect(159., 99., 42., 42.)));
+        assert_eq!((first.picture.size(), first.bounds()), ([42, 42], rect(159., 99., 42., 42.)));
         assert_eq!((texel(&first, 0, 20), texel(&first, 1, 1), texel(&first, 40, 40)), ([0; 4], [0, 128, 0, 255], [0, 128, 0, 255]));
         sweep();
-        assert!(Rc::ptr_eq(&first.picture, &frame(280.).picture));
+        assert!(first.picture == frame(280.).picture);
         sweep();
         start();
         sweep();
@@ -3120,7 +3119,7 @@ mod tests {
         square(100., 100.);
         loom_clip_pop();
         assert!(quarter(300., 0.));
-        assert_eq!(turned().pop().unwrap().picture.texture.size, [22, 22]);
+        assert_eq!(turned().pop().unwrap().picture.size(), [22, 22]);
         reset();
     }
 
@@ -3200,7 +3199,7 @@ mod tests {
             loom_turn_end(-1., 0., 0., 1., x, 0., 1.)
         };
         assert!(tall(200.));
-        assert_eq!(turned().pop().unwrap().picture.texture.size, [142, 402]);
+        assert_eq!(turned().pop().unwrap().picture.size(), [142, 402]);
         assert!(!tall(-900.));
         reset();
     }
@@ -3347,7 +3346,7 @@ mod tests {
         loom_round_end(150., 100., 40., 40., 20., 0., 0., 0., false);
         assert!(loom_turn_end(-1., 0., 0., 1., 300., 0., 0.5));
         let turned = turned().pop().unwrap();
-        let [w, _] = turned.picture.texture.size;
+        let [w, _] = turned.picture.size();
         let pixel = |x: u32, y: u32| texel(&turned, x + w - 192, y - 98);
         assert_eq!([pixel(105, 105), pixel(120, 120)], [[255, 128, 128, 255], [128, 128, 255, 255]]);
         assert_eq!([pixel(151, 101), pixel(170, 120), pixel(188, 101)], [[0; 4], [0, 255, 0, 255], [0, 255, 0, 255]]);

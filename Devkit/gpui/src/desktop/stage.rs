@@ -26,7 +26,6 @@ use std::{
     collections::HashMap,
     hash::{BuildHasherDefault, Hasher},
     mem::take,
-    rc::Rc,
     sync::Arc,
 };
 use text::finite;
@@ -109,7 +108,7 @@ enum Shape {
     Blend(Blend, Bounds<Pixels>, Corners<Pixels>, Fill),
     Pattern(Box<Pattern>),
     Backdrop(Box<Backdrop>),
-    Turned(Rc<Turned>),
+    Turned(Arc<Turned>),
     Group(Group, Bounds<Pixels>),
 }
 
@@ -207,6 +206,11 @@ struct Frame {
     specks: usize,
 }
 
+const fn crosses_threads<T: Send + Sync>() {}
+
+const _: () = crosses_threads::<Frame>();
+const _: () = crosses_threads::<text::Block>();
+
 struct OpenGroup {
     bounds: Bounds<Pixels>,
     kept: usize,
@@ -248,7 +252,7 @@ pub struct Stage {
 
 #[derive(Clone, Default)]
 pub struct Scene {
-    frame: Option<Rc<Frame>>,
+    frame: Option<Arc<Frame>>,
     cursor: u32,
 }
 
@@ -256,7 +260,7 @@ impl PartialEq for Scene {
     fn eq(&self, other: &Self) -> bool {
         self.cursor == other.cursor
             && match (&self.frame, &other.frame) {
-                (Some(a), Some(b)) if Rc::ptr_eq(a, b) => true,
+                (Some(a), Some(b)) if Arc::ptr_eq(a, b) => true,
                 _ => self.items() == other.items() && self.stops() == other.stops(),
             }
     }
@@ -265,7 +269,7 @@ impl PartialEq for Scene {
 impl Drop for Scene {
     fn drop(&mut self) {
         let Some(rc) = self.frame.take() else { return };
-        let Ok(mut frame) = Rc::try_unwrap(rc) else { return };
+        let Ok(mut frame) = Arc::try_unwrap(rc) else { return };
         if frame.items.capacity() == 0 && frame.stops.capacity() == 0 {
             return;
         }
@@ -385,9 +389,9 @@ pub fn end() -> Scene {
         if s.replay.is_lost() {
             s.carry.lose();
         }
-        let frame = (!s.frame.items.is_empty()).then(|| Rc::new(take(&mut s.frame)));
+        let frame = (!s.frame.items.is_empty()).then(|| Arc::new(take(&mut s.frame)));
         s.carry.close(frame.as_ref());
-        if let Some(mut old) = s.replay.keep(frame.clone()).and_then(|old| Rc::try_unwrap(old).ok()) {
+        if let Some(mut old) = s.replay.keep(frame.clone()).and_then(|old| Arc::try_unwrap(old).ok()) {
             old.items.clear();
             old.stops.clear();
             s.recycle(old);
@@ -885,7 +889,7 @@ impl Scene {
         let items = self.frame.as_deref().map_or(all, |frame| visible_tail(all, frame.viewport, window.scale_factor()));
         let stops = self.stops();
         group::begin_frame();
-        let mut last_text: Option<(u32, Rc<text::Block>)> = None;
+        let mut last_text: Option<(u32, Arc<text::Block>)> = None;
         let mut letters = text::Letters::default();
         let mut i = 0;
         while i < items.len() {
@@ -910,7 +914,7 @@ impl Scene {
 }
 
 impl Shape {
-    fn paint(&self, stops: &[Stop], window: &mut Window, cx: &mut gpui::App, last_text: &mut Option<(u32, Rc<text::Block>)>, letters: &mut text::Letters) {
+    fn paint(&self, stops: &[Stop], window: &mut Window, cx: &mut gpui::App, last_text: &mut Option<(u32, Arc<text::Block>)>, letters: &mut text::Letters) {
         match self {
             Shape::Masked(shape, bands) => {
                 let clip = window.content_mask().bounds;
@@ -968,7 +972,11 @@ impl Shape {
                 }
             }
             Shape::Image(draw) => draw.paint(window),
-            Shape::Glass(glass) => window.paint_backdrop_effect(glass.effect.clone()),
+            Shape::Glass(glass) => {
+                if let Some(effect) = glass.effect() {
+                    window.paint_backdrop_effect(effect);
+                }
+            }
             Shape::Pattern(pattern) => pattern.paint(window),
             Shape::Backdrop(backdrop) => backdrop.paint(window),
             Shape::Turned(turned) => turned.paint(window),
@@ -2467,6 +2475,7 @@ mod tests {
     #[test]
     fn two_stop_and_multi_stop_gradients_paint_expected_quad_layers() {
         use gpui::{AppContext, Context, IntoElement, Render, Styled, canvas};
+        use std::rc::Rc;
 
         type PaintedLayer = (Bounds<Pixels>, Background, bool);
 

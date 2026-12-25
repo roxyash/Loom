@@ -1,14 +1,16 @@
-use super::{stage, text};
+use super::{stage::{self, KeyHasher}, text, turn::next_id};
 use gpui::{
     BackdropEffect, Bounds, EffectStep, EffectTarget, Font, Hsla, Pixels, RenderGlyphParams,
-    SUBPIXEL_VARIANTS_X, SharedString, TextRun, WindowTextSystem, black, point, px, white,
+    SUBPIXEL_VARIANTS_X, ScaledPixels, SharedString, TextRun, WindowTextSystem, black, point, px, white,
 };
 use safer_ffi::prelude::*;
 use std::{
     borrow::Cow,
     cell::{Cell, RefCell},
     collections::{HashMap, VecDeque},
+    hash::BuildHasherDefault,
     rc::{Rc, Weak},
+    sync::Arc,
 };
 
 const MAX_LABEL: usize = 1 << 10;
@@ -21,19 +23,19 @@ const MAX_CACHED_GLYPHS: usize = 256;
 const MAX_CACHED_GLYPH_BYTES: usize = 256 * 1024;
 
 #[derive(Clone)]
-pub struct Glass {
-    program: Rc<[u8]>,
-    pub effect: Rc<BackdropEffect>,
+pub struct Glass(Arc<Program>);
+
+struct Program {
+    id: u64,
+    bytes: Box<[u8]>,
+    decode: fn(&[u8]) -> Option<BackdropEffect>,
+    area: Option<Bounds<ScaledPixels>>,
 }
 
 impl Glass {
-    pub(super) fn with_content(program: &[u8]) -> Option<Self> {
-        let effect = Rc::new(crate::glass::decode_transient(program)?);
-        Some(Self { program: Rc::from(program), effect })
-    }
-
-    pub fn painted(&self, scale: f32) -> Option<Bounds<Pixels>> {
-        let areas = self.effect.steps.iter().filter_map(|step| match step {
+    fn new(bytes: &[u8], decode: fn(&[u8]) -> Option<BackdropEffect>) -> Option<Self> {
+        let effect = decode(bytes)?;
+        let areas = effect.steps.iter().filter_map(|step| match step {
             EffectStep::Draw {
                 target: EffectTarget::Frame,
                 area,
@@ -41,23 +43,47 @@ impl Glass {
             } => *area,
             _ => None,
         });
-        areas
-            .reduce(|whole, area| whole.union(&area))
-            .map(|area| area.map(|side| px(side.as_f32() / scale)))
+        let area = areas.reduce(|whole, area| whole.union(&area));
+        let program = Program { id: next_id(), bytes: bytes.into(), decode, area };
+        EFFECTS.with_borrow_mut(|effects| effects.insert(program.id, Rc::new(effect)));
+        Some(Self(Arc::new(program)))
+    }
+
+    pub(super) fn with_content(program: &[u8]) -> Option<Self> {
+        Self::new(program, crate::glass::decode_transient)
+    }
+
+    pub fn effect(&self) -> Option<Rc<BackdropEffect>> {
+        let Program { id, bytes, decode, .. } = &*self.0;
+        if let Some(effect) = EFFECTS.with_borrow(|effects| effects.get(id).cloned()) {
+            return Some(effect);
+        }
+        let effect = Rc::new(decode(bytes)?);
+        EFFECTS.with_borrow_mut(|effects| effects.insert(*id, Rc::clone(&effect)));
+        Some(effect)
+    }
+
+    pub fn painted(&self, scale: f32) -> Option<Bounds<Pixels>> {
+        self.0.area.map(|area| area.map(|side| px(side.as_f32() / scale)))
+    }
+}
+
+impl Drop for Program {
+    fn drop(&mut self) {
+        let _ = EFFECTS.try_with(|effects| effects.borrow_mut().remove(&self.id));
     }
 }
 
 impl PartialEq for Glass {
     fn eq(&self, other: &Self) -> bool {
-        Rc::ptr_eq(&self.effect, &other.effect) || self.program == other.program
+        Arc::ptr_eq(&self.0, &other.0) || self.0.bytes == other.0.bytes
     }
 }
 
 struct CachedProgram {
     hash: u64,
     used: u64,
-    program: Rc<[u8]>,
-    effect: Rc<BackdropEffect>,
+    glass: Glass,
 }
 
 #[derive(Default)]
@@ -96,17 +122,13 @@ impl ProgramCache {
         if let Some(entry) = self
             .entries
             .iter_mut()
-            .find(|entry| entry.hash == hash && &*entry.program == program)
+            .find(|entry| entry.hash == hash && *entry.glass.0.bytes == *program)
         {
             self.tick += 1;
             entry.used = self.tick;
-            return Some(Glass {
-                program: entry.program.clone(),
-                effect: entry.effect.clone(),
-            });
+            return Some(entry.glass.clone());
         }
-        let effect = Rc::new(crate::glass::decode(program)?);
-        let program: Rc<[u8]> = Rc::from(program);
+        let glass = Glass::new(program, crate::glass::decode)?;
         let cost = program.len();
         if cost <= MAX_PROGRAM_BYTES {
             while (self.entries.len() >= MAX_PROGRAMS || self.bytes + cost > MAX_PROGRAM_BYTES)
@@ -122,18 +144,17 @@ impl ProgramCache {
                     break;
                 };
                 let removed = self.entries.swap_remove(oldest);
-                self.bytes -= removed.program.len();
+                self.bytes -= removed.glass.0.bytes.len();
             }
             self.tick += 1;
             self.bytes += cost;
             self.entries.push(CachedProgram {
                 hash,
                 used: self.tick,
-                program: program.clone(),
-                effect: effect.clone(),
+                glass: glass.clone(),
             });
         }
-        Some(Glass { program, effect })
+        Some(glass)
     }
 }
 
@@ -273,6 +294,7 @@ impl LabelScratch {
 }
 
 thread_local! {
+    static EFFECTS: RefCell<HashMap<u64, Rc<BackdropEffect>, BuildHasherDefault<KeyHasher>>> = RefCell::default();
     static WINDOW_EFFECTS: Cell<Option<bool>> = const { Cell::new(None) };
     static PROGRAMS: RefCell<ProgramCache> = RefCell::default();
     static SCRATCH: RefCell<LabelScratch> = RefCell::default();
@@ -601,6 +623,10 @@ mod tests {
         out
     }
 
+    fn same_effect(first: &Glass, second: &Glass) -> bool {
+        Rc::ptr_eq(&first.effect().unwrap(), &second.effect().unwrap())
+    }
+
     fn resolve_direct(bytes: &[u8]) -> Option<Glass> {
         PROGRAMS.with_borrow_mut(|cache| cache.resolve(bytes))
     }
@@ -676,13 +702,12 @@ mod tests {
 
         let first = resolve_direct(&prog_a).unwrap();
         let second = resolve_direct(&prog_a).unwrap();
-        assert!(Rc::ptr_eq(&first.effect, &second.effect));
-        assert!(Rc::ptr_eq(&first.program, &second.program));
+        assert!(same_effect(&first, &second));
         assert!(first == second);
         assert_eq!(cached_program_totals(), (1, prog_a.len()));
 
         let modified = resolve_direct(&prog_b).unwrap();
-        assert!(!Rc::ptr_eq(&first.effect, &modified.effect));
+        assert!(!same_effect(&first, &modified));
         assert!(first != modified);
         assert_eq!(cached_program_totals(), (2, prog_a.len() + prog_b.len()));
 
@@ -703,17 +728,17 @@ mod tests {
         assert_eq!(cached_program_totals().0, MAX_PROGRAMS);
 
         let touched = resolve_direct(&kept_bytes).unwrap();
-        assert!(Rc::ptr_eq(&kept.effect, &touched.effect));
+        assert!(same_effect(&kept, &touched));
 
         let oldest_bytes = sample_program(2, 2, 4);
         for id in 100..110 {
             assert!(resolve_direct(&sample_program(id, 1, 4)).is_some());
             assert_eq!(cached_program_totals().0, MAX_PROGRAMS);
             let again = resolve_direct(&kept_bytes).unwrap();
-            assert!(Rc::ptr_eq(&kept.effect, &again.effect));
+            assert!(same_effect(&kept, &again));
         }
         let rebuilt_oldest = resolve_direct(&oldest_bytes).unwrap();
-        assert!(!Rc::ptr_eq(&kept.effect, &rebuilt_oldest.effect));
+        assert!(!same_effect(&kept, &rebuilt_oldest));
 
         reset();
         for id in 200..205 {
@@ -726,7 +751,7 @@ mod tests {
         assert!(huge.len() > MAX_PROGRAM_BYTES);
         let huge_glass = resolve_direct(&huge).unwrap();
         let huge_again = resolve_direct(&huge).unwrap();
-        assert!(!Rc::ptr_eq(&huge_glass.effect, &huge_again.effect));
+        assert!(!same_effect(&huge_glass, &huge_again));
         assert!(huge_glass == huge_again);
         assert_eq!(cached_program_totals(), before_huge);
         reset();
