@@ -2,7 +2,27 @@
 
 Branch `check-send-0` = 202c13e5 on the zoom candidate e45ad74f. Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image `swift:6.2.3-noble` (/usr copied to /opt/swift), Rust 1.100.0. Below "base" is e45ad74f and "send" is the last commit of `check-send-N`.
 
-## Summary (all seven points done)
+## 8. The answer of the author: check-send-3 = 714606b8 (STATE 14:16 UTC, points a to e)
+
+### a. Compiles without a fix
+`cargo test --locked --lib --features capture`, all 875 listed tests in 4 processes: 862 passed, 0 failed, 13 ignored (`logs/rust-send3`). The Release library with thin LTO builds as well.
+
+### b. The three tests on top, check-send-4 = e33426d6
+painter.rs already has two of them in the new form (an image goes even if another thread lets go last; every thread that paints a bitmap gets its pixels). Added for glass, where nothing tested it: an effect goes after its last owner on another thread, and every painting thread gets the effect. Both pass (`logs/send4-tests.log`, 55 passed with their neighbours). What goes away goes at the next `painter::sweep`, not at once, so the tests sweep first. The old test about the thread that takes the pixels is gone.
+
+### c. Read again as a strict maintainer (read, not measured)
+Points of section 7: 1 closed (Weak plus sweep on the painting thread), 2 closed (pixels are copied, nothing is taken out), 3 closed as asked, the recording thread keeps no decoded effect, 4 closed (the block is in the frame, tested with a frame recorded on another thread), 5 closed (`Returned`, tested), 7 and 8 closed (Bitmap has one key, painter.rs has the thread's own copies).
+Sound: the key of `Made` is an address, and the Weak beside it keeps that allocation, so no new Bitmap can get the address of an entry that is still there. `Returned` is locked only for one push or pop. `Arc::into_inner` instead of try_unwrap closes the race of two last owners. `specks` is not cleared in Drop any more, `begin` does it.
+New, to weigh:
+- A picture lives until the NEXT painting after its last owner. When a turned picture disappears and the window then rests, its copy (and the texture of the renderer, which waits for the same Rc) stays as long as nothing is painted. Before it went at once.
+- Pixels exist twice in main memory as long as a picture is shown, also with a video as pattern, where each frame of the video is copied again.
+- `Glass::new` decodes the whole program only to check it and to find its area, `painter::effect` decodes it again. Area and check could be read without building the images.
+- A frame holds its text blocks. A block that Swift has freed lives on as long as the frame, the kept frame of the replay and the kept scene hold it.
+- `Shape::Text` looks up and clones the block once per recorded line, also for lines that are not painted. Before it was once per run of lines with the same block, while painting.
+
+### d. The price: running, see below when it is done.
+
+## Summary of check-send-1 (all seven points done)
 
 - 202c13e5 does not compile, one cause, fixed in check-send-1 = f93009ba.
 - Rust tests 859 passed, 0 failed, 13 ignored. Suite 3559 run, 2 failed (SceneCarryTests), the same 13 messages with the library of the base: a matter of the zoom candidate, not of this commit.

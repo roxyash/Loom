@@ -1,0 +1,156 @@
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+  --> /root/r/tree-test/Devkit/media/src/stickers.rs:59:22
+   |
+59 |         if self.room.fetch_update(Relaxed, Relaxed, take).is_err() {
+   |                      ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+59 -         if self.room.fetch_update(Relaxed, Relaxed, take).is_err() {
+59 +         if self.room.try_update(Relaxed, Relaxed, take).is_err() {
+   |
+
+warning: `loom_media` (lib) generated 1 warning (run `cargo fix --lib -p loom_media` to apply 1 suggestion)
+   Compiling loom-gpui v0.1.0 (/root/r/tree-test/Devkit/gpui)
+warning: unused import: `loom_glass_supported`
+ --> src/desktop/stage/layer.rs:1:84
+  |
+1 | use super::{Fill, Group, Item, LoomSpeck, Shape, Stage, corners, group::MAX_DEPTH, loom_glass_supported, on_pixels, rect, soft, stage};
+  |                                                                                    ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `size`
+ --> src/desktop/text.rs:4:113
+  |
+4 |     SUBPIXEL_VARIANTS_X, TextAlign, TextRun, TextSystem, Window, WindowTextSystem, fill, font, point, px, rgba, size,
+  |                                                                                                                 ^^^^
+
+warning: use of deprecated method `gpui::App::read_from_clipboard`: use read_clipboard(ClipboardKind::Standard) instead
+   --> src/desktop/webkit.rs:163:60
+    |
+163 |     let pasted = if down && control && key.key == "v" { cx.read_from_clipboard().and_then(|item| item.text()) } else { None };
+    |                                                            ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: value assigned to `shown` is never read
+    --> src/desktop/media.rs:1618:25
+     |
+1618 |         let mut shown = frame(&|| assert!(paint_at(id, 0.)));
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+1623 |         shown = frame(&|| {});
+     |         ----- `shown` is overwritten here before the previous value is read
+     |
+     = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/desktop/stage/soft/flat.rs:413:13
+    |
+413 |         let mut turned = |depth: f32, side: f32, moves: bool| {
+    |             ----^^^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/desktop/stage/soft/flat.rs:485:17
+    |
+485 |             let mut turned = |angle: f32| {
+    |                 ----^^^^^^
+    |                 |
+    |                 help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/desktop/stage/soft/still.rs:225:13
+    |
+225 | ...   let mut draw = |layers: &mut Self, cells: &[[i32; 4]]| group.draw_within(cells, [width, height], resolution, &layers.drawn, &...
+    |           ----^^^^
+    |           |
+    |           help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/desktop/stage/soft/still.rs:619:13
+    |
+619 |         let mut drawn = |sources: &mut Sources, size: [f32; 2], sigma: f32| {
+    |             ----^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: field `event` is never read
+  --> src/desktop/notifications.rs:30:5
+   |
+28 | struct Notifications {
+   |        ------------- field in this struct
+29 |     connection: Connection,
+30 |     event: Event,
+   |     ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `loom-gpui` (lib test) generated 9 warnings (run `cargo fix --lib -p loom-gpui --tests` to apply 6 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.17s
+     Running unittests src/lib.rs (target/debug/build/loom-gpui/45ec071c96ca34c2/out/loom_gpui-45ec071c96ca34c2)
+
+running 55 tests
+test desktop::glass::tests::an_effect_goes_even_if_another_thread_lets_go_of_the_glass_last ... ok
+test desktop::glass::capture_tests::a_shot_shows_glass_inside_its_clip_and_below_later_quads ... ok
+test desktop::glass::tests::every_thread_that_paints_a_glass_gets_its_effect ... ok
+test desktop::glass::tests::changing_foregrounds_do_not_fill_the_shared_program_or_image_cache ... ok
+test desktop::glass::tests::identical_programs_reuse_their_decoded_effect_and_modified_bytes_rebuild ... ok
+test desktop::glass::tests::label_mask_accepts_the_exact_limit_in_either_direction ... ok
+test desktop::glass::tests::label_mask_borrows_clean_lines_replaces_breaks_and_reuses_or_shrinks_scratch ... ok
+test desktop::glass::tests::decoded_program_cache_evicts_within_entry_and_byte_bounds_and_skips_oversized_programs ... ok
+test desktop::glass::tests::a_window_without_effects_answers_that_glass_is_unsupported ... ok
+test desktop::glass::tests::overlapping_glyphs_add_their_coverage ... ok
+test desktop::glass::tests::label_mask_sanitizes_newlines_identically_to_spaces_and_reuses_mask_allocation ... ok
+test desktop::glass::tests::mask_is_read_only_into_a_buffer_of_its_size ... ok
+test desktop::painter::tests::a_bitmap_has_one_image_until_the_painter_sweeps_after_its_last_owner ... ok
+test desktop::painter::tests::an_image_goes_even_if_another_thread_lets_go_last ... ok
+test desktop::painter::tests::every_thread_that_paints_a_bitmap_gets_its_pixels ... ok
+test desktop::shade::tests::color_effects_keep_the_coverage ... ok
+test desktop::shader_fill::tests::an_effect_that_never_ends_leaves_the_content ... ok
+test desktop::glass::tests::oversized_label_stops_resolving_glyphs_and_clears_the_previous_mask ... ok
+test desktop::glass::tests::surface_recycle_clears_decoded_programs_image_cache_label_scratch_and_window_effects ... ok
+test desktop::glass::tests::the_last_surface_releases_glass_images_and_label_pixels ... ok
+test desktop::stage::soft::lens::tests::a_child_clipped_outside_the_glass_does_not_cancel_its_siblings ... ok
+test desktop::stage::soft::lens::tests::a_refused_program_keeps_the_original_glass_children_and_later_items ... ok
+test desktop::stage::layer::shots::glass_ends_at_the_curve_of_a_round_clip ... ok
+test desktop::stage::layer::tests::a_round_clip_cuts_glass_only_at_the_corners_it_paints ... ok
+test desktop::stage::soft::lens::tests::two_glasses_with_the_same_children_keep_their_own_programs ... ok
+test desktop::stage::soft::sprite::tests::a_window_without_effects_draws_the_kept_emoji_into_its_picture ... ok
+test desktop::stage::soft::lens::tests::nested_layers_share_a_copy_budget_across_glasses_for_one_frame ... ok
+test desktop::stage::soft::sprite::tests::depth_places_the_kept_emoji_too_and_without_effects_it_is_drawn_whole ... ok
+test desktop::stage::soft::tests::a_content_shadow_takes_the_shape_of_the_effect ... ok
+test desktop::stage::soft::tests::a_moving_effect_draws_its_content_once ... ok
+test desktop::stage::soft::lens::tests::a_glass_refracts_an_emoji_in_its_colors ... ok
+test desktop::stage::soft::tests::a_picture_keeps_its_detail_under_an_effect ... ok
+test desktop::stage::soft::tests::an_effect_draws_only_what_its_clip_shows ... ok
+test desktop::stage::soft::tests::an_effect_replaces_the_content_of_its_view ... ok
+test desktop::stage::soft::tests::effect_shade_reuses_scratch_key_and_canvas_cache ... ok
+test glass::cache::tests::evicts_idle_entries_and_releases_image_rc ... ok
+test glass::cache::tests::idle_entries_leave_at_their_limit_and_a_frame_keeps_what_it_uses ... ok
+test desktop::stage::soft::tests::without_effects_a_blend_in_an_upright_stretched_view_reads_the_window ... ok
+test glass::decode::tests::cached_steps_fast_path_reuses_images_scratch_and_invalidates_on_dependency_change ... ok
+test glass::decode::tests::cached_steps_fast_path_enforces_texture_and_step_budgets ... ok
+test glass::tests::image_steps_cannot_reach_the_frame_or_later_images ... ok
+test glass::tests::image_using_a_changed_image_is_rebuilt ... ok
+test glass::tests::images_are_reused_until_the_definition_changes ... ok
+test glass::tests::pixel_cache_reuses_the_upload_without_copying_its_bytes_into_the_key ... ok
+test glass::tests::programs_from_swift_decode ... ok
+test glass::tests::every_truncation_and_extension_is_rejected ... ok
+test glass::tests::rejects_counts_that_do_not_fit ... ok
+test glass::tests::rejects_each_bad_field ... ok
+test glass::tests::rejects_unbounded_shader_loops ... ok
+test desktop::stage::soft::tests::without_effects_a_blend_is_a_picture_or_kept_for_one ... ok
+test glass::tests::table_matches_the_shared_text ... ok
+test glass::tests::valid_program_decodes ... ok
+test desktop::stage::soft::tests::without_effects_a_view_with_depth_keeps_its_soft_edge ... ok
+test glass::tests::slots_cover_what_each_entry_uses ... ok
+test glass::tests::random_corruption_never_panics ... ok
+
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 822 filtered out; finished in 3.80s
+
