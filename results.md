@@ -3,7 +3,93 @@
 Newest first. Times are ms per step of the main thread, 240 steps, cores 2 and 3, nothing else running, unless a line says otherwise.
 
 ## 0. State
-17:42 UTC: table done (section 5). Running: the split of "on" by parts, then its cache misses and its pictures.
+17:49 UTC: building check-clock-1 (section 7, last bold line), then its clock.
+
+## 6. What the second thread leaves on the main thread (check-mix-2, on)
+
+**Gone from it: wgpu poll, encoding, submit, acquire, present, the renderer, writing the instances, the damage, GPUI's painting of the scene: all 0.000 ms.** Of the atlas part 0.010 (fling), 0.002 (zoom) and 0.082 ms (search) stay, those are glyphs that the main thread still measures or prepares. What is left is Swift (walk, layout, tick), the stage, the event loop and the bench's pictures. Three runs per scene, perf as in 3c (perf makes the steps dearer: 1.61 against 1.23 ms in the fling).
+
+### media-grid-fling, on: 3 runs, 1.591 ms per step from samples, 1.613 ms from the thread clock over all steps
+
+| part | all | own | driver | malloc | copy | kernel |
+|---|---|---|---|---|---|---|
+| Swift paint | 0.860 | 0.818 | 0.000 | 0.014 | 0.024 | 0.003 |
+| stage: Rust calls of the painter | 0.128 | 0.124 | 0.000 | 0.002 | 0.000 | 0.002 |
+| layout | 0.117 | 0.109 | 0.000 | 0.006 | 0.001 | 0.001 |
+| bench: pictures | 0.095 | 0.081 | 0.000 | 0.005 | 0.001 | 0.007 |
+| event loop and X11 | 0.095 | 0.051 | 0.003 | 0.000 | 0.000 | 0.040 |
+| tick | 0.094 | 0.088 | 0.000 | 0.002 | 0.002 | 0.002 |
+| Swift, rest | 0.090 | 0.089 | 0.000 | 0.000 | 0.001 | 0.000 |
+| other | 0.060 | 0.008 | 0.000 | 0.007 | 0.026 | 0.019 |
+| Loom host in Rust | 0.036 | 0.035 | 0.000 | 0.001 | 0.000 | 0.000 |
+| photos and glyphs into the atlas | 0.010 | 0.010 | 0.000 | 0.000 | 0.000 | 0.000 |
+| frame meter | 0.008 | 0.000 | 0.001 | 0.000 | 0.000 | 0.007 |
+| sum | 1.591 | 1.414 | 0.004 | 0.036 | 0.055 | 0.082 |
+
+### media-grid-zoom, on: 3 runs, 1.096 ms per step from samples, 1.143 ms from the thread clock over all steps
+
+| part | all | own | driver | malloc | copy | kernel |
+|---|---|---|---|---|---|---|
+| Swift paint | 0.307 | 0.276 | 0.000 | 0.010 | 0.018 | 0.003 |
+| stage: Rust calls of the painter | 0.198 | 0.135 | 0.000 | 0.003 | 0.000 | 0.061 |
+| event loop and X11 | 0.144 | 0.079 | 0.003 | 0.001 | 0.000 | 0.061 |
+| Loom host in Rust | 0.120 | 0.118 | 0.000 | 0.001 | 0.001 | 0.001 |
+| layout | 0.097 | 0.084 | 0.000 | 0.007 | 0.004 | 0.002 |
+| Swift, rest | 0.080 | 0.069 | 0.000 | 0.002 | 0.006 | 0.003 |
+| other | 0.057 | 0.007 | 0.000 | 0.011 | 0.015 | 0.024 |
+| tick | 0.045 | 0.037 | 0.000 | 0.003 | 0.000 | 0.005 |
+| bench: pictures | 0.037 | 0.029 | 0.000 | 0.003 | 0.001 | 0.004 |
+| frame meter | 0.009 | 0.001 | 0.001 | 0.000 | 0.000 | 0.008 |
+| photos and glyphs into the atlas | 0.002 | 0.002 | 0.000 | 0.000 | 0.000 | 0.000 |
+| sum | 1.096 | 0.837 | 0.005 | 0.038 | 0.044 | 0.172 |
+
+### search-typing, on: 3 runs, 2.010 ms per step from samples, 2.040 ms from the thread clock over all steps
+
+| part | all | own | driver | malloc | copy | kernel |
+|---|---|---|---|---|---|---|
+| Swift paint | 1.236 | 1.122 | 0.000 | 0.061 | 0.042 | 0.011 |
+| layout | 0.328 | 0.294 | 0.000 | 0.025 | 0.005 | 0.004 |
+| Swift, rest | 0.084 | 0.081 | 0.000 | 0.002 | 0.001 | 0.000 |
+| event loop and X11 | 0.082 | 0.041 | 0.002 | 0.000 | 0.000 | 0.039 |
+| photos and glyphs into the atlas | 0.082 | 0.080 | 0.000 | 0.001 | 0.000 | 0.001 |
+| other | 0.067 | 0.009 | 0.000 | 0.024 | 0.008 | 0.025 |
+| stage: Rust calls of the painter | 0.039 | 0.039 | 0.000 | 0.001 | 0.000 | 0.000 |
+| bench: pictures | 0.029 | 0.015 | 0.000 | 0.000 | 0.001 | 0.013 |
+| tick | 0.027 | 0.025 | 0.000 | 0.001 | 0.001 | 0.001 |
+| Loom host in Rust | 0.027 | 0.019 | 0.000 | 0.007 | 0.001 | 0.001 |
+| frame meter | 0.008 | 0.000 | 0.001 | 0.000 | 0.000 | 0.007 |
+| sum | 2.010 | 1.724 | 0.003 | 0.122 | 0.059 | 0.102 |
+
+### Misses in a resting step of the fling, thread on
+`cache.sh media-grid-fling 20 5` with `ON="LOOM_APART=1 GPUI_RENDERER=cpu LOOM_APART_TICK=0"`, main thread, per step:
+
+| side | M instructions | I1 misses | code not in 2 MB | data not in 2 MB |
+|---|---|---|---|---|
+| check-mix-2 off | 3.881 | 71120 | 16532 | 18051 |
+| check-mix-2 on | 2.906 | 57641 | 7712 | 12222 |
+| 5713b46a (no thread) | 1.455 | 30014 | 16320 | 13412 |
+| GTK 4.20 | 0.504 | 10549 | 1658 | 1369 |
+
+The code that has to be fetched falls to less than half (16,532 to 7,712 lines), all of them together from 34,600 to 19,900. It does not fit yet. The simulation has one 2 MB cache for all threads, on the machine the render thread has its own core and its own 2 MB, so the true number for "on" should be lower than this. The data of "on" is the walk over the rows (retain, header pins, style stamps of each element): 5713b46a does not make that walk in resting steps, so the fling candidate and the thread should add up. Not measured together.
+
+### Pictures of the zoom, thread on
+`window.sh media-grid-zoom main mix mix:LOOM_APART=1:GPUI_RENDERER=cpu:LOOM_APART_WAIT=1:LOOM_APART_STATS=1`: **240 of 240 steps equal to main, byte for byte**, 304 jobs of the thread sent and presented. KEY thread had differences of one or two levels in 234 steps with check-thread, here there are none.
+
+## 7. The list for the fling: what LoomDesktop pays per step and GTK does not (step 4)
+
+ms from the resting and the whole steps of 3c and 6, under perf. "Thread" = the second thread takes it off the main thread, nobody saves it.
+
+| what | ms per step | where | whose, and what helps |
+|---|---|---|---|
+| walk of the painter over rows that did not change | 0.86 with check-mix-2 on, 0.39 with 5713b46a | Painter.swift, `drawAfresh`, `drawOnce`, `replay` | ours, check-fling-4 (KEY fling) has it |
+| wgpu frees the command buffer and the descriptor sets of the last frame | 0.107 | gpui_renderer_wgpu group_targets.rs `prepare` calls `Device::poll` | pinned fork and driver: every descriptor set of llvmpipe is an mmap and a munmap. Thread |
+| wgpu encoding, submit, renderer, instances, acquire, present | 0.337 | wgpu_renderer.rs `draw` | pinned fork. Thread. GTK pays for the same work about as much: 0.62 ms for nodes to ops, submit, wait and present in a resting step |
+| GPUI's own frame, damage, scene to GPUI | 0.185 | Window::draw | pinned fork. Thread |
+| layout and state | 0.10 to 0.12 | LayoutSession | ours, mostly in scroll steps |
+| event loop and X11 | 0.075 to 0.095 | calloop, epoll, timerfd | GTK has its own (poll, ppoll, recvmsg), about the same |
+| **bookkeeping of the pictures** | **0.044 (fling, on), 0.062 (zoom, on)** | media.rs `sweep`: `retire_idle`, `shrink_unseen` | **ours, nobody has it yet: check-clock-1, section 8** |
+| pictures of the bench | 0.06 to 0.10 | BenchPictures.swift | bench |
+| stopwatch of the bench | about 0.015 | StageTimes.swift:109 | bench, 14 system calls per step |
 
 ## 5. The table of the issue: check-mix-2 with the second thread off and on, against GTK 4.20 (17:32 to 17:41 UTC)
 
