@@ -2,8 +2,8 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift, swift.org is blocked here), Rust 1.100.0.
 
-## State 17:35 UTC (clock of this machine)
-Counts of 226f33dd and check-base-2 are done (sections 1 and 4). Next: Release package of check-base-3 since 17:35, its complete suite, then the other four scenes.
+## State 18:10 UTC (clock of this machine)
+The package of check-base-3 is built. The complete suite of check-base-3 is repeated, then its pictures of both media scenes and the counts of the other four scenes (main 5985f907, check-base-2, check-base-3) run on a quiet machine, about 45 minutes.
 
 ## 5. check-base-3 a45148bb = check-base-2 and check-wheel-27 ec5dc487 (main 5985f907)
 - Conflicts: Animations.swift, Painter.swift, stage.rs. Kept: the look on the heap and in place of the branch (`Moving(look, onlyMoves:)`, `var out`), but **`first` stays a KeptLook as in 226f33dd**, the branch still has it as an optional of the large struct, which is what 226f33dd repairs; `lands` of main; the short way without the guards for path and svg, as on main; `zooms` false outside a painted frame as main and 33504e56 have it, the own rule of this port is gone; the branch's version of `contentEndsOutside`; `drawAtRest` of main with `paintKept` in it.
@@ -21,7 +21,7 @@ Counts of 226f33dd and check-base-2 are done (sections 1 and 4). Next: Release p
 - New in the 56 commits and looked at: native views that move with rows, transitions and keyframes (55de70e1, 88437cb8, 5ab79dc9, c1434d8f) and layers that play (2fce3712) ask for a redraw in every frame they move (LoomHostMotion.isRunning), so these frames are painted. Content over media (7d4298f3) spoils. Views left out of captures (25b9efc1) are in isSettled. Read, no test.
 - `lost.py b692297d HEAD bed25979 dc387e29` was read line by line, every missing line of main has its reason above or in 2b.
 - **Pictures of media-grid-zoom, main 5985f907 against check-base-2: 240 of 240 steps equal, byte for byte. 227 steps moved**, 12 painted: the ten changes of the columns, and 2 (steps 63 and 183 of the picture run) because the kept scene could not. One step is idle. Main against itself 240 of 240. `ONE=1 tools/pair.sh media-grid-zoom - newmain newmain+ base2`.
-- **Pictures of media-grid-fling, search-typing and chat-fling-live, main 5985f907 against check-base-2: 240 of 240 steps equal in each, byte for byte**, main against itself too. chat-stream-burst is running.
+- **Pictures of media-grid-fling, search-typing and chat-fling-live, main 5985f907 against check-base-2: 240 of 240 steps equal in each, byte for byte**, main against itself too. chat-stream-burst too: 240 of 240 equal.
 - **sticker-grid-fling: check-base-2 is main's run one step apart: step t equals step t + 1 of main in 239 of 239, byte for byte** (unshifted 96 of 240). Main against itself equal in 240 of 240 here. This is what KEY carry found for check-wheel-14 on the old base and verify-cheap for main itself.
 - **Counts, main 5985f907 against check-base-2, nothing else running**, media-grid-zoom:
 
