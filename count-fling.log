@@ -1,0 +1,13 @@
+main-media-grid-fling-P_3 rc 0, parts 890, 202 s, main 56fd92cda319c388543d26929fa9dfe3d5780781
+flag-media-grid-fling-P_2 rc 0, parts 890, 204 s, flag c180e10b847d502119b33f23ab1b18172ce2e486
+flag-media-grid-fling-P_3 rc 0, parts 890, 205 s, flag c180e10b847d502119b33f23ab1b18172ce2e486
+main-media-grid-fling-P_2 rc 0, parts 890, 205 s, main 56fd92cda319c388543d26929fa9dfe3d5780781
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-media-grid-fling-P_2                   5.377   4.487    9.13   10.44   14.11     240    5.38      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+flag-media-grid-fling-P_2                   5.392   4.510    9.05   10.26   14.11     240    5.39      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-media-grid-fling-P_3                   5.342   4.466    9.02   10.28   11.59     240    5.34      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+flag-media-grid-fling-P_3                   5.351   4.454    8.97   10.17   11.91     240    5.35      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

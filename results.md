@@ -16,7 +16,8 @@ The second commit asks for a running transition once per frame instead of at eve
 | media-grid-fling | 5.358 | 5.390 | +0.6 %, see below | not asked |
 
 search-typing by kind of step: key 32.54 to 30.76, wheel 9.81 to 8.49, after the wheel 5.77 to 4.60, others 7.13 to 6.07. p99 45.78 to 44.54, max 52.11 to 50.88. The 0.36 % more in chat-fling-live of the first commit is gone.
-In the two media scenes photos arrive from another thread, so single steps are up to 1.9 M apart in both directions. A second play of both sides is to say whether the 0.6 % is more than that.
+In the two media scenes photos arrive from another thread, so single steps are up to 1.9 M apart in both directions. media-grid-fling was played twice more on both sides (`count.sh main:media-grid-fling:P=2 ...`): main 5.358, 5.377, 5.342, check-search 5.390, 5.392, 5.351. Means 5.359 and 5.378, 0.35 % apart, while main alone spreads by 0.65 %. No regression can be told from the noise, and one of up to about 0.5 % cannot be ruled out. media-grid-zoom was played once.
+The rebased e31b8079 (its own main was not counted): search-typing 8.737, chat-fling-live 8.266.
 
 ## E. Clusters kept when only the colours change: the bound (stopped here)
 check-search-2 (b7ad1bcd) is a throwaway probe on check-search-1: every text that is cut into clusters goes through one of two functions, one for letters (text, font, kerning, without colour) that were cut before in this run, one for new letters. `KEEP=0,10,...,230 count.sh probe:search-typing`, then `letters.py`. Mean of the 24 key steps:
@@ -28,6 +29,17 @@ check-search-2 (b7ad1bcd) is a throwaway probe on check-search-1: every text tha
 
 **0.61 M is under the limit of 1.5 M, so nothing is built.** It would be 2 % of a key step and 0.7 % of the mean at the very best. Most steps bring rows with texts that were not on the screen before. This corrects point 2 of step 6: the 4.05 M are real, but only a small part comes from highlights.
 The first key step (0) counts the warm up as before, so a text from the warm up is "cut before" too.
+
+## B. Time per step of search-typing, main against check-search (c180e10b)
+`times.py search-typing 10 0-3 main flag main+`: 10 plays each in turns, the order turned around every round, pinned to all 4 cores, lavapipe, machine otherwise idle. ms per step, medians; ratios are the median of the 10 rounds with quartiles. The packages are built with LOOM_HOST_AVX2=0 and hold the throwaway mark and picture hooks, on both sides.
+
+| | main | main again | check-search | main again / main | check-search / main |
+|---|---|---|---|---|---|
+| processor time of all threads (as tools/arena) | 13.98 | 13.68 | 13.86 | 0.985 (0.942 to 0.993) | 0.985 (0.954 to 1.026) |
+| frame on the main thread (frameMs) | 1.95 | 1.92 | 1.66 | 0.978 (0.958 to 1.003) | **0.870 (0.842 to 0.892)** |
+
+**The time of all threads does not show the gain**: main against itself is as far apart as main against the change. The main thread's frame is 13 % shorter, clearly outside the scatter. That is about 0.27 ms of 14 ms, so 2 % at most, and the software driver takes the rest.
+How much of Loom / Qt = 1.11 is gone: not measurable here, about 0.02 of it by calculation (0.27 ms of 14 ms). Qt was not run in this session. The change alone does not bring search-typing to 1.00 in frame time.
 
 ## C. Every guard taken out, with the tests that are in the branch
 On main 7b555569 with the branch on it. One guard at a time out of the code, then the classes RowReplayTests, TransitionTests, MatchedGeometryTests, PinnedHeaderTests, ChildSwapTests and OpeningRowsTests (`guard.sh`, output in guard-1.txt and guard-2.txt). Failed assertions per class; the classes not named passed. With nothing taken out all pass.

@@ -1,0 +1,4 @@
+probe-search-typing rc 0, parts 890, 184 s, probe b7ad1bcd5b220f101d221fa4b0aef3a20d5d9cb6
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+probe-search-typing                         8.748   6.611   28.09   45.19   50.94     240    8.75      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
