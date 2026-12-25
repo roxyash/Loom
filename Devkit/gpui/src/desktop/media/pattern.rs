@@ -119,6 +119,17 @@ mod tests {
     }
 
     #[test]
+    fn a_picture_with_a_texture_is_not_put_away() {
+        let mut media = Media::default();
+        assert!(media.is_put_away());
+        let image = upload(&Pixmap::from_rgba(1, 1, vec![1, 2, 3, 255]).unwrap()).unwrap();
+        media.texture = Some(Texture { tick: 0, id: 0, image, painted: false });
+        assert!(!media.is_put_away());
+        media.retire_texture();
+        assert!(media.is_put_away());
+    }
+
+    #[test]
     fn a_texture_has_the_channels_of_the_decoded_pixels() {
         let _guard = exclusive();
         let source = vec![100, 50, 0, 128, 0, 0, 0, 0, 10, 20, 30, 255, 0, 0, 0, 255];

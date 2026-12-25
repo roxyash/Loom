@@ -233,6 +233,14 @@ mod tests {
     }
 
     #[test]
+    fn a_softened_picture_is_not_put_away() {
+        let mut media = Media { pixels: Pixmap::from_rgba(1, 1, vec![200, 100, 50, 255]), ..Media::default() };
+        assert!(media.is_put_away());
+        media.soften(blur::Shape::new([100., 100.], [0., 0., 100., 100.], 10.).unwrap(), 0).unwrap();
+        assert!(!media.is_put_away());
+    }
+
+    #[test]
     fn retire_soft_preserves_order_and_capacity_without_reallocating() {
         let mut media = Media { pixels: Pixmap::from_rgba(1, 1, vec![200, 100, 50, 255]), ..Media::default() };
         let shape = blur::Shape::new([100., 100.], [0., 0., 100., 100.], 10.).unwrap();
