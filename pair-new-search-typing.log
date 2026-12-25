@@ -1,0 +1,11 @@
+search-typing run main+ rc 0 101 s, main 56fd92cda319c388543d26929fa9dfe3d5780781
+search-typing run clean rc 0 101 s, clean 321f64d118dc1eb4d0dd069a62b7a68a57451ced
+search-typing run main rc 0 101 s, main 56fd92cda319c388543d26929fa9dfe3d5780781
+main: 240 of 240 steps, 30 before them, 240 different pictures, size ['520', '1360']
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+== main+ against main: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== clean against main: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle

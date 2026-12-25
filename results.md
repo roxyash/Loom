@@ -1,5 +1,17 @@
 # search: which switch makes search-typing cheap?
 
+## Clean version against newest main (56fd92cd, both packages have the same GPUI library)
+`JOBS=3 count.sh main:search-typing main:chat-fling-live main:search-typing:TRY=again` (main does not know TRY, so that is a second run), `JOBS=2 count.sh clean:search-typing clean:chat-fling-live`, `pair.sh SCENE - main main+ clean`
+
+| search-typing | mean 240 | against main | key 24 | wheel 40 | after the wheel 32 | others 144 | median | p99 | max |
+|---|---|---|---|---|---|---|---|---|---|
+| main | 9.939 | | 32.54 | 9.81 | 5.77 | 7.13 | 7.59 | 45.78 | 52.11 |
+| main again | 9.939 | 0.00 % | 32.53 | 9.82 | 5.77 | 7.14 | 7.59 | 45.81 | 52.10 |
+| check-search-1, ce0ca7ca | 8.768 | **-11.78 %** | 30.81 | 8.50 | 4.62 | 6.09 | 6.63 | 44.59 | 50.89 |
+
+chat-fling-live: main 8.265, ce0ca7ca 8.295, **0.36 % more**. That is above the noise: the new checks run for every view. A second commit is to take that away.
+Pictures: search-typing 240 of 240 and chat-fling-live 240 of 240 equal to main byte for byte, main against itself too.
+
 ## First answer (search-typing, commit 279864ed, main thread, M instructions, mean of all 240 steps)
 **calm,away: 9.924 to 8.751, 11.8 % less. unseen: 9.926, nothing gained.** Upper bound (still): 6.654, 33 % less.
 By the rule set beforehand calm,away is worth building if its pictures are right (not compared yet), unseen is dropped.
@@ -37,11 +49,11 @@ check-search-1, mean of all 24 key steps: 30.81 M. `KEEP=0,10,...,230 count.sh c
 | . damage | 1.32 | 4 % |
 
 The three largest parts outside Typesetter itself:
-1. **Runtime update without the filter, 3.8 M**: props and locals of rows that stay (updateProps 2.69, updateRowLocals 2.52, they overlap).
-2. **Painter without its text, 4.4 M**: rows that came or changed are surveyed (1.62) and get a new Look (Painter.look 1.29) before they are drawn. The biggest of the three.
-3. **Clusters and break places in LoomCore, 4.05 M**: each new or newly highlighted text is cut into clusters again. The highlight changes only the colour and background of a part, the glyphs stay.
+1. **Painter without its text, 4.4 M**: rows that came or changed are surveyed (1.62) and get a new Look (Painter.look 1.29) before they are drawn.
+2. **Clusters and break places in LoomCore, 4.05 M**: each new or newly highlighted text is cut into clusters again. The highlight changes only the colour and background of a part, the glyphs stay.
+3. **Runtime update without the filter, 3.8 M**: props and locals of rows that stay (updateProps 2.69, updateRowLocals 2.52, they overlap).
 
-Read only, not measured: that point 3 can be kept over a highlight. #3278 (Typesetter) has no branch that plain git reaches here, so I could not see if it already covers part of point 3. "Nobody works on it" means only: not in the notes in prize/.
+Read only, not measured: that the clusters of point 2 can be kept over a highlight. #3278 (Typesetter) has no branch that plain git reaches here, so I could not see if it already covers part of point 2. "Nobody works on it" means only: not in the notes in prize/.
 
 ## Step 5: clean version `check-search-1` (on main 56fd92cd, no switches)
 Main moved by 24 commits while this ran and wrote Transitions.swift anew, so the clean version is on 56fd92cd, not on 3df91682. What it changes: a running transition leaves the short way for plain views and containers on (calm), and a row out of sight is not drawn although a transition runs in it (away).

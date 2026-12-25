@@ -1,0 +1,10 @@
+main-search-typing rc 0, parts 890, 173 s, main 56fd92cda319c388543d26929fa9dfe3d5780781
+main-search-typing-TRY_again rc 0, parts 890, 174 s, main 56fd92cda319c388543d26929fa9dfe3d5780781
+main-chat-fling-live rc 0, parts 890, 176 s, main 56fd92cda319c388543d26929fa9dfe3d5780781
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-search-typing                          9.939   7.591   30.02   45.78   52.11     240    9.94      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-chat-fling-live                        8.265   7.509   15.66   29.41  136.61     240    8.27      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-search-typing-TRY_again                9.939   7.592   30.01   45.81   52.10     240    9.94      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
