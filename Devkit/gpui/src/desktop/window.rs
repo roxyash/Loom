@@ -1714,14 +1714,20 @@ mod tests {
         panic!("part {part} is in the window");
     }
 
-    extern "C" fn flying(_: f32, _: f32, _: f32, time: f64) {
+    extern "C" fn fly() {
+        let progress = flown(1, 0.);
+        if progress < 1. {
+            let curve = stage::carry::loom_carry_curve(progress, 10.05 - staged_at());
+            let center = stage::carry::LoomLeg { from_x: 20., from_y: 20., to_x: 220., to_y: 20., curve };
+            stage::carry::loom_carry_fly(0, center, stage::carry::LoomLeg::default());
+        }
+    }
+
+    extern "C" fn flying(_: f32, _: f32, _: f32, _: f64) {
         PREPARED.set(PREPARED.get() + 1);
-        let curve = |progress: f64| if progress < 1. { stage::carry::loom_carry_curve(progress, 10.05 - time) } else { 0 };
-        stage::carry::loom_carry_begin(flown, unpainted);
+        stage::carry::loom_carry_begin(flown, fly, unpainted);
         let progress = flown(1, 0.).min(1.);
-        let center = stage::carry::LoomLeg { from_x: 20., from_y: 20., to_x: 220., to_y: 20., curve: curve(progress) };
-        let size = stage::carry::LoomLeg { to_x: 40., to_y: 40., ..Default::default() };
-        stage::carry::loom_carry_enter(stage::carry::LoomPart { x: 200. * progress, y: 0., center, size, margin: 60., ..Default::default() });
+        stage::carry::loom_carry_enter(stage::carry::LoomPart { x: 200. * progress, width: 40., height: 40., margin: 60., is_seen: true, ..Default::default() });
         stage::loom_quad((200. * progress) as f32, 0., 40., 40., 0., 0., 0., 0., 0xff00_00ff, 0., 0);
         stage::carry::loom_carry_leave();
         if progress < 1. {

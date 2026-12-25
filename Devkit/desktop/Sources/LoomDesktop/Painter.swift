@@ -368,7 +368,7 @@ final class Painter {
 
     private func postpone(_ e: Element, _ canvas: Canvas, _ visible: Area) {
         cull()
-        if paintsAlone { carry.postpone(e, canvas, visible) }
+        if carry.isOpen, paintsAlone { carry.postpone(e, canvas, visible) }
     }
 
     private func leave(_ e: Element, _ canvas: Canvas, _ visible: Area) {
@@ -378,9 +378,11 @@ final class Painter {
         carry.leave()
     }
 
-    private func fly(_ flight: @autoclosure () -> Animations.Flight?) {
-        if recording != nil || !carry.follows(flight()) { again(1.0 / 60) }
+    private func fly(if isFlight: @autoclosure () -> Bool) {
+        if recording != nil || !carry.follows(isFlight()) { again(1.0 / 60) }
     }
+
+    func handFlights() { carry.hand(animations) }
 
     func paintLate(_ part: UInt32) {
         let outer = (wake, paced, replays, animations.scrolled)
@@ -914,9 +916,11 @@ final class Painter {
             let bounds = CGRect(origin: .zero, size: frame.size)
             let isCarrying = carry.isOpen && (look.clips || leaf)
             defer { if isCarrying { leave(e, canvas, visible) } }
-            if isCarrying {
-                guard carry.enter(e, c.t.area(bounds), margin: 60, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty) else { return postpone(e, canvas, visible) }
-            } else if (look.clips || leaf) && !c.t.area(bounds).touches(visible, within: 60) { return cull() }
+            if look.clips || leaf {
+                let area = c.t.area(bounds), isSeen = carry.isLate || area.touches(visible, within: 60)
+                if isCarrying { carry.enter(area, margin: 60, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty, isSeen: isSeen) }
+                if !isSeen { return postpone(e, canvas, visible) }
+            }
             return paint(e, look, nil, c, bounds, look.radii(e, frame.size), resting: c.place, visible)
         }
         if !raised, let tabs, tabs.pickup === e { return }
@@ -991,19 +995,15 @@ final class Painter {
             animations.note(e, c.place.bounds(bounds), e.kind == .circle ? look.radii(e, frame.size) : shown?.radii.clamped(frame.size) ?? look.radii(e, frame.size))
         }
         let blur = shown?.blur ?? look.blur
-        let flight = carry.isOpen && shown != nil ? animations.flight(of: e) : nil
-        if carry.isOpen, bend != nil || look.guarded || look.isFractional || !c.t.isEven || shown != nil && (flight == nil || c.t != canvas.t.moved(frame.origin.x.native, frame.origin.y.native)) { carry.halt() }
-        let isCarrying = carry.isOpen
+        let isBounded = (look.clips || leaf) && look.path == nil, cuts = look.clips || e.kind.isScroll, margin = 60 + 3 * blur * c.t.magnitude
+        let isSeen = !isBounded || carry.isLate || area.touches(visible, within: margin) || bend != nil && c.reaches(visible.wider(margin), bounds, bend)
+        if carry.isOpen, bend != nil || look.guarded || look.isFractional || !c.t.isEven || shown != nil && (!animations.flies(e) || c.t != canvas.t.moved(frame.origin.x.native, frame.origin.y.native)) { carry.halt() }
+        let isCarrying = carry.isOpen && (shown != nil || isBounded || cuts)
         defer { if isCarrying { leave(e, canvas, visible) } }
-        if isCarrying {
-            let margin = (look.clips || leaf) && look.path == nil ? 60 + 3 * blur * c.t.magnitude : .infinity
-            guard carry.enter(e, area, flight, by: canvas.t.a, margin: margin, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty) else {
-                culled = true
-                return postpone(e, canvas, visible)
-            }
-        } else if (look.clips || leaf) && look.path == nil && !area.touches(visible, within: 60 + 3 * blur * c.t.magnitude) && (bend == nil || !c.reaches(visible.wider(60 + 3 * blur * c.t.magnitude), bounds, bend)) {
+        if isCarrying { carry.enter(area, flying: shown == nil ? nil : e, by: canvas.t.a, margin: isBounded ? margin : .infinity, cuts: cuts, snaps: !c.clips.isEmpty, isSeen: isSeen) }
+        if !isSeen {
             culled = true
-            return cull()
+            return postpone(e, canvas, visible)
         }
         let wasGuarded = isGuarded
         isGuarded = wasGuarded || look.guarded
@@ -1274,12 +1274,12 @@ final class Painter {
                     var carriesContent = false
                     defer { if carriesContent { carry.leave() } }
                     if scrolls {
-                        let slides = animations.enter(e), flight = slides ? animations.slideFlight(of: e) : nil
-                        if slides { fly(flight) }
+                        let slides = animations.enter(e)
+                        if slides { fly(if: animations.isSliding(e)) }
                         let slide = animations.scrolled.slide
                         (inner.t, inner.viewport) = (clipped.scrolled(e.scrollOffset, slid: slide), c.place)
-                        carriesContent = carry.isOpen
-                        if carriesContent { _ = carry.enter(e, inner.t.area(.zero), flight, by: inner.t.a) }
+                        carriesContent = slides && carry.isOpen
+                        if carriesContent { carry.enter(inner.t.area(.zero), flying: e, by: inner.t.a, slides: true) }
                     }
                     drawChildren(e, look, inner, bounds, radii, source ? area : visible.shared(area))
                     animations.scrolled = outer
@@ -1462,7 +1462,7 @@ final class Painter {
         animations.play(e, rest, opacity: shown.look.opacity)
         if shown.running, !animations.stands(e) {
             if deferringWake, animations.canSleepWhenCulled(e) { return (shown.look, true) }
-            fly(animations.flight(of: e))
+            fly(if: animations.flies(e))
         }
         return (shown.look, false)
     }

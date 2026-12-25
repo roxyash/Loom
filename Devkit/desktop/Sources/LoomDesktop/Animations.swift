@@ -967,13 +967,20 @@ final class Animations {
 
     var onlyFlies: Bool { timed.isEmpty && matching.isEmpty }
 
+    func flies(_ e: Element) -> Bool {
+        guard lag == 0, tail == 0, let motion = motion(of: e) else { return false }
+        return !motion.dressing && motion.frames == nil && motion.settling == nil
+    }
+
+    func isSliding(_ e: Element) -> Bool { lag == 0 && tail == 0 && slides[ObjectIdentifier(e)]?.element === e }
+
     func flight(of e: Element) -> Flight? {
-        guard lag == 0, tail == 0, let motion = motion(of: e), !motion.dressing, motion.frames == nil, motion.settling == nil else { return nil }
+        guard flies(e), let motion = motion(of: e) else { return nil }
         return (motion.center.leg, motion.size.leg)
     }
 
     func slideFlight(of e: Element) -> Flight? {
-        guard lag == 0, tail == 0, let slide = slides[ObjectIdentifier(e)], slide.element === e else { return nil }
+        guard isSliding(e), let slide = slides[ObjectIdentifier(e)] else { return nil }
         return (slide.track.leg.map { Leg(from: CGPoint.zero - $0.from, to: CGPoint.zero - $0.to, pace: $0.pace) }, nil)
     }
 

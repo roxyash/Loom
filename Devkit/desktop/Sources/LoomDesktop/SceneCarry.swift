@@ -5,6 +5,13 @@ import LoomCore
 final class SceneCarry {
     typealias Setting = (canvas: Canvas, visible: Area)
 
+    private struct Flying {
+        let part: UInt32
+        let element: Element
+        let scale: Double
+        let slides: Bool
+    }
+
     private struct Late {
         let part: UInt32
         let element: Element
@@ -13,6 +20,7 @@ final class SceneCarry {
 
     private(set) var isOpen = false
     private(set) var flies = false
+    private(set) var isLate = false
     private var isResuming = false
     private var waits = false
     private var awaited: (part: UInt32, photo: UInt32)?
@@ -20,14 +28,16 @@ final class SceneCarry {
     private var parts: UInt32 = 0
     private var open: [UInt32] = []
     private var paces: [Pace] = []
-    private var flying: [(part: UInt32, element: Element)] = []
+    private var flying: [Flying] = []
+    private var handed = 0
     private var late: [Late] = []
     private var settings: [(parent: UInt32?, setting: Setting)] = []
 
     func settle(_ animations: Animations) {
-        for (part, element) in flying where loom_carry_left(part) { animations.forget(element) }
+        for piece in flying where !piece.slides && loom_carry_left(piece.part) { animations.forget(piece.element) }
         flies = flies && (waits || loom_carry_lasts())
         flying.removeAll(keepingCapacity: true)
+        handed = 0
         late.removeAll(keepingCapacity: true)
         settings.removeAll(keepingCapacity: true)
     }
@@ -40,6 +50,8 @@ final class SceneCarry {
         guard isOpen else { return }
         loom_carry_begin({ curve, elapsed in
             RenderWindows.current.screen?.painter.carry.progress(of: curve, after: elapsed) ?? 1
+        }, {
+            RenderWindows.current.screen?.painter.handFlights()
         }, { part in
             RenderWindows.current.screen?.painter.paintLate(part)
         })
@@ -62,31 +74,35 @@ final class SceneCarry {
     }
 
     private func leg(_ from: CGPoint, _ to: CGPoint, _ pace: Pace, by scale: Double) -> LoomLeg {
-        guard !pace.isOver(at: time) else { return rest(to, by: scale) }
+        guard !pace.isOver(at: time) else { return LoomLeg() }
         return LoomLeg(from_x: Double(from.x) * scale, from_y: Double(from.y) * scale, to_x: Double(to.x) * scale, to_y: Double(to.y) * scale, curve: curve(pace))
     }
 
-    private func rest(_ at: CGPoint, by scale: Double = 1) -> LoomLeg {
-        LoomLeg(from_x: 0, from_y: 0, to_x: Double(at.x) * scale, to_y: Double(at.y) * scale, curve: 0)
+    func hand(_ animations: Animations) {
+        for piece in flying[handed...] {
+            guard let flight = piece.slides ? animations.slideFlight(of: piece.element) : animations.flight(of: piece.element) else { return loom_carry_halt() }
+            let center = flight.center.map { leg($0.from, $0.to, $0.pace, by: piece.scale) } ?? LoomLeg()
+            let size = flight.size.map { leg(CGPoint(x: $0.from.width, y: $0.from.height), CGPoint(x: $0.to.width, y: $0.to.height), $0.pace, by: piece.scale) } ?? LoomLeg()
+            if center.curve > 0 || size.curve > 0 { loom_carry_fly(piece.part, center, size) }
+        }
+        handed = flying.count
     }
 
-    func follows(_ flight: @autoclosure () -> Animations.Flight?) -> Bool {
-        guard isOpen, flight() != nil else { return false }
+    func follows(_ isFlight: @autoclosure () -> Bool) -> Bool {
+        guard isOpen, isFlight() else { return false }
         flies = true
         return true
     }
 
-    func enter(_ e: Element, _ area: Area, _ flight: Animations.Flight? = nil, by scale: Double = 1, margin: Double = .infinity, cuts: Bool = false, snaps: Bool = false) -> Bool {
-        guard !isResuming else {
+    func enter(_ area: Area, flying element: Element? = nil, by scale: Double = 1, slides: Bool = false, margin: Double = .infinity, cuts: Bool = false, snaps: Bool = false, isSeen: Bool = true) {
+        if isResuming {
             isResuming = false
-            return loom_carry_enter(LoomPart())
+        } else {
+            if let element { flying.append(Flying(part: parts, element: element, scale: scale, slides: slides)) }
+            open.append(parts)
+            parts += 1
         }
-        let center = flight?.center.map { leg($0.from, $0.to, $0.pace, by: scale) } ?? rest(.zero)
-        let size = flight?.size.map { leg(CGPoint(x: $0.from.width, y: $0.from.height), CGPoint(x: $0.to.width, y: $0.to.height), $0.pace, by: scale) } ?? rest(CGPoint(x: area.width, y: area.height))
-        if center.curve > 0 || size.curve > 0 { flying.append((parts, e)) }
-        open.append(parts)
-        parts += 1
-        return loom_carry_enter(LoomPart(x: area.left, y: area.top, center: center, size: size, margin: margin, cuts: cuts, snaps: snaps))
+        loom_carry_enter(LoomPart(x: area.left, y: area.top, width: area.width, height: area.height, margin: margin, cuts: cuts, snaps: snaps, is_seen: isSeen))
     }
 
     func leave() {
@@ -133,10 +149,10 @@ final class SceneCarry {
 
     func resuming(_ part: UInt32, _ paint: (Element, Setting) -> Void) {
         guard let piece = late.first(where: { $0.part == part }) else { return }
-        (isOpen, isResuming) = (true, true)
+        (isOpen, isResuming, isLate) = (true, true, true)
         open.append(part)
         paint(piece.element, settings[piece.setting].setting)
-        (isOpen, isResuming) = (false, false)
+        (isOpen, isResuming, isLate) = (false, false, false)
         open.removeAll(keepingCapacity: true)
     }
 }
