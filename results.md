@@ -2,8 +2,34 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0, valgrind 3.22.0.
 
-## 6. On the newest zoom, check-wheel-26 7ffb3b47 (STATE 22:15)
-Building since 17:30 UTC: 7ffb3b47 and check-change-3 (457c0a71 with one repair, dea5e349), Release and debug tests.
+## 6. On the newest zoom, check-wheel-26 7ffb3b47: idea 3 repaired, check-change-4 ba29b7d5 (STATE 22:15)
+check-change-3 as it was picked does NOT compile (meetRows has another form there). check-change-4 = check-change-3 + dea5e349 (nested views) + 140b104c (compiles) + 4c7e7581 (three wrong pictures, below) + tests.
+Commands as in section 1 and 4: `count.sh PKG:media-grid-zoom`, `raw.sh media-grid-zoom - PKG`, `steps.py`. M, change step / the step after:
+
+| | 2 | 26 | 50 | 74 | 98 | 122 | 146 | 170 | 194 | 218 | mean | p99 | max |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| main | 24.5/10.3 | 39.9/18.6 | 46.5/20.9 | 24.5/12.6 | 16.6/9.0 | 31.9/16.9 | 37.3/20.1 | 19.2/12.6 | 30.8/9.6 | 46.4/17.6 | 12.72 | 39.86 | 46.54 |
+| 7ffb3b47 | 24.3/4.8 | 38.0/7.8 | 44.4/6.0 | 24.0/4.2 | 17.0/2.8 | 31.6/7.9 | 35.6/6.8 | 19.4/5.7 | 30.9/2.1 | 44.9/4.2 | 3.90 | 37.99 | 44.93 |
+| + idea 3, ba29b7d5 | 20.0/9.7 | 31.5/15.0 | 44.7/6.0 | 24.3/4.2 | 16.6/11.6 | 25.6/25.9 | 36.2/6.8 | 19.8/5.7 | 27.2/15.8 | 36.7/30.2 | 4.10 | 36.20 | 44.69 |
+
+- Pictures against main: 7ffb3b47 240 of 240 equal (229 moved), ba29b7d5 240 of 240 equal (225 moved).
+- The third dearest step is now 146, where no row is new. Idea 3 can't help there and in 50.
+- Not good yet: the steps 99, 123, 195 and 219 are painted in full with idea 3, on 7ffb3b47 they are moved. That is why 123 costs 25.9 and 219 30.2, and why the mean is 0.2 higher. The cause is being looked for.
+
+### Wrong pictures that the 240 steps of the bench do not show, found by new tests, repaired
+The tests play a grid twice, with the rows ahead one frame later and at once as before, and compare the picture after every step.
+1. A scroll bar that shows stood wrong for one step (the limit of section 4): a cell that is not built counted with the height from the first number of columns. A planned row now counts with the height of the built ones, if all of these are equal. A grid with uneven cells keeps the old way.
+2. A second change or a wheel in the very next step stayed wrong for the whole flight, the rows ahead were not there to fly. Every input and every change now builds them first.
+3. When the list itself slides at a change, rows beyond the window show at once (4824 pixels wrong for one step). Then all rows are built in the frame of the change.
+
+Tests: SceneCarryTests, AnimationTests, OpeningRowsTests, 177 tests each in its own process. ba29b7d5 fails in the same 4 as 7ffb3b47 itself, no other: OpeningRowsTests.testTheRestOfTheRowsFollowsInTheNextFrame, SceneCarryTests.testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack, .testATextOfAnotherSizeInAPressedTileIsShown, .testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn (logs/classes-base26.log, classes-11.log). The five new ones pass. The complete suites did not run.
+
+Known limits of idea 3:
+- A second change in the very next step: views inside a clipped part of a new tile can fly on one side and not on the other, because which released row is used again is chance, on main too. Seen: one column of 4 pixels. The test for it uses tiles without an inner clip.
+- A state change by a timer or an answer of the program (not by input, not through Screen.change) between the two frames does not build the rows first. Not tested.
+- A view that reaches more than 64 points out of its row into the window shows one frame later. Lists that open have the same limit on main.
+
+### Before that, on check-change-1
 The repair: a grid beside or inside another view keeps the old way, else its kept scene was not taken up again (testAZoomBesideOtherViewsLooksLikeAPaintedOne). With it SceneCarryTests, AnimationTests and OpeningRowsTests on check-change-1 fail in the same 9 of 161 tests as 3dedac93 itself, each test alone in its process (logs/classes-*.log). One of the nine, OpeningRowsTests.testTheRestOfTheRowsFollowsInTheNextFrame, was not in the list of verify-whole: alone it fails 6 of 6 times on 3dedac93 too.
 
 ## 5. The other scenes, the tests, the floor (check-change-1 4abebb47 against 3dedac93)
