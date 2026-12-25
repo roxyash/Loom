@@ -195,6 +195,7 @@ fn stage_frame(bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) -> Opt
         stages::note(window, cx);
         access::begin(window, time);
         hooks(|hooks| (hooks.frame)(w, h, window.scale_factor(), time));
+        drag_out::paint(window);
         media::read_asked();
         stage::sweep(cx, window);
     }

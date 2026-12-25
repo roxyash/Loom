@@ -1,14 +1,14 @@
-use super::{media, panes, window};
+use super::{media, panes, stage, window};
 use gpui::{
     AnyElement, App, AppContext, Bounds, Context, Corners, ExternalDragPayload, FileDragPaths, FileDropEvent, InteractiveElement,
     IntoElement, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, PlatformInput, Point, Render,
-    RenderImage, StatefulInteractiveElement, Styled, Window, canvas, div, point, px, size,
+    RenderImage, StatefulInteractiveElement, Styled, Window, div, point, px, size,
 };
 use safer_ffi::prelude::*;
 use std::{
     cell::{Cell, RefCell},
     path::PathBuf,
-    rc::Rc,
+    rc::{Rc, Weak},
     sync::Arc,
 };
 
@@ -56,14 +56,14 @@ struct Picture {
 }
 
 struct Carried {
-    picture: Option<Rc<Picture>>,
-    offset: Point<Pixels>,
+    _picture: Option<Rc<Picture>>,
 }
 
 thread_local! {
     static PRESS: Cell<Option<Press>> = const { Cell::new(None) };
     static FILES: RefCell<Vec<PathBuf>> = const { RefCell::new(Vec::new()) };
     static PICTURE: RefCell<Option<Rc<Picture>>> = const { RefCell::new(None) };
+    static CARRIED: RefCell<Weak<Picture>> = const { RefCell::new(Weak::new()) };
     static REPLAYING: Cell<bool> = const { Cell::new(false) };
 }
 
@@ -81,19 +81,17 @@ impl Drop for Picture {
 
 impl Render for Carried {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        let offset = self.offset;
-        div().children(self.picture.clone().map(|picture| {
-            let (at, frame) = (offset + picture.frame.origin, picture.frame.size);
-            canvas(
-                |_, _, _| {},
-                move |bounds, (), window, _| media::Draw::fitted(bounds, Corners::default(), Arc::clone(&picture.image)).paint(window),
-            )
-            .absolute()
-            .left(at.x)
-            .top(at.y)
-            .w(frame.width)
-            .h(frame.height)
-        }))
+        div()
+    }
+}
+
+pub fn paint(window: &Window) {
+    if PRESS.get().is_none_or(|press| press.stage != Stage::Gone || press.pane != panes::current()) {
+        return;
+    }
+    if let Some(picture) = CARRIED.with_borrow(Weak::upgrade) {
+        let place = Bounds::new(window.mouse_position() + picture.frame.origin, picture.frame.size);
+        stage::image(media::Draw::fitted(place, Corners::default(), Arc::clone(&picture.image)));
     }
 }
 
@@ -163,9 +161,10 @@ pub fn layer() -> Option<AnyElement> {
         .top_0()
         .left_0()
         .size_full()
-        .on_drag(files, |_, offset, _, cx| {
+        .on_drag(files, |_, _, _, cx| {
             let picture = PICTURE.take();
-            cx.new(|_| Carried { picture, offset })
+            CARRIED.set(picture.as_ref().map(Rc::downgrade).unwrap_or_default());
+            cx.new(|_| Carried { _picture: picture })
         })
         .external_drag_payload(|files: &Files, _, _| Some(files.payload()));
     Some(layer.into_any_element())
@@ -368,6 +367,53 @@ mod tests {
             assert!(!drags(cx));
             assert_eq!(Rc::strong_count(&kept), 1);
         });
+    }
+
+    #[test]
+    fn the_scene_shows_the_picture_under_the_pointer_until_the_button_is_up() {
+        extern "C" fn frame(_: f32, _: f32, _: f32, _: f64) {}
+        extern "C" fn mouse(_: u32, _: f32, _: f32, _: u32, _: u32, _: u32) {}
+        extern "C" fn scroll(_: f32, _: f32, _: f32, _: f32, _: bool) {}
+        extern "C" fn key(_: u32, _: u32, _: u32) {}
+
+        let _guard = exclusive();
+        released();
+        window::forget();
+        window::install_hooks(frame, mouse, scroll, key);
+        let mut cx = TestAppContext::builder()
+            .with_text_system(gpui_platform::current_text_system())
+            .with_renderer_factory(|| Ok(Some(Box::new(gpui_renderer_cpu::CpuHeadlessRenderer::new()))))
+            .build();
+        let handle = cx.open_headless_window(size(px(480.), px(320.)), |window, cx| cx.new(|cx| screen_view(window, cx))).unwrap();
+        let mut cx = VisualTestContext::from_window(handle.into(), &cx);
+        let red = |cx: &mut VisualTestContext| {
+            cx.run_until_parked_with_frame();
+            let image = cx.update(|window, _| window.render_to_image().unwrap());
+            let (width, bytes) = (image.size().width.0 as usize, image.into_bytes());
+            let red: Vec<_> = bytes.chunks(4).enumerate().filter(|(_, pixel)| *pixel == [0, 0, 255, 255]).map(|(at, _)| (at % width, at / width)).collect();
+            (red.len(), red.first().copied())
+        };
+        cx.run_until_parked();
+        let id = media::loom_image_create();
+        assert!(media::loom_image_push(id, 1, 1, Some([255, 0, 0, 255].as_slice().into())));
+        press(&mut cx);
+        assert!(loom_host_drag_picture(id, 80., 90., 60., 40.));
+        assert!(ask("/tmp/a.png"));
+        assert_eq!(red(&mut cx).0, 0);
+        cx.simulate_mouse_move(point(px(130.), px(100.)), HELD, Modifiers::default());
+        assert!(drags(&mut cx));
+        assert_eq!(red(&mut cx), (120 * 80, Some((220, 180))));
+        cx.simulate_mouse_move(point(px(300.), px(200.)), HELD, Modifiers::default());
+        assert_eq!(red(&mut cx), (120 * 80, Some((560, 380))));
+        cx.simulate_mouse_up(point(px(300.), px(200.)), MouseButton::Left, Modifiers::default());
+        assert!(!drags(&mut cx));
+        assert_eq!(red(&mut cx).0, 0);
+        media::loom_image_close(id);
+        cx.update(|window, _| window.remove_window());
+        cx.run_until_parked();
+        panes::closed(0);
+        window::forget();
+        released();
     }
 
     #[test]
