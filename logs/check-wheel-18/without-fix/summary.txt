@@ -1,0 +1,91 @@
+rc 0 15:59:44
+out 'none' testAPressedTileFadesBetweenTheShapesThatFlyOverAndUnderIt: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: 160
+      C moved 28 of 46, wanted 24: columns * 32
+out 'none' testATapDuringAZoomIsShown: with 0 failures (0 unexp
+      C moved 11 of 32, wanted 4: tap
+      C moved 11 of 32, wanted 4: tap
+out 'none' testAZoomIsKeptAgainAfterATap: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: 
+out 'none' testAZoomThatStartsWithATapInAViewIsKept: with 0 failures (0 unexp
+      C moved 22 of 36, wanted 18: 
+out 'gapfly' testAPressedTileFadesBetweenTheShapesThatFlyOverAndUnderIt: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: 160
+      C moved 28 of 46, wanted 24: columns * 32
+out 'gapfly' testATapDuringAZoomIsShown: with 0 failures (0 unexp
+      C moved 11 of 32, wanted 4: tap
+      C moved 11 of 32, wanted 4: tap
+out 'none' testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: pressed
+      C moved 26 of 46, wanted 22: blended
+out 'gapfly' testAZoomIsKeptAgainAfterATap: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: 
+out 'gapfly' testAZoomThatStartsWithATapInAViewIsKept: with 0 failures (0 unexp
+      C moved 22 of 36, wanted 18: 
+out 'still' testAPressedTileFadesBetweenTheShapesThatFlyOverAndUnderIt: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: 160
+      C moved 28 of 46, wanted 24: columns * 32
+out 'still' testATapDuringAZoomIsShown: with 0 failures (0 unexp
+      C moved 11 of 32, wanted 4: tap
+      C moved 11 of 32, wanted 4: tap
+out 'gapfly' testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: pressed
+      C moved 26 of 46, wanted 22: blended
+out 'still' testAZoomThatStartsWithATapInAViewIsKept: with 0 failures (0 unexp
+      C moved 22 of 36, wanted 18: 
+out 'still' testAZoomIsKeptAgainAfterATap: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: 
+out 'gapphotos' testAPressedTileFadesBetweenTheShapesThatFlyOverAndUnderIt: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: 160
+      C moved 28 of 46, wanted 24: columns * 32
+out 'gapphotos' testATapDuringAZoomIsShown: with 0 failures (0 unexp
+      C moved 11 of 32, wanted 4: tap
+      C moved 11 of 32, wanted 4: tap
+out 'still' testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: pressed
+      C moved 26 of 46, wanted 22: blended
+out 'gapphotos' testAZoomIsKeptAgainAfterATap: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: 
+out 'gapphotos' testAZoomThatStartsWithATapInAViewIsKept: with 0 failures (0 unexp
+      C moved 22 of 36, wanted 18: 
+out 'cull' testAPressedTileFadesBetweenTheShapesThatFlyOverAndUnderIt: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: 160
+      C moved 28 of 46, wanted 24: columns * 32
+out 'cull' testATapDuringAZoomIsShown: with 0 failures (0 unexp
+      C moved 11 of 32, wanted 4: tap
+      C moved 11 of 32, wanted 4: tap
+out 'gapphotos' testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: pressed
+      C moved 26 of 46, wanted 22: blended
+out 'cull' testAZoomIsKeptAgainAfterATap: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: 
+out 'cull' testAZoomThatStartsWithATapInAViewIsKept: with 0 failures (0 unexp
+      C moved 22 of 36, wanted 18: 
+out 'repeat' testAPressedTileFadesBetweenTheShapesThatFlyOverAndUnderIt: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: 160
+      C moved 28 of 46, wanted 24: columns * 32
+out 'repeat' testATapDuringAZoomIsShown: with 0 failures (0 unexp
+      C moved 11 of 32, wanted 4: tap
+      C moved 11 of 32, wanted 4: tap
+out 'cull' testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: pressed
+      C moved 26 of 46, wanted 22: blended
+out 'repeat' testAZoomIsKeptAgainAfterATap: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: 
+out 'repeat' testAZoomThatStartsWithATapInAViewIsKept: with 0 failures (0 unexp
+      C moved 22 of 36, wanted 18: 
+out 'repeat' testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan: with 0 failures (0 unexp
+      C moved 28 of 46, wanted 24: pressed
+      C moved 26 of 46, wanted 22: blended
+swift done
+== none
+test result: ok. 250 passed; 0 failed; 0 ignored; 0 measured; 631 filtered out; finished in 85.32s
+== gapfly
+test desktop::stage::carry::tests::a_part_in_place_is_painted_between_the_shapes_that_fly ... FAILED
+test result: FAILED. 249 passed; 1 failed; 0 ignored; 0 measured; 631 filtered out; finished in 75.13s
+== still
+test result: ok. 250 passed; 0 failed; 0 ignored; 0 measured; 631 filtered out; finished in 67.45s
+== gapphotos
+test result: ok. 250 passed; 0 failed; 0 ignored; 0 measured; 631 filtered out; finished in 62.84s
+rc done
+all done

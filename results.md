@@ -15,6 +15,17 @@ SceneCarryTests, every step: no picture differs so far. **testAWheelDuringAZoomM
 - All SceneCarryTests, every step, each in its own process: **37 of 37 pass, no picture differs.** `cargo test --lib --locked --features capture`: 868 passed; 0 failed; 13 ignored.
 - Running: the switches, the complete suite (with the tests of Scene3D and Loom3D), the app window.
 
+### The pieces of the press fade (5e435b8d) taken out one by one (scripts/mut18.py, mutrun18b.sh, all steps)
+Five Swift tests: the pressed tile (2 cases) and the four press tests. Seen moved steps with the code as it is: pressed tile 28 and 28 of 46, tap 11 of 32 twice, kept again after a tap 28 of 46, tap in a view 22 of 36, pressed beside a view 28 of 46, blended 26 of 46.
+
+| taken out | the five Swift tests | Rust, `stage::` (250 tests) |
+|---|---|---|
+| the gap that is not filled when its parent flies | all pass, same numbers | fails: a_part_in_place_is_painted_between_the_shapes_that_fly |
+| the check that the painted shapes are still (`is_still`) | all pass, same numbers | **not noticed** |
+| the photos behind a gap that move on by `painted` | all pass, same numbers | **not noticed** |
+| `cull()` that halts in place | all pass, same numbers | Swift only, **not noticed** |
+| `isRepeating` | all pass, same numbers | Swift only, **not noticed** |
+
 ## check-wheel-16 06ad1ba8
 ### What flies in starts its own clock
 testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn, 8 contents, steps 14 to 30:
