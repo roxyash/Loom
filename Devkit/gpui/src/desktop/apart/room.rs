@@ -106,7 +106,10 @@ pub fn run(slot: &Slot, open: Open, size: Size<Pixels>, scale: f32, fonts: Arc<d
             Work::Repaint | Work::Rest => {}
         }
         is_owed = !stand.show();
-        slot.painted(!is_owed, began.elapsed());
+        let took = began.elapsed();
+        slot.painted(!is_owed, took);
+        #[cfg(feature = "capture")]
+        super::times::painted(slot, !is_owed, took);
         turns.run();
     }
     drop(app);

@@ -43,7 +43,12 @@ impl Pane {
         match &self.side {
             Side::Behind(stand) => stand.draw(scene),
             Side::Front(id) if super::is_running(*id) => DrawOutcome::Presented,
-            Side::Front(_) => draw(&*self.window),
+            Side::Front(_) => {
+                let outcome = draw(&*self.window);
+                #[cfg(feature = "capture")]
+                super::times::drawn();
+                outcome
+            }
         }
     }
 }

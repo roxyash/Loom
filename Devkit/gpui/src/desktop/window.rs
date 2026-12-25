@@ -255,11 +255,16 @@ fn follow(window: &mut Window) {
 #[cfg(feature = "capture")]
 fn idles() -> bool {
     let Some(tick) = TICK.get() else { return false };
+    let began = Instant::now();
     let time = tick();
     TICK_TIME.set(Some(time));
     let (asked, arrived) = PENDING.with_borrow_mut(|p| (std::mem::take(&mut p.redraw), std::mem::take(&mut p.arrival)));
     ASKED.set(ASKED.get() || asked || DUE.get().is_some_and(|due| time >= due));
-    !FLIES.take() && !arrived && !ASKED.get()
+    let idles = !FLIES.take() && !arrived && !ASKED.get();
+    if !idles {
+        apart::ticked(time, began);
+    }
+    idles
 }
 
 fn advance(window: &mut Window, cx: &mut App) {

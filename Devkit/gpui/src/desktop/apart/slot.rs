@@ -63,6 +63,11 @@ impl<T> Slot<T> {
         self.lock().put
     }
 
+    #[cfg(feature = "capture")]
+    pub fn shown(&self) -> u64 {
+        self.lock().shown
+    }
+
     pub fn is_busy(&self, tick: Duration) -> bool {
         let inside = self.lock();
         !inside.is_closed && (inside.waiting.is_some() || inside.is_painting && inside.took > tick)

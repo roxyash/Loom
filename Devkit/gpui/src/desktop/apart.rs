@@ -3,6 +3,11 @@ mod host;
 mod room;
 mod slot;
 mod system;
+#[cfg(feature = "capture")]
+mod times;
+
+#[cfg(feature = "capture")]
+pub use times::ticked;
 
 use super::{stage, text};
 use gpui::{App, Pixels, Platform, PlatformTextSystem, Size, Window, WindowId};
@@ -27,8 +32,11 @@ struct Settings {
     tick: Option<Duration>,
 }
 
+fn is_set(name: &str) -> bool {
+    env::var_os(name).is_some_and(|value| value != "0")
+}
+
 static SETTINGS: LazyLock<Settings> = LazyLock::new(|| {
-    let is_set = |name| env::var_os(name).is_some_and(|value| value != "0");
     let tick = env::var("LOOM_APART_TICK").ok().and_then(|tick| tick.parse().ok());
     Settings { is_wanted: is_set("LOOM_APART"), waits: is_set("LOOM_APART_WAIT"), tick: tick.map(Duration::from_millis) }
 });
@@ -70,6 +78,8 @@ impl Link {
 
     fn send(&self, sheet: Sheet) -> bool {
         let extent = Some((sheet.size, sheet.scale));
+        #[cfg(feature = "capture")]
+        times::sent(self.slot.last() + 1);
         let Some(number) = self.slot.put(sheet) else { return false };
         let is_resized = self.extent.replace(extent) != extent;
         if SETTINGS.waits || is_resized {
@@ -125,7 +135,11 @@ fn requested(id: WindowId, shows_again: bool, frame: impl FnOnce()) {
 }
 
 pub fn platform(platform: Rc<dyn Platform>) -> Rc<dyn Platform> {
-    if SETTINGS.is_wanted { Rc::new(host::Host(platform)) } else { platform }
+    #[cfg(feature = "capture")]
+    let is_timed = times::are_wanted();
+    #[cfg(not(feature = "capture"))]
+    let is_timed = false;
+    if SETTINGS.is_wanted || is_timed { Rc::new(host::Host(platform)) } else { platform }
 }
 
 pub fn begin(size: Size<Pixels>, window: &Window) {
