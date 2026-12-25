@@ -1,0 +1,11 @@
+chat-fling-live run main rc 0 105 s, main bed2597945bfa048617b45770abc6ebe97177810
+chat-fling-live run main+ rc 0 105 s, main bed2597945bfa048617b45770abc6ebe97177810
+chat-fling-live run carry rc 0 105 s, carry e45ad74f611aae9c7999eadf45d77189c2fd476b
+main: 240 of 240 steps, 30 before them, 236 different pictures, size ['960', '1360']
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+== main+ against main: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== carry against main: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {'a': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
