@@ -1,0 +1,2 @@
+# texts.sh TRY OUT : the bench with the debug build of the probe, lines of TRY=log
+cd ~/r/pkg/base; SWIFT_DETERMINISTIC_HASHING=1 LP_NO_RAST=1 GPUI_RENDERER=wgpu VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json TRY=$1 LD_LIBRARY_PATH=$HOME/r/tree-probe/Devkit/gpui/target/release timeout 80 xvfb-run -a -s '-screen 0 1920x1440x24' ~/r/debug-probe/debug/LoomDesktop --bench search-typing --frames 240 --json $2.json > $2 2>&1; echo rc $?

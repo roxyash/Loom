@@ -1,0 +1,10 @@
+probe0-search-typing-TRY_carry rc 0, parts 890, 235 s, probe c9f900a373e0f4231922cf13d38003042418e4fe 
+probe0-search-typing-TRY_ahead rc 0, parts 890, 239 s, probe c9f900a373e0f4231922cf13d38003042418e4fe 
+probe0-search-typing rc 0, parts 890, 242 s, probe c9f900a373e0f4231922cf13d38003042418e4fe 
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+probe0-search-typing                        8.602   6.513   27.58   44.19   50.31     240    8.60      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+probe0-search-typing-TRY_ahead              7.713   6.147   22.40   33.85   39.39     240    7.71      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+probe0-search-typing-TRY_carry              8.353   6.160   27.68   44.29   49.31      60   17.66    180   5.249     0  0.000
+    pmmmmmmmmmpmmmmmmmmmpmmmmmmmmmpmmmmmmmmmpppppppppppmmmmmmmmmpmmmmmmmmmpmmmmmmmmmpmmmmmmmmmpmmmmmmmmmpppppppppppmmmmmmmmmpmmmmmmmmmpmmmmmmmmmpmmmmmmmmmpmmmmmmmmmpppppppppppmmmmmmmmmpmmmmmmmmmpmmmmmmmmmpmmmmmmmmmpmmmmmmmmmpppppppppppmmmmmmmmm

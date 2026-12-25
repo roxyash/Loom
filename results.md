@@ -2,6 +2,45 @@
 
 Newest first. base = check-search2-0 = c356686f: main 5985f907 with 4bdce13a and f5e11a70 picked onto it, no conflict.
 
+## 2. Bounds (first counts)
+Package probe0 = check-search2-1 at c9f900a3 (check-base-2 3486d6c4, 4bdce13a and f5e11a70 picked onto it, and the switches; without a switch it does what check-base-2 with the search does). `KEEP=0,...,239 JOBS=3 count.sh probe0:search-typing probe0:search-typing:TRY=ahead probe0:search-typing:TRY=carry`. "ours" = without Window::draw and the renderer. M per step:
+
+| run | what | mean 240 | against base | key 24 | wheel 40 | after 32 | others 144 | p99 | max |
+|---|---|---|---|---|---|---|---|---|---|
+| base | all | 8.524 | | 30.22 | 8.28 | 4.46 | 5.88 | 44.07 | 50.23 |
+| base | ours | 4.372 | | 25.57 | 3.94 | 1.36 | 1.63 | 41.14 | 44.89 |
+| no switch (check-base-2 below it) | all | 8.602 | +0.078 | 30.30 | 8.36 | 4.54 | 5.96 | 44.19 | 50.31 |
+| no switch | ours | 4.451 | +0.079 | 25.65 | 4.02 | 1.44 | 1.71 | 41.26 | 44.97 |
+| **ahead** | all | **7.713** | **-0.811** | 23.37 | 7.94 | 4.40 | 5.77 | 33.85 | 39.39 |
+| ahead | ours | 3.565 | -0.807 | 18.74 | 3.60 | 1.31 | 1.53 | 29.21 | 35.50 |
+| carry | all | 8.353 | -0.171 | 30.76 | 8.54 | 3.92 | 5.55 | 44.29 | 49.31 |
+| carry | ours | 4.199 | -0.173 | 26.08 | 4.19 | 0.83 | 1.30 | 41.36 | 43.97 |
+
+### 2d. Where the text of a key step is (`TRY=log`, debug build, `where.py texts.log`)
+Mean of the 24 key steps. "new" = the text had to be laid out, "known" = its layout was kept.
+
+| place of the text | calls | views | layouts | bytes of the new ones |
+|---|---|---|---|---|
+| in the window, new | 11.9 | 7.8 | 11.9 | 1080 (40 %) |
+| **below it, new** | 11.1 | 7.7 | 11.1 | **1055 (39 %)** |
+| **above it, new** | 5.5 | 3.5 | 5.5 | **528 (20 %)** |
+| right of it (strip), new | 1.8 | 1.8 | 1.8 | 22 (1 %) |
+| in the window, known | 25.5 | 19.2 | 0 | |
+| below / above / right, known | 34.0 | 28.8 | 0 | |
+
+**60 % of the text a key step lays out is not in the window.** A new text is also laid out about 1.5 times: once without a width, once with.
+
+### `ahead`: no row ahead of the window (lazyMargin 0, rowPadding 0): -0.81 M, but the scroll bar
+- Building these rows one frame later, as the zoom does, moves the work into the next step and gives the mean nothing. It lowers the mean only if the rows wait until no key follows any more, then the next key throws them away before they are built. In this scene the keys are 83 ms apart, so any wait above that reaches this bound.
+- **Pictures: the rows are the same, the knob of the scroll bar is not.** The run is one step late as a whole (the shift KEY carry described). Aligned: 46 of 240 steps equal, in the other 194 (from step 41 on, while the bar shows) only the ends of the knob differ, 5 to 28 pixels in the steps looked at (55, 65, 75, 135, 175; in 0, 9 and 20 none), largest channel step 85. The height of the list is an estimate for rows that are not built, so the knob is a little longer or shorter.
+- main builds all rows at once when the bar of an opening list shows (`finishOpening`), for that very reason. With the same rule here the pictures would stay equal, but the bar shows for 1.3 s after a wheel, so only the first five keys would gain: by calculation about 0.17 M, under the limit.
+- **So it is not built. It needs a decision of the author: 0.81 M of the mean and 10 M of the p99 against a knob that is off by a pixel or two while someone types.**
+
+### `carry`: the strip in the kept scene of the zoom: 180 of 240 steps moved, 240 of 240 pictures equal
+- It fits into the one mechanism of the zoom: a view with a transition is painted in place (`SceneCarry.live(inPlace:)`, as a pressed tile that fades), everything else is taken over from the kept scene. Only wheel steps and key steps are painted.
+- `pair.sh search-typing - base base+ probe0 probe0:TRY=ahead probe0:TRY=carry`: base+ 240, no switch 240, **carry 240 of 240**.
+- The first count gains only 0.17 M, because `Carried::filled` split and joined the whole list of shapes once for each of the 18 parts in place: memcpy 0.83 instead of 0.40 M in the others. That is one pass now, count follows.
+
 ## 1. The split of a step (base c356686f, done)
 `KEEP=0,1,...,239 count.sh base:search-typing`, then `split.py TOOLS FOLDER KIND`. Whole lists, inclusive and self, with calls per step: split-other.txt, split-key.txt, split-wheel.txt, split-after.txt. base has a mean of **8.524 M**, the same as f5e11a70 on b4c0e82a (key 30.22, wheel 8.28, after 4.46, others 5.88), "ours" 4.372.
 
