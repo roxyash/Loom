@@ -1,0 +1,40 @@
+# KEY fling: media-grid-fling, newest first
+
+Machine: Ubuntu 24.04 x86_64, 4 cores, swift:6.2.3-noble (docker), Rust 1.100.0. Numbers are user instructions of the main thread under callgrind, M = million, mean over all 240 steps unless said otherwise. No times.
+
+## 2. What a step is made of (main bed25979)
+
+`KEEP=all JOBS=4 tools/count.sh main:media-grid-fling ...`, then `split.py`, `marks.py`.
+
+The bench asks for a wheel step in 60 of 240 steps (steps 0 to 9 of each 45), a landing in 6 (step 10 of each 45, a wheel of 0) and a new selection in every 6th step. It is idle in none: all 240 steps are painted. The 174 steps without a wheel are painted because the counter in the bottom bar morphs and the scroll bar fades; the grid itself stands still in them. This is read from MediaScenarios.swift and Scenario.swift, the painting is measured.
+
+Inclusive cost, mean by kind of step:
+
+| part | all 240 | scroll 48 | scroll+pick 12 | landing 6 | rest 146 | rest+pick 28 |
+|---|---|---|---|---|---|---|
+| whole step | 5.325 | 7.720 | 9.294 | 6.616 | 4.256 | 4.813 |
+| tick (input, hit test, state) | 0.380 | 1.106 | 1.394 | 0.892 | 0.095 | 0.075 |
+| layout | 0.232 | 0.555 | 0.960 | 0.064 | 0.064 | 0.284 |
+| painter (Swift walk, replay, stage) | 2.990 | 3.945 | 4.802 | 3.656 | 2.528 | 2.842 |
+| Window::draw (Scene::paint and gpui) | 0.793 | 0.917 | 0.928 | 1.121 | 0.739 | 0.740 |
+| WgpuRenderer::draw (with damage) | 0.655 | 0.811 | 0.832 | 0.694 | 0.590 | 0.638 |
+
+Self cost by owner, mean of all 240: painter 2.075, gpui 0.727, bench 0.694 (nearly all of it the picture callback that a replayed row asks again in every frame), LoomCore 0.671, stage 0.503, wgpu 0.480, driver 0.141.
+
+One resting step (step 20, 3.913): painter 2.387, of it 2.235 is the scroll view with its rows, about 0.15 everything else (bar, glass, scroll bar). Inside the 2.235: `Painter.replay` 0.977 (0.673 of it is the picture callback of the bench), the walk around the rows 1.26.
+One scroll step (step 5, 6.870): tick 1.142 of which hit testing 0.902, painter 3.575.
+
+## 1. Baseline of today: main bed25979 (has ce0d1e34)
+
+`tools/prepare.sh bed25979 main`, `KEEP=all JOBS=4 tools/count.sh main:media-grid-fling main:media-grid-zoom main:chat-fling-live main:sticker-grid-fling`, raw numbers in raw/main.
+
+| scene | mean 240 | median | p95 | p99 | max | painted steps |
+|---|---|---|---|---|---|---|
+| media-grid-fling | 5.325 | 4.352 | 9.05 | 10.89 | 14.18 | 240 |
+| media-grid-zoom | 12.655 | 12.076 | 19.58 | 39.85 | 46.52 | 238 |
+| chat-fling-live | 8.228 | 7.471 | 15.61 | 29.31 | 136.64 | 240 |
+| sticker-grid-fling | 8.379 | 10.120 | 16.56 | 18.09 | 18.54 | 164 |
+
+The task text says 4.1 for media-grid-fling on an older main on arm64. That number and these are not comparable (other machine, other compiler output), and an older main was not counted here.
+
+tools/: the kit, one change: `KEEP=all` or `KEEP=1,2,3` in the environment chooses which callgrind parts reap.py keeps.
