@@ -1,0 +1,63 @@
+	 Executed 20 tests, with 0 failures (0 unexpected) in 1.186 (1.186) seconds
+	 Executed 43 tests, with 0 failures (0 unexpected) in 8.532 (8.532) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.453 (0.453) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.521 (0.521) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.873 (0.873) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.045 (0.045) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 4.544 (4.544) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.472 (0.472) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.168 (0.168) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.048 (0.048) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.047 (0.047) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.052 (0.052) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.745 (0.745) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.169 (0.169) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.057 (0.057) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.202 (0.202) seconds
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("1") is less than ("107") -  step 116
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("7") is less than ("113") -  step 122
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("11") is less than ("117") -  step 126
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("25") is less than ("131") -  step 140
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("34") is less than ("141") -  step 150
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("34") is less than ("142") -  step 156
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("34") is less than ("142") -  step 165
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene : XCTAssertGreaterThanOrEqual failed: ("3") is less than ("5") - wheel -30.0, change false step 14
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene : XCTAssertGreaterThanOrEqual failed: ("10") is less than ("13") - wheel -6.0, change false step 22
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene : XCTAssertGreaterThanOrEqual failed: ("9") is less than ("10") - wheel -6.0, change true step 22
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene : XCTAssertGreaterThanOrEqual failed: ("18") is less than ("21") - wheel -30.0, change false step 30
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene : XCTAssertGreaterThanOrEqual failed: ("17") is less than ("18") - wheel -30.0, change true step 30
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene : XCTAssertGreaterThanOrEqual failed: ("26") is less than ("29") - wheel -14.0, change false step 42
+	 Executed 16 tests, with 13 failures (0 unexpected) in 36.013 (36.013) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 3.521 (3.521) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.084 (0.084) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.034 (0.034) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.325 (0.325) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.205 (0.205) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.028 (0.028) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.033 (0.033) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.056 (0.056) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.598 (0.598) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.077 (0.077) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.509 (0.509) seconds
+	 Executed 32 tests, with 0 failures (0 unexpected) in 38.088 (38.088) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.192 (0.192) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.149 (0.149) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.193 (0.193) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.056 (0.056) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.084 (0.084) seconds
+	 Executed 53 tests, with 0 failures (0 unexpected) in 0.429 (0.429) seconds
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.104 (0.104) seconds
+	 Executed 37 tests, with 0 failures (0 unexpected) in 7.342 (7.342) seconds
+	 Executed 33 tests, with 0 failures (0 unexpected) in 3.28 (3.28) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.124 (0.124) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.208 (0.208) seconds
+	 Executed 593 tests, with 13 failures (0 unexpected) in 109.886 (109.886) seconds
