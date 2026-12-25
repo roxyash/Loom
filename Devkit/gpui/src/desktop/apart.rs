@@ -17,14 +17,16 @@ use std::{
     collections::HashMap,
     env,
     ffi::OsString,
-    rc::Rc,
+    rc::{Rc, Weak},
     sync::{
         Arc, LazyLock,
-        mpsc::{Receiver, RecvTimeoutError, channel},
+        mpsc::{Receiver, RecvTimeoutError, Sender, channel},
     },
     thread,
     time::Duration,
 };
+use room::Order;
+use slot::Bell;
 use system::{Mount, Place, Repaint};
 
 const TICK: Duration = Duration::from_micros(16_667);
@@ -68,28 +70,70 @@ struct Link {
     extent: Cell<Option<(Size<Pixels>, f32)>>,
     is_ticking: Cell<bool>,
     dropped: RefCell<Vec<Arc<RenderImage>>>,
+    studio: Rc<Studio>,
+}
+
+fn has_ended_in_time(told: &Receiver<bool>) -> bool {
+    std::iter::repeat_with(|| told.recv_timeout(LONGEST_END)).find_map(Result::err) == Some(RecvTimeoutError::Disconnected)
+}
+
+struct Studio {
+    orders: Option<Sender<Order>>,
+    bell: Arc<Bell>,
+    told: Receiver<bool>,
+    is_stuck: Cell<bool>,
+}
+
+impl Studio {
+    fn new(fonts: Arc<dyn PlatformTextSystem>) -> Option<Self> {
+        let bell = Arc::<Bell>::default();
+        let (orders, taken) = channel();
+        let (tell, told) = channel();
+        let heard = Arc::clone(&bell);
+        let paint = move || {
+            let _tell: Sender<bool> = tell;
+            room::run(&taken, &heard, fonts);
+        };
+        thread::Builder::new().name("loom-render".into()).spawn(paint).ok()?;
+        Some(Self { orders: Some(orders), bell, told, is_stuck: Cell::default() })
+    }
+
+    fn shared(fonts: Arc<dyn PlatformTextSystem>) -> Option<Rc<Self>> {
+        STUDIO.with_borrow_mut(|shared| {
+            shared.upgrade().filter(|studio| !studio.is_stuck.get()).or_else(|| {
+                let studio = Rc::new(Self::new(fonts)?);
+                *shared = Rc::downgrade(&studio);
+                Some(studio)
+            })
+        })
+    }
+
+    fn order(&self, order: Order) -> Option<()> {
+        self.orders.as_ref()?.send(order).ok()?;
+        self.bell.ring();
+        Some(())
+    }
+}
+
+impl Drop for Studio {
+    fn drop(&mut self) {
+        self.orders = None;
+        self.bell.ring();
+        if !self.is_stuck.get() {
+            has_ended_in_time(&self.told);
+        }
+    }
 }
 
 impl Link {
     fn start(place: impl FnOnce(Repaint) -> Option<Place>, size: Size<Pixels>, scale: f32, fonts: Arc<dyn PlatformTextSystem>) -> Option<Self> {
-        let slot = Arc::<Slot>::default();
+        let studio = Studio::shared(fonts)?;
+        let slot = Arc::new(Slot::new(Arc::clone(&studio.bell)));
         let again = Arc::clone(&slot);
         let Place { mount, open } = place(Arc::new(move || again.repaint()))?;
         let (tell, told) = channel();
-        thread::Builder::new().name("loom-render".into()).spawn({
-            let slot = Arc::clone(&slot);
-            move || {
-                let _ended = tell.clone();
-                let opened = |draws_effects| {
-                    let _ = tell.send(draws_effects);
-                };
-                if let Err(e) = room::run(&slot, open, size, scale, fonts, opened) {
-                    eprintln!("Loom render thread: {e:#}");
-                }
-            }
-        })
-        .ok()?;
-        let mut link = Self { slot, told, mount: Some(mount), draws_effects: false, extent: Cell::default(), is_ticking: Cell::default(), dropped: RefCell::default() };
+        studio.order(Order { slot: Arc::clone(&slot), open, size, scale, tell })?;
+        let mut link = Self { slot, told, mount: Some(mount), draws_effects: false, extent: Cell::default(), is_ticking: Cell::default(), dropped: RefCell::default(), studio };
         link.draws_effects = link.told.recv_timeout(LONGEST_FRAME).ok()?;
         Some(link)
     }
@@ -117,17 +161,18 @@ impl Link {
 impl Drop for Link {
     fn drop(&mut self) {
         self.slot.close();
-        let ended = std::iter::repeat_with(|| self.told.recv_timeout(LONGEST_END)).find_map(Result::err);
-        if ended == Some(RecvTimeoutError::Timeout)
+        if !has_ended_in_time(&self.told)
             && let Some(mount) = self.mount.take()
         {
             eprintln!("Loom render thread: it still paints a window that is gone");
+            self.studio.is_stuck.set(true);
             mount.abandon();
         }
     }
 }
 
 thread_local! {
+    static STUDIO: RefCell<Weak<Studio>> = const { RefCell::new(Weak::new()) };
     static IS_ASKED: Cell<bool> = const { Cell::new(false) };
     static LINKS: RefCell<HashMap<WindowId, Option<Link>>> = RefCell::default();
 }

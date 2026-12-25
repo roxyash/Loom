@@ -14,6 +14,7 @@ use gpui::{
 use std::{
     io,
     sync::{Condvar, Mutex},
+    thread::ThreadId,
     time::Instant,
 };
 
@@ -21,6 +22,7 @@ use std::{
 struct Sheets {
     drawn: Vec<(f32, usize)>,
     fitted: Vec<Size<DevicePixels>>,
+    threads: Vec<ThreadId>,
     refuses: usize,
     is_held: bool,
     is_broken: bool,
@@ -61,7 +63,10 @@ struct Painter {
 impl Easel for Painter {
     fn draw(&self, scene: &Scene) -> DrawOutcome {
         let width = scene.quads.first().map_or(0., |quad| quad.bounds.size.width.as_f32());
-        self.paper.change(|sheets| sheets.drawn.push((width, scene.polychrome_sprites.len())));
+        self.paper.change(|sheets| {
+            sheets.drawn.push((width, scene.polychrome_sprites.len()));
+            sheets.threads.push(thread::current().id());
+        });
         let sheets = self.paper.sheets.lock().unwrap();
         let mut sheets = self.paper.changed.wait_while(sheets, |sheets| sheets.is_held).unwrap();
         assert!(!std::mem::take(&mut sheets.is_broken), "broken painter");
@@ -223,6 +228,47 @@ fn closing_a_window_frees_the_frame_that_waits_and_the_one_that_is_painted() {
 }
 
 #[test]
+fn all_windows_have_one_painter_until_the_last_one_closes() {
+    let _guard = exclusive();
+    let threads = |papers: [&Paper; 2]| papers.map(|paper| paper.sheets.lock().unwrap().threads.clone());
+    let (first, left) = painter();
+    let (second, right) = painter();
+    show(&left, 1);
+    show(&right, 2);
+    assert_eq!((first.widths(), second.widths()), (vec![1.], vec![2.]));
+    let [one, other] = threads([&first, &second]);
+    assert_eq!(one, other);
+    drop(left);
+    assert_eq!(Arc::strong_count(&first), 1);
+    show(&right, 3);
+    drop(right);
+    assert_eq!(second.widths(), [2., 3.]);
+    assert!(STUDIO.with_borrow(Weak::upgrade).is_none());
+    let (third, again) = painter();
+    show(&again, 4);
+    assert_ne!(threads([&third, &third])[0], one);
+    stage::reset();
+}
+
+#[test]
+fn a_window_that_is_refused_leaves_the_others_painted() {
+    let _guard = exclusive();
+    let (paper, link) = painter();
+    show(&link, 1);
+    assert!(start(Box::new(Rc::<Below>::default()), Box::new(|_| Err(io::Error::other("no surface").into()))).is_none());
+    show(&link, 2);
+    paper.change(|sheets| sheets.is_broken = true);
+    let (_, other) = painter();
+    send(&other, 3, &[]);
+    assert!(other.slot.wait(1, LONGEST_FRAME));
+    link.send(sheet(4, &[]));
+    assert!(!link.slot.wait(3, LONGEST_FRAME));
+    assert!(!other.slot.wait(9, LONGEST_FRAME));
+    assert!(other.slot.is_closed());
+    stage::reset();
+}
+
+#[test]
 fn a_painter_that_stays_in_a_drawing_does_not_keep_the_window_open() {
     let _guard = exclusive();
     for is_held in [false, true] {
@@ -236,6 +282,9 @@ fn a_painter_that_stays_in_a_drawing_does_not_keep_the_window_open() {
         drop(link);
         assert_eq!((below.is_abandoned.get(), began.elapsed() >= LONGEST_END), (is_held, is_held));
         assert!(began.elapsed() < LONGEST_END * 2);
+        let (next, other) = painter();
+        show(&other, 3);
+        assert_eq!(next.widths(), [3.]);
         below.paper.change(|sheets| sheets.is_held = false);
     }
     stage::reset();

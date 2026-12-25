@@ -1,13 +1,21 @@
-use super::{Slot, backstage::Backstage, slot::Work, system::{Easel, Open}};
-use crate::desktop::stage;
+use super::{
+    Slot,
+    backstage::Backstage,
+    slot::{Bell, Work},
+    system::{Easel, Open},
+};
+use crate::desktop::{group, media, stage};
 use gpui::{
-    App, AppContext, Application, Bounds, Context, DrawOutcome, IntoElement, ParentElement, Pixels, PlatformTextSystem, Point, Render,
+    AnyWindowHandle, App, AppContext, Application, ApplicationHandle, Bounds, Context, DrawOutcome, IntoElement, ParentElement, Pixels, PlatformTextSystem, Point, Render,
     RequestFrameOptions, Scene, Size, Styled, Window, WindowBounds, WindowOptions, canvas, div,
 };
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
-    sync::Arc,
+    sync::{
+        Arc,
+        mpsc::{Receiver, Sender, TryRecvError},
+    },
     time::{Duration, Instant},
 };
 
@@ -23,11 +31,12 @@ pub struct Stand {
     pub on_frame: RefCell<Option<OnFrame>>,
     pub on_resize: RefCell<Option<OnResize>>,
     is_shown: Cell<bool>,
+    tell: Sender<bool>,
 }
 
 impl Stand {
-    fn new(easel: Rc<dyn Easel>, size: Size<Pixels>, scale: f32) -> Rc<Self> {
-        Rc::new(Self { easel, size: Cell::new(size), scale: Cell::new(scale), on_frame: RefCell::default(), on_resize: RefCell::default(), is_shown: Cell::default() })
+    fn new(easel: Rc<dyn Easel>, size: Size<Pixels>, scale: f32, tell: Sender<bool>) -> Rc<Self> {
+        Rc::new(Self { easel, size: Cell::new(size), scale: Cell::new(scale), on_frame: RefCell::default(), on_resize: RefCell::default(), is_shown: Cell::default(), tell })
     }
 
     fn fit(&self, size: Size<Pixels>, scale: f32) {
@@ -71,47 +80,100 @@ impl Render for Screen {
     }
 }
 
-struct Closes<'a>(&'a Slot);
+pub struct Order {
+    pub slot: Arc<Slot>,
+    pub open: Open,
+    pub size: Size<Pixels>,
+    pub scale: f32,
+    pub tell: Sender<bool>,
+}
 
-impl Drop for Closes<'_> {
+struct Room {
+    slot: Arc<Slot>,
+    stand: Rc<Stand>,
+    screen: Screen,
+    window: AnyWindowHandle,
+    groups: group::Kept,
+    pixels: media::PixelCache,
+    retry: Option<Instant>,
+}
+
+impl Drop for Room {
     fn drop(&mut self) {
-        self.0.close();
+        self.slot.close();
     }
 }
 
-pub fn run(slot: &Slot, open: Open, size: Size<Pixels>, scale: f32, fonts: Arc<dyn PlatformTextSystem>, opened: impl FnOnce(bool)) -> gpui::Result<()> {
-    let _closes = Closes(slot);
-    let stand = Stand::new(open(size.to_device_pixels(scale))?, size, scale);
-    let (platform, turns) = Backstage::new(Rc::clone(&stand), fonts);
-    let app = Application::with_platform(Rc::new(platform)).run_embedded(|_| {});
-    let screen = Screen::default();
-    let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(Bounds::new(Point::default(), size))), focus: false, ..WindowOptions::default() };
-    app.open_window(options, |_, cx| cx.new(|_| screen.clone()))?;
-    turns.run();
-    opened(stand.easel.draws_effects());
-    let mut is_owed = false;
-    while let Some(work) = slot.next(if is_owed { RETRY } else { turns.rest() }) {
+impl Room {
+    fn open(order: Order, app: &ApplicationHandle, next: &Cell<Option<Rc<Stand>>>) -> gpui::Result<Self> {
+        let Order { slot, open, size, scale, tell } = order;
+        let stand = Stand::new(open(size.to_device_pixels(scale))?, size, scale, tell);
+        let screen = Screen::default();
+        let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(Bounds::new(Point::default(), size))), focus: false, ..WindowOptions::default() };
+        next.set(Some(Rc::clone(&stand)));
+        let window = app.open_window(options, |_, cx| cx.new(|_| screen.clone()))?.into();
+        let _ = stand.tell.send(stand.easel.draws_effects());
+        Ok(Self { slot, stand, screen, window, groups: Default::default(), pixels: Default::default(), retry: None })
+    }
+
+    fn swap(&mut self) {
+        group::swap(&mut self.groups);
+        media::swap(&mut self.pixels);
+    }
+
+    fn paint(&mut self, app: &ApplicationHandle) -> bool {
+        let is_due = self.retry.is_some_and(|due| due <= Instant::now());
         let began = Instant::now();
-        match work {
-            Work::Paint(sheet) => {
-                stand.fit(sheet.size, sheet.scale);
-                drop(screen.0.replace(sheet.scene));
+        match self.slot.next() {
+            None => {
+                app.update(|cx| drop(self.window.update(cx, |_, window, _| window.remove_window())));
+                return false;
+            }
+            Some(Work::Paint(sheet)) => {
+                self.stand.fit(sheet.size, sheet.scale);
+                drop(self.screen.0.replace(sheet.scene));
                 app.update(|cx| sheet.dropped.into_iter().for_each(|image| cx.drop_image(image, None)));
             }
-            Work::Rest if !is_owed => {
-                turns.run();
-                continue;
-            }
-            Work::Repaint | Work::Rest => {}
+            Some(Work::Rest) if !is_due => return true,
+            Some(Work::Repaint | Work::Rest) => {}
         }
-        is_owed = !stand.show();
+        self.swap();
+        let is_shown = self.stand.show();
+        self.swap();
+        self.retry = (!is_shown).then(|| Instant::now() + RETRY);
         let took = began.elapsed();
-        slot.painted(!is_owed, took);
+        self.slot.painted(is_shown, took);
         #[cfg(feature = "capture")]
-        super::times::painted(slot, !is_owed, took);
+        super::times::painted(&self.slot, is_shown, took);
+        true
+    }
+}
+
+pub fn run(orders: &Receiver<Order>, bell: &Bell, fonts: Arc<dyn PlatformTextSystem>) {
+    let next = Rc::<Cell<Option<Rc<Stand>>>>::default();
+    let (platform, turns) = Backstage::new(Rc::clone(&next), fonts);
+    let app = Application::with_platform(Rc::new(platform)).run_embedded(|_| {});
+    let mut rooms = Vec::new();
+    loop {
+        let ended = std::iter::repeat_with(|| orders.try_recv()).find_map(|order| match order.map(|order| Room::open(order, &app, &next)) {
+            Ok(Ok(room)) => {
+                rooms.push(room);
+                None
+            }
+            Ok(Err(e)) => {
+                eprintln!("Loom render thread: {e:#}");
+                None
+            }
+            Err(e) => Some(e),
+        });
+        rooms.retain_mut(|room| room.paint(&app));
         turns.run();
+        if ended == Some(TryRecvError::Disconnected) && rooms.is_empty() {
+            break;
+        }
+        let owed = rooms.iter().filter_map(|room| room.retry).min();
+        bell.wait(owed.map_or(turns.rest(), |due| turns.rest().min(due.saturating_duration_since(Instant::now()))));
     }
     drop(app);
     turns.clear();
-    Ok(())
 }

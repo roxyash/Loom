@@ -4,8 +4,8 @@ use gpui::{DevicePixels, DrawOutcome, GpuSpecs, Pixels, PlatformAtlas, Scene, Si
 use gpui_renderer_d3d11::{D3D11Renderer, D3D11Session, FontRenderingParams};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{
-    cell::RefCell,
-    rc::Rc,
+    cell::{Cell, RefCell},
+    rc::{Rc, Weak},
     sync::{Arc, Mutex, PoisonError},
 };
 use windows::Win32::Foundation::HWND;
@@ -15,10 +15,51 @@ const GAMMA: f32 = 1.8;
 const GRAYSCALE_CONTRAST: f32 = 1.;
 const SUBPIXEL_CONTRAST: f32 = 0.5;
 
-struct Canvas {
+struct Devices {
     check: RefCell<Box<dyn FnMut() -> gpui::Result<()>>>,
-    replaced: Arc<Mutex<Option<D3D11Session>>>,
+    newest: Arc<Mutex<(u32, D3D11Session)>>,
+}
+
+thread_local! {
+    static DEVICES: RefCell<Weak<Devices>> = const { RefCell::new(Weak::new()) };
+}
+
+impl Devices {
+    fn new() -> gpui::Result<Self> {
+        let session = D3D11Session::new(false)?;
+        let newest = Arc::new(Mutex::new((0, session.clone())));
+        let check = session.device_monitor({
+            let newest = Arc::clone(&newest);
+            move |session: &D3D11Session| {
+                let mut newest = newest.lock().unwrap_or_else(PoisonError::into_inner);
+                *newest = (newest.0 + 1, session.clone());
+            }
+        });
+        Ok(Self { check: RefCell::new(Box::new(check)), newest })
+    }
+
+    fn shared() -> gpui::Result<Rc<Self>> {
+        DEVICES.with_borrow_mut(|shared| {
+            shared.upgrade().map_or_else(
+                || {
+                    let devices = Rc::new(Self::new()?);
+                    *shared = Rc::downgrade(&devices);
+                    Ok(devices)
+                },
+                Ok,
+            )
+        })
+    }
+
+    fn newest(&self) -> (u32, D3D11Session) {
+        self.newest.lock().unwrap_or_else(PoisonError::into_inner).clone()
+    }
+}
+
+struct Canvas {
     renderer: RefCell<D3D11Renderer>,
+    age: Cell<u32>,
+    devices: Rc<Devices>,
 }
 
 impl Canvas {
@@ -29,26 +70,22 @@ impl Canvas {
             subpixel_enhanced_contrast: SUBPIXEL_CONTRAST,
             is_bgr: false,
         };
-        let session = D3D11Session::new(false)?;
+        let devices = Devices::shared()?;
+        let (age, session) = devices.newest();
         let mut renderer = session.create_renderer(window, fonts)?;
         renderer.on_effects_ready(repaint);
         renderer.resize(size);
-        let replaced = Arc::<Mutex<Option<D3D11Session>>>::default();
-        let check = session.device_monitor({
-            let replaced = Arc::clone(&replaced);
-            move |session: &D3D11Session| *replaced.lock().unwrap_or_else(PoisonError::into_inner) = Some(session.clone())
-        });
-        Ok(Self { check: RefCell::new(Box::new(check)), replaced, renderer: RefCell::new(renderer) })
+        Ok(Self { renderer: RefCell::new(renderer), age: Cell::new(age), devices })
     }
 
     fn present(&self, scene: &Scene) -> gpui::Result<bool> {
-        (self.check.borrow_mut())()?;
+        (self.devices.check.borrow_mut())()?;
         let mut renderer = self.renderer.borrow_mut();
-        let mut replaced = self.replaced.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(session) = &*replaced {
+        let (age, session) = self.devices.newest();
+        if age != self.age.get() {
             session.recover_renderer(&mut renderer)?;
             renderer.mark_drawable();
-            *replaced = None;
+            self.age.set(age);
             return Ok(false);
         }
         renderer.draw(scene, WindowBackgroundAppearance::Opaque)?;
@@ -138,7 +175,7 @@ mod tests {
     use super::*;
     use crate::desktop::window::screen;
     use gpui::{WindowOptions, px, size};
-    use std::{cell::Cell, thread};
+    use std::thread;
 
     #[test]
     fn a_child_covers_the_window_takes_no_input_and_goes_with_its_mount() {

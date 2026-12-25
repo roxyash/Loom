@@ -2,6 +2,7 @@ use super::{host::Pane, room::Stand};
 use futures::channel::oneshot;
 use gpui::*;
 use std::{
+    cell::Cell,
     collections::VecDeque,
     env,
     ffi::OsString,
@@ -96,14 +97,14 @@ pub struct Backstage {
     executor: ForegroundExecutor,
     windows: HeadlessWindows,
     fonts: Arc<dyn PlatformTextSystem>,
-    stand: Rc<Stand>,
+    next: Rc<Cell<Option<Rc<Stand>>>>,
 }
 
 impl Backstage {
-    pub fn new(stand: Rc<Stand>, fonts: Arc<dyn PlatformTextSystem>) -> (Self, Arc<Turns>) {
+    pub fn new(next: Rc<Cell<Option<Rc<Stand>>>>, fonts: Arc<dyn PlatformTextSystem>) -> (Self, Arc<Turns>) {
         let turns = Turns::new();
         let executor = ForegroundExecutor::new(turns.clone());
-        (Self { windows: HeadlessWindows::new(executor.clone()), executor, fonts, stand }, turns)
+        (Self { windows: HeadlessWindows::new(executor.clone()), executor, fonts, next }, turns)
     }
 }
 
@@ -114,7 +115,8 @@ fn nothing<T: 'static>() -> Task<Result<T>> {
 #[rustfmt::skip]
 impl Platform for Backstage {
     fn open_window(&self, _: AnyWindowHandle, params: WindowParams) -> Result<Box<dyn PlatformWindow>> {
-        Ok(Box::new(Pane::behind(self.windows.open(params, WindowAppearance::Light), Rc::clone(&self.stand))))
+        let stand = self.next.take().ok_or(io::ErrorKind::NotFound).map_err(io::Error::from)?;
+        Ok(Box::new(Pane::behind(self.windows.open(params, WindowAppearance::Light), stand)))
     }
     fn platform_info(&self) -> PlatformInfo { PlatformInfo { os: OperatingSystem::Unknown, target: PlatformTarget::Native } }
     fn foreground_executor(&self) -> ForegroundExecutor { self.executor.clone() }
