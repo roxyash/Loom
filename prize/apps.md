@@ -1,5 +1,7 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 14:32 UTC: `check-wheel-7` = c066356e is there: check-wheel-6 plus two commits that only move and name code. Compile it as soon as step a is done on check-wheel-6, run SceneCarryTests and the Rust tests on it once, and use it for step c.
+
 STATE 14:24 UTC, first thing to do now: `check-wheel-6` = 3dedac93, everything joined (KEY whole compares its big scene, don't repeat that). Nobody has compiled it.
 a. SceneCarryTests, each test in its own process, and `cargo test --lib --features capture`.
 b. Do these tests fail when their fix is taken out (git show COMMIT | git apply -R in a throwaway tree)? testRowsThatAWheelBuildsWhileTheirListFliesAreShown (93862916), testAPartOfATileThatLeftTheWindowFliesWhenTheTileComesBack (94eee3d2), testAPictureThatWaitsOutside... (d16ecb54), testPhotosAreAskedForInTheSameStep... (355ed6b5), testAWheelDuringAZoomAsksForThePhotos... (b21ce334), the Rust test nothing_of_a_flight_is_held_after_it_landed. If the named commit is the test and not the fix, take the fix right beside it. A test that passes without its fix: say so, that is as valuable.

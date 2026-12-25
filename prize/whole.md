@@ -1,5 +1,7 @@
 # KEY whole: everything for the zoom in one branch on the newest main, the candidate for the pull request
 
+STATE 14:32 UTC: `check-wheel-7` = c066356e is there: check-wheel-6 plus two commits that only move and name code (6f67ac4b Rust, c066356e Swift). Finish pictures and counts on check-wheel-6 first. If they are right, take check-wheel-7 for the suite (step 4) and repeat the pictures of the steps 26, 63 to 72, 140, 184, 217 to 228 on it.
+
 STATE 14:24 UTC, first thing to do now: ONE branch again, `check-wheel-6` = 3dedac93. It has your ecb395eb (e17cd3fa) and ae702a1a (355ed6b5), all answers to the review, the screen reader, the lifetime tests. New in it, b21ce334: a flying tile that ends outside keeps its old photo size, main asks again when a wheel brings its end inside; such a step is painted in full now. Nobody has compiled it.
 1. Compile (library, Swift, tests). Smallest fixes on `check-whole-3`.
 2. media-grid-zoom against main bed25979: the pictures of all 240 steps, twice: as it is, and with an EXPERIMENT in BenchPictures.swift, photo(): loom_host_redraw() becomes loom_host_arrive(id). Every step that differs: photo asked at another step, photo of another size, other place, 1 level only. The list of photo asks (step, id, size) beside main's says it fastest. Steps 217 to 228 (the tile that ended at another height) should be repaired.
