@@ -15,6 +15,8 @@ Seen moved steps:
 | testAWheelDuringAZoomMovesTheKeptScene, wheel -6, -14 with a change, -30 | 16, 23, **13** of 32 | 16, 23, 14 |
 | testAPointerThatOnlyChangesTheCursorDuringAZoomAsksForNoFrame, wheel, move | 8, 8 of 14 | 8 |
 
+Which steps of testAWheelDuringAZoomMovesTheKeptScene are painted in full (trace, scripts/trace20.sh, last step count): all three 0 to 3 (start and the beginning of the zoom). wheel -6 nothing else. wheel -14: 9, and 12 and 13 (the second zoom). wheel -30: 7, 9 and 10. Steps 6 and 7 after the first wheel are moved now (the cursor asks for no frame). **The missing one is step 7 of wheel -30: `passes` refuses because the content height of the list changes there from 926 to 894.** Step 9 is 894 to 862, step 10 is 862 to 830, and step 9 of wheel -14 is 926 to 894. So 13 is right for the condition as it stands, 14 did not count step 7.
+
 ### Taken out one by one (scripts/mut20.py, mutrun20.sh, all steps)
 | taken out | the Swift tests | Rust, `stage::` (251 tests) |
 |---|---|---|
