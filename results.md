@@ -2,6 +2,28 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0. Glibc 2.39.
 
+## 3. First answer: media-grid-zoom, candidate check-wheel-2 e45ad74f against main bed25979 (14:05 UTC)
+Command: `count.sh main:media-grid-zoom`, `count.sh whole:media-grid-zoom main:media-grid-zoom:AGAIN=1`. Million user instructions of the main thread, callgrind, x86_64. Raw: frames/*.json.
+
+| | mean of 240 | 10 change frames | step after each | p99 (third largest) | max |
+|---|---|---|---|---|---|
+| main | 12.70 | 31.75 | 14.77 | 39.85 | 46.52 |
+| main again | 12.72 | 31.77 | 14.75 | 39.88 | 46.56 |
+| candidate | 4.26 | 32.36 | 4.90 | 39.36 | 46.53 |
+
+- 221 of 240 steps are moved, 17 painted, 2 stand still.
+- Mean: 66 % less than main. p99 and max: not above main, inside the scatter (0.04) or below.
+- Change frames (step: main / candidate): 2: 24.5 / 24.6, 26: 39.9 / 39.4, 50: 46.5 / 46.4, 74: 24.4 / 25.0, 98: 16.6 / 18.0, 122: 31.9 / 32.9, 146: 37.3 / 37.9, 170: 19.2 / 21.0, 194: 30.8 / 31.9, 218: 46.4 / 46.5. In the mean they are ABOVE main, so that goal is not met.
+- Painted steps of the candidate: 2 26 50 61 74 77 98 122 128 139 140 146 170 184 194 218 220. Thirteen steps are dearer than main by more than 1 %: 61 74 77 98 122 128 139 140 146 170 184 194 220, the largest is 220 with 15.1 / 18.9. A painted step also pays for the notes.
+- Why each painted step was painted: log build is running. Pictures of all 240 steps: running, so nothing here says yet that they are equal.
+
+## 1c. Compile and SceneCarryTests on e45ad74f
+- Debug with tests, Rust release library and Release package compile without an error or a fix.
+- Compared with my fix 9df0182c for replayed rows with pictures: bcc787cc (in the candidate) paints such a row while a scene is kept, one line of Swift, and the row can fly or scroll. Mine replays the row and keeps its pictures alive, cheaper in the painted frame, but the row must rest, and it needs four files. bcc787cc is the better one, mine is dropped. My test for it is kept on check-whole-2.
+- SceneCarryTests as pushed: 14 of 16 pass. testABarThatFadesDuringAZoomLooksLikeAPaintedOne and testAWheelDuringAZoomMovesTheKeptScene fail, only by the number of moved steps, no picture differs. Log: logs/scenecarry-e45ad74f.txt.
+- The bar test asks for moved steps from step 9 on, but its flight starts at step 113: at most 34 can move and 34 do. Number corrected on check-whole-2 (9723c9bf).
+- The wheel test: the first wheel step is full because the pointer is new, and the frame painted for it replays rows, which calls `carry.hold()` (RowReplay.swift:145). That marks the scroll as held, so every later wheel step of the flight is full too. Read from a trace: 10 of 132 wheel steps were not held. NOT fixed, the wheel is the author's.
+
 ## 0. State 13:50 UTC
 The candidate is now check-wheel-2 e45ad74f (work-notes, state 13:30). 1a and 1b below were made on the older base 598f665a before that was read. My four commits from there (9df0182c, 004de201, 0d85ec45, 20dc934d) were NOT pushed to check-whole-1, which had moved on in the meantime. Library, tests and Release of e45ad74f are being built incrementally, main bed25979 Release too.
 
