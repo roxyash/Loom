@@ -1,0 +1,17 @@
+ProbeTests/testPulse rc 0 	 Executed 1 test, with 0 failures (0 unexpected) in 5.092 (5.092) seconds
+ProbeTests/testPulse rc 0 	 Executed 1 test, with 0 failures (0 unexpected) in 4.799 (4.799) seconds
+16 main/repair 0 main/tall 0 repair/tall 0
+17 main/repair 0 main/tall 22061 repair/tall 22061
+18 main/repair 0 main/tall 35923 repair/tall 35923
+19 main/repair 708 main/tall 49039 repair/tall 48331
+20 main/repair 780 main/tall 48107 repair/tall 47327
+21 main/repair 1548 main/tall 66787 repair/tall 65239
+22 main/repair 1146 main/tall 86184 repair/tall 85038
+23 main/repair 830 main/tall 102853 repair/tall 102023
+24 main/repair 1233 main/tall 119084 repair/tall 117851
+26 main/repair 2116 main/tall 131788 repair/tall 129756
+28 main/repair 2884 main/tall 169472 repair/tall 166596
+30 main/repair 744 main/tall 213620 repair/tall 212876
+32 main/repair 140 main/tall 149542 repair/tall 149402
+REPLAYED 16 12 REPLAYED 16 36 REPLAYED 17 12 REPLAYED 17 36 REPLAYED 18 12 REPLAYED 18 36 REPLAYED 19 12 REPLAYED 19 36 REPLAYED 20 12 REPLAYED 20 36 REPLAYED 21 12 REPLAYED 21 36 REPLAYED 22 12 REPLAYED 22 36 REPLAYED 23 12 REPLAYED 23 36 REPLAYED 24 12 REPLAYED 24 36 REPLAYED 26 12 REPLAYED 26 36 REPLAYED 28 12 REPLAYED 28 36 REPLAYED 30 12 REPLAYED 30 36 REPLAYED 32 12 REPLAYED 32 36 
+[exited with code 0]

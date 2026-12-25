@@ -1,6 +1,6 @@
 # rows: results, newest first
 
-## State 18:47 UTC
+## State 18:49 UTC
 **check-rows-1 = 30089c56, one commit on main 6e5d415f, one changed line and a test.** The complete suite passes, the packages for the counts are building.
 The fault is **the other way round than it was described**: the app's way (rows reused) draws tiles 18 to 20 right, the window that paints all rows draws them wrong. The commit repairs that. **It does not repair tiles 21 to 23, which are wrong in both ways, so also in the app's (section 1).**
 
@@ -10,6 +10,9 @@ The fault is **the other way round than it was described**: the app's way (rows 
 - New test testTilesThatAWheelBringsInDuringAZoomLookLikePaintedOnes: 3 to 5 and 5 to 3 columns, wheel up and down, with and without a change back, every step (steps 7 to 27, with the change back 15 to 34). **Without the repair 29 failures** (logs/new-test-without-repair.txt, all of them 3 to 5 with the wheel down, the other directions never showed it), with it none. It takes 37 s here in debug, beside a release build.
 - Classes complete, debug, 0 failures: RowReplayTests 37, TransitionTests 38, TransitionSideTests 27, AnimationTests 125, MatchedGeometryTests 23 (scripts/rows-test.sh).
 - **Complete LoomDesktop suite: 3995 tests, 3 skipped, 0 failures of the code** (4 processes, scripts/rows-suite.sh, logs/suite-fix.txt). One test failed in that run because my copy of the bundle had no LoomDesktop program beside it, ZoneDataTests.testTheProgramUsesTheFilesUnlessTheUserNamesAFolder, on main's bundle in the same way. With the program beside it ZoneDataTests passes.
+
+## Does the repair change a picture of the app's way (rows reused)?
+Yes, in a narrow case. In the plain zoom of the probe none was found: survey has looked at the rows of the first frame ahead. While another view pulses (the same holds by the code for a press, a swipe, a tab in motion: isCalm in Painter.swift, not run) nothing is reused and no row is surveyed. First tile pulses from step 0, wheel, change from 3 to 5 columns in step 16, rows reused, scripts/rows-pulse.sh, logs/pulse.txt: main and the repair differ in every step looked at from 19 to 32, 140 to 2884 of 294400 pixels, and the repair is nearer to the 1000 high reference in all of them (step 28: 169472 to 166596). Most of the distance to the reference stays: tiles that no frame had built before the change (LazyGrid builds only what is near), and the tiles of the kind of 21 to 23.
 
 ## 1, 2. Newest main and the cause (trace, logs/trace-main.log.gz)
 - Main 6e5d415f shows the difference in the same place, steps 9 to 16 (logs/truth-main.txt, scripts/rows-trace.sh).
