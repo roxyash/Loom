@@ -9,12 +9,12 @@ final class StopMotionTests: XCTestCase {
     private var view: LoomView!
     private var screen: Screen!
 
-    private func load(_ views: String) throws {
+    private func load(_ views: String, actions: String = "") throws {
         let previous = (LoomStandardLibrary.reduceMotionOverride, LoomView.makeSurface)
         addTeardownBlock { (LoomStandardLibrary.reduceMotionOverride, LoomView.makeSurface) = previous }
         LoomStandardLibrary.reduceMotionOverride = false
         DesktopStage.install()
-        let source = "state on = false\nZStack(alignment: .topLeading) { \(views) }.fillWidth().fillHeight()"
+        let source = "state on = false\n\(actions)\nZStack(alignment: .topLeading) { \(views) }.fillWidth().fillHeight()"
         view = LoomView(document: try LoomCompiler.compile(source), frame: CGRect(x: 0, y: 0, width: 300, height: 300))
         screen = try XCTUnwrap(view.surface as? Screen)
         screen.clock.uptime = { 1 }
@@ -60,6 +60,40 @@ final class StopMotionTests: XCTestCase {
         draw(1)
         XCTAssertEqual(try shown("glass").frame.width, 100, accuracy: 0.01)
         XCTAssertEqual(try shown("glass").turn.x, 100, accuracy: 0.01)
+    }
+
+    func testAPartThatOnlyMovesInAnAnimatedChangeStandsAtItsPlaceInTheNextFrame() throws {
+        try load("""
+        HStack(spacing: 0) {
+            Rect().frame(width: on ? 60 : 10, height: 10)
+            ZStack { Rect().fill("#ff0000").fillWidth().fillHeight().cornerRadius(999).id("glass") }.frame(width: on ? 80 : 40, height: 40)
+            Rect().fill("#00ff00").frame(width: 20, height: 20).id("other")
+        }
+        """, actions: "on turn() { withAnimation(1) { on = !on } }")
+        func turn() {
+            XCTAssertTrue(view.runtime.handle("turn", []))
+            _ = screen.session.layout(in: view.frame.size)
+        }
+        turn()
+        view.removeLayerAnimations(id: "glass")
+        draw(1)
+        XCTAssertEqual(try shown("glass").frame.width, 80, accuracy: 0.01)
+        XCTAssertEqual(try shown("other").frame.minX, 50, accuracy: 0.01)
+        draw(1.5)
+        XCTAssertEqual(try shown("glass").frame.width, 80, accuracy: 0.01)
+        XCTAssertGreaterThan(try shown("other").frame.minX, 51)
+        XCTAssertLessThan(try shown("other").frame.minX, 139)
+        draw(3)
+        turn()
+        draw(4)
+        draw(4.5)
+        XCTAssertGreaterThan(try shown("glass").frame.width, 41)
+        XCTAssertLessThan(try shown("glass").frame.width, 79)
+        turn()
+        view.removeLayerAnimations(id: "glass")
+        draw(4.6)
+        XCTAssertEqual(try shown("glass").frame.width, 80, accuracy: 0.01)
+        XCTAssertLessThan(try shown("other").frame.minX, 139)
     }
 
     func testALaterChangeAnimatesAgain() throws {
