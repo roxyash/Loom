@@ -2,6 +2,9 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift, swift.org is blocked here), Rust 1.100.0.
 
+## State 16:20 UTC (clock of this machine)
+Building since 16:18: Release packages of check-base-1 8e431c56 and of the same with check-wheel-20 on 2700c9db. Pictures of 226f33dd are running. check-base-2 is merged locally (check-base-1, check-wheel-20, main b692297d) and will be pushed when it compiles.
+
 ## 3. Tests on the port, check-base-1 (debug, main 2700c9db + 226f33dd + check-wheel-15)
 - Compiles, library and tests. `cargo test --locked --lib --features capture` in Devkit/gpui: 905 passed, 0 failed, 18 ignored.
 - AnimationTests: 123 run, 0 failed.
