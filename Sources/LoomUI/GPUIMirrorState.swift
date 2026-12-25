@@ -352,9 +352,18 @@ final class GPUILayerState {
         return sample.value
     }
 
+    var isTracked: Bool { tracks != nil }
+
+    func time(in mirror: GPUIMirror, at now: Double) -> Double {
+        guard let clock else { return now }
+        return GPUIMirrorStatePolicy.clockValue(local: clock.local, host: clock.host, rate: clock.rate, now: now)
+    }
+
     private func animate(in mirror: GPUIMirror) -> Bool {
         guard let tracks, var sample = model else { return false }
         let now = time(in: mirror)
+        GPUIFlight.reading = self
+        if tracks.changesLook { GPUIFlight.isForeign = true }
         guard tracks.apply(at: now, to: &sample), !tracks.changesLook || animateLook(by: tracks, at: now) else { return false }
         mirror.keepAnimating()
         let changes = GPUIMirrorStatePolicy.animationChanges(

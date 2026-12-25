@@ -161,6 +161,7 @@ impl Surface {
         .inspect_err(|_| self.spare.clear())?;
         if self.spare.bytes() == self.list.bytes() {
             self.list.sequence = self.spare.sequence;
+            self.list.motion = self.spare.motion.take();
         } else {
             self.spare
                 .link(self.viewport, self.scale)

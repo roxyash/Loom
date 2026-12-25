@@ -1,4 +1,4 @@
-use super::frame::{Record, Text, Texture, floats, scalar, word};
+use super::frame::{Record, Text, Texture, floats, scalar, wide, word};
 use anyhow::{Context, Result, ensure};
 use gpui::{CornerCurve, DevicePixels, Size};
 use std::rc::Rc;
@@ -56,9 +56,23 @@ pub(super) struct Run {
     pub count: usize,
 }
 
+struct Patch {
+    at: usize,
+    item: usize,
+    base: f64,
+}
+
+pub(super) struct Motion {
+    paces: usize,
+    patches: Vec<Patch>,
+    steps: Vec<f64>,
+    still: Vec<Run>,
+}
+
 #[derive(Default)]
 pub(super) struct List {
     pub sequence: u64,
+    pub motion: Option<Rc<Motion>>,
     pub items: Vec<Item>,
     pub casts: bool,
     pub reads_below: bool,
@@ -395,7 +409,56 @@ impl List {
         &self.bytes[item.at..item.byte_end()]
     }
 
+    pub fn learn(&self, p: &[u8]) -> Result<Motion> {
+        let (count, paces) = (word(p, 0) as usize, word(p, 4) as usize);
+        let size = 16 + 8 * paces;
+        ensure!(p.len() == 8 + count * size, "invalid motion");
+        let mut motion = Motion {
+            paces,
+            patches: Vec::with_capacity(count),
+            steps: Vec::with_capacity(count * paces),
+            still: Vec::new(),
+        };
+        let mut item = 0;
+        let mut next = 0;
+        for raw in p[8..].chunks_exact(size) {
+            let at = word(raw, 0) as usize;
+            while item < self.items.len() && self.items[item].byte_end() <= at {
+                item += 1;
+            }
+            ensure!(item < self.items.len() && at >= self.items[item].at + 8, "invalid patch");
+            if item > next {
+                motion.still.push(Run { old: next, new: next, count: item - next });
+            }
+            next = next.max(item + 1);
+            motion.patches.push(Patch { at, item, base: f64::from_bits(wide(raw, 8)) });
+            motion.steps.extend((0..paces).map(|k| f64::from_bits(wide(raw, 16 + 8 * k))));
+        }
+        if self.items.len() > next {
+            motion.still.push(Run { old: next, new: next, count: self.items.len() - next });
+        }
+        Ok(motion)
+    }
+
+    pub fn advance(&mut self, from: &List, motion: Rc<Motion>, p: &[u8]) -> Result<Vec<Run>> {
+        ensure!(p.len() == 8 * motion.paces && self.items.is_empty(), "invalid move");
+        self.keep(from, 0, from.items.len())?;
+        let values: Vec<f64> = (0..motion.paces).map(|k| f64::from_bits(wide(p, 8 * k))).collect();
+        for (patch, steps) in motion.patches.iter().zip(motion.steps.chunks_exact(motion.paces)) {
+            let value = steps.iter().zip(&values).fold(patch.base, |sum, (step, value)| sum + step * value) as f32;
+            ensure!(value.is_finite(), "invalid move");
+            self.bytes[patch.at..patch.at + 4].copy_from_slice(&value.to_le_bytes());
+            if let Content::Path { local, .. } = &mut self.items[patch.item].content {
+                *local = None;
+            }
+        }
+        let runs = motion.still.clone();
+        self.motion = Some(motion);
+        Ok(runs)
+    }
+
     pub fn clear(&mut self) {
+        self.motion = None;
         self.items.clear();
         self.bytes.clear();
         self.reads_below = false;

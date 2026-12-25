@@ -315,9 +315,12 @@ final class GPUILayerTracks {
         func apply(_ now: Double, to shown: inout GPUIAnimated) -> Bool {
             let current = target.read(shown)
             switch sample(at: now, over: current) {
-            case .rest: return true
+            case .rest:
+                GPUIFlight.isForeign = true
+                return true
             case .ended: return false
             case let .value(value):
+                if target == .rotation || target == .angle { GPUIFlight.isForeign = true }
                 target.write(isAdditive ? current + value : value, to: &shown)
                 return true
             }
@@ -355,10 +358,36 @@ final class GPUILayerTracks {
             case let .at(moment): time = moment
             }
             switch curve {
-            case let .ease(ease, from, to): return .value(Self.mix(from ?? current, to ?? current, ease(time / timing.duration)))
-            case let .spring(spring, from, to): return .value(Self.mix(from ?? current, to ?? current, spring(time)))
+            case let .ease(ease, from, to): return .value(Self.mix(from ?? current, to ?? current, GPUIFlight.part(ease(time / timing.duration), of: self)))
+            case let .spring(spring, from, to): return .value(Self.mix(from ?? current, to ?? current, GPUIFlight.part(spring(time), of: self)))
             case let .keys(ease, times, values, eases, isDiscrete):
-                return .value(Self.key(ease(time / timing.duration), times, values, eases, isDiscrete))
+                return .value(GPUIFlight.value(Self.key(ease(time / timing.duration), times, values, eases, isDiscrete), of: self, among: values))
+            }
+        }
+
+        func pace(at now: Double, axis: Int?) -> Double? {
+            guard case let .value(value) = sample(at: now, over: .zero) else { return nil }
+            if let axis { return value[axis] }
+            switch curve {
+            case let .ease(ease, _, _): return progress(at: now).map { ease($0 / timing.duration) }
+            case let .spring(spring, _, _): return progress(at: now).map { spring($0) }
+            case .keys: return nil
+            }
+        }
+
+        private func progress(at now: Double) -> Double? {
+            var parent = now
+            if let group {
+                switch group.moment(now) {
+                case .inactive: return nil
+                case .over: parent = groupEase(group.last / group.duration) * group.duration
+                case let .at(time): parent = groupEase(time / group.duration) * group.duration
+                }
+            }
+            switch timing.moment(parent) {
+            case .inactive: return nil
+            case .over: return timing.last
+            case let .at(moment): return moment
             }
         }
 

@@ -270,6 +270,23 @@ final class GPUIDisplayEncoder: GPUIDisplaySink {
         write { $0.end() }
     }
 
+    func move(sequence: UInt64, time: Double, learning motion: GPUIFlight.Motion?, to values: [Double]) -> [NSData] {
+        write {
+            $0.begin(sequence: sequence, time: time)
+            if let motion { $0.learn(motion) }
+            $0.move(values)
+            $0.end()
+        }
+        return take()
+    }
+
+    static func wide(_ items: [GPUIItem]) -> GPUIFlight.Words {
+        var writer = GPUIDisplayListWriter()
+        writer.wides = []
+        for item in items { writer.draw(item) }
+        return GPUIFlight.Words(values: writer.wides ?? [], exact: writer.exact)
+    }
+
     func take() -> [NSData] {
         let parts = GPUIDisplaySegments.segments(pixels, count: writer.count, isEmpty: { $0.length == 0 }) { writer.bytes($0) as NSData }
         pixels.removeAll()
@@ -283,23 +300,60 @@ private struct GPUIDisplayListWriter {
         case pushClip, popClip, pushOpacity, popOpacity, pushTransform, popTransform
         case registerImage, releaseImage, registerPath, releasePath
         case registerGlyph, releaseGlyph, registerText, releaseText, text, registerColorGlyph
-        case keep = 32
+        case keep = 32, learn, move
         case radialGradient = 64, sweepGradient, beginMask, maskContent, endMask
         case backdrop, beginShadow, endShadow, pushBlend, popBlend, pushLayer, popLayer
     }
 
     private var words = ContiguousArray<UInt32>()
+    var wides: ContiguousArray<Double>?
+    var exact = ContiguousArray<Bool>()
     var count: Int { words.count }
 
-    private mutating func word(_ value: UInt32) { words.append(value) }
+    private mutating func word(_ value: UInt32) {
+        words.append(value)
+        guard wides != nil else { return }
+        wides?.append(Double(value))
+        exact.append(true)
+    }
+
+    private mutating func widen(_ value: Double) {
+        guard let last = wides?.indices.last else { return }
+        wides?[last] = value.isFinite ? value : 0
+        exact[last] = false
+    }
+
+    mutating func learn(_ motion: GPUIFlight.Motion) {
+        record(.learn, 8 + motion.patches.count * (16 + 8 * motion.paces))
+        word(UInt32(motion.patches.count))
+        word(UInt32(motion.paces))
+        for patch in motion.patches {
+            word(UInt32(patch.word * 4))
+            word(0)
+            wide(patch.base.bitPattern)
+            for step in patch.steps { wide(step.bitPattern) }
+        }
+    }
+
+    mutating func move(_ values: [Double]) {
+        record(.move, values.count * 8)
+        for value in values { wide(value.bitPattern) }
+    }
 
     private mutating func wide(_ value: UInt64) {
         word(UInt32(truncatingIfNeeded: value))
         word(UInt32(truncatingIfNeeded: value >> 32))
     }
 
-    private mutating func scalar(_ value: Float) { word(value.isFinite ? value.bitPattern : 0) }
-    private mutating func scalar(_ value: CGFloat) { scalar(Float(value)) }
+    private mutating func scalar(_ value: Float) {
+        word(value.isFinite ? value.bitPattern : 0)
+        widen(Double(value))
+    }
+
+    private mutating func scalar(_ value: CGFloat) {
+        scalar(Float(value))
+        widen(Double(value))
+    }
 
     private mutating func point(_ value: CGPoint) {
         scalar(value.x)

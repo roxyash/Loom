@@ -125,6 +125,9 @@ final class GPUIMirror {
     private var lastScale: CGFloat = 0
     private var animates = false
     private var sequence: UInt64 = 0
+    private var shownSequence: UInt64 = 0
+    private var flight: GPUIFlight?
+    private var triedFlight = false
     private var delay = 0.0
     private var onlyChild: [ObjectIdentifier: CALayer?] = [:]
     private var kinds: [ObjectIdentifier: GPUIMirrorKind] = [:]
@@ -158,6 +161,7 @@ final class GPUIMirror {
     }
 
     func encodeAgain() {
+        flight = nil
         isStill = false
         encodesInPlace = false
     }
@@ -167,6 +171,23 @@ final class GPUIMirror {
     }
 
     private func encoded(root: CALayer, size: CGSize, scale: CGFloat, time: Double) -> GPUIMirrorFrame {
+        let isQuiet = applyChanges()
+        if !isQuiet { triedFlight = false }
+        if let flight {
+            now = CACurrentMediaTime()
+            if isQuiet, size == lastSize, max(1, scale) == lastScale, let values = flight.values(at: now, in: self), !checkRoster() {
+                statistics = Statistics()
+                if GPUIFlight.isChecked {
+                    walkAgain(root, size: size)
+                    flight.check(GPUIDisplayEncoder.wide(items), at: values)
+                }
+                return GPUIMirrorFrame(parts: encoder.move(sequence: shownSequence, time: time, learning: flight.takeMotion(), to: values), natives: shownNatives, animates: true)
+            }
+            encodeAgain()
+        }
+        let learns = GPUIFlight.enabled && isQuiet && !triedFlight
+        if learns { GPUIFlight.collect() }
+        defer { GPUIFlight.mode = .off }
         guard needsWalk(root, size: size, scale: scale) else {
             statistics = Statistics()
             return GPUIMirrorFrame(parts: [], natives: shownNatives, animates: false, isUnchanged: true)
@@ -174,6 +195,18 @@ final class GPUIMirror {
         let result = frame(root: root, size: size, scale: scale, time: time, sink: encoder)
         let taking = CACurrentMediaTime()
         let taken = encoder.take()
+        shownSequence = sequence
+        if learns, result.animates {
+            triedFlight = true
+            if natives.isEmpty, !resources.hasPendingWork, result.animates {
+                flight = GPUIFlight.learned(from: GPUIDisplayEncoder.wide(items)) { mode in
+                    GPUIFlight.mode = mode
+                    walkAgain(root, size: size)
+                    return GPUIDisplayEncoder.wide(items)
+                }
+                encodesInPlace = false
+            }
+        }
         statistics.uploadSeconds += CACurrentMediaTime() - taking
         return GPUIMirrorFrame(parts: taken, natives: result.natives, animates: result.animates, isUnchanged: !encoder.changes)
     }
@@ -185,10 +218,39 @@ final class GPUIMirror {
         return checkRoster()
     }
 
-    private func applyChanges() {
-        guard let changes = GPUIMirrorChanges.shared.take(self) else { return forgetTree() }
-        for change in changes { roster[change.id]?.expire(change.parts) }
-        for id in emitters.restarted() { roster[id]?.expire(.look) }
+    @discardableResult
+    private func applyChanges() -> Bool {
+        guard let changes = GPUIMirrorChanges.shared.take(self) else {
+            forgetTree()
+            return false
+        }
+        var isQuiet = true
+        for change in changes {
+            guard let state = roster[change.id] else { continue }
+            state.expire(change.parts)
+            isQuiet = false
+        }
+        for id in emitters.restarted() {
+            roster[id]?.expire(.look)
+            isQuiet = false
+        }
+        return isQuiet
+    }
+
+    private func walkAgain(_ root: CALayer, size: CGSize) {
+        sequence += 1
+        swap(&items, &lastItems)
+        swap(&natives, &lastNatives)
+        change(\.items) { $0.removeAll(keepingCapacity: true) }
+        change(\.natives) { $0.removeAll(keepingCapacity: true) }
+        change(\.reuses, from: GPUIRepeats()) { $0.removeAll(keepingCapacity: true) }
+        change(\.emitted) { $0.removeAll(keepingCapacity: true) }
+        volatile = 0
+        extent = .null
+        isSnapped = false
+        delay = 0
+        change(\.onlyChild, from: [:]) { $0.removeAll(keepingCapacity: true) }
+        resources.edit.scope { walkRoot(root, size: size) }
     }
 
     func frame(root: CALayer, size: CGSize, scale: CGFloat, time: Double, sink: GPUIDisplaySink) -> (natives: [CGRect], animates: Bool) {
@@ -351,7 +413,10 @@ final class GPUIMirror {
     private func refresh(_ state: GPUILayerState) {
         if state.isStale || state.isAnimated || state.isHostedGlass { state.read(in: self, delay: delay) }
         state.isDirty = false
-        if state.isAnimated { volatile += 1 }
+        if state.isAnimated {
+            volatile += 1
+            if !state.isTracked { GPUIFlight.isForeign = true }
+        }
     }
 
     private func forgetReuse(from first: Int) {
@@ -372,7 +437,7 @@ final class GPUIMirror {
         let local = flipped
             ? CGAffineTransform(translationX: -bounds.origin.x, y: -bounds.origin.y)
             : CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: -bounds.origin.x, ty: bounds.origin.y + bounds.size.height)
-        let space = GPUIMirrorSpace(local: local, clip: CGRect(origin: .zero, size: size), flipped: flipped)
+        let space = GPUIMirrorSpace(local: local, clip: GPUIFlight.enabled ? Self.everywhere : CGRect(origin: .zero, size: size), flipped: flipped)
         paint(GPUIMirrorNode(state: rootState, space: space), sublayers: children(of: rootState))
         let inverse = local.inverted()
         shownNatives = natives.map { $0.applying(inverse) }
@@ -1017,6 +1082,7 @@ final class GPUIMirror {
         let rect = node.rect
         if node.kind == .native {
             if GPUIVideoFrames.plays(node.layer) {
+                GPUIFlight.isForeign = true
                 volatile += 1
                 animates = true
                 if let video = videoFrames.frame(of: node.layer) { return paint(video, in: node) }
@@ -1045,6 +1111,7 @@ final class GPUIMirror {
             var drewSubtree = false
             let draw = {
                 if inner.kind == .emitter {
+                    GPUIFlight.isForeign = true
                     self.particles(inner)
                     return
                 }

@@ -17,7 +17,7 @@ pub(super) fn word(bytes: &[u8], i: usize) -> u32 {
     u32::from_le_bytes(bytes[i..i + 4].try_into().unwrap())
 }
 
-fn wide(bytes: &[u8], i: usize) -> u64 {
+pub(super) fn wide(bytes: &[u8], i: usize) -> u64 {
     u64::from_le_bytes(bytes[i..i + 8].try_into().unwrap())
 }
 
@@ -722,6 +722,15 @@ pub(super) fn read(
             (KEEP, 16) => {
                 ensure!(list.sequence == wide(p, 0), "kept records of another frame");
                 runs.push(next.keep(list, word(p, 8) as usize, word(p, 12) as usize)?);
+                continue;
+            }
+            (33, _) => {
+                next.motion = Some(Rc::new(list.learn(p)?));
+                continue;
+            }
+            (34, _) => {
+                let motion = next.motion.take().or_else(|| list.motion.clone()).context("no motion")?;
+                runs = next.advance(list, motion, p)?;
                 continue;
             }
             (3, 64) => {
