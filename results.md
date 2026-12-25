@@ -54,7 +54,7 @@ Mutations on check-cheap-1, class AnimationTests (122 or 123 tests), `scripts/mu
 
 The guards pathData and svg do nothing for the picture (see above), no test can fail without them. 5bd4de71 on check-cheap-1 takes them out. AnimationTests on it: 123 run, 0 failed.
 
-## 3. Counts, first scene (06d98061 = last)
+## 3. Counts, six scenes (06d98061 = last)
 
 callgrind 3.22, user instructions of the main thread, M per step, `tools/count.sh main:SCENE main:SCENE:RUN=2 last:SCENE` (RUN=2 only gives the second run its own folder), `scripts/table.py`. All packages have the same marked host library. p99 is the third largest step.
 
@@ -65,3 +65,49 @@ media-grid-zoom, 10 dearest steps of main: [2, 26, 50, 51, 74, 122, 146, 194, 21
 | main | 12.716 | 32.337 | 11.863 | 39.859 | 46.510 |
 | main again | 12.711 (-0.04 %) | 32.341 (+0.01 %) | 11.858 (-0.05 %) | 39.856 (-0.01 %) | 46.510 (+0.00 %) |
 | last | 12.669 (-0.37 %) | 31.531 (-2.49 %) | 11.849 (-0.12 %) | 38.178 (-4.22 %) | 45.082 (-3.07 %) |
+
+chat-fling-live, 10 dearest steps of main: [1, 2, 4, 5, 7, 9, 10, 18, 42, 77]
+
+| | mean 240 | 10 dearest | other 230 | p99 | max |
+|---|---|---|---|---|---|
+| main | 8.226 | 34.595 | 7.079 | 29.282 | 136.598 |
+| main again | 8.224 (-0.02 %) | 34.598 (+0.01 %) | 7.077 (-0.03 %) | 29.294 (+0.04 %) | 136.607 (+0.01 %) |
+| last | 8.222 (-0.04 %) | 34.576 (-0.06 %) | 7.077 (-0.03 %) | 29.133 (-0.51 %) | 136.625 (+0.02 %) |
+
+media-grid-fling, 10 dearest steps of main: [0, 6, 48, 54, 96, 99, 228, 230, 233, 234]
+
+| | mean 240 | 10 dearest | other 230 | p99 | max |
+|---|---|---|---|---|---|
+| main | 5.246 | 10.568 | 5.015 | 10.303 | 14.181 |
+| main again | 5.251 (+0.08 %) | 10.493 (-0.70 %) | 5.023 (+0.15 %) | 10.219 (-0.82 %) | 14.182 (+0.01 %) |
+| last | 5.257 (+0.21 %) | 10.709 (+1.34 %) | 5.020 (+0.11 %) | 11.118 (+7.91 %) | 14.177 (-0.03 %) |
+
+sticker-grid-fling, 10 dearest steps of main: [52, 54, 56, 96, 98, 152, 192, 194, 196, 198]
+
+| | mean 240 | 10 dearest | other 230 | p99 | max |
+|---|---|---|---|---|---|
+| main | 8.378 | 17.511 | 7.980 | 18.090 | 18.555 |
+| main again | 8.374 (-0.04 %) | 17.503 (-0.04 %) | 7.977 (-0.04 %) | 18.084 (-0.03 %) | 18.534 (-0.12 %) |
+| last | 8.383 (+0.06 %) | 17.511 (+0.00 %) | 7.986 (+0.07 %) | 18.111 (+0.12 %) | 18.542 (-0.07 %) |
+
+search-typing, 10 dearest steps of main: [0, 10, 60, 70, 90, 130, 140, 170, 190, 200]
+
+| | mean 240 | 10 dearest | other 230 | p99 | max |
+|---|---|---|---|---|---|
+| main | 9.918 | 44.250 | 8.425 | 45.554 | 51.861 |
+| main again | 9.916 (-0.01 %) | 44.246 (-0.01 %) | 8.424 (-0.01 %) | 45.583 (+0.06 %) | 51.842 (-0.04 %) |
+| last | 9.905 (-0.12 %) | 44.134 (-0.26 %) | 8.417 (-0.09 %) | 45.438 (-0.25 %) | 51.620 (-0.46 %) |
+
+chat-stream-burst, 10 dearest steps of main: [0, 56, 82, 104, 170, 184, 194, 200, 210, 222]
+
+| | mean 240 | 10 dearest | other 230 | p99 | max |
+|---|---|---|---|---|---|
+| main | 13.278 | 34.827 | 12.341 | 24.759 | 128.847 |
+| main again | 13.278 (-0.00 %) | 34.823 (-0.01 %) | 12.342 (+0.00 %) | 24.751 (-0.03 %) | 128.806 (-0.03 %) |
+| last | 13.279 (+0.01 %) | 34.819 (-0.02 %) | 12.343 (+0.01 %) | 24.754 (-0.02 %) | 128.790 (-0.04 %) |
+
+media-grid-fling: the p99 of last is 7.9 % above main in this pair of runs. The difference lies in single steps next to each other (99 against 98, 230 against 229, 233 against 232) and mostly in the tick of the bench, which hands over a photo that has arrived. Main against main shows the same shift (11 and 12, 98 and 99). Repeats run to check this.
+
+## 5. Pictures
+
+- media-grid-zoom, all 240 steps, `tools/pair.sh media-grid-zoom 2,26,50,51,74,122,146,194,218,234 main main+ last`: main again equal in 240 of 240, 06d98061 equal in 240 of 240, byte for byte. 240 different pictures, 239 painted steps.
