@@ -109,6 +109,7 @@ final class SceneCarryTests: XCTestCase {
     }
 
     private func play(_ open: Opening, _ steps: Int, carries: Bool, _ act: (Int, Stage) -> Void) throws -> Shown {
+        prepareDesktopText()
         let size = CGSize(width: 240, height: 320), photo = loom_image_create()
         defer { loom_image_close(photo) }
         let stage = try open(size, photo), screen = stage.root
@@ -466,7 +467,6 @@ final class SceneCarryTests: XCTestCase {
 
     private func views(_ sources: [String], _ photos: Photos? = nil) -> Opening {
         { size, photo in
-            prepareDesktopText()
             DesktopStage.install()
             LoomHostMotion.now = { 0 }
             let window = LoomViewWindow(size: size), height = size.height / CGFloat(sources.count)
