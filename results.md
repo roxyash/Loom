@@ -1,6 +1,18 @@
 # rows: results, newest first
 
-## State 18:30 UTC
-Newest main: 6e5d415f (18:15 UTC). The release library is compiled (576 s, rust.sh), the tests (debug) are linking.
+## State 18:32 UTC
+Main 6e5d415f, library and tests compiled. The fault is there, but **the other way round than it was described**: the app's way (rows reused) draws tiles 18 to 20 right, the window that paints all rows draws them wrong.
 
-First reading, not proved yet: it may be the other way round. In main-9-painted.png the tiles 18 to 20 are at the place of the flight, but their content has the final width; in main-9-rows-reused.png they are 146 wide, the size of the flight, like the tiles above them. The trace decides.
+## 1, 2. Newest main and the cause (trace, logs/trace-main.log.gz)
+- Main 6e5d415f shows the difference in the same place, steps 9 to 16 (logs/truth-main.txt, scripts/rows-trace.sh).
+- **Reference:** the same run in a window 1000 high, in which no tile is outside, cut to the top 320. In every step the pixels that differ are painted/tall = reused/tall + reused/painted exactly (step 9: 13012 = 8690 + 4322). So where the two ways differ, reused rows are equal to the reference.
+- Tile 18 has the same frame of the flight in both ways (step 9: 73 points = 146 pixels wide). 93 is the final width of its content, inside a tile that still flies.
+- Cause: a tile outside the window is given up by cull before its content is asked for its look, so the content has no renderObject. At an animated change Painter.follow leaves out every element without one (isOwnShown), its old place is lost and it stands at the end at once. With reused rows survey asks for the looks of the whole row ahead, so the place is known.
+- **The app's way has the same fault, farther outside:** tiles 21 to 23 fly while their content is at its end already, steps 11 to 16, in both ways alike (logs/split-main.txt). In the reference no tile is split. So a comparison of the two ways can't see them.
+- KEY all's reading (cull ends the motion, isAway keeps it) is not what happens: no row of these tiles is passed over by isAway during the flight.
+
+## 5. Does the app reach it? Read, telegram-macos loom 3ffdef5a
+**No grid of the app changes its columns with an animation.** Shared media: packages/PeerMediaUI/Sources/PeerMediaUI/Loom/peermedia.window.loom:4, mediaColumns(w) = clamp(floor(w / 92), 1, 7), only from the width of the window; the rows are a List of HStacks, peermedia.photos.loom:353. The same in stories.media.grid.loom:65 and stars.peer_gifts.loom:315. There is no zoom of the grid, no pinch, no animation at it. A change of the window's size starts no motion (Animations.begin, still).
+
+## 6. Open issue or request
+Two searches (open issues with grid, scroll, tiles; requests with LoomDesktop, rows, animation, offscreen): none about it. Main titles since 5985f907 read as well. Three API requests more were refused by the form of the query.

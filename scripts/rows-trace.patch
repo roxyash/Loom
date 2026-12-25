@@ -1,0 +1,39 @@
+diff --git a/Devkit/desktop/Sources/LoomDesktop/Painter.swift b/Devkit/desktop/Sources/LoomDesktop/Painter.swift
+index 38854e45..7906a097 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/Painter.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/Painter.swift
+@@ -959,7 +959,7 @@ final class Painter {
+         defer { watch?.leave() }
+         isListing = false
+         guard isListed, e.hasChildren, takesRows, canvas.t.isEven, let row = row(e) else { return drawAfresh(e, look, canvas, visible, raised: raised) }
+-        if isAway(row, on: canvas, visible) { return }
++        if isAway(row, on: canvas, visible) { traced("away", e, canvas.t.area(e.frame)); return }
+         guard row.fits, let setting = setting(of: e, on: canvas) else { return drawAfresh(e, look, canvas, visible) }
+         guard stands(row) else {
+             isListing = true
+@@ -974,6 +974,14 @@ final class Painter {
+         record(row, setting, at: origin, on: canvas, visible) { drawAfresh(e, look, canvas, visible) }
+     }
+ 
++    static let traces = ProcessInfo.processInfo.environment["ROWTRACE"] != nil
++    func traced(_ what: String, _ e: Element, _ area: Area) {
++        guard Self.traces else { return }
++        var path = "", node: Element? = e
++        while let n = node, let above = n.parent { path = "\(above.children.firstIndex { $0 === n } ?? -1)." + path; node = above }
++        print("T", what, path, e.kind, "model", e.frame, "shown", area)
++    }
++
+     private func settle() {
+         isSettled = concealed.isEmpty && !leavesOutProtected && presented.isEmpty && flights == nil && shakes.isEmpty && swells.isEmpty && externalGlassPresses.isEmpty
+     }
+@@ -1102,8 +1110,10 @@ final class Painter {
+         let blur = blur(of: e, look, shown)
+         if (look.clips || leaf) && look.path == nil && !area.touches(visible, within: 60 + 3 * blur * c.t.magnitude) && (bend == nil || !c.reaches(visible.wider(60 + 3 * blur * c.t.magnitude), bounds, bend)) {
+             culled = true
++            traced("cull", e, area)
+             return cull()
+         }
++        traced(shown == nil ? "draw-model" : "draw-flight", e, area)
+         let wasGuarded = isGuarded
+         isGuarded = wasGuarded || look.guarded
+         defer { isGuarded = wasGuarded }
