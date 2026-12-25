@@ -357,6 +357,15 @@ final class RowReplayTests: XCTestCase {
         }
     }
 
+    func testTheRowsOfATurnedStackAreCopiedLikePaintedOnes() throws {
+        let source = """
+        state rows = []
+        VStack(spacing: 4) { for row in rows key row { HStack { Text("Row \\(row)").font(size: 13) }.background("surface") } }
+        .rotation(4).fillWidth().fillHeight()
+        """
+        try compare(of: source, [1, 3], scale: 1) { _, _ in }
+    }
+
     func testRowsReplayWhileAnotherFades() throws {
         func act(_ step: Int, _ screen: Screen) {
             switch step {
