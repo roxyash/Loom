@@ -2,6 +2,25 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, swift:6.2.3-noble (docker), Rust 1.100.0. Numbers are user instructions of the main thread under callgrind, M = million, mean over all 240 steps unless said otherwise. No times.
 
+## 4a. First experiment: check-fling-1 aee05de3
+
+A new `RowBand` keeps, for a loop of rows, which rows were painted in the last frame and where. A frame that finds them unchanged replays all of them with one `loom_replay`, moved by the scroll offset. Painted alone, as on main: rows that come within 60 points of the window, rows cut by the edge when they were recorded, rows with a path when the list moves (a path can't be moved, Rust refuses it), the row of the pinned header, rows that changed. Everything around the list is painted as on main.
+
+The picture callback of the host is asked again only if somebody else than the scroll itself asked for a redraw since the last frame. The stamp of every picture is still checked in each frame.
+
+`tools/count.sh fling1:media-grid-fling`, `tools/against.sh media-grid-fling - fling1`
+
+| | mean 240 | median | p95 | p99 | max |
+|---|---|---|---|---|---|
+| main bed25979 | 5.325 | 4.352 | 9.05 | 10.89 | 14.18 |
+| check-fling-1 | 4.206 | 2.889 | 9.00 | 9.68 | 14.66 |
+
+Pictures: equal in 240 of 240 steps, byte for byte. main against main: 240 of 240, so there is no noise in this scene. The letters say f for all steps, because this is no moved scene but a normal frame with a moved list.
+
+By kind: resting step 4.256 to 2.765, resting with new selection 4.813 to 3.834, scroll 7.720 to 7.349, scroll with selection 9.294 to 9.207, landing 6.616 to 5.843.
+
+Why so little while it scrolls (step 5, callgrind): 60 rows are painted one by one, 2.0 of the 6.9. 15 of about 85 tiles on the screen show a play icon. The bench host has no picture for that icon, the first version took such a row for one that waits and left it out of the band in all steps, also the resting ones (0.42 per resting step).
+
 ## 3. Lower bound, written down before building
 
 Per step, means of section 2. The scroll view with its rows is about 0.93 of the painter in a resting step (2.235 of 2.387 in step 20).
