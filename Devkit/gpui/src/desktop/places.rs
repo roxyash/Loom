@@ -6,7 +6,6 @@ use std::io::Write;
 
 const WARM: i32 = 30;
 const LAST: i32 = 245;
-const SAMPLES: usize = 11;
 const PHOTOS: std::time::Duration = std::time::Duration::from_millis(300);
 const NOWHERE: Edges = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
 
@@ -171,9 +170,8 @@ struct Book {
     fades: Vec<usize>,
     owners: Vec<Owner>,
     spots: Vec<Spot>,
-    trail: Vec<Vec<Spot>>,
     paces: usize,
-    samples: Vec<Vec<f64>>,
+    start: Vec<f64>,
     clips: Vec<Clip>,
     marks: Vec<Mark>,
     open: Vec<usize>,
@@ -205,7 +203,6 @@ thread_local! {
     static FRESH: RefCell<Vec<(u32, bool)>> = const { RefCell::new(Vec::new()) };
     static JUST: Cell<bool> = const { Cell::new(false) };
     static WHEEL: Cell<bool> = const { Cell::new(false) };
-    static REACH: Cell<[f64; 2]> = const { Cell::new([0.; 2]) };
     static NEXT: Cell<Option<Option<f64>>> = const { Cell::new(None) };
     static WHYS: RefCell<String> = const { RefCell::new(String::new()) };
     static ASKED: Cell<char> = const { Cell::new('-') };
@@ -245,22 +242,6 @@ impl Book {
 
     fn root(&self) -> Spot {
         Spot { edges: [0.; 4], view: sides(&self.view), visited: true, inside: true }
-    }
-
-    fn trace(&mut self, owner: &Owner, now: Spot, [up, down]: [f64; 2]) -> Vec<Spot> {
-        if let Some(parent) = owner.parent
-            && self.trail[parent].is_empty()
-        {
-            let (of, at) = (self.owners[parent], self.spots[parent]);
-            self.trail[parent] = self.trace(&of, at, [0.; 2]);
-        }
-        let from = |sample: usize| owner.parent.map_or_else(|| self.root(), |parent| self.trail[parent][sample]);
-        let later = (1..self.samples.len()).map(|sample| {
-            let mut spot = owner.spot(from(sample), &self.samples[sample]);
-            (spot.view[1], spot.view[3]) = (spot.view[1] - up, spot.view[3] + down);
-            spot
-        });
-        std::iter::once(now).chain(later).collect()
     }
 
     fn fill(&mut self, id: u32, is_first: bool, time: f64) -> Result<(), char> {
@@ -486,7 +467,7 @@ impl Book {
             if owner.parent.is_none() {
                 (owner.parent, owner.shift) = (parent, [owner.shift[0] + off(0), owner.shift[1] + off(1)]);
             }
-            let spot = owner.spot(owner.parent.map_or_else(|| self.root(), |parent| self.spots[parent]), &self.samples[0]);
+            let spot = owner.spot(owner.parent.map_or_else(|| self.root(), |parent| self.spots[parent]), &self.start);
             (owner.ahead, owner.gone, owner.came) = (!spot.visited, !spot.visited, spot.inside);
             self.is_styled |= owner.style > 0;
             self.owners.push(owner);
@@ -552,7 +533,7 @@ impl Book {
         Ok(spots)
     }
 
-    fn scene(&mut self, spots: &[Spot], inks: &[f64], is_first: bool) -> Result<stage::Scene, char> {
+    fn scene(&mut self, spots: &[Spot], inks: &[f64]) -> Result<stage::Scene, char> {
         let mut clips: Vec<Bounds<Pixels>> = Vec::with_capacity(self.clips.len());
         for clip in &self.clips {
             let outer = clip.parent.map_or(self.view, |parent| clips[parent]);
@@ -583,26 +564,21 @@ impl Book {
             return Err(why);
         }
         let made = made.ok_or('u')?;
-        if !is_first {
-            for (owner, spot) in self.owners.iter_mut().zip(spots) {
-                owner.gone |= (owner.painted || owner.later.is_some()) && !spot.visited;
-                owner.came |= spot.inside;
-            }
-            self.seen = spots.iter().map(|spot| spot.inside).collect();
-            self.slid = self.asked;
+        for (owner, spot) in self.owners.iter_mut().zip(spots) {
+            owner.gone |= (owner.painted || owner.later.is_some()) && !spot.visited;
+            owner.came |= spot.inside;
         }
+        self.seen = spots.iter().map(|spot| spot.inside).collect();
+        self.slid = self.asked;
         Ok(made)
     }
 }
 
 #[ffi_export]
-pub fn loom_flight_pace(samples: c_slice::Ref<'_, f64>) {
+pub fn loom_flight_pace(progress: f64) {
     BOOK.with_borrow_mut(|book| {
         book.paces += 1;
-        book.samples.resize_with(samples.len(), Vec::new);
-        for (all, one) in book.samples.iter_mut().zip(samples.iter()) {
-            all.push(*one);
-        }
+        book.start.push(progress);
     });
 }
 
@@ -611,7 +587,7 @@ fn enter(at: [f64; 2], center: Leg, size: Leg, margin: f64, flags: u32) -> u32 {
     BOOK.with_borrow_mut(|book| {
         let parent = book.open.last().copied();
         let from = parent.map_or_else(|| book.root(), |parent| book.spots[parent]);
-        let ([x, y], [w, h]) = (center.at(&book.samples[0], false), size.at(&book.samples[0], false));
+        let ([x, y], [w, h]) = (center.at(&book.start, false), size.at(&book.start, false));
         let mut owner = Owner {
             parent,
             shift: [at[0] - (from.edges[0] + (x - w / 2.)), at[1] - (from.edges[1] + (y - h / 2.))],
@@ -630,16 +606,7 @@ fn enter(at: [f64; 2], center: Leg, size: Leg, margin: f64, flags: u32) -> u32 {
             later: None,
         };
         book.is_styled |= owner.style > 0;
-        let now = owner.spot(from, &book.samples[0]);
-        if !is_late() {
-            let reach = REACH.take();
-            let trail = match now.inside && reach == [0.; 2] && is_lazy() {
-                true => Vec::new(),
-                false => book.trace(&owner, now, reach),
-            };
-            owner.painted = trail.iter().any(|spot| spot.inside);
-            book.trail.push(trail);
-        }
+        let now = owner.spot(from, &book.start);
         owner.painted |= book.is_part || now.inside;
         owner.ahead = !now.visited;
         (owner.gone, owner.came) = (owner.ahead, now.inside);
@@ -694,11 +661,6 @@ pub fn loom_flight_late(paint: extern "C" fn(u32, u32)) {
 fn emptied<T>(mut list: Vec<T>) -> Vec<T> {
     list.clear();
     list
-}
-
-fn is_late() -> bool {
-    static IS_ON: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var_os("LOOM_FLIGHT_LATE").is_some());
-    *IS_ON
 }
 
 fn keeps_rows() -> bool {
@@ -784,11 +746,6 @@ fn paint_again(index: usize, time: f64) -> Result<bool, char> {
         book.parts[index] = rests.then_some(part);
         Ok(rests)
     })
-}
-
-fn is_lazy() -> bool {
-    static IS_ON: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var_os("LOOM_FLIGHT_LAZY").is_some());
-    *IS_ON
 }
 
 pub fn splices() -> bool {
@@ -905,11 +862,6 @@ pub fn loom_flight_ask(ask: extern "C" fn(u32) -> u32) {
 }
 
 #[ffi_export]
-pub fn loom_flight_reach(up: f64, down: f64) {
-    REACH.set([up, down]);
-}
-
-#[ffi_export]
 pub fn loom_flight_slide(owner: u32, by: f64, knob: u32, knob_by: f64, at: f64) {
     BOOK.with_borrow_mut(|book| {
         book.owners[owner as usize].shift[1] += by;
@@ -977,7 +929,6 @@ pub fn begin(view: Bounds<Pixels>) -> stage::Scene {
                 marks: emptied(old.marks),
                 open: emptied(old.open),
                 cut: emptied(old.cut),
-                samples: vec![Vec::new(); if is_late() { 1 } else { SAMPLES }],
                 ..Book::default()
             };
         });
@@ -1023,25 +974,10 @@ pub fn bound(scene: stage::Scene) -> stage::Scene {
     BOOK.with_borrow_mut(|book| {
         book.base = scene.clone();
         book.has_moved = true;
-        if is_late() {
-            if book.why.is_none() && !book.is_plain() {
-                book.why = Some('s');
-            }
-            return scene;
+        if book.why.is_none() && !book.is_plain() {
+            book.why = Some('s');
         }
-        let progress = book.samples.first().cloned().unwrap_or_default();
-        match book.spots(&progress).and_then(|spots| book.scene(&spots, &[], true)) {
-            Ok(made) => {
-                if book.why.is_none() && !book.is_plain() {
-                    book.why = Some('s');
-                }
-                made
-            }
-            Err(why) => {
-                book.why = Some(why.to_ascii_uppercase());
-                scene
-            }
-        }
+        scene
     })
 }
 
@@ -1095,7 +1031,7 @@ fn moves(time: f64, progress: Progress) -> Result<stage::Scene, char> {
         FRESH.take();
         JUST.set(false);
     }
-    BOOK.with_borrow_mut(|book| book.scene(&spots, &inks, false))
+    BOOK.with_borrow_mut(|book| book.scene(&spots, &inks))
 }
 
 pub fn moved(time: f64) -> Option<stage::Scene> {

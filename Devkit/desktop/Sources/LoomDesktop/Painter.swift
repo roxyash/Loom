@@ -294,7 +294,7 @@ final class Painter {
             postponed.removeAll(keepingCapacity: true)
             parts.removeAll(keepingCapacity: true)
             if repaints, places.paintsAgain == nil { places.paintsAgain = { [weak self] in self?.paintAgain($0, at: $1) ?? false } }
-            if places.paintsLate, places.paints == nil { places.paints = { [weak self] in self?.paintPostponed($0, of: $1) } }
+            if places.paints == nil { places.paints = { [weak self] in self?.paintPostponed($0, of: $1) } }
         }
         fireTimerEvents.removeAll(keepingCapacity: true)
         turnedSparks = TurnedSparks()
@@ -647,7 +647,7 @@ final class Painter {
     private var isResumed = false
 
     private func postpone(_ e: Element, _ look: Look, _ canvas: Canvas, isRow: Bool = false) {
-        guard let places, places.paintsLate, isCalm, bendCapture == .idle, blurDepth == 0, maskOwner == nil, shaded == nil,
+        guard let places, isCalm, bendCapture == .idle, blurDepth == 0, maskOwner == nil, shaded == nil,
               !isCopying, !drawsGone, !isGuarded, !look.guarded, entering == nil, shakes.isEmpty, places.postpone() else { return }
         postponed.append(Postponed(element: e, canvas: canvas, scrolled: animations.scrolled, isRow: isRow))
     }
