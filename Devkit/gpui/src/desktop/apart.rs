@@ -9,7 +9,10 @@ use std::rc::Rc;
 use std::sync::{Arc, mpsc};
 use std::thread::JoinHandle;
 
+type Began = (u32, std::time::Instant);
+
 struct Job {
+    began: Option<Began>,
     scene: stage::Carried,
     size: Size<Pixels>,
     scale: f32,
@@ -39,7 +42,26 @@ thread_local! {
     static LINK: RefCell<Option<Link>> = const { RefCell::new(None) };
     static DROPPED: RefCell<Vec<Arc<RenderImage>>> = const { RefCell::new(Vec::new()) };
     static FREED: RefCell<Vec<u32>> = const { RefCell::new(Vec::new()) };
+    static BEGAN: std::cell::Cell<Option<Began>> = const { std::cell::Cell::new(None) };
     static CURRENT: RefCell<stage::Scene> = RefCell::default();
+}
+
+pub fn ticked() {
+    let step = BEGAN.get().map_or(0, |(step, _)| step + 1);
+    BEGAN.set(Some((step, std::time::Instant::now())));
+}
+
+pub fn began() -> Option<Began> {
+    BEGAN.get()
+}
+
+pub fn finished(began: Option<Began>) {
+    static SAYS: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var_os("LOOM_APART_TIMES").is_some());
+    if let Some((step, began)) = began
+        && *SAYS
+    {
+        eprintln!("shown {step} {}", began.elapsed().as_micros());
+    }
 }
 
 pub fn on() -> bool {
@@ -90,7 +112,7 @@ pub fn send(window: &Window, scene: &stage::Scene, size: Size<Pixels>) {
         if lost > 0 && std::env::var_os("LOOM_APART_LOST").is_some() {
             eprintln!("apart: {lost} effect items left out");
         }
-        let job = Job { scene, size, scale: window.scale_factor(), blocks, freed, dropped: DROPPED.take() };
+        let job = Job { began: began(), scene, size, scale: window.scale_factor(), blocks, freed, dropped: DROPPED.take() };
         if let Some(jobs) = &link.jobs {
             jobs.send(job).expect("the render thread is gone");
         }
@@ -178,6 +200,7 @@ fn run(
             .expect("the window is gone");
         }
         easel.frame();
+        finished(job.began);
         turns.run();
         drawn += 1;
         if stats {

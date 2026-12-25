@@ -250,6 +250,11 @@ pub fn shown(scene: &Scene, required: bool, pane: &dyn PlatformWindow) -> DrawOu
             pane.draw_if_changed(scene)
         };
     }
+    if mode() == 8 {
+        let outcome = if required { pane.draw(scene) } else { pane.draw_if_changed(scene) };
+        super::apart::finished(super::apart::began());
+        return outcome;
+    }
     if mode() >= 5 {
         super::places::shoot(scene, pane);
         return if required { pane.draw(scene) } else { pane.draw_if_changed(scene) };
