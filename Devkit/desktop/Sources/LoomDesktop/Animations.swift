@@ -1058,6 +1058,7 @@ final class Animations {
 
     private func found(_ e: Element) -> Motion? {
         let id = ObjectIdentifier(e)
+        guard lending else { return motions[id] }
         if latest?.id == id { return latest?.motion }
         let motion = motions[id]
         if motion != nil || isChanging { latest = (id, motion) }
