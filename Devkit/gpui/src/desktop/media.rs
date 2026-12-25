@@ -40,6 +40,7 @@ const SOFT: f32 = 1.02;
 const BLURRED: f32 = 1.1;
 const GROWING: Range<f32> = 1.005..1.5;
 const RETRY_FILE: Duration = Duration::from_secs(2);
+const OPAQUE_BLOCK: usize = 1024;
 
 struct Pixmap {
     width: u32,
@@ -421,8 +422,8 @@ impl Media {
 
     fn can_shrink(&self) -> bool {
         let is_shown_smaller = (1..self.size.0.max(self.size.1)).contains(&self.rest);
-        let is_seen_elsewhere = self.panes.iter().any(|&pane| pane != panes::current() && panes::is_open(pane));
-        self.whole && self.idle > 0 && !self.softens && self.wanted.is_none() && is_shown_smaller && !is_seen_elsewhere
+        let is_seen_elsewhere = || self.panes.iter().any(|&pane| pane != panes::current() && panes::is_open(pane));
+        self.whole && self.idle > 0 && !self.softens && self.wanted.is_none() && is_shown_smaller && !is_seen_elsewhere()
     }
 
     fn fit(&mut self, generation: u64, id: u32) {
@@ -573,13 +574,18 @@ pub fn is_opaque(image: &RenderImage) -> bool {
         if let Some(&opaque) = known.get(&image.id.0) {
             return opaque;
         }
-        let opaque = image.as_bytes(0).is_some_and(|bytes| !bytes.is_empty() && bytes.as_chunks::<4>().0.iter().all(|pixel| pixel[3] == 255));
-        if known.len() >= 2048 {
-            known.clear();
-        }
-        known.insert(image.id.0, opaque);
+        let are_opaque = |pixels: &[[u8; 4]]| pixels.iter().fold(u32::MAX, |all, pixel| all & u32::from_le_bytes(*pixel)) >> 24 == 255;
+        let opaque = image.as_bytes(0).is_some_and(|bytes| !bytes.is_empty() && bytes.as_chunks::<4>().0.chunks(OPAQUE_BLOCK).all(are_opaque));
+        learn(known, image, opaque);
         opaque
     })
+}
+
+fn learn(known: &mut HashMap<usize, bool>, image: &RenderImage, opaque: bool) {
+    if known.len() >= 2048 {
+        known.clear();
+    }
+    known.insert(image.id.0, opaque);
 }
 
 pub struct Draw {
@@ -626,6 +632,7 @@ impl Draw {
             window.paint_image(bounds, image, self.radii, data, 0, false)
         });
         if let Err(e) = painted {
+            OPAQUE.with_borrow_mut(|known| learn(known, &self.data, false));
             eprintln!("Loom image: {e}");
         }
     }
@@ -773,29 +780,35 @@ fn apply(done: Vec<Done>) -> Vec<Arc<RenderImage>> {
 }
 
 fn retire_idle(store: &mut Store) {
+    let pane = panes::current();
     for (index, media) in store.items.iter_mut().enumerate() {
-        if !media.painted && media.pane != panes::current() && panes::is_open(media.pane) {
+        if !media.painted && media.pane != pane && panes::is_open(media.pane) {
             continue;
         }
         if media.painted {
             media.idle = 0;
             media.drew = std::mem::take(&mut media.drawn);
             media.extent.settle();
-            store.retired.extend(
-                media
-                    .prepared
-                    .extract_if(|key, _| !media.used.contains(key))
-                    .map(|(_, image)| image),
-            );
+            if !media.prepared.keys().eq(&media.used) {
+                store.retired.extend(
+                    media
+                        .prepared
+                        .extract_if(|key, _| !media.used.contains(key))
+                        .map(|(_, image)| image),
+                );
+            }
         } else {
             media.idle = media.idle.saturating_add(1);
-            if media.idle >= crate::budget::PREPARED_IDLE_SWEEPS {
+            if media.idle >= crate::budget::PREPARED_IDLE_SWEEPS && !media.prepared.is_empty() {
                 store
                     .retired
                     .extend(media.prepared.drain().map(|(_, image)| image));
             }
             if media.idle > 1 {
                 media.read_unseen(store.generation, index as u32);
+            }
+            if media.used.is_empty() && media.soft.is_empty() && media.texture.is_none() {
+                continue;
             }
         }
         media.used.clear();
@@ -1189,6 +1202,22 @@ pub mod tests {
             image,
             delay: Duration::ZERO,
         }]))
+    }
+
+    #[test]
+    fn one_pixel_that_lets_light_through_makes_a_picture_not_opaque() {
+        let picture = |clear: Option<usize>| {
+            let mut pixels = vec![[255; 4]; 40 * 60];
+            if let Some(at) = clear {
+                pixels[at] = [254; 4];
+            }
+            let image = BgraImage::keep_premultiplied(40, 60, pixels.into_flattened()).unwrap();
+            RenderImage::from_frames([ImageFrame { image, delay: Duration::ZERO }])
+        };
+        assert!(is_opaque(&picture(None)));
+        for at in [0, OPAQUE_BLOCK - 1, OPAQUE_BLOCK, OPAQUE_BLOCK * 2, 40 * 60 - 1] {
+            assert!(!is_opaque(&picture(Some(at))), "{at}");
+        }
     }
 
     fn open_sample() -> u64 {
