@@ -45,6 +45,22 @@ final class RowBand {
     var rowsSeen = 0
     var row: RowRecording?
     var isAway = false
+    var rests = 0
+    var wait = 0
+    var misses = 0
+
+    func judge() {
+        var kept = 0
+        for index in entries.indices where entries[index].state != .other { kept += 1 }
+        guard kept * 4 < entries.count else {
+            (misses, wait) = (0, 0)
+            return
+        }
+        misses += 1
+        guard misses > 1 else { return }
+        wait = min(32, max(8, wait * 2))
+        (rests, misses) = (turn + wait, 1)
+    }
 
     func arrange(_ children: [Element], keeping isKept: Bool) -> [Entry] {
         var old = entries, next = 0
@@ -66,6 +82,10 @@ extension Painter {
               hoverContent == nil, lively.isEmpty || !lively.contains(ObjectIdentifier(loop)) else { return false }
         let id = ObjectIdentifier(loop), band = bands[id] ?? RowBand()
         bands[id] = band
+        guard turn >= band.rests else {
+            (band.turn, band.base, band.entries) = (turn, nil, [])
+            return false
+        }
         let setting = RowRecording.Setting(place: Affine(a: canvas.t.a, d: canvas.t.d), alpha: canvas.alpha, fade: canvas.fade, scale: canvas.scale, palette: type.generation, icons: images.generation,
                                            foreground: loop.effectiveForeground, reducesMotion: reducesMotion)
         let base = RowBand.Base(setting: setting, visible: visible), number = loom_replay_number(), before = band.number, turn = turn, scale = canvas.scale
@@ -199,6 +219,7 @@ extension Painter {
         rowsShown += shown
         loop.acceptRevision()
         band.entries = entries
+        band.judge()
         return true
     }
 
