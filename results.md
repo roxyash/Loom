@@ -1,6 +1,28 @@
 # KEY fling: media-grid-fling, newest first
 
+Short: 5.244 to 2.595 M per step on main bed25979 (50.5 % less), all 240 pictures equal byte for byte, branch check-fling-4 (5713b46a). check-fling-5 is the same on the newest main in few commits.
+
 Machine: Ubuntu 24.04 x86_64, 4 cores, swift:6.2.3-noble (docker), Rust 1.100.0. Numbers are user instructions of the main thread under callgrind, M = million, mean over all 240 steps unless said otherwise. No times.
+
+## 9. Collisions, `git merge-tree`, no merge
+
+With check-wheel-6 (3dedac93), 5713b46a collides in 5 files:
+
+| file | place | which one |
+|---|---|---|
+| CLoomHost/include/loom_host.h | after loom_replay | both: `loom_replay_across` and the `loom_carry_` calls |
+| LoomDesktop/Painter.swift | paint, before startRows | both: first `news` and `framePins`, then the block that begins the kept scene |
+| LoomDesktop/Painter.swift | draw, isAway | the wheel's `passOver`, with the note for the band before it (`openBand?.isAway = true`) |
+| LoomDesktop/Painter.swift | hosted | both: `carry.wait` in the else, `marksNext` with the next time |
+| stage.rs | end of begin | both lines |
+| stage/replay.rs | `moves` | the wheel's `pub(super)`, `shared` stays beside it |
+| window.rs | advance | the wheel's `carried_frame(...).or_else(stage_frame)`, then `same_start` on its result |
+
+Not seen by git, read in the code: while a kept scene is open (`carry.isOpen`) the band has to step aside, one more condition in the first guard of `drawBand`. `Carry` takes over the clip of a copied item as it is, but a row recorded whole keeps its uncut clip in `Frame.cuts`, so a slide would move a cut clip.
+
+With check-search-1: ce0ca7ca is not in origin any more, the branch is e31b8079 now. 5713b46a collides in Painter.swift, stage.rs, stage/replay.rs and window.rs, but the last three only with the newer main under it. check-fling-5 collides in one place, Painter.swift before startRows: the search's lines win (`isMoving`, `leavesLast`, its `skipsContainers`), `news` and `framePins` are added after them. The band asks for running transitions row by row, it can take the search's `isMoving` for its `hasLeaving`.
+
+check-fling-5 with check-wheel-6 also collides in Animations.swift, DesktopStage.swift and Look.swift. Those three are the wheel branch against the newer main, not this work.
 
 ## 5. Last state: check-fling-4 5713b46a, 50.5 % less than main
 

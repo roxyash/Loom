@@ -1,0 +1,29 @@
+104 rc 101 4 passed stage::hidden::tests::a_quad_under_an_opaque_picture_is_left_out
+105 rc 101 4 passed stage::hidden::tests::a_quad_under_an_opaque_picture_is_left_out
+106 rc 101 4 passed CRASH
+107 rc 101 49 passed CRASH
+108 rc 0 50 passed NOBODY
+109 rc 101 49 passed stage::replay::tests::a_row_recorded_uncut_moves_across_both_edges
+110 rc 0 50 passed NOBODY
+111 rc 0 50 passed NOBODY
+112 rc 0 50 passed NOBODY
+113 rc 0 50 passed NOBODY
+114 rc 0 50 passed NOBODY
+115 rc 0 50 passed NOBODY
+116 rc 0 50 passed NOBODY
+117 rc 0 50 passed NOBODY
+118 rc 0 50 passed NOBODY
+119 rc 0 50 passed NOBODY
+120 rc 0 50 passed NOBODY
+121 rc 0 50 passed NOBODY
+123 rc 0 50 passed NOBODY
+124 rc 0 50 passed NOBODY
+125 rc 0 50 passed NOBODY
+122 rc 0 50 passed NOBODY
+126 rc 0 50 passed NOBODY
+127 rc 101 102 passed media::tests::a_photo_shrinks_to_the_largest_size_that_a_list_shows_it_at media::tests::photos_that_were_looked_at_closely_shrink_again_when_too_many_are_out_of_sight
+128 rc 101 102 passed media::tests::idle_media_drops_prepared_images_after_one_sweep media::tests::neutral_translucent_frame_retains_only_the_decoded_buffer
+129 rc 0 104 passed NOBODY
+130 rc 0 104 passed NOBODY
+131 rc 101 103 passed media::tests::a_photo_that_left_the_screen_while_it_opened_is_kept_small_too
+132 rc 0 104 passed NOBODY

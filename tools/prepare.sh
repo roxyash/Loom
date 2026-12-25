@@ -5,7 +5,7 @@ set -e
 : "${R:=$HOME/r}"; export R; t=$(cd "$(dirname "$0")" && pwd); ref=$(git rev-parse "$1^{commit}"); tree=$R/tree-$2; mkdir -p "$R/pkg" "$R/log"
 if [ -d "$tree" ]; then git -C "$tree" checkout -q -f --detach "$ref"; git -C "$tree" clean -fdq Devkit/gpui/src; else git worktree add -q --detach "$tree" "$ref"; fi
 cd "$tree"; d=Devkit/gpui/src/desktop
-grep -q loom_flight_mark $d/window.rs || git apply "$t/mark.patch"
+grep -q loom_flight_mark $d/window.rs || git apply "$t/mark.patch" 2> /dev/null || python3 -I "$t/mark.py" $d/window.rs
 [ -e $d/shots.rs ] || { python3 -I "$t/shots.py" $d/window.rs $d/mod.rs; cp "$t/shots.rs" $d/shots.rs; }
 git diff --stat; [ "${ONLY_TREE:-}" = 1 ] && exit 0
 (cd Devkit/desktop && LOOM_HOST_AVX2=0 ./package.sh) > "$R/log/package-$2.log" 2>&1 || { grep -E "error" -A6 "$R/log/package-$2.log" | head -100; tail -5 "$R/log/package-$2.log"; exit 1; }
