@@ -68,7 +68,8 @@ def play(side, scene):
             j = json.loads(report.read_text()); r |= {"arenaTime": j["processMs"] / j["frames"], "arena95": rank(j["frameMs"], .95), "arena99": rank(j["frameMs"], .99), "arenaPeak": j["peakMegabytes"], "arenaSettled": j.get("settled"), "painted": j["painted"]}
             report.unlink()
     return r
-for number in range(int(count)):
+start = int(os.environ.get("START", 0))
+for number in range(start, start + int(count)):
     for scene in scenes.split(","):
         order = list(sides); random.Random(f"{scene} {number}").shuffle(order)
         turn = {s: play(s, scene) for s in order}

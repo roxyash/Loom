@@ -1,0 +1,69 @@
+diff --git a/Devkit/desktop/Sources/LoomDesktop/BenchPictures.swift b/Devkit/desktop/Sources/LoomDesktop/BenchPictures.swift
+index d7d4646d..93153bf7 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/BenchPictures.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/BenchPictures.swift
+@@ -31,25 +31,32 @@ final class BenchPictures {
+             }
+         }
+ 
+-        func resized(to target: Int) -> Bitmap {
+-            guard target != side else { return self }
+-            var made = Bitmap(side: target)
++        func resized(to target: Int) -> Bitmap { pixels.withUnsafeBufferPointer { Self.resized($0, side, to: target) } }
++
++        static func resized(_ pixels: UnsafeBufferPointer<UInt8>, _ side: Int, to target: Int) -> Bitmap {
++            guard target != side else { return Bitmap(side: side, pixels: Array(pixels)) }
+             let step = Double(side) / Double(target)
+             let places = (0..<target).map { index -> (Int, Int, Int) in
+                 let at = max(0, min(Double(side - 1), (Double(index) + 0.5) * step - 0.5)), low = Int(at)
+                 return (low * 4, min(side - 1, low + 1) * 4, Int((at - Double(low)) * 256))
+             }
+-            for row in 0..<target {
+-                let (top, bottom, down) = places[row]
+-                for column in 0..<target {
+-                    let (left, right, across) = places[column], at = (row * target + column) * 4
+-                    for channel in 0..<4 {
+-                        func value(_ line: Int) -> Int { Int(pixels[line * side + left + channel]) * (256 - across) + Int(pixels[line * side + right + channel]) * across }
+-                        made.pixels[at + channel] = UInt8((value(top) * (256 - down) + value(bottom) * down) >> 16)
++            let made = [UInt8](unsafeUninitializedCapacity: target * target * 4) { made, count in
++                places.withUnsafeBufferPointer { places in
++                    for row in 0..<target {
++                        let (top, bottom, down) = places[row], upper = pixels.baseAddress! + top * side, lower = pixels.baseAddress! + bottom * side
++                        for column in 0..<target {
++                            let (left, right, across) = places[column], at = (row * target + column) * 4
++                            for channel in 0..<4 {
++                                let above = Int(upper[left + channel]) &* (256 - across) &+ Int(upper[right + channel]) &* across
++                                let below = Int(lower[left + channel]) &* (256 - across) &+ Int(lower[right + channel]) &* across
++                                made[at + channel] = UInt8(truncatingIfNeeded: (above &* (256 - down) &+ below &* down) >> 16)
++                            }
++                        }
+                     }
+                 }
++                count = target * target * 4
+             }
+-            return made
++            return Bitmap(side: target, pixels: made)
+         }
+     }
+ 
+@@ -68,6 +75,11 @@ final class BenchPictures {
+             pixels = try Data(contentsOf: file, options: .alwaysMapped)
+         }
+ 
++        func resized(_ index: Int, to target: Int) -> Bitmap {
++            let size = side * side * 4
++            return pixels.withUnsafeBytes { Bitmap.resized(UnsafeBufferPointer(rebasing: $0.bindMemory(to: UInt8.self)[index * size..<(index + 1) * size]), side, to: target) }
++        }
++
+         subscript(_ index: Int) -> Bitmap {
+             let size = side * side * 4, start = pixels.startIndex + index * size
+             return Bitmap(side: side, pixels: Array(pixels[start..<start + size]))
+@@ -134,7 +146,7 @@ final class BenchPictures {
+         let didDeliver = { [weak self] in self?.delivered += 1 }
+         #endif
+         queue.async {
+-            let made = originals[number % Self.photos].resized(to: width)
++            let made = originals.resized(number % Self.photos, to: width)
+             DispatchQueue.main.async {
+                 _ = Self.show(made, as: id)
+                 #if os(Linux)
