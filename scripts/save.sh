@@ -1,0 +1,2 @@
+# save.sh MESSAGE : commits the results and pushes them on top of what others put on the branch
+cd ~/res; cp ~/v/mine/*.{py,sh} scripts/; git add -A; git commit -qm "$1"; for i in 1 2 3 4; do git fetch -q origin verify-keep; b=$(git merge-base HEAD origin/verify-keep); git log --format='theirs %h %s' $b..origin/verify-keep; git diff $b origin/verify-keep -- READ-FIRST.md | grep '^+'; git rebase -q origin/verify-keep && git push -q origin verify-keep && break; sleep 3; done; git status -sb | head -1; git log -1 --format='%h %s' origin/verify-keep
