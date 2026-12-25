@@ -136,6 +136,13 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    func testTheClockMovesOnInACarriedFrame() throws {
+        try compare(30, carried: 24) { step, stage in
+            if step == 2 { stage.zoom(5) }
+            if step > 2 { XCTAssertEqual(stage.screen.clock.advanced, Double(step) / 120, accuracy: 1e-9) }
+        }
+    }
+
     func testATileWhoseCornersChangeWithoutPaintingThemIsCarried() throws {
         let tile = ".aspect(1).cornerRadius(6)"
         XCTAssertTrue(grid.contains(tile))

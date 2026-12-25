@@ -8,9 +8,14 @@ const STEP: f64 = 1. / 256.;
 const EARLY: f64 = 1e-6;
 
 type Sides = [f64; 4];
-type Progress = extern "C" fn(u32, f64) -> f64;
-type Fly = extern "C" fn();
-type Paint = extern "C" fn(u32);
+
+#[derive(Clone, Copy)]
+struct Calls {
+    pass: extern "C" fn(f64),
+    progress: extern "C" fn(u32, f64) -> f64,
+    fly: extern "C" fn(),
+    paint: extern "C" fn(u32),
+}
 
 #[derive_ReprC]
 #[repr(C)]
@@ -137,7 +142,7 @@ struct Held {
 
 #[derive(Default)]
 pub(super) struct Carry {
-    calls: Option<(Progress, Fly, Paint)>,
+    calls: Option<Calls>,
     start: f64,
     until: f64,
     view: Bounds<Pixels>,
@@ -286,7 +291,7 @@ impl Carry {
         (self.is_open, self.lasts, self.kept) = (false, false, None);
     }
 
-    fn open(&mut self, view: Bounds<Pixels>, calls: (Progress, Fly, Paint), start: f64) {
+    fn open(&mut self, view: Bounds<Pixels>, calls: Calls, start: f64) {
         (self.calls, self.view, self.start, self.until) = (Some(calls), view, start, f64::INFINITY);
         (self.is_open, self.is_placed, self.lasts) = (true, false, false);
         self.now.clear();
@@ -588,7 +593,7 @@ impl Stage {
 }
 
 pub fn carried(time: f64) -> Option<Carried> {
-    let ((progress, fly, paint), is_placed) = stage(|s| s.carry.calls.filter(|_| s.carry.kept.is_some() && time < s.carry.until - EARLY).map(|calls| (calls, s.carry.is_placed)))?;
+    let (Calls { pass, progress, fly, paint }, is_placed) = stage(|s| s.carry.calls.filter(|_| s.carry.kept.is_some() && time < s.carry.until - EARLY).map(|calls| (calls, s.carry.is_placed)))?;
     if !is_placed {
         fly();
         stage(|s| s.carry.settle());
@@ -599,6 +604,7 @@ pub fn carried(time: f64) -> Option<Carried> {
         carry.spots.clear();
         carry.ends.iter().any(|end| time < end - EARLY).then(|| (carry.start, carry.ends.clone()))
     })?;
+    pass(time);
     let progress: Vec<f64> = (1..).zip(ends).map(|(curve, end)| if time < end - EARLY { progress(curve, time - start) } else { 1. }).collect();
     while let Some(part) = stage(|s| s.carry.follow(&progress))? {
         let held = stage(|s| s.resume(part))?;
@@ -624,10 +630,10 @@ pub fn awaits(photo: u32) -> bool {
 }
 
 #[ffi_export]
-pub fn loom_carry_begin(progress: extern "C" fn(u32, f64) -> f64, fly: extern "C" fn(), paint: extern "C" fn(u32)) {
+pub fn loom_carry_begin(pass: extern "C" fn(f64), progress: extern "C" fn(u32, f64) -> f64, fly: extern "C" fn(), paint: extern "C" fn(u32)) {
     stage(|s| {
         let view = s.frame.viewport;
-        s.carry.open(view, (progress, fly, paint), window::staged_at());
+        s.carry.open(view, Calls { pass, progress, fly, paint }, window::staged_at());
     });
 }
 
@@ -720,6 +726,8 @@ mod tests {
         at * at * (3. - 2. * at) + 0.4 * at * (1. - at)
     }
 
+    extern "C" fn pass(_: f64) {}
+
     extern "C" fn progress(curve: u32, time: f64) -> f64 {
         eased(STARTS.with_borrow(|starts| starts[curve as usize - 1]), time)
     }
@@ -748,12 +756,12 @@ mod tests {
         IS_LATE.set(false);
     }
 
-    fn start(paint: Paint) {
+    fn start(paint: extern "C" fn(u32)) {
         STARTS.take();
         FLYING.take();
         LATE.take();
         PARTS.set(0);
-        loom_carry_begin(progress, fly, paint);
+        loom_carry_begin(pass, progress, fly, paint);
     }
 
     fn enter(place: LoomPart, legs: [Track; 2], time: f64) -> u32 {
