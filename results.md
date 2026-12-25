@@ -16,6 +16,33 @@ By the rule set beforehand calm,away is worth building if its pictures are right
 Kinds: key f % 10 = 0; wheel f % 60 in 41 to 49 and 51; after the wheel f % 60 in 52 to 59.
 With still 29 of the 240 steps are not painted at all, in the other three runs every step is.
 
+## Step 6: what a key step costs (done)
+check-search-1, mean of all 24 key steps: 30.81 M. `KEEP=0,10,...,230 count.sh clean:search-typing` (reap.py of this branch keeps those parts), then `keys.py`. Inclusive costs. Indented rows are inside the row above and overlap each other where it says so. Whole list in keys-clean.txt.
+
+| part | M per key step | share |
+|---|---|---|
+| layout with the update | 19.32 | 63 % |
+| . text measured (Typesetter.measureText) | 11.51 | 37 % |
+| . . clusters and places to break (LoomClusterText.breaker) | 4.05 | 13 % |
+| . . glyph shaping (HostTextShaper.shape, part of it inside the row above) | 2.52 | 8 % |
+| . . blocks made ready to draw (TextBlock.init, also called outside measuring) | 2.97 | 10 % |
+| . runtime update (LoomRuntime.flush) | 5.40 | 18 % |
+| . . the filter over 600 chats and 1600 messages (LoomSearch) | 1.57 | 5 % |
+| . rest of the layout | about 2.4 | 8 % |
+| painter | 6.49 | 21 % |
+| . text (Painter.text) | 2.11 | 7 % |
+| . rows surveyed for replay (Painter.survey) | 1.62 | 5 % |
+| GPUI Window::draw | 2.21 | 7 % |
+| GPUI renderer | 2.43 | 8 % |
+| . damage | 1.32 | 4 % |
+
+The three largest parts outside Typesetter itself:
+1. **Runtime update without the filter, 3.8 M**: props and locals of rows that stay (updateProps 2.69, updateRowLocals 2.52, they overlap).
+2. **Painter without its text, 4.4 M**: rows that came or changed are surveyed (1.62) and get a new Look (Painter.look 1.29) before they are drawn. The biggest of the three.
+3. **Clusters and break places in LoomCore, 4.05 M**: each new or newly highlighted text is cut into clusters again. The highlight changes only the colour and background of a part, the glyphs stay.
+
+Read only, not measured: that point 3 can be kept over a highlight. #3278 (Typesetter) has no branch that plain git reaches here, so I could not see if it already covers part of point 3. "Nobody works on it" means only: not in the notes in prize/.
+
 ## Step 5: clean version `check-search-1` (on main 56fd92cd, no switches)
 Main moved by 24 commits while this ran and wrote Transitions.swift anew, so the clean version is on 56fd92cd, not on 3df91682. What it changes: a running transition leaves the short way for plain views and containers on (calm), and a row out of sight is not drawn although a transition runs in it (away).
 
