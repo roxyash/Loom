@@ -2,6 +2,23 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0. Glibc 2.39.
 
+## 9. check-wheel-14 3c82bbc4, media-grid-zoom (18:55 UTC)
+- Library, tests and Release compile, nothing had to be fixed.
+- Pictures against main bed25979: 240 of 240 byte for byte equal, 225 moved. Photos: all 560 at the same step, in the same size, with the same pixels.
+- `count.sh fourteen:media-grid-zoom main:media-grid-zoom:AGAIN=4`, nothing else running, million user instructions of the main thread:
+
+| media-grid-zoom | mean of 240 | 10 change frames | step after each | p99 (third largest) | max | moved |
+|---|---|---|---|---|---|---|
+| main bed25979 | 12.72 | 31.76 | 14.82 | 39.87 | 46.56 | 0 |
+| main, other run | 12.70 | 31.75 | 14.77 | 39.85 | 46.52 | 0 |
+| check-wheel-10 | 4.21 | 32.35 | 5.67 | 39.50 | 46.87 | 224 |
+| check-wheel-14 | 4.20 | 32.27 | 5.63 | 39.41 | 46.78 | 224 |
+
+- Wanted: 4.21 or less and the same 224 moved steps, both met. Change frames nearer to main's than to wheel-10's: see the table, 0.52 above main now, 0.59 on check-wheel-10. The max is 0.22 above main.
+- Change frames, main / check-wheel-14: 2: 24.5 / 24.7, 26: 39.9 / 39.4, 50: 46.6 / 46.5, 74: 24.4 / 25.2, 98: 16.6 / 17.7, 122: 31.9 / 32.8, 146: 37.3 / 37.6, 170: 19.2 / 20.2, 194: 30.8 / 31.8, 218: 46.4 / 46.8.
+- Steps dearer than main by more than 1 % (step, main, wheel-14): [(61, 17.8, 19.0), (64, 14.7, 15.9), (74, 24.4, 25.2), (98, 16.6, 17.7), (122, 31.9, 32.8), (170, 19.2, 20.2), (182, 8.6, 9.8), (186, 8.5, 9.5), (194, 30.8, 31.8)].
+- Suite LoomDesktop: SUITE14
+
 ## 8. check-wheel-10 c888aafc: 4.21 against 12.70, pictures equal in 240 of 240 steps (17:25 UTC)
 - Library, tests and Release compile, nothing had to be fixed. The bench is the one of main.
 - Pictures of media-grid-zoom against main bed25979 (`raw.sh`, `sums.py`): 240 of 240 byte for byte equal, 225 moved. Photos: 560 asked for on both sides, all at the same step, in the same size, with the same pixels.
