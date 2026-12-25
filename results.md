@@ -2,6 +2,19 @@
 
 Runs are named: off = `wall:SCENE`, on = `wall:SCENE:LOOM_FLIGHT=7:GPUI_RENDERER=cpu`. All of commit 1170c5e7.
 
+## 4. All threads together, M instructions per step
+`all.sh wall:SCENE wall:SCENE:LOOM_FLIGHT=7:GPUI_RENDERER=cpu:LOOM_APART_STATS=1`: callgrind, sum of all thread files, (run of 240 steps minus run of 1 step) / 239, LP_NO_RAST=1 on both sides.
+
+| scene | off main | off others | off sum | on main | on others | on sum | sum on - off | jobs = presented (240 / 1 step) |
+|---|---|---|---|---|---|---|---|---|
+| chat-fling-live | 7.829 | 11.220 | 19.048 | 4.129 | 15.076 | 19.205 | +0.157 | 307 / 92 |
+| media-grid-zoom | 14.858 | 35.204 | 50.063 | 12.924 | 37.111 | 50.035 | -0.028 | 305 / 5 |
+| sticker-grid-fling | 8.521 | 1.494 | 10.015 | 6.150 | 3.732 | 9.882 | -0.133 | see logs/all-1.out |
+| media-grid-fling | 5.586 | 23.046 | 28.632 | 4.107 | 24.652 | 28.760 | +0.128 | 316 / 42 |
+| search-typing | 11.674 | 8.104 | 19.778 | 6.487 | 13.340 | 19.827 | +0.049 | 360 / 27 |
+
+In every run the last job number is the number presented. The number of jobs is not the same in every run of a scene (zoom 305 and 306, media fling 314 and 316, stickers 482 and 490, search 360 and 361): photos and stickers arrive at another frame. The run of 1 step still draws after its end while things settle, so the subtraction takes away a little too much, the same on both sides. The scatter of off against off follows.
+
 ## 3b. Pictures of the other four scenes: equal
 Same command as 3a. Off again against off and on against off: 240 of 240 steps equal, byte for byte, in every one. Jobs sent and presented: media-grid-zoom 306 of 306, sticker-grid-fling 490 of 490, media-grid-fling 314 of 314, search-typing 361 of 361. No effect item left out.
 

@@ -1,0 +1,31 @@
+wall-chat-fling-live frames 1 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wall-chat-fling-live-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1 frames 1 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 92 last apart-job 92 presented 92 us 46801
+wall-chat-fling-live frames 240 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wall-chat-fling-live-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1 frames 240 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 307 last apart-job 307 presented 307 us 47881
+wall-media-grid-zoom frames 1 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wall-media-grid-zoom-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1 frames 1 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 5 last apart-job 5 presented 5 us 474889
+wall-media-grid-zoom frames 240 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wall-sticker-grid-fling frames 240 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wall-sticker-grid-fling frames 1 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wall-media-grid-zoom-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1 frames 240 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 305 last apart-job 305 presented 305 us 33541
+wall-media-grid-fling frames 1 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wall-sticker-grid-fling-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1 frames 240 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 482 last apart-job 482 presented 482 us 345602
+wall-sticker-grid-fling-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1 frames 1 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 387 last apart-job 387 presented 387 us 259279
+wall-media-grid-fling frames 240 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wall-media-grid-fling-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1 frames 1 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 42 last apart-job 42 presented 42 us 45666
+wall-search-typing frames 1 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wall-media-grid-fling-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1 frames 240 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 316 last apart-job 316 presented 316 us 41716
+wall-search-typing frames 240 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 0 last 
+wall-search-typing-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1 frames 1 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 27 last apart-job 27 presented 27 us 71122
+wall-search-typing-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1 frames 240 rc 0 wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d jobs 360 last apart-job 360 presented 360 us 41212
+                                                                   main   others      sum
+wall-chat-fling-live                                              7.829   11.220   19.048
+wall-chat-fling-live-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1    4.129   15.076   19.205
+wall-media-grid-zoom                                             14.858   35.204   50.063
+wall-media-grid-zoom-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1   12.924   37.111   50.035
+wall-sticker-grid-fling                                           8.521    1.494   10.015
+wall-sticker-grid-fling-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1    6.150    3.732    9.882
+wall-media-grid-fling                                             5.586   23.046   28.632
+wall-media-grid-fling-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1    4.107   24.652   28.760
+wall-search-typing                                               11.674    8.104   19.778
+wall-search-typing-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1    6.487   13.340   19.827
