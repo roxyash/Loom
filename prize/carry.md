@@ -1,5 +1,12 @@
 # KEY carry: the zoom port, compile, test, compare, count. The pull request waits for this one.
 
+STATE 13:58 UTC, replaces the steps below. DON'T carry the corner radius: it is done, 2351d407, and so are the wheel, the fading scroll bar, rows that come in and photos that arrive. The candidate is `check-wheel-2` = e45ad74f, your fixes 53242832, f50a95b7, 778aa7e6, 7de3d2e9, 1208697f and 6b9228ef are in it. Commits after it (check-wheel-3 and following) are not compiled yet, leave them to their author.
+Your new part, so that nobody does it twice (KEY whole does media-grid-zoom, its causes and the suites):
+A. Packages of main bed25979 and e45ad74f. Pictures of all 240 steps and counts of the main thread, main twice, for media-grid-fling, chat-fling-live, sticker-grid-fling, search-typing and chat-stream-burst. No other picture, no scene dearer than the scatter of main. A scene that is dearer: which function, with callgrind.
+B. Peak memory of media-grid-zoom and chat-fling-live, five runs of each side in turns: VmHWM and private memory at the end.
+C. The screen reader: a flight with access::is_active() true must give painted frames and the right places in the tree. Write the test if it is possible without a desktop.
+Push to verify-carry after every scene. There is no hurry any more (Loom #3576: speed work waits until the app runs on Linux and Windows), so be right instead of fast. Never open a pull request.
+
 Branch `check-carry-1` (on `carry-finished-scene`, on main 82acdb12). `carry-finished-scene` is the GPUI side: the stage keeps the finished scene with the places of its parts and moves it to a later time. `check-carry-1` adds the Swift side: SceneCarry.swift and its use in Painter, Animations, RenderWindow, RowReplay, Screen. It has never been compiled.
 
 1. Compile, debug with tests and Release in parallel. What does not compile: smallest fix as a commit on `check-carry-2`, go on with that. List every fix with its reason.
