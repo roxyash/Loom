@@ -5,6 +5,40 @@ Newest first. Times are ms per step of the main thread, 240 steps, cores 2 and 3
 ## 0. State
 check-mix-2 d8b826d7: building since 17:20 UTC, then its table with the second thread off and on. Beside it the Rust library of 5713b46a alone with other compiler settings (smaller code), as a test of section 3.
 
+## 4. The step of LoomDesktop does not fit into the 2 MB cache of its core, GTK's does (step 3d)
+
+Same simulation as in section 3, `cache.sh SCENE FIRST 5`, main thread, five steps, per step. "Not in 2 MB" = lines of 64 bytes that had to come from the shared cache.
+
+| scene, steps | side | M instructions | I1 misses | code not in 2 MB | data not in 2 MB |
+|---|---|---|---|---|---|
+| fling, resting 20 to 24 | 5713b46a | 1.455 | 30014 | 16320 | 13412 |
+| fling, resting 20 to 24 | GTK 4.20 | 0.504 | 10549 | 1658 | 1369 |
+| the same, LP_NO_RAST=1 | main | 4.597 | 80210 | 18580 | 49023 |
+| the same, LP_NO_RAST=1 | 5713b46a | 3.255 | 49152 | 18465 | 45385 |
+| the same, LP_NO_RAST=1 | GTK 4.20 | 0.490 | 9612 | 1566 | 1225 |
+| search 63 to 67 | e31b8079 | 6.844 | 94222 | 15815 | 29274 |
+| search 63 to 67 | GTK 4.20 | 2.131 | 18101 | 5322 | 10808 |
+
+- GTK runs 0.5 M instructions and finds nearly all of its code in the cache from step to step. LoomDesktop fetches about 1 MB of code again in every step, and it does so with and without the pixel threads, so its own step pushes itself out. main and 5713b46a fetch the same amount of code: fewer rounds through a loop do not make the code smaller. That is why half of the instructions was not half of the time.
+- In the runs without pixels photos arrived in these steps for LoomDesktop (more instructions and data), so read only the code column of them.
+- The dearest single function by misses is memcpy, then media.rs `retire_idle` (847 lines per step) and `shrink_unseen` (311): `sweep` walks over every picture that the document ever opened in every frame. No other function stands out, 2,566 functions have misses.
+
+By owner, 5713b46a, fling, resting steps:
+
+| owner | M instructions | code not in 2 MB | data not in 2 MB |
+|---|---|---|---|
+| wgpu | 0.139 | 3262 | 1115 |
+| GPUI | 0.207 | 3245 | 1612 |
+| Swift LoomDesktop | 0.132 | 2774 | 1587 |
+| libc, driver, rest | 0.391 | 1530 | 4389 |
+| Swift LoomCore | 0.072 | 1376 | 943 |
+| stage and host of Loom in Rust | 0.123 | 1322 | 2485 |
+| GPUI renderer | 0.025 | 1141 | 190 |
+| glyphs | 0.064 | 769 | 192 |
+| Swift runtime and library | 0.287 | 481 | 761 |
+| GPUI Linux and event loop | 0.005 | 247 | 114 |
+| Rust library | 0.010 | 173 | 24 |
+
 ## 3. First split of the fling and the search (step 3, the build of check-mix-2 runs beside the reading, not beside a clock)
 
 **Where the time is that the instructions do not show: cold code and cold data, not the kernel, not the driver, not the photos.** A step comes once every 10 to 20 ms and walks once through a lot of different code. `cache.sh media-grid-fling 20 5` (simulated: 32 KB I1, 48 KB D1, 2 MB as the L2 of one core; five resting steps of 5713b46a, main thread, per step):
