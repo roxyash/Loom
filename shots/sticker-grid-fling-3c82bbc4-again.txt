@@ -1,0 +1,11 @@
+sticker-grid-fling run carry rc 0 99 s, carry 3c82bbc4884bbb592c60c98ffa98cff88a536fd7
+sticker-grid-fling run main+ rc 0 99 s, main bed2597945bfa048617b45770abc6ebe97177810
+sticker-grid-fling run main rc 0 99 s, main bed2597945bfa048617b45770abc6ebe97177810
+main: 240 of 240 steps, 30 before them, 128 different pictures, size ['520', '1360']
+  kinds fffffffffffffffffffffffffffffffffffffffffffffffffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififi
+== main+ against main: equal in 240 of 240, others []
+  kinds fffffffffffffffffffffffffffffffffffffffffffffffffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififi {'f': 163, 'i': 77}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== carry against main: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiai {'a': 163, 'i': 77}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle

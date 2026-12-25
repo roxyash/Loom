@@ -1,0 +1,66 @@
+== sticker-grid-fling step 26
+total 14.560 14.612 difference 51.6 K
+   2394.4       0.0    2394.4  loom_gpui::desktop::media::hosted::loom_image_push
+  -2393.8    2393.9       0.1  loom_image_push
+     28.9       0.0      28.9  Painter.hosted(_:_:_:_:mode:tint:first:)
+    -18.5      23.3       4.8  $s11LoomDesktop7PainterC12mediaPicture33_E71665CC3FD70F6DC93A19FC6E06890ELL____4mode4tint11useRegistry8isFilledSS4name_s6UInt32V2idSo0A11LottieImagea5
+     17.7       0.0      17.7  <std::thread::local::LocalKey<core::cell::RefCell<loom_gpui::desktop::media::Store>>>::with::<<std::thread::local::LocalKey<core::cell::RefCell<loom_g
+    -17.4      17.4       0.0  <std::thread::local::LocalKey<core::cell::RefCell<loom_gpui::desktop::media::Store>>>::with::<<std::thread::local::LocalKey<core::cell::RefCell<loom_g
+     11.1       0.0      11.1  Animations.found(_:)
+     10.1     123.1     133.2  Painter.draw(_:_:_:_:raised:)'2
+     -9.7      76.4      66.7  _int_malloc
+      9.5       4.0      13.4  Animations.rests(_:_:)
+inclusive
+   2490.9       0.0    2490.9  loom_gpui::desktop::media::hosted::loom_image_push
+    709.6       0.0     709.6  Painter.hosted(_:_:_:_:mode:tint:first:)
+    347.5   59216.3   59563.8  Painter.draw(_:_:_:_:raised:)'2
+    290.9   50055.6   50346.5  Painter.drawCopies(_:_:_:)'2
+    290.9   50042.1   50333.0  Painter.drawOnce(_:_:_:)'2
+    290.9   50069.6   50360.4  Painter.drawChildren(_:_:_:)'2
+    116.0   22886.8   23002.8  Painter.drawAfresh(_:_:_:_:raised:)'2
+     81.1   12161.9   12243.0  Painterpaint first-element-marker  first-element-marker  first-element-marker  first-element-marker  first-element-marker  first-element-marker resting first-element-marker  empty-list Element first-element-marker LookMoving?CanvasCGRect
+     69.9       0.0      69.9  $defer #3 () in Painter.drawOnce(_:_:_:)
+     62.9       0.0      62.9  Animations.found(_:)
+     59.2   10078.9   10138.0  <gpui::app::async_context::AsyncApp>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::
+     59.2   10078.6   10137.7  <gpui::app::App as gpui::AppContext>::update_window::<(), <gpui::window::Window>::new::{closure#16}::{closure#5}>
+     59.2   10078.3   10137.5  <gpui::app::App>::update_window_id::<(), <gpui::window::Window>::new::{closure#16}::{closure#5}>::{closure#0}
+     59.2   10077.9   10137.1  loom_gpui::desktop::window::advance
+     59.2   10078.8   10138.0  <gpui::app::cell::AppCell>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::update_win
+     59.2   10078.0   10137.2  <loom_gpui::desktop::window::queue_frame::{closure#0} as core::ops::function::FnOnce<(&mut gpui::window::Window, &mut gpui::app::App)>>::call_once::{s
+     59.1   10072.1   10131.2  loom_gpui::desktop::window::stage_frame
+     59.0   10052.9   10112.0  partial apply for implicit closure #5 in implicit closure #4 in static LoomDesktopProgram.run()
+     59.0   10052.9   10112.0  Bench.frame(_:)
+     59.0   10049.5   10108.5  Screen.frame(_:scale:time:on:rootScreen:number:)
+== sticker-grid-fling step 40
+total 14.804 14.868 difference 64.2 K
+   2394.4       0.0    2394.4  loom_gpui::desktop::media::hosted::loom_image_push
+  -2393.8    2393.9       0.1  loom_image_push
+     28.9       0.0      28.9  Painter.hosted(_:_:_:_:mode:tint:first:)
+    -18.5      23.3       4.8  $s11LoomDesktop7PainterC12mediaPicture33_E71665CC3FD70F6DC93A19FC6E06890ELL____4mode4tint11useRegistry8isFilledSS4name_s6UInt32V2idSo0A11LottieImagea5
+     17.7       0.0      17.7  <std::thread::local::LocalKey<core::cell::RefCell<loom_gpui::desktop::media::Store>>>::with::<<std::thread::local::LocalKey<core::cell::RefCell<loom_g
+    -17.4      17.4       0.0  <std::thread::local::LocalKey<core::cell::RefCell<loom_gpui::desktop::media::Store>>>::with::<<std::thread::local::LocalKey<core::cell::RefCell<loom_g
+     11.2       0.0      11.2  Animations.found(_:)
+     10.1     123.4     133.5  Painter.draw(_:_:_:_:raised:)'2
+      9.5       4.0      13.5  Animations.rests(_:_:)
+      7.7       0.0       7.7  <std::thread::local::LocalKey<core::cell::RefCell<loom_gpui::desktop::stage::Stage>>>::with::<<std::thread::local::LocalKey<core::cell::RefCell<loom_g
+inclusive
+   2486.6       0.0    2486.6  loom_gpui::desktop::media::hosted::loom_image_push
+    709.6       0.0     709.6  Painter.hosted(_:_:_:_:mode:tint:first:)
+    355.2   59398.3   59753.6  Painter.draw(_:_:_:_:raised:)'2
+    297.3   50195.1   50492.5  Painter.drawOnce(_:_:_:)'2
+    297.3   50222.7   50520.0  Painter.drawChildren(_:_:_:)'2
+    297.3   50208.7   50506.0  Painter.drawCopies(_:_:_:)'2
+    119.8   22980.6   23100.4  Painter.drawAfresh(_:_:_:_:raised:)'2
+     82.3   12200.3   12282.6  Painterpaint first-element-marker  first-element-marker  first-element-marker  first-element-marker  first-element-marker  first-element-marker resting first-element-marker  empty-list Element first-element-marker LookMoving?CanvasCGRect
+     69.9       0.0      69.9  $defer #3 () in Painter.drawOnce(_:_:_:)
+     64.2   14803.6   14867.8  <calloop::loop_logic::EventLoop<()>>::dispatch::<core::option::Option<core::time::Duration>>
+     63.0       0.0      63.0  Animations.found(_:)
+     60.5   10330.4   10390.9  <gpui::app::cell::AppCell>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::update_win
+     60.5   10329.5   10390.0  <loom_gpui::desktop::window::queue_frame::{closure#0} as core::ops::function::FnOnce<(&mut gpui::window::Window, &mut gpui::app::App)>>::call_once::{s
+     60.5   10329.4   10390.0  loom_gpui::desktop::window::advance
+     60.5   10330.1   10390.6  <gpui::app::App as gpui::AppContext>::update_window::<(), <gpui::window::Window>::new::{closure#16}::{closure#5}>
+     60.5   10329.8   10390.3  <gpui::app::App>::update_window_id::<(), <gpui::window::Window>::new::{closure#16}::{closure#5}>::{closure#0}
+     60.5   10330.4   10390.9  <gpui::app::async_context::AsyncApp>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::
+     60.4   10323.7   10384.1  loom_gpui::desktop::window::stage_frame
+     60.4   10304.5   10364.8  partial apply for implicit closure #5 in implicit closure #4 in static LoomDesktopProgram.run()
+     60.4   10305.5   10365.8  frame(_:_:_:_:)

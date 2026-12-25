@@ -5,6 +5,37 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
 # State after the note of 13:58 UTC: main bed25979 against check-wheel-2 e45ad74f
 Newest first. The parts below this block are about check-carry-2 on main 82acdb12, before that note. check-carry-3 (corner radius) was pushed just before the note was read: ignore it, 2351d407 does the same.
 
+## check-wheel-14 3c82bbc4 against main bed25979: five scenes and memory
+Compiled in Release without a change. 0 steps moved in all five.
+
+| scene | main | main again | 3c82bbc4 | | pictures of 240 |
+|---|---|---|---|---|---|
+| media-grid-fling | 5.252 | 5.253 | 5.268 | +0.3 % | 240 equal |
+| search-typing | 9.917 | 9.921 | 9.916 | 0.0 % | 240 equal |
+| sticker-grid-fling | 8.378 | 8.377 | 8.408 | **+0.36 %** | first run one step late, repeated: 240 equal |
+| chat-fling-live | 8.226 | 8.228 | 8.229 | 0.0 % | 240 equal with main's second run, see below |
+| chat-stream-burst | 13.280 | 13.279 | 13.289 | +0.1 % | 240 equal |
+
+- Fling: from +21.6 % (e45ad74f) and +3.0 % (34ec8498) to +0.3 %. Above the wanted 5.252 by 0.016, change frames, p99 not above main. Main against itself differs by up to 1.3 in single steps here, so 0.016 in the mean is little.
+- Does a step still keep a scene? No in the profiles I have (steps 10, 26, 30, 40, 65, 122 of fling and chat-fling-live): loom_carry_begin is still asked once per step in 11 of these 12, but no part is entered. The other steps were not looked at.
+- Stickers are the only scene above 0.1 % by more than a trace. Nothing new since e45ad74f (+0.36 %). Largest differences, K per step, steps 26 and 40 (+52 and +64, step 122 +25, idle steps 0): `Painter.hosted` +28.9 with `mediaPicture` -18.5 (a new function of its own, together +10.4), `Animations.found` +11.1 (new), `Painter.draw` +10.1, `Animations.rests` +9.5, a Stage access +7.7. loom_image_push only moved to another module. Lists: functions/sticker-grid-fling-steps-26-40-3c82bbc4.txt.
+
+Pictures that differed:
+- Stickers, first run: equal in 96 of 240 only. Step i of main equals step i+1 of 3c82bbc4 in 239 of 239: the whole run is one step late, as the author read. Plain repeat of all three runs: 240 of 240, painted 163, idle 77 on each side.
+- chat-fling-live, two rounds: main's first run differs from main's second in 131 steps, 3c82bbc4 equals main's second run in 240 of 240 (round 1; round 2 gives the same numbers against the first run). Looked at in steps 1 and 66: only the dust that hides a spoiler text, 145 to 178 pixels, is scattered in another way. So main differs from itself, not the branch from main. What makes the dust differ I did not look for.
+- clean-pair.py here compares shifted by -2 to 2 steps when two runs differ, beside the plain result.
+
+B. Memory, five runs of each side in turns, MB, median (lowest to highest):
+
+| scene | side | VmHWM | private at the end |
+|---|---|---|---|
+| media-grid-zoom | main | 339.5 (338.4 to 339.9) | 336.0 (334.9 to 336.5) |
+| media-grid-zoom | 3c82bbc4 | 339.4 (338.2 to 339.8) | 335.9 (335.0 to 336.2) |
+| chat-fling-live | main | 249.1 (248.7 to 249.9) | 245.6 (245.2 to 247.6) |
+| chat-fling-live | 3c82bbc4 | 249.7 (247.4 to 250.6) | 246.1 (243.9 to 247.2) |
+
+The ranges overlap: no difference seen.
+
 ## check-wheel-9 34ec8498, the other four scenes and the memory, main bed25979
 Pictures 240 of 240 equal in all four, 0 steps moved. Mean of 240 steps, M instructions: main / main again / 34ec8498:
 sticker-grid-fling 8.378 / 8.377 / 8.410 (+0.4 %), search-typing 9.919 / 9.917 / 9.963 (+0.4 %), chat-stream-burst 13.279 / 13.278 / 13.293 (+0.1 %), chat-fling-live 8.227 / 8.231 / 8.241 (+0.2 %). Small, but all four above the scatter of main (at most 0.004). Files: counts/, shots/, frames/.
