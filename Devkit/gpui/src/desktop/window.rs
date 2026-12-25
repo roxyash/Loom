@@ -262,6 +262,8 @@ fn advance(window: &mut Window, cx: &mut App) {
             if let Some(shown) = shown
                 && let Some(scene) = super::places::moved(time)
             {
+                media::sweep_kept(cx, window);
+                super::places::keep_photos();
                 flight::note('q');
                 super::places::list(&scene);
                 NEXT.set(Some(Shown { scene, ..shown }));

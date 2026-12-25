@@ -24,8 +24,8 @@ impl Leg {
         Self { from: [numbers[0], numbers[1]], to: [numbers[2], numbers[3]], pace }
     }
 
-    fn at(&self, progress: &[f64]) -> [f64; 2] {
-        let Some(pace) = self.pace else { return self.to };
+    fn at(&self, progress: &[f64], lands: bool) -> [f64; 2] {
+        let Some(pace) = self.pace.filter(|_| !lands) else { return self.to };
         std::array::from_fn(|i| self.from[i] + (self.to[i] - self.from[i]) * progress[pace])
     }
 }
@@ -39,9 +39,12 @@ struct Owner {
     cuts: bool,
     snaps: bool,
     style: u32,
+    lasts: bool,
     painted: bool,
+    ahead: bool,
     gone: bool,
     came: bool,
+    asks: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -58,7 +61,8 @@ fn touches(a: Edges, b: Edges, margin: f64) -> bool {
 
 impl Owner {
     fn spot(&self, parent: Spot, progress: &[f64]) -> Spot {
-        let ([x, y], [w, h]) = (self.center.at(progress), self.size.at(progress));
+        let lands = self.gone && !self.lasts;
+        let ([x, y], [w, h]) = (self.center.at(progress, lands), self.size.at(progress, lands));
         let (left, top) = (parent.edges[0] + self.shift[0] + (x - w / 2.), parent.edges[1] + self.shift[1] + (y - h / 2.));
         let edges = [left, top, left + w, top + h];
         let visited = parent.inside;
@@ -98,6 +102,9 @@ struct Wait {
 
 #[derive(Default)]
 struct Book {
+    photos: Vec<(usize, media::Photo)>,
+    seen: Vec<bool>,
+    before: Vec<[bool; 2]>,
     waits: Vec<Wait>,
     owners: Vec<Owner>,
     spots: Vec<Spot>,
@@ -124,7 +131,6 @@ thread_local! {
     static SHOTS: RefCell<Option<Shots>> = const { RefCell::new(None) };
     static FRESH: RefCell<Vec<(u32, bool)>> = const { RefCell::new(Vec::new()) };
     static JUST: Cell<bool> = const { Cell::new(false) };
-    static CAME: RefCell<Vec<bool>> = const { RefCell::new(Vec::new()) };
     static WHYS: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
@@ -144,9 +150,13 @@ fn area([left, top, right, bottom]: Edges) -> Bounds<Pixels> {
     stage::rect(left as f32, top as f32, (right - left) as f32, (bottom - top) as f32)
 }
 
-pub fn tidy(off: f64) -> f64 {
+pub fn noise(at: f64) -> f64 {
+    at.abs().max(1.) * 2e-7
+}
+
+pub fn tidy(off: f64, at: f64) -> f64 {
     let near = (off * 256.).round() / 256.;
-    if (near - off).abs() < 1e-3 { near } else { off }
+    if (near - off).abs() <= noise(at) { near } else { off }
 }
 
 impl Book {
@@ -207,7 +217,7 @@ impl Book {
             if spot.inside && !owner.painted {
                 return Err('e');
             }
-            if spot.visited && owner.gone {
+            if spot.visited && owner.gone && owner.asks {
                 return Err('r');
             }
             spots.push(spot);
@@ -240,9 +250,10 @@ impl Book {
         let made = made.ok_or('u')?;
         if !is_first {
             for (owner, spot) in self.owners.iter_mut().zip(&spots) {
-                owner.gone |= owner.painted && !spot.visited && owner.margin.is_some();
+                owner.gone |= owner.painted && !spot.visited;
                 owner.came |= spot.inside;
             }
+            self.seen = spots.iter().map(|spot| spot.inside).collect();
         }
         Ok(made)
     }
@@ -272,10 +283,13 @@ pub fn loom_flight_enter(numbers: c_slice::Ref<'_, f64>, count: u32) -> u32 {
             margin: (numbers[12] >= 0.).then_some(numbers[12]),
             cuts: flags & 1 > 0,
             snaps: flags & 2 > 0,
-            style: flags >> 2,
+            lasts: flags & 4 > 0,
+            style: flags >> 3,
             painted: false,
+            ahead: false,
             gone: false,
             came: false,
+            asks: false,
         };
         let samples = numbers[14] as usize;
         book.samples.resize_with(samples, Vec::new);
@@ -291,6 +305,8 @@ pub fn loom_flight_enter(numbers: c_slice::Ref<'_, f64>, count: u32) -> u32 {
         }
         let now = trail[0];
         owner.painted = trail.iter().any(|spot| spot.inside);
+        owner.ahead = !now.visited;
+        (owner.gone, owner.came) = (owner.ahead, now.inside);
         let answer = u32::from(owner.painted) | u32::from(now.inside) << 1;
         book.owners.push(owner);
         book.spots.push(now);
@@ -337,9 +353,43 @@ pub fn loom_flight_leave(count: u32) {
     });
 }
 
+impl Owner {
+    fn fate(&self) -> [bool; 2] {
+        [self.came, self.gone && !self.ahead]
+    }
+}
+
 #[ffi_export]
-pub fn loom_flight_came(owner: u32) -> bool {
-    CAME.with_borrow(|came| came.get(owner as usize) == Some(&true))
+pub fn loom_flight_fate(owner: u32) -> u32 {
+    BOOK.with_borrow(|book| {
+        let fate = book.owners.get(owner as usize).map(Owner::fate).or_else(|| book.before.get(owner as usize).copied().filter(|_| book.owners.is_empty()));
+        fate.map_or(0, |[came, gone]| u32::from(came) | u32::from(gone) << 1)
+    })
+}
+
+#[ffi_export]
+pub fn loom_flight_asks() {
+    BOOK.with_borrow_mut(|book| {
+        if let Some(&owner) = book.open.last() {
+            book.owners[owner].asks = true;
+        }
+    });
+}
+
+pub fn is_ahead() -> bool {
+    binds() && BOOK.with_borrow(|book| book.open.last().is_some_and(|&owner| !book.spots[owner].inside))
+}
+
+pub fn photo(photo: media::Photo) {
+    BOOK.with_borrow_mut(|book| {
+        if let Some(&owner) = book.open.last() {
+            book.photos.push((owner, photo));
+        }
+    });
+}
+
+pub fn keep_photos() {
+    BOOK.with_borrow(|book| media::keep(book.photos.iter().filter(|(owner, _)| book.seen[*owner]).map(|(_, photo)| photo)));
 }
 
 #[ffi_export]
@@ -368,8 +418,8 @@ pub fn begin(view: Bounds<Pixels>) {
     if binds() {
         FRESH.take();
         BOOK.with_borrow_mut(|book| {
-            CAME.set(book.owners.iter().map(|owner| owner.came).collect());
-            *book = Book { view, ..Book::default() };
+            let before = book.owners.iter().map(Owner::fate).collect();
+            *book = Book { view, before, ..Book::default() };
         });
     }
 }
@@ -380,7 +430,7 @@ pub fn push(clip: Bounds<Pixels>, count: usize) {
         let edges = owner.map_or([0.; 4], |owner| book.spots[owner].edges);
         let own = sides(&clip);
         let parent = book.cut.last().copied();
-        book.clips.push(Clip { parent, owner, off: std::array::from_fn(|i| tidy(own[i] - edges[i])) });
+        book.clips.push(Clip { parent, owner, off: std::array::from_fn(|i| tidy(own[i] - edges[i], own[i])) });
         book.cut.push(book.clips.len() - 1);
         book.note(count);
     });

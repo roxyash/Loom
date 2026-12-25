@@ -178,6 +178,8 @@ struct Track<Value: Blended> {
 
     func moves(at time: Double) -> Bool { start.map { !$0.pace.isOver(at: time) } ?? false }
 
+    mutating func land() { start = nil }
+
     var leg: (from: Value, to: Value, pace: Pace)? { start.map { ($0.value, target, $0.pace) } }
 }
 
@@ -351,6 +353,8 @@ private struct MorphingPath {
 
     var running: Bool { track != nil }
 
+    mutating func land() { track = nil }
+
     func value(at time: Double) -> PathFrame? { track?.value(at: time) }
 
     mutating func aim(_ next: String, fits: Bool, in size: CGSize, _ curve: LoomCurve?, at time: Double, keeps: Bool, tail: Double) -> PathFrame? {
@@ -386,6 +390,12 @@ private struct MovingShadow {
     }
 
     var running: Bool { opacity.running || radius.running || offset.running }
+
+    mutating func land() {
+        opacity.land()
+        radius.land()
+        offset.land()
+    }
 
     func value(at time: Double) -> LoomShadowPlan? {
         guard var shown = plan else { return nil }
@@ -764,6 +774,23 @@ final class Animations {
 
         func look(for rest: Rest) -> KeptLook? { kept.flatMap { $0.rest.looks(like: rest) ? $0.look : nil } }
 
+        func land() {
+            center.land()
+            size.land()
+            opacity.land()
+            turn.land()
+            radii.land()
+            fill.land()
+            border.land()
+            edge.land()
+            blur.land()
+            path.land()
+            stroke.land()
+            sides.land()
+            shadow.land()
+            (frames, settling, stamp, rest, kept, played, arrival) = (nil, nil, nil, nil, nil, nil, nil)
+        }
+
         func plays(_ rest: Rest) -> Bool { frames != nil || settling != nil || stamp != rest.stamp }
 
         var running: Bool { center.running || size.running || dressing }
@@ -998,6 +1025,8 @@ final class Animations {
     typealias Legs = (center: (from: CGPoint, to: CGPoint, pace: Pace)?, size: (from: CGSize, to: CGSize, pace: Pace)?)
 
     func legs(_ e: Element) -> Legs? { motion(of: e).map { ($0.center.leg, $0.size.leg) } }
+
+    func land(_ e: Element) { motion(of: e)?.land() }
 
     func slideLeg(_ e: Element) -> (from: CGPoint, to: CGPoint, pace: Pace)? { slides[ObjectIdentifier(e)].flatMap { $0.element === e ? $0.track.leg : nil } }
 
