@@ -38,6 +38,7 @@ thread_local! {
     static LINK: RefCell<Option<Link>> = const { RefCell::new(None) };
     static DROPPED: RefCell<Vec<Arc<RenderImage>>> = const { RefCell::new(Vec::new()) };
     static CURRENT: RefCell<stage::Scene> = RefCell::default();
+    static PRESENTED: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
 }
 
 pub fn on() -> bool {
@@ -71,6 +72,9 @@ pub fn send(window: &Window, scene: &stage::Scene, size: Size<Pixels>) {
                 blocks.push((id, block));
             }
         });
+        if std::env::var_os("LOOM_APART_NOCOPY").is_some() {
+            return;
+        }
         let (scene, lost) = scene.carried();
         if lost > 0 && std::env::var_os("LOOM_APART_LOST").is_some() {
             eprintln!("apart: {lost} effect items left out");
@@ -145,7 +149,9 @@ impl PlatformHeadlessRenderer for Painter {
             let _ = &self.gpu;
             self.renderer.recover(&self.surface)?;
         }
-        self.renderer.draw(scene);
+        if self.renderer.draw(scene) {
+            PRESENTED.set(PRESENTED.get() + 1);
+        }
         Ok(())
     }
 
@@ -176,7 +182,9 @@ fn run(
     let shown: AnyWindowHandle = cx.open_headless_window(extent, |_, cx| cx.new(|_| Screen)).expect("no window").into();
     cx.platform().window(shown).expect("no window").simulate_scale_factor_change(scale);
     let (mut size, mut factor) = (extent, scale);
+    let mut drawn = 0u32;
     for job in jobs {
+        let began = std::time::Instant::now();
         if job.size != size || job.scale != factor {
             (size, factor) = (job.size, job.scale);
             let pane = cx.platform().window(shown).expect("no window");
@@ -197,6 +205,10 @@ fn run(
             let _ = window.render_to_image();
         })
         .expect("the window is gone");
+        drawn += 1;
+        if std::env::var_os("LOOM_APART_STATS").is_some() {
+            eprintln!("apart-job {drawn} presented {} us {}", PRESENTED.get(), began.elapsed().as_micros());
+        }
         let _ = done.send(());
     }
 }

@@ -1010,6 +1010,9 @@ pub fn loom_host_run(
         let app = gpui::Application::with_platform(platform).with_quit_mode(gpui::QuitMode::LastWindowClosed);
         app.run(move |cx: &mut App| {
             load_fonts(cx);
+            if std::env::var_os("LOOM_GRAY").is_some() {
+                cx.set_text_rendering_mode(gpui::TextRenderingMode::Grayscale);
+            }
             #[cfg(target_os = "windows")]
             super::displays::watch(cx);
             #[cfg(target_os = "windows")]
