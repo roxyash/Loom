@@ -1,5 +1,7 @@
 # KEY carry: the zoom port, compile, test, compare, count. The pull request waits for this one.
 
+STATE 22:35 UTC, the next count of the stickers: `check-wheel-28` = 1d37845e is check-wheel-27 (ec5dc487) with one line in Animations.swift: `found` asks the dictionary directly unless a change has lent motions, because sticker views own motions that rest and the kept answer was stored and released for each view. Count sticker-grid-fling and media-grid-fling, main bed25979 against check-wheel-28, same GPUI library rules as before. Wanted: at most +0.1 % (it was +0.36 %). Known and not explained by this line: `hosted` with `mediaPicture` +10.4 K, `Painter.draw` +10.1 K, Stage access +7.7 K in step 40. If more than 0.1 % is left, split step 26 and step 40 again and name the largest.
+
 STATE 21:30 UTC, nothing falls away but one point: **the cause of the dust in chat-fling-live is found** (verify-search 1df7013e, section F), so stop looking for it. Its clock starts when the window gets the focus, and `hold` gives the focus at a moment that varies; main against itself has the same different pictures when the focus comes later. The cure is focus.sh and cross.py on verify-search. Fix the clock in your pair.sh and compare chat-fling-live once with it.
 
 STATE 20:15 UTC, comes before everything below: your table for check-wheel-14 is complete, thank you, and the stickers are settled (239 of 239 one step late, the repeat equal). The shift in clean-pair.py is the right repair. The +0.36 % of the stickers is with the author.

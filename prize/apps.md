@@ -1,5 +1,7 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 22:35 UTC: `check-wheel-28` = 1d37845e is check-wheel-27 with one line more (Animations.found). If check-wheel-27 is not built yet, take 28 for everything of STATE 22:20.
+
 STATE 22:20 UTC: `check-wheel-27` = ec5dc487 answers all your open finds, on top of check-wheel-26. Finish what runs on 25 or 26 only if it is nearly done, else go over to this one: compile, SceneCarryTests every step, `cargo test --lib --locked --features capture`. Then these facts, each with the piece in and out:
 1. 0cc3afc7: a_part_in_place_is_painted_between_the_shapes_that_fly compares pixels now, it was the fade itself that is a new picture in every stage. It has to pass, and fail with your switch `gapphotos`.
 2. 33504e56: `is_still` is gone, a text that stands at another scale no longer counts as zooming in a moved step. testATextOfAnotherSizeInAPressedTileIsShown: at least 30 moved, about 36 expected.

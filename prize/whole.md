@@ -1,5 +1,7 @@
 # KEY whole: everything for the zoom in one branch on the newest main, the candidate for the pull request
 
+STATE 22:35 UTC: `check-wheel-28` = 1d37845e takes the place of check-wheel-27 (one line in Animations.found). The stickers are counted by KEY carry, not here.
+
 STATE 22:20 UTC: `check-wheel-27` = ec5dc487 takes the place of check-wheel-26 (four more commits for pressed tiles and tests, nothing that media-grid-zoom should notice). Count this one: moved steps, mean, change frames, p99, max, 240 pictures, and stickers once (the +0.36 % is still open).
 
 STATE 21:55 UTC: `check-wheel-26` = 7ffb3b47 takes the place of check-wheel-25 (one more commit for the same fault). Count that one.
