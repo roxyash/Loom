@@ -33,7 +33,7 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
 | check-wheel-14 | 4.20 | 32.27 | 5.63 | 39.41 | 46.78 | 224 |
 | check-wheel-20 | 4.13 | 32.47 | 5.65 | 39.68 | 46.90 | 226 |
 
-- Painted outside the ten change frames: **64 and 184**, the kept scene refuses both (letter c). 61, 182 and 186 are moved now. So "only the ten" is not reached yet. STEPS20
+- Painted outside the ten change frames: **64 and 184**, the kept scene refuses both (letter c). 61, 182 and 186 are moved now. So "only the ten" is not reached yet. Their cause (scripts/why20.py, logs/why-zoom-wheel-20.txt): `Carry::follow` returns None in both, a part that has left comes back while it still flies. Step 64: a tile at x 58 to 213, y 1372 to 1527. Step 184: x 929 to 1190, y 1372 to 1633. The window ends at y 1360, so the wheel brings both back from below into the margin of 60. This is the doubt of the author in the note of 19:10: on check-wheel-14 step 184 was moved, step 64 was painted for its photo then.
 - Change frames, main / check-wheel-20: 2: 24.5 / 24.8, 26: 39.9 / 39.7, 50: 46.5 / 46.8, 74: 24.4 / 25.4, 98: 16.6 / 17.9, 122: 31.9 / 33.0, 146: 37.3 / 37.9, 170: 19.2 / 20.4, 194: 30.8 / 32.0, 218: 46.5 / 46.9.
 - Steps dearer than main by more than 1 % (step, main, wheel-20): [(2, 24.5, 24.8), (64, 14.7, 17.2), (74, 24.4, 25.4), (98, 16.6, 17.9), (122, 31.9, 33.0), (146, 37.3, 37.9), (170, 19.2, 20.4), (184, 8.6, 9.9), (194, 30.8, 32.0)].
 
