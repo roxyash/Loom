@@ -1,6 +1,9 @@
 # KEY gtk: LoomDesktop against GTK 4
 
 LoomDesktop: TelegramMessenger/Loom main bed2597945bfa048617b45770abc6ebe97177810, full package of Devkit/desktop/package.sh (with the x86-64-v3 library), always GPUI_RENDERER=wgpu. GTK program, exporter and frame meter: origin/native-linux-final 2de1abd5b6acb87984655c634585b33ec9d82552. Build: scripts/setup.md.
+## 14:05 UTC The GTK program runs with both versions
+GTK 4.20.1 and 4.14.5 play all 240 steps of media-grid-zoom, media-grid-fling and search-typing with GSK_RENDERER=vulkan on llvmpipe, exit code 0, the photos appear, looked at one picture per scene and version. No times yet: the package of main is still being built on the same machine.
+
 ## 2. The GTK program, read before it was trusted (step 2, only read)
 Files of origin/native-linux-final 2de1abd5: Gtk = Benchmarks/NativeBaseline/Gtk4/src, scenes = Benchmarks/LoomLayoutBench/Scenes of main bed25979 (kit = Scenarios/kit.loom). "Less" makes GTK look cheaper than the same scene would be, "more" dearer.
 
