@@ -2,7 +2,7 @@ use super::{Capture, Group, Held, Layer, Part, Shape, rect, stage};
 use crate::desktop::{glass::Glass, stage::Stage};
 use gpui::CornerCurve;
 use safer_ffi::prelude::*;
-use std::collections::HashMap;
+use std::{collections::HashMap, sync::Arc};
 use tiny_skia::Pixmap;
 
 const MAX_SIDE: u32 = 4096;
@@ -10,8 +10,8 @@ const MAX_PIXELS: usize = 1 << 21;
 const MAX_FRAME_PIXELS: usize = 1 << 22;
 
 struct Lens {
-    plain: Glass,
-    lensed: Glass,
+    plain: Arc<Glass>,
+    lensed: Arc<Glass>,
 }
 
 struct Pending {
@@ -73,7 +73,7 @@ pub fn loom_glass_content_begin() -> bool {
     })
 }
 
-fn replace(s: &mut Stage, start: usize, glass: Glass) {
+fn replace(s: &mut Stage, start: usize, glass: Arc<Glass>) {
     s.frame.items[start - 1].shape = Shape::Glass(glass);
     s.frame.items.truncate(start);
     s.layers.forget(start);

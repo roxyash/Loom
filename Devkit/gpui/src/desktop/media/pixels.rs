@@ -1,6 +1,6 @@
 use super::super::stage::{self, KeyHasher, corners, rect};
 use super::{Draw, enlarged::Enlarged};
-use gpui::{BgraImage, Bounds, ImageFrame, Pixels, RenderImage, Window};
+use gpui::{App, BgraImage, Bounds, ImageFrame, Pixels, RenderImage, Window};
 use safer_ffi::prelude::*;
 use std::{cell::RefCell, collections::HashMap, hash::BuildHasherDefault, sync::Arc, time::Duration};
 
@@ -51,7 +51,6 @@ impl Cache {
             });
             !bucket.is_empty()
         });
-        self.enlarged.sweep(&mut retired);
         retired
     }
 
@@ -93,6 +92,12 @@ pub fn swap(kept: &mut Cache) {
 
 pub fn sweep() -> Vec<Arc<RenderImage>> {
     HELD.with_borrow_mut(Cache::sweep)
+}
+
+pub fn sweep_enlarged(window: &mut Window, cx: &mut App) {
+    for image in HELD.with_borrow_mut(|held| held.enlarged.sweep()) {
+        cx.drop_image(image, Some(window));
+    }
 }
 
 pub fn enlarged(draw: &Draw, window: &Window) -> Option<(Bounds<Pixels>, Arc<RenderImage>)> {

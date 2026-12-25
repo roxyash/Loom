@@ -1,5 +1,5 @@
 use super::*;
-use crate::desktop::{media::tests::exclusive, stage::*};
+use crate::desktop::{apart::tests::Apart, media::tests::exclusive, stage::*};
 use gpui::{AnyWindowHandle, RequestFrameOptions, TestAppContext, TestBackgroundExecutorExt as _};
 
 const EVERY: f64 = 0.04;
@@ -302,6 +302,31 @@ fn a_window_where_nothing_turns_draws_nothing() {
     let still = stand.painted();
     (2..=60).for_each(|step| stand.pass(moment(step)));
     assert_eq!(stand.painted(), still);
+}
+
+#[test]
+fn a_step_is_sent_to_the_painter_with_the_turn_of_its_time() {
+    let _guard = exclusive();
+    let whole: Vec<_> = {
+        let mut stand = Stand::new(Content::Two, 1.);
+        let apart = Apart::new(stand.window.window_id());
+        let mut lines = |step| {
+            TEST_TIME.set(Some(moment(step)));
+            stand.repaint();
+            apart.lines()
+        };
+        (1..=7).map(&mut lines).collect()
+    };
+    assert!(whole.windows(2).all(|pair| pair[0].len() == 8 && pair[0] != pair[1]));
+    let mut stand = Stand::new(Content::Two, 1.);
+    let apart = Apart::new(stand.window.window_id());
+    stand.repaint();
+    let staged = stand.painted().0;
+    for (step, whole) in (1..).zip(whole) {
+        stand.pass(moment(step));
+        assert_eq!(apart.lines(), whole, "step {step}");
+    }
+    assert_eq!(stand.painted().0, staged);
 }
 
 #[test]

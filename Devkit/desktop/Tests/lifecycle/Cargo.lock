@@ -3139,6 +3139,7 @@ dependencies = [
  "gpui",
  "gpui_platform",
  "gpui_renderer_metal",
+ "gpui_renderer_wgpu",
  "icu_properties",
  "icu_segmenter",
  "image",
@@ -3148,6 +3149,7 @@ dependencies = [
  "loom_media",
  "loom_wayland_window",
  "loom_win32_shell",
+ "loom_x11_surface",
  "lyon_path",
  "objc2 0.6.5",
  "objc2-metal 0.3.2",
@@ -3159,6 +3161,7 @@ dependencies = [
  "rustix",
  "safer-ffi",
  "serde",
+ "smallvec",
  "tiny-skia",
  "tiny-skia-path",
  "unicode-bidi",
@@ -3206,6 +3209,14 @@ dependencies = [
  "webview2-com",
  "windows 0.62.2",
  "windows-core 0.62.2",
+]
+
+[[package]]
+name = "loom_x11_surface"
+version = "0.1.0"
+dependencies = [
+ "raw-window-handle",
+ "x11rb",
 ]
 
 [[package]]

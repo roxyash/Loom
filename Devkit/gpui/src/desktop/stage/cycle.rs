@@ -124,7 +124,7 @@ impl Scene {
     }
 
     pub fn at(&self, time: f64) -> Self {
-        Self { frame: self.frame.clone(), cursor: self.cursor, time }
+        Self { frame: self.frame.clone(), cursor: self.cursor, time, home: self.home.clone() }
     }
 
     fn turning(&self) -> Vec<Range<usize>> {
@@ -185,7 +185,7 @@ impl Steps {
     }
 
     pub fn paint(&self, scene: &Scene, stills: Vec<AnyElement>, window: &mut Window, cx: &mut App) {
-        scene.show_cursor(window);
+        scene.point(window);
         let mut turning = self.turning.iter();
         for mut still in stills {
             still.paint(window, cx);

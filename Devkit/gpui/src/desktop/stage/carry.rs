@@ -6,7 +6,7 @@ use super::{Frame, Group, Item, Scene, Shape, Stop, replay, stage};
 use crate::desktop::{media::{self, LoomPhoto}, pointer, window};
 use gpui::{Bounds, Pixels, Size};
 use safer_ffi::prelude::*;
-use std::{iter::successors, mem::take, rc::Rc};
+use std::{iter::successors, mem::take, sync::Arc};
 
 const EARLY: f64 = 1e-6;
 
@@ -172,10 +172,10 @@ pub(super) struct Carry {
     is_placed: bool,
     slides: bool,
     lasts: bool,
-    kept: Option<Rc<Frame>>,
+    kept: Option<Arc<Frame>>,
     spots: Vec<Spot>,
     clips: Vec<Bounds<Pixels>>,
-    sent: Vec<Rc<Frame>>,
+    sent: Vec<Arc<Frame>>,
 }
 
 #[derive(Default)]
@@ -329,7 +329,7 @@ impl Carry {
         self.note(items.len(), Event::Leave);
     }
 
-    pub(super) fn close(&mut self, frame: Option<&Rc<Frame>>) {
+    pub(super) fn close(&mut self, frame: Option<&Arc<Frame>>) {
         if take(&mut self.is_open) {
             self.kept = frame.cloned();
             self.lasts = self.kept.is_some();
@@ -467,8 +467,8 @@ impl Carry {
     }
 
     fn buffer(&mut self) -> Option<Frame> {
-        let free = self.sent.iter().position(|frame| Rc::strong_count(frame) == 1)?;
-        let mut frame = Rc::into_inner(self.sent.swap_remove(free))?;
+        let free = self.sent.iter().position(|frame| Arc::strong_count(frame) == 1)?;
+        let mut frame = Arc::into_inner(self.sent.swap_remove(free))?;
         frame.clear();
         Some(frame)
     }
@@ -551,12 +551,12 @@ impl Carried {
                 draw.data = data;
             }
         }
-        let frame = Rc::new(frame);
-        let cursor = stage(|s| {
-            s.carry.sent.push(Rc::clone(&frame));
-            s.cursor
+        let frame = Arc::new(frame);
+        let (cursor, home) = stage(|s| {
+            s.carry.sent.push(Arc::clone(&frame));
+            (s.cursor, s.returned.clone())
         });
-        Some(Scene { frame: Some(frame), cursor: pointer::show(cursor), time: window::staged_at() })
+        Some(Scene { frame: Some(frame), cursor: pointer::show(cursor), time: window::staged_at(), home })
     }
 }
 

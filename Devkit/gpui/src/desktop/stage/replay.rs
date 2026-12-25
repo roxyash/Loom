@@ -2,12 +2,12 @@ use super::{Fill, Frame, Group, Item, Shape, Stage, carry::is_kept, stage};
 use crate::desktop::{media::{Draw, LoomPhoto}, window::loom_host_redraw};
 use gpui::{Bounds, Pixels, Point, point, px};
 use safer_ffi::prelude::*;
-use std::{rc::Rc, sync::Arc};
+use std::sync::Arc;
 
 #[derive(Default)]
 pub(super) struct Replay {
     number: u32,
-    last: Option<Rc<Frame>>,
+    last: Option<Arc<Frame>>,
     open: Option<Open>,
     photos: Vec<LoomPhoto>,
     is_lost: bool,
@@ -38,7 +38,7 @@ impl Replay {
         (self.open, self.was_lost, self.is_lost) = (None, self.is_lost, false);
     }
 
-    pub(super) fn keep(&mut self, frame: Option<Rc<Frame>>) -> Option<Rc<Frame>> {
+    pub(super) fn keep(&mut self, frame: Option<Arc<Frame>>) -> Option<Arc<Frame>> {
         self.open = None;
         std::mem::replace(&mut self.last, frame)
     }
@@ -107,8 +107,8 @@ pub(super) fn moved(shape: &Shape, by: Point<Pixels>, stops: impl FnOnce(u32, u1
         Shape::Quad(bounds, radii, fill, border, color) => Shape::Quad(*bounds + by, *radii, filled(fill), *border, *color),
         Shape::Path(outline, fill) if by == Point::default() => Shape::Path(outline.clone(), filled(fill)),
         Shape::Shadow(bounds, radii, shadow) => Shape::Shadow(*bounds + by, *radii, shadow.clone()),
-        Shape::Text(id, line, x, baseline, scale, zooms, opacity, ink) => {
-            Shape::Text(*id, *line, x + f32::from(by.x), baseline + f32::from(by.y), *scale, *zooms, *opacity, *ink)
+        Shape::Text(block, line, x, baseline, scale, zooms, opacity, ink) => {
+            Shape::Text(block.clone(), *line, x + f32::from(by.x), baseline + f32::from(by.y), *scale, *zooms, *opacity, *ink)
         }
         Shape::Image(draw) => Shape::Image(Draw { bounds: draw.bounds + by, image: draw.image + by, radii: draw.radii, opacity: draw.opacity, data: Arc::clone(&draw.data) }),
         Shape::Group(group, bounds) => Shape::Group(*group, *bounds + by),

@@ -1,6 +1,6 @@
 use super::{Blend, Pattern, decoded, encoded};
 use crate::desktop::stage::soft::{Look, Place, Texels};
-use gpui::{Bounds, Corners, EffectContents, Pixels, RenderImage};
+use gpui::{Bounds, Corners, Pixels, RenderImage};
 use std::sync::Arc;
 
 type Color = [f32; 3];
@@ -126,12 +126,12 @@ impl Look for Pattern {
         self.blend.sign(key);
         let tile = [self.tile.origin.x - self.bounds.origin.x, self.tile.origin.y - self.bounds.origin.y, self.tile.size.width, self.tile.size.height];
         key.extend(tile.map(|side| f32::from(side).to_bits()));
-        key.extend([self.columns, self.opacity.to_bits(), self.id as u32, (self.id >> 32) as u32]);
+        key.extend([self.columns, self.opacity.to_bits()]);
+        key.extend(self.picture.key());
     }
 
     fn change(&self, below: Texels, place: &Place) -> Texels {
-        let EffectContents::Pixels(bytes) = &self.picture.contents else { return vec![[0.; 4]; below.len()] };
-        let (pixels, [width, height]) = (bytes.as_chunks::<4>().0, self.picture.texture.size);
+        let (pixels, [width, height]) = (self.picture.pixels.as_chunks::<4>().0, self.picture.size);
         let [left, top] = [self.tile.origin.x - self.bounds.origin.x, self.tile.origin.y - self.bounds.origin.y].map(f32::from);
         let [across, down] = [self.tile.size.width, self.tile.size.height].map(f32::from);
         let texel = |x: f32, y: f32| {
