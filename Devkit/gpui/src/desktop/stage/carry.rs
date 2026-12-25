@@ -11,7 +11,7 @@ type Sides = [f64; 4];
 
 #[derive(Clone, Copy)]
 struct Calls {
-    pass: extern "C" fn(f64),
+    pass: extern "C" fn(f64) -> bool,
     progress: extern "C" fn(u32, f64) -> f64,
     fly: extern "C" fn(),
     paint: extern "C" fn(u32),
@@ -164,6 +164,7 @@ pub(super) struct Carry {
     is_open: bool,
     is_late: bool,
     is_placed: bool,
+    slides: bool,
     lasts: bool,
     kept: Option<Rc<Frame>>,
     spots: Vec<Spot>,
@@ -293,7 +294,7 @@ impl Carry {
 
     fn open(&mut self, view: Bounds<Pixels>, calls: Calls, start: f64) {
         (self.calls, self.view, self.start, self.until) = (Some(calls), view, start, f64::INFINITY);
-        (self.is_open, self.is_placed, self.lasts) = (true, false, false);
+        (self.is_open, self.is_placed, self.slides, self.lasts) = (true, false, false, false);
         self.now.clear();
         self.ends.clear();
         self.notes.clear();
@@ -452,6 +453,11 @@ impl Carry {
         self.is_placed = true;
     }
 
+    fn slide(&mut self, part: usize, by: f64) -> bool {
+        self.slides = true;
+        self.parts.get_mut(part).map(|part| part.shift[1] += by).is_some()
+    }
+
     fn follow(&mut self, progress: &[f64]) -> Option<Option<usize>> {
         while let Some(part) = self.parts.get(self.spots.len()) {
             let spot = part.at(&part.parent.map_or_else(|| self.root(), |parent| self.spots[parent]), progress);
@@ -522,7 +528,7 @@ impl Carry {
         for (part, spot) in self.parts.iter_mut().zip(&spots) {
             part.left = !spot.visited || part.left && part.flies();
         }
-        (self.spots, self.clips) = (spots, clips);
+        (self.spots, self.clips, self.slides) = (spots, clips, false);
         Some(carried)
     }
 }
@@ -596,19 +602,25 @@ impl Stage {
     }
 }
 
-pub fn carried(time: f64) -> Option<Carried> {
-    let (Calls { pass, progress, fly, paint }, is_placed) = stage(|s| s.carry.calls.filter(|_| s.carry.kept.is_some() && time < s.carry.until - EARLY).map(|calls| (calls, s.carry.is_placed)))?;
-    if !is_placed {
+fn place(Calls { fly, .. }: Calls) -> bool {
+    if stage(|s| s.carry.kept.is_some() && !s.carry.is_placed) {
         fly();
         stage(|s| s.carry.settle());
     }
+    stage(|s| s.carry.kept.is_some())
+}
+
+pub fn carried(time: f64) -> Option<Carried> {
+    let calls = stage(|s| s.carry.calls.filter(|_| time < s.carry.until - EARLY)).filter(|calls| place(*calls))?;
+    let Calls { pass, progress, fly, paint } = calls;
     let (start, ends) = stage(|s| {
         let carry = &mut s.carry;
-        carry.kept.as_ref()?;
         carry.spots.clear();
         carry.ends.iter().any(|end| time < end - EARLY).then(|| (carry.start, carry.ends.clone()))
     })?;
-    pass(time);
+    if !pass(time) {
+        return None;
+    }
     let progress: Vec<f64> = (1..).zip(ends).map(|(curve, end)| if time < end - EARLY { progress(curve, time - start) } else { 1. }).collect();
     while let Some(part) = stage(|s| s.carry.follow(&progress))? {
         let held = stage(|s| s.resume(part))?;
@@ -634,7 +646,7 @@ pub fn awaits(photo: u32) -> bool {
 }
 
 #[ffi_export]
-pub fn loom_carry_begin(pass: extern "C" fn(f64), progress: extern "C" fn(u32, f64) -> f64, fly: extern "C" fn(), paint: extern "C" fn(u32)) {
+pub fn loom_carry_begin(pass: extern "C" fn(f64) -> bool, progress: extern "C" fn(u32, f64) -> f64, fly: extern "C" fn(), paint: extern "C" fn(u32)) {
     stage(|s| {
         let view = s.frame.viewport;
         s.carry.open(view, Calls { pass, progress, fly, paint }, window::staged_at());
@@ -658,6 +670,16 @@ pub fn loom_carry_curve(progress: f64, lasts: f64) -> u32 {
 #[ffi_export]
 pub fn loom_carry_until(seconds: f64) {
     stage(|s| s.carry.until = s.carry.until.min(s.carry.start + seconds));
+}
+
+#[ffi_export]
+pub fn loom_carry_slide(part: u32, by: f64) -> bool {
+    stage(|s| s.carry.calls).is_some_and(place) && stage(|s| s.carry.slide(part as usize, by))
+}
+
+#[ffi_export]
+pub fn loom_carry_slides() -> bool {
+    stage(|s| s.carry.slides)
 }
 
 #[ffi_export]
@@ -730,7 +752,9 @@ mod tests {
         at * at * (3. - 2. * at) + 0.4 * at * (1. - at)
     }
 
-    extern "C" fn pass(_: f64) {}
+    extern "C" fn pass(_: f64) -> bool {
+        true
+    }
 
     extern "C" fn progress(curve: u32, time: f64) -> f64 {
         eased(STARTS.with_borrow(|starts| starts[curve as usize - 1]), time)
@@ -1008,10 +1032,16 @@ mod tests {
                 show_photo(grid.photos[arrived], 6, 4);
                 arrived += 1;
             }
-            let is_asked = chance % 13 == 0 || chance % 29 == 0;
+            let is_slid = chance % 7 != 0 || {
+                let by = f64::from(chance % 40) / 2. - 10.;
+                grid.offset += by;
+                loom_carry_slide(0, -by)
+            };
+            let is_asked = chance % 13 == 0 || chance % 29 == 0 || !is_slid;
             match moved(time).filter(|_| !is_asked) {
                 Some(scene) => {
                     assert_same(&scene, &grid.alone(time));
+                    assert!(!loom_carry_slides());
                     moves += 1;
                 }
                 None => assert!(grid.paint(time) == grid.alone(time)),

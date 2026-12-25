@@ -967,6 +967,11 @@ final class Animations {
         (update, left, shifts, carriers) = (nil, [:], [:], [])
     }
 
+    func showed(_ e: Element, at offset: CGPoint) {
+        let id = ObjectIdentifier(e)
+        if offsets[id] != nil { offsets[id] = offset } else if lastOffsets[id] != nil { lastOffsets[id] = offset }
+    }
+
     func dropUnpainted() {
         if painted < motions.count { motions = motions.filter { $0.value.paint == paint } }
     }

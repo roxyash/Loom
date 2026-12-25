@@ -213,7 +213,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     var described: [Described: Access.Node] = [:]
     var hostedOwners = HostedOwners()
     var busySpeech = BusySpeech()
-    private let loadMore = LoomLoadMoreTracker()
+    let loadMore = LoomLoadMoreTracker()
     private var unrevealed: Element?
     private(set) weak var focused: Element?
     private var wantedFocus: (id: String, selectAll: Bool)?
@@ -699,7 +699,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
             exitChild(at: nil)
             hoverAfterScroll(childPointer)
         } else if let pointer {
-            if rowsChanged || hoverHandler.element.map(hoverUnavailable) == true { hoverAfterScroll(pointer) }
+            if rowsChanged || hoverHandler.element.map(hoverUnavailable) == true { hoverAfterScroll(pointer, redraws: !painter.carry.flies) }
         }
         if movesUnderPointer || nested.values.contains(where: { $0.painter.rowPins?.moved == true }), let p = hoveredChild == nil ? pointer : childPointer { hoverAfterScroll(p) }
         movesUnderPointer = false
@@ -2699,18 +2699,19 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         let moved = result.steps.last?.targetID ?? scrollRouter.ownerID
         glideOwner = GlideOwner(of: moved, in: elements, field: editor?.id == moved ? editor?.field : nil)
         if precise, parent == nil, result.lockedAxis == .vertical, abs(result.unconsumed) > ElasticEdge.smallestPull { stretchEdge(p, by: -result.unconsumed) }
-        if !result.steps.isEmpty || (parent == nil && pointerChanged) { hoverAfterScroll(p) }
+        let isSlid = result.steps.count == 1 && elements[result.steps[0].targetID].map(slidesInPlace) == true
+        if !result.steps.isEmpty || (parent == nil && pointerChanged) { hoverAfterScroll(p, redraws: !isSlid) }
         return turnsTitles || !result.steps.isEmpty
     }
 
-    func hoverAfterScroll(_ p: CGPoint) {
+    func hoverAfterScroll(_ p: CGPoint, redraws: Bool = true) {
         guard parent == nil || parent?.hoveredChild === self else { return }
         if let child = child(p) {
             enterChild(child, at: p)
             child.hoverAfterScroll(child.local(p))
         } else {
             exitChild(at: p)
-            hover(p)
+            hover(p, redraws: redraws)
         }
     }
 

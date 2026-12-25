@@ -1291,8 +1291,8 @@ final class Painter {
                         if slides { fly(if: animations.isSliding(e)) }
                         let slide = animations.scrolled.slide
                         (inner.t, inner.viewport) = (clipped.scrolled(e.scrollOffset, slid: slide), c.place)
-                        carriesContent = slides && carry.isOpen
-                        if carriesContent { carry.enter(inner.t.area(.zero), flying: e, by: inner.t.a, slides: true) }
+                        carriesContent = carry.isOpen
+                        if carriesContent { carry.enter(contentOf: e, clipped, at: inner.t, slides: slides) }
                     }
                     drawChildren(e, look, inner, bounds, radii, source ? area : visible.shared(area))
                     animations.scrolled = outer
@@ -2495,12 +2495,9 @@ final class Painter {
 
     private func scroller(_ e: Element, _ c: Canvas) {
         let strength = indicator(e)
-        guard strength > 0, var knob = Self.scrollIndicator(e) else { return }
+        guard strength > 0, let knob = knob(of: e) else { return }
         let ink = palette.ink(.token("text"), "text").faded(0.35 * strength)
-        if bar.shown === e {
-            let wider = e.kind == .tokenField ? 2 : LoomScroller.hoverWidth - LoomScroller.width
-            knob = CGRect(x: knob.minX - wider, y: knob.minY, width: knob.width + wider, height: knob.height)
-        } else if let scrolled {
+        if bar.shown !== e, let scrolled {
             let age = time - scrolled.at
             if age < LoomScroller.hold {
                 rest(LoomScroller.hold - age)
@@ -2509,6 +2506,33 @@ final class Painter {
                 again(1.0 / 60)
             }
         }
+        let isCarried = carry.isOpen
+        if isCarried { carry.enter(barOf: e, knob, c) }
         c.fill(knob, Radii(Double(knob.width) / 2), ink)
+        if isCarried { carry.leave() }
+    }
+
+    private func knob(of e: Element) -> CGRect? {
+        guard bar.shown === e, let knob = Self.scrollIndicator(e) else { return Self.scrollIndicator(e) }
+        let wider = e.kind == .tokenField ? 2 : LoomScroller.hoverWidth - LoomScroller.width
+        return CGRect(x: knob.minX - wider, y: knob.minY, width: knob.width + wider, height: knob.height)
+    }
+
+    func slides(_ e: Element) -> Bool { carry.flies && carry.slide(e, knob: indicator(e) > 0 ? knob(of: e) : nil, animations) }
+
+    var newRowsStayOutside: Bool { carry.newRows.allSatisfy(endsOutside) }
+
+    func meetRows(in loops: [Element]) {
+        for loop in loops {
+            for row in loop.children where row.renderObject == nil {
+                carry.newRows.append(row)
+                readLooks(of: row)
+            }
+        }
+    }
+
+    private func readLooks(of e: Element) {
+        let look = look(e)
+        if !look.skipped, !look.clips, !e.kind.isScroll { e.children.forEach(readLooks) }
     }
 }

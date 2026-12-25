@@ -1743,8 +1743,8 @@ mod tests {
         stage::carry::loom_carry_leave();
     }
 
-    extern "C" fn pass(time: f64) {
-        assert!(time > staged_at() && time == now());
+    extern "C" fn pass(time: f64) -> bool {
+        time > staged_at() && time == now()
     }
 
     extern "C" fn fly() {
