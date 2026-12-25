@@ -765,6 +765,7 @@ final class Painter {
     }
 
     private func drawSides(_ e: Element, _ look: Look, _ swap: (move: LoomSwapMove, progress: Double, old: LaidLook), _ canvas: Canvas, _ visible: Area, raised: Bool) {
+        carry.halt()
         let outer = (isCalm, replays, swapSide)
         (isCalm, replays) = (false, false)
         defer { (isCalm, replays, swapSide) = outer }
