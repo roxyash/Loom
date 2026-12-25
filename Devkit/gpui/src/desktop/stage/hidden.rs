@@ -1,4 +1,4 @@
-use super::{Fill, Item, Shape};
+use super::{Fill, Item, Shape, keep_thin, snapped};
 use crate::desktop::{blur::REACH, media};
 use gpui::{Bounds, CornerCurve, Corners, Edges, Pixels, point, px};
 
@@ -6,7 +6,7 @@ const ARC_INSET: f32 = 0.3;
 
 impl Item {
     pub(super) fn hidden_by(&self, next: &Item, scale: f32) -> Option<Bounds<Pixels>> {
-        let Shape::Shadow(casts, _, shadow) = &self.shape else { return None };
+        let Shape::Shadow(casts, _, shadow) = &self.shape else { return self.is_under(next, scale).then_some(self.clip) };
         if shadow.inset {
             return None;
         }
@@ -24,6 +24,18 @@ impl Item {
         let hidden = inside_exact(&bounds.dilate(-border), &radii, next.curve, &clip, scale, border == Pixels::ZERO)?;
         let drawn = (*casts + shadow.offset).dilate(shadow.spread_radius + shadow.blur_radius * REACH).intersect(&self.clip);
         (area(hidden) * 2. >= area(drawn)).then_some(hidden)
+    }
+
+    fn is_under(&self, next: &Item, scale: f32) -> bool {
+        let (Shape::Quad(bounds, ..), Shape::Image(draw)) = (&self.shape, &next.shape) else { return false };
+        let pixels = |area: Bounds<Pixels>| [area.left(), area.top(), area.right(), area.bottom()].map(|edge| snapped(edge, scale));
+        let [left, top, right, bottom] = pixels(keep_thin(*bounds, scale));
+        let spans = |area: Bounds<Pixels>| {
+            let [from_x, from_y, to_x, to_y] = pixels(area);
+            from_x <= left && from_y <= top && to_x >= right && to_y >= bottom
+        };
+        self.clip == next.clip && !next.is_outside() && draw.opacity >= 1. && draw.radii == Corners::default()
+            && spans(draw.bounds) && spans(draw.image) && media::is_opaque(&draw.data)
     }
 }
 
@@ -72,9 +84,10 @@ pub(super) fn around(whole: Bounds<Pixels>, hidden: Bounds<Pixels>) -> impl Iter
 #[cfg(all(test, feature = "capture"))]
 mod tests {
     use super::*;
-    use super::super::{STAGE, Scene, begin, end, loom_clip_pop, loom_clip_push, loom_gradient, loom_gradient_stop, loom_quad, loom_shadow, loom_smooth_corners, rect, reset};
+    use super::super::{STAGE, Scene, begin, end, loom_clip_pop, loom_clip_push, loom_gradient, loom_gradient_stop, loom_quad, loom_shadow, loom_smooth_corners, rect, reset, rgba};
     use crate::desktop::media::tests::exclusive;
-    use gpui::{AppContext, Context, IntoElement, Render, Styled, TestAppContext, Window, canvas, size};
+    use gpui::{AppContext, BgraImage, Context, ImageFrame, IntoElement, Render, RenderImage, Styled, TestAppContext, Window, canvas, size};
+    use std::{sync::Arc, time::Duration};
 
     const SCALES: [f32; 6] = [1., 1.1, 1.25, 1.5, 1.75, 2.];
     const WIDE: f32 = 180.;
@@ -134,7 +147,10 @@ mod tests {
 
     fn picture(card: Card, scale: f32, apart: bool) -> Vec<u8> {
         record(card, scale, apart);
-        let scene = end();
+        drawn(end(), scale)
+    }
+
+    fn drawn(scene: Scene, scale: f32) -> Vec<u8> {
         let mut cx = TestAppContext::builder().with_text_system(gpui_platform::current_text_system()).with_renderer_factory(gpui_platform::current_headless_renderer).build();
         let window = cx.open_headless_window(size(px(WIDE), px(HIGH)), |_, cx| cx.new(|_| Shown(scene))).unwrap();
         cx.platform().window(window.into()).unwrap().simulate_scale_factor_change(scale);
@@ -240,8 +256,6 @@ mod tests {
 
     #[test]
     fn an_opaque_image_right_after_a_shadow_hides_it_without_visual_change() {
-        use gpui::{BgraImage, ImageFrame, RenderImage};
-        use std::{sync::Arc, time::Duration};
         let _guard = exclusive();
         let opaque_bytes = vec![255u8; 40 * 40 * 4];
         let opaque = Arc::new(RenderImage::from_frames([ImageFrame {
@@ -276,6 +290,112 @@ mod tests {
             let [shadow, img] = s.frame.items.as_slice() else { panic!() };
             assert_eq!(shadow.hidden_by(img, 1.), None);
         });
+        reset();
+    }
+
+    const ALL: [f32; 4] = [0., 0., WIDE, HIGH];
+    const CELL: [f32; 4] = [20.3, 16.7, 96.4, 71.9];
+
+    #[derive(Clone, Copy, Debug)]
+    struct Photo {
+        under: [f32; 4],
+        under_radius: f32,
+        under_color: u32,
+        at: [f32; 4],
+        image: [f32; 4],
+        radius: f32,
+        opacity: f32,
+        clips: [[f32; 4]; 2],
+        has_hole: bool,
+    }
+
+    const PHOTO: Photo = Photo { under: CELL, under_radius: 0., under_color: 0xff3020ff, at: CELL, image: CELL, radius: 0., opacity: 1., clips: [ALL, ALL], has_hole: false };
+
+    impl Photo {
+        fn items(self) -> [Item; 2] {
+            let texel = |at: usize| {
+                let (x, y) = (at % 40, at / 40);
+                if self.has_hole && x < 12 && y < 12 { [0; 4] } else { [(x * 6) as u8, (y * 8) as u8, (200 - x * 3) as u8, 255] }
+            };
+            let image = BgraImage::keep_premultiplied(40, 30, (0..40 * 30).flat_map(texel).collect()).unwrap();
+            let data = Arc::new(RenderImage::from_frames([ImageFrame { image, delay: Duration::ZERO }]));
+            let [under, at, image, under_clip, clip] = [self.under, self.at, self.image, self.clips[0], self.clips[1]].map(|[x, y, w, h]| rect(x, y, w, h));
+            let color = |color| rgba(color).into();
+            let quad = Shape::Quad(under, Corners::all(px(self.under_radius)), Fill::Solid(color(self.under_color)), Edges::all(px(self.under_radius / 4.)), color(0x2040ffff));
+            let draw = media::Draw { bounds: at, image, radii: Corners::all(px(self.radius)), opacity: self.opacity, data };
+            [(under_clip, quad), (clip, Shape::Image(draw))].map(|(clip, shape)| Item { clip, shape, curve: CornerCurve::Circular })
+        }
+
+        fn drawn(self, scale: f32, is_apart: bool, has_under: bool) -> Vec<u8> {
+            reset();
+            begin(rect(0., 0., WIDE, HIGH), scale);
+            loom_quad(0., 0., WIDE, HIGH, 0., 0., 0., 0., 0xe8e2d0ff, 0., 0);
+            let [under, photo] = self.items();
+            if has_under {
+                STAGE.with_borrow_mut(|s| s.frame.items.push(under));
+            }
+            if is_apart {
+                loom_quad(0., 0., 1., 1., 0., 0., 0., 0., 0, 0., 0);
+            }
+            STAGE.with_borrow_mut(|s| s.frame.items.push(photo));
+            drawn(end(), scale)
+        }
+
+        fn check(self, scale: f32, is_hidden: bool) {
+            let [under, photo] = self.items();
+            assert_eq!(under.hidden_by(&photo, scale), is_hidden.then_some(under.clip), "{self:?} at {scale}");
+            let whole = self.drawn(scale, true, true);
+            assert!(self.drawn(scale, false, true) == whole, "{self:?} at {scale}");
+            assert_eq!(self.drawn(scale, false, false) == whole, is_hidden, "{self:?} at {scale}");
+        }
+    }
+
+    #[test]
+    fn a_box_right_under_an_opaque_photo_is_left_out_without_visual_change() {
+        let _guard = exclusive();
+        let hidden = [
+            PHOTO,
+            Photo { under: [20., 16., 96., 72.], at: [20., 16., 96., 72.], image: [20., 16., 96., 72.], ..PHOTO },
+            Photo { image: [10.1, 6.2, 120.7, 95.3], ..PHOTO },
+            Photo { image: [10.1, 6.2, 120.7, 95.3], clips: [CELL; 2], ..PHOTO },
+            Photo { clips: [[24.4, 20.6, 60.2, 41.3]; 2], ..PHOTO },
+            Photo { under: [30.2, 25.3, 40.7, 33.1], ..PHOTO },
+            Photo { under_radius: 8., ..PHOTO },
+            Photo { under_color: 0xff302080, ..PHOTO },
+            Photo { under: [-12.6, -9.3, 96.4, 71.9], at: [-12.6, -9.3, 96.4, 71.9], image: [-12.6, -9.3, 96.4, 71.9], ..PHOTO },
+            Photo { under: [20.3, 16.7, 17.2, 12.9], at: [20.3, 16.7, 17.2, 12.9], image: [20.3, 16.7, 17.2, 12.9], ..PHOTO },
+        ];
+        let seen = [
+            Photo { has_hole: true, ..PHOTO },
+            Photo { opacity: 0.5, ..PHOTO },
+            Photo { opacity: 0., ..PHOTO },
+            Photo { radius: 8., ..PHOTO },
+            Photo { under: [20.3, 16.7, 98.4, 71.9], ..PHOTO },
+            Photo { image: [20.3, 16.7, 90.1, 71.9], ..PHOTO },
+            Photo { clips: [ALL, [20.3, 16.7, 50.2, 71.9]], ..PHOTO },
+            Photo { under: [10., 16., 10.4, 20.], at: [10.4, 16., 10., 20.], image: [10.4, 16., 10., 20.], clips: [[5., 16., 5.3, 20.]; 2], ..PHOTO },
+        ];
+        for scale in SCALES {
+            hidden.into_iter().for_each(|photo| photo.check(scale, true));
+            seen.into_iter().for_each(|photo| photo.check(scale, false));
+        }
+        reset();
+    }
+
+    #[test]
+    fn a_box_is_under_a_photo_when_it_has_no_device_pixel_of_its_own() {
+        let _guard = exclusive();
+        let area = |[left, top, right, bottom]: [f32; 4], scale: f32| [left, top, right - left, bottom - top].map(|length| length / scale);
+        for scale in SCALES {
+            let edges = [30.55, 20.55, 100.45, 80.45];
+            for (side, out) in [-1., -1., 1., 1.].into_iter().enumerate() {
+                for (beyond, is_hidden) in [(0.04, true), (0.06, false)] {
+                    let mut wider = edges;
+                    wider[side] += out * beyond;
+                    Photo { under: area(wider, scale), at: area(edges, scale), image: area(edges, scale), ..PHOTO }.check(scale, is_hidden);
+                }
+            }
+        }
         reset();
     }
 }
