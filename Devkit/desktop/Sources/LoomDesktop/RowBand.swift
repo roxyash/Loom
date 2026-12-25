@@ -78,7 +78,7 @@ final class RowBand {
 
 extension Painter {
     func drawBand(_ loop: Element, _ canvas: Canvas, _ visible: Area, _ paint: (Element) -> Void) -> Bool {
-        guard takesRows, !carry.isBusyWithScene, canvas.t.isEven, !drawsAsideOfBand, let setting = setting(of: loop, in: loop, on: canvas) else { return false }
+        guard takesRows, reusesBands, !carry.isBusyWithScene, canvas.t.isEven, !drawsAsideOfBand, let setting = setting(of: loop, in: loop, on: canvas) else { return false }
         let id = ObjectIdentifier(loop), band = bands[id] ?? RowBand()
         bands[id] = band
         guard turn >= band.rests else {

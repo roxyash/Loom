@@ -172,6 +172,7 @@ final class Painter {
     private var replays = false
     var reusesRows = true
     var reusesChildren = true
+    var reusesBands = true
     var restsDirectly = true
     private(set) var listed = 0
     private(set) var rested = 0
