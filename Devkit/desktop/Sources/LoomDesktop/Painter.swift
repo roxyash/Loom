@@ -379,7 +379,8 @@ final class Painter {
     }
 
     private func fly(if isFlight: @autoclosure () -> Bool) {
-        if recording != nil || !carry.follows(isFlight()) { again(1.0 / 60) }
+        guard carry.follows(isFlight()) else { return again(1.0 / 60) }
+        spoilRecording()
     }
 
     func handFlights() { carry.hand(animations) }
