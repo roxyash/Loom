@@ -30,8 +30,8 @@ Met: main 7 of 12, off 7 of 12, on 9 of 12, fling 3 of 4, search 3 of 4.
 
 - **check-mix-2 does not hold the fling candidate.** Alone, without the thread, 5713b46a takes the fling from main's 1.64 to 1.22. The thread takes off's 1.58 to 1.01. The two were not measured together.
 - The thread moves time, it does not save any: all threads on / off is 1.01, 1.01 and 0.98.
-- Zoom, all threads: 6.5 ms more than GTK. 2.9 ms of it are not in the driver's threads (4.57 against 1.65 ms), and that is mostly the worker that scales the photos of the bench (other code in the GTK program, see verify-gtk). The other 3.7 ms are the driver's threads (42.29 against 38.61).
-- The boxes under opaque photos (in check-mix-2) take 0.90 to 0.94 of main's all-thread time in the zoom: 1.26 to 1.16. In the first table check-wheel-10 without them stood at 0.98 of main.
+- Zoom, all threads: 6.5 ms more than GTK (46.78 against 40.27). By thread, median of the rounds: the driver's threads 42.29 against 38.61 (of it the pixels, llvmpipe, 38.9 against 35.0 in round 1), the worker that scales the photos of the bench 2.92 against 0.79 (other code in the GTK program, belongs to the bench), the rest is Loom's render thread, about 0.8. Main thread level. Without the photo workers the ratio would be about 1.11, so the condition hangs on the pixels the driver fills.
+- off against main in the zoom, all threads: 0.90 to 0.95 of one round. About 2.0 ms of the 3.6 are the main thread, 1.6 ms the driver's threads (44.06 to 42.43). The boxes under photos were not measured alone. (A first version of this page gave the whole gain to them, that was wrong.)
 - Peak memory of on in the zoom: 7 MB above off here, KEY thread had 36 MB on its own machine. Still 0.91 of GTK.
 - p95 of the main thread stays above GTK with the thread too (fling 1.19, zoom 1.42, search 1.60), and so does the zoom's p99 (1.35).
 
