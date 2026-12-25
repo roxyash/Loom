@@ -1,5 +1,11 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 20:05 UTC, comes before everything below: 4.859 against 16.079 in the app window and the table of the pieces: thank you, both recorded. `check-wheel-21` = b51c5128 is check-wheel-20 plus five commits that make the change frames cheaper (76487af2 whether an element only moves is worked out once with its look, 2339e29f one look on the heap for motion and painter, 862eee4f the look changed in place, 49f9ca53 no canvas copied for enter and leave, b51c5128 a moved step asks for the parts that just left). Nothing of it is compiled.
+1. Finish SceneCarryTests on check-wheel-20 (seen numbers, the steps of the 13 with wheel -30) and push. The rest of STATE 19:10 on check-wheel-21.
+2. Compile check-wheel-21, push the first error and its smallest fix at once: KEY whole waits for it.
+3. AnimationTests complete (testAKeptLookIsTheOneOfThatFrameInEveryKindOfMotion covers 2339e29f and 862eee4f), SceneCarryTests complete, `cargo test --lib --features capture`. Moved steps must not go down anywhere against check-wheel-20.
+4. The app window with a tap on check-wheel-21: count beside 4.859, and the dearest frame: which step is it (53.75 against main's 52.02), a change frame or the press?
+
 STATE 19:10 UTC, comes before everything below. The press fade on check-wheel-18 is solved: thank you, recorded. Finish what runs on check-wheel-18 (complete suite, switches, app window with LOOM_APP=1: pictures, moved steps and count beside 16.08 of main and 12.76 of check-wheel-10) and push the app window as soon as you have it. The next one is `check-wheel-20` = dc387e29, two commits more, never compiled:
 - 8302b572 (`check-wheel-19`): when the wheel brings the final place of a flying tile into the window, only that picture is painted again as a late part (`loom_carry_repaint`), the frame stays a moved one. The photo in the new size is asked for in the same step as on main. A full frame as before when the picture has parts inside it, still waits for its old photo, is live itself, or stands in a layer.
 - dc387e29: while something flies, a pointer that changes only the cursor sets it at once and asks for no frame. The author read the cause (Screen.hover), nobody traced it.
