@@ -1,5 +1,11 @@
 # KEY carry: the zoom port, compile, test, compare, count. The pull request waits for this one.
 
+STATE 15:50 UTC, comes before everything below: `check-wheel-13` = 4e6ab970 answers your list of functions (thank you, it was exactly what the author needed): what a kept scene needs is worked out only while a scene is kept, `replay::moved` is inline again, the cache of `Animations.moves` is no longer written on every miss. It holds the repair of the fling too (check-wheel-9). Rust was only read: smallest fix if it does not compile.
+1. If the count of media-grid-fling on check-wheel-9 is nearly there, push it. Everything else on check-wheel-13.
+2. check-wheel-13 against main bed25979, counts and pictures of all 240 steps: media-grid-fling, search-typing, sticker-grid-fling, chat-fling-live, chat-stream-burst. Wanted: 240 equal, and at most 0.1 % above main in each (it was +21.6, +0.41, +0.36, +0.1 and +0.1).
+3. If fling or stickers stay above 0.1 %: `Stage::replay` first. Since check-wheel-9 every replayed row looks up its photos in the last frame, the author guesses 40 to 60 instructions per row and has a cheaper way in mind.
+4. Memory (B) after that, main against check-wheel-13.
+
 STATE 15:10 UTC, comes before everything below: `check-wheel-9` = 34ec8498 is there and holds the repair of the dearer fling, so the two throwaway checks of STATE 15:05 fall away. Cause, found in your frames: the scene sets "picked" with an animation every 6 steps, that opens the carry for two frames, and while it was open a row with photos was painted afresh. Now such a row is replayed and brings its photos along.
 1. check-wheel-9 against main: media-grid-fling, count and pictures of all 240 steps. Wanted: at main's 5.25, 240 equal. Push that first.
 2. All other steps were 0.035 M (0.8 %) dearer with a closed carry. The functions of one such step (part 104 against main, inclusive and exclusive), the ten largest differences: the author can't see it by reading.
