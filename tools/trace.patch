@@ -1,0 +1,155 @@
+diff --git a/Devkit/desktop/Sources/LoomDesktop/Animations.swift b/Devkit/desktop/Sources/LoomDesktop/Animations.swift
+index 4783476f..332c901f 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/Animations.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/Animations.swift
+@@ -965,8 +965,10 @@ final class Animations {
+         if painted < motions.count { motions = motions.filter { $0.value.paint == paint } }
+     }
+ 
++    var why = ""
+     var onlyFlies: Bool { timed.isEmpty && matching.isEmpty }
+ 
++    func reason(_ e: Element) -> String { "lag \(lag) tail \(tail) " + (motion(of: e).map { "radii \($0.radii.running) opacity \($0.opacity.running) fill \($0.fill.running) border \($0.border.running) edge \($0.edge.running) shadow \($0.shadow.running) from \(String(describing: $0.radii.leg)) dressing \($0.dressing) frames \($0.frames != nil) settling \($0.settling != nil)" } ?? "no motion") }
+     func flies(_ e: Element) -> Bool {
+         guard lag == 0, tail == 0, let motion = motion(of: e) else { return false }
+         return !motion.dressing && motion.frames == nil && motion.settling == nil
+diff --git a/Devkit/desktop/Sources/LoomDesktop/Flights.swift b/Devkit/desktop/Sources/LoomDesktop/Flights.swift
+index 45f12e3b..ca91812d 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/Flights.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/Flights.swift
+@@ -270,7 +270,7 @@ final class Flights {
+             lifting = element
+             screen.painter.lift(element, on: surroundings, Area(CGRect(origin: .zero, size: window.size)), isStretched: screen.stretches(element))
+             lifting = nil
+-            screen.painter.wake.map(painter.again)
++            screen.painter.wake.map({ painter.again($0) })
+             screen.painter.paced.map(painter.pace)
+         }
+     }
+diff --git a/Devkit/desktop/Sources/LoomDesktop/Painter.swift b/Devkit/desktop/Sources/LoomDesktop/Painter.swift
+index 054a57a1..e92d496f 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/Painter.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/Painter.swift
+@@ -277,8 +277,8 @@ final class Painter {
+         portableFills = PortableFills(document)
+     }
+ 
+-    func again(_ seconds: Double) {
+-        spoil()
++    func again(_ seconds: Double, line: Int = #line) {
++        spoil(line)
+         wake = min(wake ?? seconds, seconds)
+     }
+ 
+@@ -311,6 +311,7 @@ final class Painter {
+         pulses.removeSettled(at: time)
+         rowMoves.removeSettled(at: time)
+         carry.settle(animations)
++        let hadFlies = carry.flies
+         animations.match(in: root, leaving: !transitions.isEmpty)
+         if !beganAhead {
+             beginAnimations(in: size)
+@@ -334,6 +335,7 @@ final class Painter {
+         }
+         skipsContainers = reusesChildren && !holdsContent && !usesBlend && !pinsHeaders && transitions.isEmpty && rowMoves.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
+         carry.begin(at: time, changes: animations.isChanging, if: carries)
++        print("T begin", time, "open", carry.isOpen, "plain", carries, "changing", animations.isChanging, "flies", hadFlies)
+         startRows()
+         turnedSparks = TurnedSparks()
+         mediaPlayers.inActiveWindow = glass.keyWindow()
+@@ -385,7 +387,10 @@ final class Painter {
+     }
+ 
+     private func fly(if isFlight: @autoclosure () -> Bool) {
+-        guard carry.follows(isFlight()) else { return again(1.0 / 60) }
++        guard carry.follows(isFlight()) else {
++            if carry.isOpen { print("T nofly", animations.why) }
++            return again(1.0 / 60)
++        }
+         spoilRecording()
+     }
+ 
+@@ -1283,7 +1288,7 @@ final class Painter {
+                     defer { if carriesContent { carry.leave() } }
+                     if scrolls {
+                         let slides = animations.enter(e)
+-                        if slides { fly(if: animations.isSliding(e)) }
++                        if slides { animations.why = "slide"; fly(if: animations.isSliding(e)) }
+                         let slide = animations.scrolled.slide
+                         (inner.t, inner.viewport) = (clipped.scrolled(e.scrollOffset, slid: slide), c.place)
+                         carriesContent = slides && carry.isOpen
+@@ -1470,6 +1475,7 @@ final class Painter {
+         animations.play(e, rest, opacity: shown.look.opacity)
+         if shown.running, !animations.stands(e) {
+             if deferringWake, animations.canSleepWhenCulled(e) { return (shown.look, true) }
++            animations.why = "\(e.kind) \(animations.reason(e)) \(e.frame)"
+             fly(if: animations.flies(e))
+         }
+         return (shown.look, false)
+diff --git a/Devkit/desktop/Sources/LoomDesktop/RowReplay.swift b/Devkit/desktop/Sources/LoomDesktop/RowReplay.swift
+index 17989fe5..9830793f 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/RowReplay.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/RowReplay.swift
+@@ -184,9 +184,9 @@ extension Painter {
+         row.number = loom_replay_number()
+     }
+ 
+-    func spoil() {
++    func spoil(_ line: Int = #line) {
+         spoilRecording()
+-        carry.halt()
++        carry.halt(line)
+     }
+ 
+     func spoilRecording() { if recording != nil { spoils &+= 1 } }
+diff --git a/Devkit/desktop/Sources/LoomDesktop/SceneCarry.swift b/Devkit/desktop/Sources/LoomDesktop/SceneCarry.swift
+index 1f989686..6a611833 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/SceneCarry.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/SceneCarry.swift
+@@ -113,8 +113,9 @@ final class SceneCarry {
+ 
+     func rest() { if isOpen { loom_carry_rest() } }
+ 
+-    func halt() {
++    func halt(_ line: Int = #line, _ file: String = #fileID) {
+         guard isOpen else { return }
++        print("T halt", file, line)
+         isOpen = false
+         loom_carry_halt()
+     }
+diff --git a/Devkit/gpui/src/desktop/stage/carry.rs b/Devkit/gpui/src/desktop/stage/carry.rs
+index c0faa448..048374fa 100644
+--- a/Devkit/gpui/src/desktop/stage/carry.rs
++++ b/Devkit/gpui/src/desktop/stage/carry.rs
+@@ -282,7 +282,9 @@ impl Carry {
+         self.is_open
+     }
+ 
++    #[track_caller]
+     pub(super) fn lose(&mut self) {
++        if self.kept.is_some() || self.is_open { println!("T lose {}", std::panic::Location::caller()); }
+         (self.is_open, self.lasts, self.kept) = (false, false, None);
+     }
+ 
+diff --git a/Devkit/gpui/src/desktop/window.rs b/Devkit/gpui/src/desktop/window.rs
+index 7e9678e3..82ec48f1 100644
+--- a/Devkit/gpui/src/desktop/window.rs
++++ b/Devkit/gpui/src/desktop/window.rs
+@@ -205,7 +205,8 @@ fn carried_frame(window: &mut Window, cx: &mut App) -> Option<stage::Scene> {
+     if ASKED.get() || PENDING.with_borrow(|p| p.redraw) || PACED.get().is_some_and(|due| time >= due) || !window.is_visible() || access::is_active() {
+         return None;
+     }
+-    let carried = stage::carry::carried(time)?;
++    let Some(carried) = stage::carry::carried(time) else { println!("T notcarried"); return None };
++    println!("T moved");
+     media::sweep(cx, window);
+     let scene = carried.shown()?;
+     media::read_asked();
+@@ -252,6 +253,7 @@ fn idles() -> bool {
+     let time = tick();
+     TICK_TIME.set(Some(time));
+     let asked = PENDING.with_borrow_mut(|p| std::mem::take(&mut p.redraw));
++    println!("T tick {time:.4} asked {} redraw {asked} due {:?}", ASKED.get(), DUE.get().map(|due| due - time));
+     ASKED.set(ASKED.get() || asked || DUE.get().is_some_and(|due| time >= due));
+     !FLIES.take() && !ASKED.get()
+ }

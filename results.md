@@ -18,10 +18,14 @@ Counts, `count.sh notes:media-grid-zoom carry:media-grid-zoom` and `count.sh mai
 - max: 9.5 % ABOVE main (step 50), p99 0.6 % above main. Main against main2: 0.03 to 0.1 %.
 - The ten steps are not all column changes: 51 and 234 are among them, 98 and 170 are not.
 
-Pictures, `pair.sh media-grid-zoom 26,64,140 main main+ carry notes`, beside running counts:
-- main+ against main: 240 of 240 equal.
-- notes against main: 239 of 240 equal, step 74 differs. carry against main: 239 of 240 equal, step 2 differs. Size of the two differences not known yet (their raw pictures were not kept), both are painted steps (a), both are column changes. To be repeated.
-- moved steps: notes 12 (m), 227 a, 1 i. carry the same. The moved ones are 50 to 59 and 71, 72 or next to them, see shots/*.sums. All other steps are painted because a redraw was asked for. The cause is being looked for: far more steps than the wheel steps and the photos explain.
+Pictures, two runs of `pair.sh media-grid-zoom`, main as reference:
+- First run, beside four running counts: main+ 240 of 240, carry 239 (step 2 differs), notes 239 (step 74 differs). Raw pictures of those steps were not kept.
+- Second run, on 2,26,50,74,98,122,146,170,194,218, beside one build: main+, carry, notes and notes+ all 240 of 240 equal. So the two differences did not come back. A photo that arrived a step later under load would explain them, that is a guess and not shown.
+- Moved steps: notes 12 (50 to 59, 71, 72), all others a. carry has the same 12.
+
+Why only 12 steps move (throwaway trace in a debug build, `--bench media-grid-zoom`):
+- The kept scene ends in 9 of the 10 column changes, each time in `Painter.fly`: the tile is `dressing`, and only its corner radius runs. The scene has `cornerRadius(columns < 9 ? 8 : 2)`. Changes 2, 74, 122, 146, 194 cross the 9 columns. The 0.3 s of the radius last longer than the 24 steps to the next change, so 26, 98, 170 and 218 are hit as well. Only 50 is a pure flight. Nothing opens the scene again before the next change.
+- The tile has no fill, border, clip or shadow, so nobody sees this radius. Fix on `check-notes-2`: a radius of an element that draws nothing itself does not end the flight. In test and being built.
 
 ## 2. Tests, code of check-notes-1
 - `cargo test --lib --features capture` on d5d9531b: 852 passed, 0 failed, 13 ignored (342.91 s beside three builds). `a_sound_is_decoded_once_and_broken_data_is_not_kept`, known to fail on main, passes here.
