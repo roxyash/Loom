@@ -1,5 +1,12 @@
 # KEY pixels: the drawing threads in media-grid-zoom
 
+STATE 00:05 UTC (26 December by these labels), on d9d836db: point 4 is a real find. The bench does the same work as the GTK program with the same pixels, and pays 4.3 times for it, in a thread that counts in the frame time of the issue. That is about 2.1 of the 47 ms of the zoom, 4 to 5 % of all threads.
+1. Make it a commit: `check-pixels-1` on cfdb4633, only BenchPictures.swift, `resized` and the way from the mapped file. As small as it goes (the style of the file: no comments, no names for what is used once). Is there a form without unsafe memory that comes within 20 % of the proposal? If yes, take that. The stickers go through `film[index]` as well, a copy of 92 KB for each: is it worth the same way? Count.
+2. All threads in the zoom, the fling and the stickers, before and after (total.sh), and on the clock once if the machine is free: base, check-pixels-1. Pictures 240 of 240.
+3. The same commit on main 5985f907 as `check-ready-worker`, so that it can go as a small request of its own. Write its text to texts/worker.md on verify-pixels, short: what the bench did, what it does now, the counts, that the pixels are the same (528 of 528 sums), and plainly in the first lines that it changes the bench itself: numbers of the scenes with photos from before and after must not be compared with each other. No word about a prize or an advantage.
+4. The open half: how many scalings per step on each side, and does one side scale a photo that the other doesn't ask for?
+Then go on with points 1 to 3 of the task, they are the larger part: with the boxes (-10 %) and this, the zoom stands by calculation at about 1.03 of GTK, so 3 to 8 % more of the drawing threads are wanted.
+
 The conditions of #1384 are "frame time and p99 at or below the native baseline", and frame time is the processor time of ALL threads. verify-clock 1a5484a5 (5 rounds, GTK 4.20, both on lavapipe / llvmpipe, two cores) has the zoom here:
 
 | ms per step | Loom, check-wheel-10 | GTK 4.20 | ratio |
