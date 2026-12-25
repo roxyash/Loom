@@ -40,6 +40,7 @@ public final class LoomLayoutSession {
     private var placedGroups: [PlacedRowGroup] = []
     public private(set) var awaitsRows = false
     public private(set) var reflowsLater = false
+    public var mayReflowLater = false
     private var laterRows = Set<ObjectIdentifier>()
 
     public init(document: Document, state: [String: Value] = [:], measurer: TextMeasurer,
@@ -272,7 +273,7 @@ public final class LoomLayoutSession {
             }
             for rows in runtime.lazyForEaches where rows.isLazyGrid && rows.realizedSpan != nil {
                 let columns = rows.gridGeometry?.columns
-                if asked != nil, rows.lazyState.openedAhead == nil, let built = rows.lazyState.builtColumns, built != columns, changesWithItsWindow(rows, in: viewport) {
+                if mayReflowLater, asked != nil, rows.lazyState.openedAhead == nil, let built = rows.lazyState.builtColumns, built != columns, changesWithItsWindow(rows, in: viewport) {
                     rows.lazyState.openedAhead = 0
                     reflowsLater = true
                 }
