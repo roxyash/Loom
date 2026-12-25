@@ -2,8 +2,8 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift, swift.org is blocked here), Rust 1.100.0.
 
-## State 17:06 UTC (clock of this machine)
-Building since 17:06: Release package of check-base-2 3486d6c4. Main 5985f907 is built. After it the counts and pictures of 226f33dd and check-base-2 run without a build beside them. check-base-3 (check-wheel-27) is merged and compiles in debug meanwhile. A Release package of check-base-1 is left out: check-base-2 holds it, and the counts are asked for there.
+## State 17:03 UTC (clock of this machine)
+Building since 17:03: Release package of check-base-2 3486d6c4. Main 5985f907 is built. After it the counts and pictures of 226f33dd and check-base-2 run without a build beside them. check-base-3 (check-wheel-27) is merged and compiles in debug meanwhile. A Release package of check-base-1 is left out: check-base-2 holds it, and the counts are asked for there.
 
 ## 4. check-base-2 3486d6c4 = check-base-1, check-wheel-20 dc387e29 and main 5985f907
 - **main b692297d does not build on Linux**: LayerHostSlot.swift sets `contentSlot`, which the portable LoomLayerHost does not have. The next commit, 5985f907, is one line and repairs it. So the base is 5985f907, not b692297d.
