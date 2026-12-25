@@ -908,7 +908,7 @@ final class Painter {
             isListing = true
             return drawAfresh(e, look, canvas, visible)
         }
-        if carry.isOpen, !row.pictures.isEmpty { return drawAfresh(e, look, canvas, visible) }
+        if carry.isOpen, row.pictures.contains(where: \.isAwaited) { return drawAfresh(e, look, canvas, visible) }
         let origin = canvas.t.apply(e.frame.origin)
         if replay(row, setting, at: origin, on: canvas, visible) { return }
         if row.setting != nil, row.age == 0 { postpone(row) }
@@ -2336,13 +2336,12 @@ final class Painter {
         let picture = flying ?? images.host?(name, asked), held = flying == nil ? first?.picture(picture, turn: turn) : nil, isPlain = first == nil && tint == nil
         guard let shown = held ?? picture else {
             let pending = images.hostHandles(name)
-            recording?.pictures.append(RowRecording.Picture(id: 0, stamp: 0, hosted: (name, asked), isPending: pending))
+            recording?.pictures.append(RowRecording.Picture(id: 0, stamp: 0, hosted: (name, asked), isPending: pending, isAwaited: pending))
             if pending, carry.isOpen { carry.wait(for: isPlain ? images.hostAwaited?(name, asked) : nil) }
             return pending
         }
-        let id = shown.id
-        recordPicture(id, hosted: (name, asked), isHeld: held != nil)
-        let size = shown.size
+        let id = shown.id, size = shown.size
+        recordPicture(id, hosted: (name, asked), isHeld: held != nil, isAwaited: size.width <= 0)
         if size.width > 0 { _ = c.image(id, rect, picture: (LoomImagePlacement(mode) ?? .fit).rect(of: size, in: rect), radii, time: time, tint: tint) } else { carry.wait(for: isPlain ? id : nil) }
         if let next = picture?.next { expect(next) }
         return true

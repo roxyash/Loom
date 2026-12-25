@@ -496,6 +496,12 @@ final class SceneCarryTests: XCTestCase {
 
     func testRowsWithPicturesThatStandBesideAFlightAreShown() throws {
         let row = "Image(\"photo\").contentMode(\"fill\").frame(width: 16, height: 16)\nRect().fill(\"accent\").frame(width: columns == n ? 90 : 20, height: 20)"
+        let first = try compare(7...7, of: list(row), carried: 0) { step, stage in
+            if step == 0 { stage.show(8) }
+            if step == 6 { stage.zoom(5) }
+        }
+        XCTAssertGreaterThan(first.painted.replayed, 0)
+        XCTAssertEqual(first.carried.replayed, first.painted.replayed)
         for change in [nil, 10] {
             let shown = try compare(3...26, of: list(row), carried: 11, "change \(change ?? 0)") { step, stage in
                 if step == 0 { stage.show(8) }

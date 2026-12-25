@@ -9,6 +9,7 @@ final class RowRecording {
         let hosted: (name: String, size: CGSize)?
         var isHeld = false
         var isPending = false
+        var isAwaited = false
     }
 
     struct Setting: Equatable {
@@ -196,11 +197,11 @@ extension Painter {
 
     func cull() { if recording != nil { culls &+= 1 } }
 
-    func recordPicture(_ id: UInt32, hosted: (name: String, size: CGSize)? = nil, isHeld: Bool = false) {
+    func recordPicture(_ id: UInt32, hosted: (name: String, size: CGSize)? = nil, isHeld: Bool = false, isAwaited: Bool = false) {
         guard let recording else { return }
         let stamp = loom_image_keep(id)
         if stamp == 0 { spoil() }
-        recording.pictures.append(RowRecording.Picture(id: id, stamp: stamp, hosted: hosted, isHeld: isHeld))
+        recording.pictures.append(RowRecording.Picture(id: id, stamp: stamp, hosted: hosted, isHeld: isHeld, isAwaited: isAwaited))
     }
 
     func recorded(_ id: UInt32) -> UInt32 {

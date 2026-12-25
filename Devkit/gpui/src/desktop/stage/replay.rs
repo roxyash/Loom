@@ -134,6 +134,8 @@ impl Stage {
             }
             self.frame.items.push(Item { clip, shape, curve: item.curve });
         }
+        let photos = last.photos[last.photos.partition_point(|(item, _)| *item < start)..].iter().take_while(|(item, _)| *item < end);
+        self.frame.photos.extend(photos.map(|(item, photo)| (item - start + from, *photo)));
         Some(LoomStretch { start: from as u32, end: self.frame.items.len() as u32, whole: true, cut: false })
     }
 }
@@ -176,7 +178,7 @@ pub fn loom_replay(number: u32, start: u32, end: u32, dx: f32, dy: f32) -> LoomS
             return (LoomStretch::default(), false);
         };
         if s.carry.is_open() {
-            s.carry.copied(&s.frame.items[items..], items, s.clips.last().copied().unwrap_or_default());
+            s.carry.copied(&s.frame, items, s.clips.last().copied().unwrap_or_default());
         }
         (shown, s.frame.items[items..].iter().any(|item| matches!(item.shape, Shape::Text(_, _, _, _, _, true, ..))))
     });
