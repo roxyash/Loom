@@ -82,6 +82,7 @@ final class Look {
     var slide: SwitchSlide?
     var linear: LinearBar?
     var reach: Area?
+    var seat = (number: 0, part: UInt32(0), foreground: ColorRef?.none)
     var traced: TracedPath?
     let path: LoomTextPathSpec?
     var pathText: TextAlongPath?

@@ -415,6 +415,7 @@ final class Painter {
     private func paintKept(_ e: Element, _ look: Look, _ canvas: Canvas, _ c: Canvas, _ bounds: CGRect, _ area: Area, _ visible: Area) {
         let isSeen = area.touches(visible, within: Self.nearby) || carry.isResuming
         carry.enter(area, margin: Self.nearby, cuts: look.clips || e.kind.isScroll, isSeen: isSeen)
+        carry.seat(look, inherited(e))
         if isSeen { paint(e, look, nil, c, bounds, look.radii(e, bounds.size), resting: c.place, visible) } else { postpone(e, canvas, visible) }
         leave(e, canvas, visible)
     }
@@ -424,6 +425,7 @@ final class Painter {
         let cuts = look.clips || e.kind.isScroll
         guard carry.isOpen, shown != nil || cuts || margin < .infinity else { return false }
         carry.enter(area, flying: shown == nil ? nil : e, by: outer.a, margin: margin, cuts: cuts, isSeen: isSeen)
+        carry.seat(look, inherited(e))
         return true
     }
 
@@ -952,6 +954,47 @@ final class Painter {
         }
     }
 
+    private func inherited(_ e: Element) -> ColorRef? { e.kind == .text || e.kind == .image ? foreground(e) : nil }
+
+    private static func mayKeep(_ e: Element, _ look: Look) -> Bool {
+        switch e.kind {
+        case .zstack, .hstack, .vstack, .rect, .text, .image: break
+        default: return false
+        }
+        return look.children == nil && look.changes == nil && look.first == nil && look.roll == nil && !look.isFractional && !look.guarded && !look.holdsBody && !look.hasMask && !look.hasMatrix && !look.hasStateColor
+            && !look.hasParticleOverlay && !look.oneSided && !look.groups && !look.isShaded && look.effect == nil && look.path == nil && look.blend == nil && look.blur == 0 && look.shadow == nil && look.opacity == 1
+            && !look.moves(e) && e.style.keyframes == nil && e.style.scrub == nil && e.style.replicate == .null
+    }
+
+    private func drawKept(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area) -> Bool {
+        guard isCalm, paintsAlone, !isGuarded, !canvas.isShifted, !canvas.isBetween, canvas.alpha == 1, canvas.t.isEven, Self.mayKeep(e, look), look.seat.foreground == inherited(e) else { return false }
+        let size = e.layerFrame.size, isPicture = e.kind == .image, keepsPhoto = isPicture && look.asked != size
+        if keepsPhoto, look.asked == nil || !endsOutside(e) { return false }
+        let shown = animated(e), frame = shown?.frame ?? e.layerFrame, bounds = CGRect(origin: .zero, size: frame.size), isLeaf = !e.hasChildren
+        if let shown, !animations.flies(shown) { return false }
+        if keepsPhoto, frame.size == size { return false }
+        var c = canvas
+        c.t = canvas.t.moved(frame.origin.x.native, frame.origin.y.native)
+        let area = c.t.area(bounds), isBounded = look.clips || isLeaf
+        guard !isBounded || area.touches(visible, within: Self.nearby), !look.clips || isLeaf || look.radii(e, frame.size).isZero else { return false }
+        let count = carry.find(look, at: area)
+        guard count >= 0, !isPicture || count == 1 else { return false }
+        if frame.origin != e.layerFrame.origin { replays = false }
+        carry.enter(area, flying: shown == nil ? nil : e, by: canvas.t.a, margin: isBounded ? Self.nearby : .infinity, cuts: look.clips)
+        carry.seat(look, inherited(e))
+        if keepsPhoto { carry.keepPhoto(until: animations.flight(of: e)?.size?.pace.end) }
+        if count > 0 { loom_carry_lay() }
+        if !isLeaf {
+            if look.clips {
+                c.clipping(bounds, Radii()) { drawChildren(e, look, $0, bounds, Radii(), visible.shared(area)) }
+            } else {
+                drawChildren(e, look, c.descended, bounds, look.radii(e, frame.size), visible)
+            }
+        }
+        leave(e, canvas, visible)
+        return true
+    }
+
     private func drawAfresh(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool = false) {
         if look.holdsBody, isUnseen(e) { return }
         if !raised, !isPresenting, !presented.isEmpty, isPresented(e) { return }
@@ -973,6 +1016,7 @@ final class Painter {
         if !concealed.isEmpty, concealed.contains(where: { $0.element === e }) { return }
         if !rowMoves.isEmpty, carried(e, canvas, { drawAfresh(e, look, $0, visible, raised: raised) }) { return }
         if carry.isOpen, fades.holds(e) { return drawInPlace(e, look, canvas, visible, raised: raised) }
+        if carry.recalls, look.seat.number == carry.recalled, !raised, drawKept(e, look, canvas, visible) { return }
         var canvas = look.isFractional && !canvas.isShifted ? shaken(e, canvas).anchored(above: e) : shaken(e, canvas), c = canvas
         if isCalm, look.isPlain, !canvas.isShifted, look.children == nil, !isGuarded, swells.isEmpty, externalGlassPresses.isEmpty, !e.rightToLeft, canvas.t.isEven, animations.leaves(e) {
             let frame = e.layerFrame, leaf = isLeaf(e)
