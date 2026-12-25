@@ -3,10 +3,11 @@ mod cycle;
 mod hidden;
 mod layer;
 mod drawing;
+mod ground;
 mod replay;
 pub(super) mod soft;
 
-pub use cycle::Steps;
+pub use {cycle::Steps, ground::Ground};
 #[cfg(all(test, feature = "capture"))]
 pub use {cycle::loom_path_cycle, layer::{loom_fade_begin, loom_fade_end, loom_mix_end, loom_round_begin, loom_round_end}, soft::{loom_blur_begin, loom_blur_end}};
 
@@ -249,6 +250,8 @@ struct Frame {
     colors: Vec<u32>,
     cycles: Vec<cycle::Cycling>,
     cuts: Vec<(u32, Bounds<Pixels>)>,
+    known: Vec<(u32, u32)>,
+    number: u32,
     specks: usize,
 }
 
@@ -259,6 +262,7 @@ impl Frame {
         self.colors.clear();
         self.cycles.clear();
         self.cuts.clear();
+        self.known.clear();
         self.specks = 0;
     }
 }
@@ -386,6 +390,7 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
         s.text_scales.swap(0, 1);
         s.text_scales[0].clear();
         s.replay.begin();
+        s.frame.number = s.replay.number();
     });
 }
 

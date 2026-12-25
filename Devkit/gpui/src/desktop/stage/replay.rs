@@ -32,6 +32,10 @@ pub struct LoomStretch {
 }
 
 impl Replay {
+    pub(super) fn number(&self) -> u32 {
+        self.number
+    }
+
     pub(super) fn begin(&mut self) {
         self.number = self.number.wrapping_add(1);
         self.open = None;
@@ -119,6 +123,7 @@ impl Stage {
             return None;
         }
         let from = self.frame.items.len();
+        let mut is_same = from == start;
         let mut cuts = last.cuts[last.cuts.partition_point(|(at, _)| (*at as usize) < start)..].iter().peekable();
         for (index, item) in (start..).zip(items) {
             let mut shape = moved(&item.shape, by, |start, len| {
@@ -128,6 +133,7 @@ impl Stage {
             })?;
             if let Shape::Text(_, _, _, _, scale, zooms, ..) = &mut shape {
                 *zooms = self.zooms(*scale);
+                is_same &= *scale == 1.;
             }
             let whole = cuts.next_if(|(at, _)| *at as usize == index).map(|(_, whole)| *whole);
             let clip = match whole {
@@ -142,9 +148,14 @@ impl Stage {
                 self.frame.cuts.push((self.frame.items.len() as u32, clip));
             }
             let clip = if is_cut { shared(&clip, &outer) } else { clip };
+            is_same &= clip == item.clip;
             self.frame.items.push(Item { clip, shape, curve: item.curve });
         }
-        Some(LoomStretch { start: from as u32, end: self.frame.items.len() as u32, whole: true, cut: false, stays: false })
+        let end = self.frame.items.len();
+        if is_same && end > from {
+            self.frame.known.push((from as u32, end as u32));
+        }
+        Some(LoomStretch { start: from as u32, end: end as u32, whole: true, cut: false, stays: false })
     }
 }
 
@@ -411,6 +422,158 @@ mod tests {
                 (number, row_at) = at;
             }
         }
+        reset();
+    }
+
+    #[test]
+    fn the_start_that_is_the_same_ends_at_the_first_change() {
+        for (by, color, same) in [(0., 0x101010ff, 5), (0., 0x202020ff, 3), (-1., 0x101010ff, 1)] {
+            reset();
+            let (mut row_at, mut number) = (LoomStretch::default(), 0);
+            let before = frame(|| {
+                row_at = recorded(|| row(50.));
+                loom_quad(0., 0., 9., 9., 0., 0., 0., 0., 0x101010ff, 0., 0);
+                loom_quad(0., 0., 5., 5., 0., 0., 0., 0., 0x303030ff, 0., 0);
+                number = loom_replay_number();
+            });
+            let after = frame(|| {
+                assert!(loom_replay_across(number, row_at.start, row_at.end, 0., by).whole);
+                loom_quad(0., 0., 9., 9., 0., 0., 0., 0., color, 0., 0);
+                loom_quad(0., 0., 5., 5., 0., 0., 0., 0., 0x303030ff, 0., 0);
+            });
+            assert_eq!(after.frame.as_ref().unwrap().known.len(), usize::from(by == 0.));
+            assert_eq!(after.same_start(&before), same);
+            assert_eq!(after.items().iter().zip(before.items()).take_while(|(a, b)| a == b).count(), same);
+        }
+        reset();
+    }
+
+    #[test]
+    fn only_a_stretch_in_its_place_is_known_to_be_the_same() {
+        let quad = |x: f32, color: u32| loom_quad(x, 0., 9., 9., 0., 0., 0., 0., color, 0., 0);
+        let compared = |a: &Scene, b: &Scene| a.items().iter().zip(b.items()).take_while(|(a, b)| a == b).count();
+        let kept = |before: &dyn Fn() -> LoomStretch, after: &dyn Fn(u32, LoomStretch)| {
+            reset();
+            let (mut row_at, mut number) = (LoomStretch::default(), 0);
+            let first = frame(|| {
+                row_at = before();
+                number = loom_replay_number();
+            });
+            let second = frame(|| after(number, row_at));
+            assert_eq!(second.same_start(&first), compared(&second, &first));
+            (first, second)
+        };
+        let two = || {
+            quad(20., 1);
+            recorded(|| (0..2).for_each(|_| quad(40., 2)))
+        };
+        kept(&two, &|number, row| assert!(loom_replay_across(number, row.start, row.end, 0., 0.).whole));
+        kept(&two, &|number, row| {
+            quad(20., 1);
+            assert!(loom_replay_across(number, row.start, row.end, 0., 0.).whole);
+        });
+        kept(&two, &|number, row| {
+            quad(20., 1);
+            assert!(loom_replay_across(number, row.start, row.end, 5., 0.).whole);
+        });
+        kept(&|| recorded(|| {
+            quad(40., 1);
+            loom_clip_push(30., 0., 5., 9.);
+            quad(20., 2);
+            loom_clip_pop();
+        }), &|number, row| {
+            loom_clip_push(0., 0., 45., 200.);
+            assert!(loom_replay_across(number, row.start, row.end, 0., 0.).whole);
+            loom_clip_pop();
+        });
+        let (first, _) = kept(&|| recorded(|| {
+            quad(20., 1);
+            quad(40., 2);
+        }), &|number, row| {
+            assert!(loom_replay_across(number, row.start, row.end, 0., 0.).whole);
+            STAGE.with_borrow_mut(|s| s.frame.items.pop());
+            quad(40., 3);
+        });
+        let (mut row_at, mut number) = (LoomStretch::default(), 0);
+        let other = frame(|| {
+            row_at = recorded(|| {
+                quad(30., 4);
+                quad(40., 2);
+            });
+            number = loom_replay_number();
+        });
+        let last = frame(|| assert!(loom_replay_across(number, row_at.start, row_at.end, 0., 0.).whole));
+        assert_eq!((last.same_start(&first), last.same_start(&other)), (1, 3));
+        reset();
+    }
+
+    #[test]
+    fn a_text_that_stops_zooming_is_not_the_same() {
+        let _guard = exclusive();
+        reset();
+        text::reset();
+        text::tests::install_bundled();
+        text::loom_text_begin();
+        text::loom_text_span(c"o".into(), c"IBM Plex Sans".into(), 14., 400., 0, 0xff, 0., 0.);
+        text::loom_text_line(0, u32::MAX, false, 0, 0);
+        let id = text::loom_text_end();
+        let (mut row_at, mut number) = (LoomStretch::default(), 0);
+        let first = frame(|| {
+            row_at = recorded(|| {
+                loom_text_paint(id, 0, 96., 104., 0.9, 1., false, 0);
+                loom_quad(20., 0., 9., 9., 0., 0., 0., 0., 1, 0., 0);
+            });
+            number = loom_replay_number();
+        });
+        let second = frame(|| assert!(loom_replay_across(number, row_at.start, row_at.end, 0., 0.).whole));
+        assert!(first.items()[1] != second.items()[1]);
+        assert_eq!(second.same_start(&first), 1);
+        reset();
+        text::reset();
+    }
+
+    #[test]
+    fn a_wheel_with_other_colors_is_not_the_same() {
+        reset();
+        let wheel = |colors: [u32; 2]| frame(|| {
+            loom_path_begin();
+            loom_path_move(10., 10.);
+            loom_path_line(30., 30.);
+            assert!(crate::desktop::stage::loom_path_cycle(colors.as_slice().into(), 0., 1000.));
+            crate::desktop::stage::loom_path_stroke(colors[0], 3., 1, 1);
+        });
+        let [first, again, other] = [[1, 2], [1, 2], [1, 3]].map(wheel);
+        assert!(first.items() == other.items());
+        assert!(again.is_same(&first, again.same_start(&first)));
+        assert!(!other.is_same(&first, other.same_start(&first)));
+        reset();
+    }
+
+    #[test]
+    fn a_group_ends_the_plain_start() {
+        reset();
+        let scene = frame(|| {
+            loom_quad(20., 0., 9., 9., 0., 0., 0., 0., 1, 0., 0);
+            assert!(loom_group_begin(10., 10., 60., 40., true));
+            loom_quad(20., 15., 20., 20., 0., 0., 0., 0., 0xff0000ff, 0., 0);
+            loom_group_end(1, 0.5);
+        });
+        assert_eq!([0, 1, 2, 9].map(|same| scene.plain_start(same)), [0, 1, 2, 2]);
+        reset();
+    }
+
+    #[test]
+    fn a_start_with_other_stops_is_not_the_same() {
+        reset();
+        let [first, second] = [0xff0000ff, 0x00ff00ff].map(|color| frame(|| {
+            loom_gradient(0.);
+            loom_gradient_stop(0., color);
+            loom_gradient_stop(1., 0x0000ffff);
+            loom_quad(10., 10., 20., 20., 0., 0., 0., 0., 0, 0., 0);
+        }));
+        assert!(first.items() == second.items());
+        assert_eq!(second.same_start(&first), 0);
+        assert!(!second.is_same(&first, 0));
         reset();
     }
 
