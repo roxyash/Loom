@@ -1,6 +1,6 @@
 use super::{Fill, Item, Shape, keep_thin, snapped};
 use crate::desktop::{blur::REACH, media};
-use gpui::{Bounds, CornerCurve, Corners, Edges, Pixels, Window, point, px};
+use gpui::{Bounds, CornerCurve, Corners, Edges, Hsla, Pixels, Window, point, px};
 use std::cell::Cell;
 
 const ARC_INSET: f32 = 0.3;
@@ -28,6 +28,7 @@ pub(super) struct Open {
     rows: Vec<[u64; WORDS]>,
     area: Area,
     columns: usize,
+    pub(super) color: Hsla,
 }
 
 impl Open {
@@ -42,7 +43,7 @@ impl Open {
         if !rest.iter().any(|item| matches!(item.shape, Shape::Image(_))) {
             return None;
         }
-        let mut open = Self { rows: vec![[0; WORDS]; rows], area, columns };
+        let mut open = Self { rows: vec![[0; WORDS]; rows], area, columns, color: *color };
         let mut hidden = 0;
         for item in rest {
             match &item.shape {
@@ -69,16 +70,19 @@ impl Open {
         };
         let across = cells(photo[0], photo[2], self.area[0], self.area[2], self.columns);
         let down = cells(photo[1], photo[3], self.area[1], self.area[3], self.rows.len());
-        let mask: [u64; WORDS] = std::array::from_fn(|word| below(across.end, word) & !below(across.start, word));
         let count = across.len() * down.len();
-        for row in self.rows.get_mut(down).into_iter().flatten() {
-            row.iter_mut().zip(mask).for_each(|(row, mask)| *row |= mask);
+        if count > 0 {
+            let rows = &mut self.rows[down];
+            for word in across.start / 64..=(across.end - 1) / 64 {
+                let mask = below(across.end, word) & !below(across.start, word);
+                rows.iter_mut().for_each(|row| row[word] |= mask);
+            }
         }
         count
     }
 
-    pub(super) fn rectangles(&self, scale: f32) -> Vec<Bounds<Pixels>> {
-        let (mut found, mut open, mut last) = (Vec::new(), Vec::<(usize, usize, usize)>::new(), [u64::MAX; WORDS]);
+    pub(super) fn rectangles(&self, scale: f32, mut found: impl FnMut(Bounds<Pixels>)) {
+        let (mut open, mut runs, mut last) = (Vec::<(usize, usize, usize)>::with_capacity(32), Vec::with_capacity(32), [u64::MAX; WORDS]);
         let whole: [u64; WORDS] = std::array::from_fn(|word| below(self.columns, word));
         let edge = |cell: usize, start: f32, end: f32| px((start + cell as f32 * CELL).min(end) / scale);
         for (at, row) in self.rows.iter().chain([&[u64::MAX; WORDS]]).enumerate() {
@@ -87,19 +91,18 @@ impl Open {
             }
             last = *row;
             let mut left: [u64; WORDS] = std::array::from_fn(|word| !row[word] & whole[word]);
-            let mut runs = Vec::with_capacity(open.len());
+            runs.clear();
             while let Some(run) = first_run(&left) {
                 left.iter_mut().enumerate().for_each(|(word, left)| *left &= !below(run.1, word));
                 let since = open.iter().find(|(from, to, _)| (*from, *to) == run).map_or(at, |(_, _, since)| *since);
                 runs.push((run.0, run.1, since));
             }
-            for (from, to, since) in open.into_iter().filter(|run| !runs.contains(run)) {
+            for &(from, to, since) in open.iter().filter(|run| !runs.contains(run)) {
                 let (left, right) = (edge(from, self.area[0], self.area[2]), edge(to, self.area[0], self.area[2]));
-                found.push(Bounds::from_corners(point(left, edge(since, self.area[1], self.area[3])), point(right, edge(at, self.area[1], self.area[3]))));
+                found(Bounds::from_corners(point(left, edge(since, self.area[1], self.area[3])), point(right, edge(at, self.area[1], self.area[3]))));
             }
-            open = runs;
+            std::mem::swap(&mut open, &mut runs);
         }
-        found
     }
 }
 
@@ -773,7 +776,7 @@ mod tests {
                     }
                 };
                 let Some(open) = Open::under(&items, scale) else { continue };
-                open.rectangles(scale).into_iter().for_each(|part| fill(on_device(part, scale), 1));
+                open.rectangles(scale, |part| fill(on_device(part, scale), 1));
                 assert!(painted.iter().all(|times| *times <= 1));
                 let mut fill = |area: Area, value: u8| {
                     let [left, top, right, bottom] = area.map(|edge| edge.max(0.) as usize);

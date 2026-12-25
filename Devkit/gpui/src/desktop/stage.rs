@@ -890,12 +890,7 @@ impl Scene {
         let open = hidden::draws_on_the_processor(window).then(|| hidden::Open::under(items, scale)).flatten();
         let lost = media::lost();
         if let Some(open) = &open {
-            let background = &items[0];
-            window.paint_layer(|window| {
-                for bounds in open.rectangles(scale) {
-                    window.with_content_mask(Some(ContentMask { bounds }), |window| background.shape.paint(stops, window, cx, &mut last_text, &mut letters));
-                }
-            });
+            window.paint_layer(|window| open.rectangles(scale, |bounds| window.paint_quad(fill(bounds, open.color))));
             i = 1;
         }
         while i < items.len() {
