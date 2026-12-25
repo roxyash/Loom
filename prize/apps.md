@@ -1,5 +1,12 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 16:25 UTC, comes before everything below: `check-wheel-14` = 3c82bbc4 follows check-wheel-13 (4e6ab970, fixed price of a painted frame) with two commits: f38fae44 (a recorded row owns its photos) and 3c82bbc4 (a scene is kept only for a change that moves something, not right after a frame that could not be moved). Finish the pictures of LOOM_APP=2 and the points of STATE 15:40, then take check-wheel-14 in place of check-wheel-13:
+1. Compile, Rust library tests (new: a_frame_after_one_that_cannot_be_moved_is_not_kept), SceneCarryTests complete with every step compared (new: testAZoomUnderABlurredBarIsKeptOnceTheBarIsGone, its number of 20 moved steps is an estimate: report the seen one). The four tests with a press may move one step less than before, that is expected.
+2. Taken out one by one, the new tests have to fail: `!self.was_lost`, the look at the items of the last frame in `is_movable`, `movesPlaces` in Animations.startsFlights. Say which of the three no test notices.
+3. Your narrower turn of the redraw rule on this commit.
+4. Then the app window again, both variants: pictures and moved steps, beside the 53 and 170 of check-wheel-10.
+testAChangeThatComesWithNewPhotosIsShown, case "no photo" 3 of 8: the author looks for the cause.
+
 STATE 15:40 UTC, comes before everything below: `check-wheel-12` = fcbe99a3 is check-wheel-11 plus one commit with tests only, take it in place of check-wheel-11. Your findings on check-wheel-9 are answered in it:
 1. testRowsWithPicturesThatStandBesideAFlightAreShown counts the replays anew (rows with a photo against rows with a plain rectangle, steps 6 to 11). With the Swift half of 34ec8498 out (your switch "row") it has to fail now. Run it both ways.
 2. The blur case is gone: a part inside a blur is never postponed from Swift. The Rust test keeps it.

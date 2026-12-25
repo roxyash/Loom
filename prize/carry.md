@@ -1,5 +1,11 @@
 # KEY carry: the zoom port, compile, test, compare, count. The pull request waits for this one.
 
+STATE 16:25 UTC, comes before everything below: `check-wheel-14` = 3c82bbc4 follows check-wheel-13 with two commits for the fling: f38fae44 (a recorded row owns its photos and hands them over only while a scene is kept, the lookup in the last frame that you were asked to watch is gone) and 3c82bbc4 (a scene is kept only for a change that moves an element or a scroll offset, and not right after a frame that could not have been moved). Rust and Swift were only read: smallest fix if it does not compile, say what it was.
+1. Push what you have on check-wheel-13. A scene that is not counted on it yet: skip it, take check-wheel-14 instead.
+2. check-wheel-14 against main bed25979, counts and pictures of all 240 steps: media-grid-fling first (wanted: at most 5.252 where main has 5.247), push at once. Which steps still keep a scene? None is expected.
+3. search-typing, sticker-grid-fling, chat-fling-live, chat-stream-burst: 240 equal, at most 0.1 % above main in each. A scene above that: the ten functions with the largest difference in one step.
+4. Memory (B) after that, main against check-wheel-14. KEY whole does media-grid-zoom, KEY apps the tests.
+
 STATE 15:50 UTC, comes before everything below: `check-wheel-13` = 4e6ab970 answers your list of functions (thank you, it was exactly what the author needed): what a kept scene needs is worked out only while a scene is kept, `replay::moved` is inline again, the cache of `Animations.moves` is no longer written on every miss. It holds the repair of the fling too (check-wheel-9). Rust was only read: smallest fix if it does not compile.
 1. If the count of media-grid-fling on check-wheel-9 is nearly there, push it. Everything else on check-wheel-13.
 2. check-wheel-13 against main bed25979, counts and pictures of all 240 steps: media-grid-fling, search-typing, sticker-grid-fling, chat-fling-live, chat-stream-burst. Wanted: 240 equal, and at most 0.1 % above main in each (it was +21.6, +0.41, +0.36, +0.1 and +0.1).
