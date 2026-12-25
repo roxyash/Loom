@@ -1,40 +1,39 @@
 use super::super::{
+    bitmap::Bitmap,
     blend::{Blend, Pattern},
-    picture::Picture,
     stage::{self, corners, rect},
-    turn::next_id,
 };
 use super::{Media, Pixmap, STORE, swap_red_blue};
 use safer_ffi::prelude::*;
+use std::sync::Arc;
 
 const MAX_SIDE: u32 = 8192;
 const MAX_COLUMNS: u32 = 256;
 
 pub(super) struct Texture {
     tick: i64,
-    id: u64,
-    image: Picture,
+    image: Arc<Bitmap>,
     painted: bool,
 }
 
-fn upload(pixels: &Pixmap) -> Option<Picture> {
+fn upload(pixels: &Pixmap) -> Option<Arc<Bitmap>> {
     if pixels.width.max(pixels.height) > MAX_SIDE {
         return None;
     }
     let bytes = swap_red_blue(pixels.bytes());
-    Some(Picture::new([pixels.width, pixels.height], bytes))
+    Some(Bitmap::new([pixels.width, pixels.height], bytes))
 }
 
 impl Media {
-    fn texture(&mut self) -> Option<Picture> {
+    fn texture(&mut self) -> Option<Arc<Bitmap>> {
         let tick = self.tick;
         if self.texture.as_ref().is_none_or(|texture| texture.tick != tick) {
             let image = upload(self.pixels.as_ref()?)?;
-            self.texture = Some(Texture { tick, id: next_id(), image, painted: false });
+            self.texture = Some(Texture { tick, image, painted: false });
         }
         let texture = self.texture.as_mut()?;
         texture.painted = true;
-        Some(texture.image.clone())
+        Some(Arc::clone(&texture.image))
     }
 
     pub(super) fn retire_texture(&mut self) {
@@ -82,10 +81,9 @@ pub fn loom_pattern_paint(
         media.read_larger(s.generation, index, u32::MAX);
         media.painted = true;
         media.idle = 0;
-        let picture = media.texture()?;
-        Some((media.texture.as_ref()?.id, picture))
+        media.texture()
     });
-    let Some((id, picture)) = picture else { return false };
+    let Some(picture) = picture else { return false };
     stage::pattern(Pattern {
         blend,
         bounds: rect(x, y, w, h),
@@ -93,7 +91,6 @@ pub fn loom_pattern_paint(
         tile: rect(tx, ty, tw, th),
         columns: columns.clamp(1, MAX_COLUMNS),
         opacity: if opacity.is_finite() { opacity.clamp(0., 1.) } else { 0. },
-        id,
         picture,
     })
 }
@@ -106,7 +103,7 @@ mod tests {
     #[test]
     fn a_bgra_picture_uploads_rgba_without_rounding_or_reordering_alpha() {
         let pixels = Pixmap::from_bgra(3, 1, vec![13, 30, 60, 137, 0, 0, 0, 0, 81, 72, 10, 255]).unwrap();
-        assert_eq!(upload(&pixels).unwrap().bytes(), [60, 30, 13, 137, 0, 0, 0, 0, 10, 72, 81, 255]);
+        assert_eq!(upload(&pixels).unwrap().pixels, [60, 30, 13, 137, 0, 0, 0, 0, 10, 72, 81, 255]);
     }
 
     #[test]
@@ -114,8 +111,8 @@ mod tests {
         let _guard = exclusive();
         let source = vec![100, 50, 0, 128, 0, 0, 0, 0, 10, 20, 30, 255, 0, 0, 0, 255];
         let uploaded = upload(&Pixmap::from_rgba(2, 2, source.clone()).unwrap()).unwrap();
-        assert_eq!(uploaded.size(), [2, 2]);
-        assert_eq!(uploaded.bytes(), source);
+        assert_eq!(uploaded.size, [2, 2]);
+        assert_eq!(uploaded.pixels, source);
     }
 
     #[test]
@@ -124,9 +121,9 @@ mod tests {
         let mut media = Media { pixels: Pixmap::from_rgba(1, 1, vec![0, 0, 0, 255]), ..Media::default() };
         let first = media.texture().unwrap();
         media.retire_texture();
-        assert!(first == media.texture().unwrap());
+        assert!(Arc::ptr_eq(&first, &media.texture().unwrap()));
         media.tick = 3;
-        assert!(first != media.texture().unwrap());
+        assert!(!Arc::ptr_eq(&first, &media.texture().unwrap()));
         media.retire_texture();
         media.retire_texture();
         assert!(media.texture.is_none());

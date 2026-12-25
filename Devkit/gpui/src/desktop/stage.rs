@@ -11,7 +11,7 @@ use super::{
     blend::{Blend, MAX_STOPS, Pattern, soft::Painted},
     glass::{Glass, loom_glass_supported},
     group::{self, Group},
-    media, pointer, shader, text,
+    media, painter, pointer, shader, text,
     turn::Turned,
     window::loom_host_redraw,
 };
@@ -104,7 +104,7 @@ enum Shape {
     Path(Outline, Fill),
     Text(u32, u32, f32, f32, f32, bool, f32, Option<Hsla>),
     Image(media::Draw),
-    Glass(Glass),
+    Glass(Arc<Glass>),
     Blend(Blend, Bounds<Pixels>, Corners<Pixels>, Fill),
     Pattern(Box<Pattern>),
     Backdrop(Box<Backdrop>),
@@ -889,6 +889,7 @@ impl Scene {
         let items = self.frame.as_deref().map_or(all, |frame| visible_tail(all, frame.viewport, window.scale_factor()));
         let stops = self.stops();
         group::begin_frame();
+        painter::sweep();
         let mut last_text: Option<(u32, Arc<text::Block>)> = None;
         let mut letters = text::Letters::default();
         let mut i = 0;
@@ -973,7 +974,7 @@ impl Shape {
             }
             Shape::Image(draw) => draw.paint(window),
             Shape::Glass(glass) => {
-                if let Some(effect) = glass.effect() {
+                if let Some(effect) = painter::effect(glass) {
                     window.paint_backdrop_effect(effect);
                 }
             }
@@ -1081,7 +1082,7 @@ pub fn pattern(pattern: Pattern) -> bool {
     })
 }
 
-pub fn glass(glass: Glass) {
+pub fn glass(glass: Arc<Glass>) {
     stage(|s| s.push(None, Shape::Glass(glass)));
 }
 

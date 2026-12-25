@@ -12,10 +12,10 @@ pub(super) use flat::{cut_corners, flatten};
 use still::EDGE_CELLS;
 use super::{Group as Layer, Fill, PathStyleKey, Shape, Step, Stop, as_painted, corners, hidden, layer, loom_glass_supported, media, rect, stage};
 use crate::desktop::{
+    bitmap::Bitmap,
     blend::{self, Blend, Tint},
     blur::{self, blur, blur_last},
     passes,
-    picture::Picture,
     shade::{Content, Kind, Shade},
     shader,
     shader_code::in_parts,
@@ -23,7 +23,7 @@ use crate::desktop::{
     turn::{MAX_CLIPS, Placement, Turned},
     window::loom_host_redraw,
 };
-use gpui::{BgraImage, Bounds, Corners, DevicePixels, Edges, EffectContents, GlyphCorrection, Hsla, ImageFrame, Pixels, RenderGlyphParams, RenderImage, Rgba, UNSMOOTHED_GLYPH, point, px, rgba};
+use gpui::{BgraImage, Bounds, Corners, DevicePixels, Edges, GlyphCorrection, Hsla, ImageFrame, Pixels, RenderGlyphParams, RenderImage, Rgba, UNSMOOTHED_GLYPH, point, px, rgba};
 use safer_ffi::prelude::*;
 use std::{
     array::from_fn,
@@ -196,7 +196,7 @@ pub(super) struct Layers {
     lenses: lens::Lenses,
     drawn: Vec<Drawn>,
     held: FastMap<Vec<u32>, Held<Arc<RenderImage>>>,
-    turned: FastMap<Vec<u32>, Held<(u64, Picture)>>,
+    turned: FastMap<Vec<u32>, Held<Arc<Bitmap>>>,
     canvases: FastMap<Vec<u32>, Canvas>,
     flats: FastMap<Vec<u32>, still::Flat>,
     is_moving: bool,
@@ -646,8 +646,8 @@ impl Group {
                     ink.sign(key);
                 }
                 Part::Turned(turned) => {
-                    let id = turned.id;
-                    key.extend([7, id as u32, (id >> 32) as u32]);
+                    key.push(7);
+                    key.extend(turned.picture.key());
                     key.extend(turned.place.moved(-left, -top).bits());
                     key.extend([turned.opacity.to_bits(), turned.clips.len() as u32]);
                     for (clip, radii) in &turned.clips {
@@ -863,8 +863,7 @@ impl Group {
                     combine(&mut map, *layer, &images);
                 }
                 Part::Turned(turned) => {
-                    let image = turned.picture.image()?;
-                    let (EffectContents::Pixels(pixels), [width, height]) = (&image.contents, image.texture.size) else { return None };
+                    let [width, height] = turned.picture.size;
                     let mut rounds: Option<Mask> = None;
                     for (clip, radii) in &turned.clips {
                         let mut path = PathBuilder::new();
@@ -878,7 +877,7 @@ impl Group {
                             rounds.insert(Mask::new(size[0], size[1])?).fill_path(&path, FillRule::Winding, true, view);
                         }
                     }
-                    let source = PixmapRef::from_bytes(pixels, width, height)?;
+                    let source = PixmapRef::from_bytes(&turned.picture.pixels, width, height)?;
                     if turned.place.is_flat() {
                         let shader = Pattern::new(source, SpreadMode::Pad, FilterQuality::Bilinear, turned.opacity, blended(turned.place.flat));
                         let paint = Paint { shader, anti_alias: true, ..Paint::default() };
@@ -2092,11 +2091,11 @@ fn turn_layer(s: &mut super::Stage, start: usize, turn: Placement, clips: Vec<fl
         return false;
     }
     if (turn.is_flat() || loom_glass_supported())
-        && let Some(sprite::Placed { id, picture, place, alpha }) = sprite::zooming_emoji(s, start, &group, turn)
+        && let Some(sprite::Placed { picture, place, alpha }) = sprite::zooming_emoji(s, start, &group, turn)
     {
         s.frame.items.truncate(start);
         let clip = s.clips.last().copied().unwrap_or_else(boundless);
-        let turned = Turned::new(id, place, picture, clips, opacity * alpha, clip);
+        let turned = Turned::new(place, picture, clips, opacity * alpha, clip);
         s.push(Some(turned.bounds()), Shape::Turned(Arc::new(turned)));
         return loom_glass_supported() || flat::flatten(s, start, None, &[], 1.);
     }
@@ -2122,26 +2121,25 @@ fn turn_layer(s: &mut super::Stage, start: usize, turn: Placement, clips: Vec<fl
     group.is_sharp = true;
     let mut key = std::mem::take(&mut s.layers.scratch_key);
     group.write_key(&mut key, scale, 0., &s.layers.drawn);
-    let (id, picture) = match s.layers.turned.get_mut(key.as_slice()) {
+    let picture = match s.layers.turned.get_mut(key.as_slice()) {
         Some(held) => {
             held.painted = true;
-            (held.image.0, held.image.1.clone())
+            Arc::clone(&held.image)
         }
         None => {
             let Some(map) = group.draw(scale, &s.layers.drawn, &mut s.layers.sources, &mut s.layers.glyphs, true) else {
                 s.layers.put_scratch_key(key);
                 return false;
             };
-            let id = crate::desktop::turn::next_id();
-            let image = Picture::new([map.width(), map.height()], map.take());
-            s.layers.turned.insert(key.clone(), Held { image: (id, image.clone()), painted: true });
-            (id, image)
+            let picture = Bitmap::new([map.width(), map.height()], map.take());
+            s.layers.turned.insert(key.clone(), Held { image: Arc::clone(&picture), painted: true });
+            picture
         }
     };
     s.layers.put_scratch_key(key);
     s.frame.items.truncate(start);
     let clip = s.clips.last().copied().unwrap_or_else(boundless);
-    let turned = Turned::new(id, turn.on_grid(left, top, scale), picture, clips, opacity, clip);
+    let turned = Turned::new(turn.on_grid(left, top, scale), picture, clips, opacity, clip);
     s.push(Some(turned.bounds()), Shape::Turned(Arc::new(turned)));
     true
 }
@@ -2438,7 +2436,7 @@ mod tests {
     }
 
     fn texel(turned: &Turned, x: u32, y: u32) -> [u8; 4] {
-        turned.picture.bytes().as_chunks::<4>().0[(y * turned.picture.size()[0] + x) as usize]
+        turned.picture.pixels.as_chunks::<4>().0[(y * turned.picture.size[0] + x) as usize]
     }
 
     fn at(image: &RenderImage, across: f32, down: f32) -> [u8; 4] {
@@ -3083,10 +3081,10 @@ mod tests {
             turned().pop().unwrap()
         };
         let first = frame(300.);
-        assert_eq!((first.picture.size(), first.bounds()), ([42, 42], rect(159., 99., 42., 42.)));
+        assert_eq!((first.picture.size, first.bounds()), ([42, 42], rect(159., 99., 42., 42.)));
         assert_eq!((texel(&first, 0, 20), texel(&first, 1, 1), texel(&first, 40, 40)), ([0; 4], [0, 128, 0, 255], [0, 128, 0, 255]));
         sweep();
-        assert!(first.picture == frame(280.).picture);
+        assert!(Arc::ptr_eq(&first.picture, &frame(280.).picture));
         sweep();
         start();
         sweep();
@@ -3119,7 +3117,7 @@ mod tests {
         square(100., 100.);
         loom_clip_pop();
         assert!(quarter(300., 0.));
-        assert_eq!(turned().pop().unwrap().picture.size(), [22, 22]);
+        assert_eq!(turned().pop().unwrap().picture.size, [22, 22]);
         reset();
     }
 
@@ -3199,7 +3197,7 @@ mod tests {
             loom_turn_end(-1., 0., 0., 1., x, 0., 1.)
         };
         assert!(tall(200.));
-        assert_eq!(turned().pop().unwrap().picture.size(), [142, 402]);
+        assert_eq!(turned().pop().unwrap().picture.size, [142, 402]);
         assert!(!tall(-900.));
         reset();
     }
@@ -3346,7 +3344,7 @@ mod tests {
         loom_round_end(150., 100., 40., 40., 20., 0., 0., 0., false);
         assert!(loom_turn_end(-1., 0., 0., 1., 300., 0., 0.5));
         let turned = turned().pop().unwrap();
-        let [w, _] = turned.picture.size();
+        let [w, _] = turned.picture.size;
         let pixel = |x: u32, y: u32| texel(&turned, x + w - 192, y - 98);
         assert_eq!([pixel(105, 105), pixel(120, 120)], [[255, 128, 128, 255], [128, 128, 255, 255]]);
         assert_eq!([pixel(151, 101), pixel(170, 120), pixel(188, 101)], [[0; 4], [0, 255, 0, 255], [0, 255, 0, 255]]);

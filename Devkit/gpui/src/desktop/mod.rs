@@ -23,6 +23,7 @@ mod dialogs;
 #[cfg(target_os = "windows")]
 mod displays;
 mod backdrop;
+mod bitmap;
 mod blend;
 mod drag_out;
 mod drops;
@@ -59,13 +60,13 @@ mod monitors;
 mod movies;
 #[cfg(target_os = "windows")]
 mod network;
+mod painter;
 mod panes;
 #[cfg(target_os = "linux")]
 mod parent;
 mod passes;
 #[cfg(target_os = "linux")]
 mod pasteboard;
-mod picture;
 #[cfg(target_os = "windows")]
 mod pictures;
 mod pinch;

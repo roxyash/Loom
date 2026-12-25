@@ -1,11 +1,11 @@
 pub mod soft;
 
-use super::picture::Picture;
+use super::{bitmap::Bitmap, painter};
 use gpui::{
     BackdropEffect, Bounds, Corners, EffectBinding, EffectBlend, EffectShader,
     EffectStep, EffectTarget, Hsla, Pixels, Rgba, ScaledPixels, Window,
 };
-use std::{rc::Rc, sync::{LazyLock, OnceLock}};
+use std::{rc::Rc, sync::{Arc, LazyLock, OnceLock}};
 
 const SHADER: EffectShader = EffectShader {
     label: "blend",
@@ -43,8 +43,7 @@ pub struct Pattern {
     pub tile: Bounds<Pixels>,
     pub columns: u32,
     pub opacity: f32,
-    pub id: u64,
-    pub picture: Picture,
+    pub picture: Arc<Bitmap>,
 }
 
 impl PartialEq for Pattern {
@@ -55,7 +54,7 @@ impl PartialEq for Pattern {
             && self.tile == other.tile
             && self.columns == other.columns
             && self.opacity == other.opacity
-            && self.picture == other.picture
+            && Arc::ptr_eq(&self.picture, &other.picture)
     }
 }
 
@@ -65,7 +64,6 @@ impl Pattern {
         let Some(area) = area(self.bounds, scale) else {
             return;
         };
-        let Some(image) = self.picture.image() else { return };
         let radii = self.radii.map(|radius| f32::from(*radius) * scale);
         let mut params = self.blend.params(area.map(|v| v.as_f32()), radii, 0., &[]);
         let tile = [
@@ -80,7 +78,7 @@ impl Pattern {
         params[20] = self.columns as f32;
         params[21] = self.opacity;
         let extra = [
-            EffectBinding::Image(image),
+            EffectBinding::Image(painter::image(&self.picture)),
             EffectBinding::LinearSampler,
         ];
         draw(PATTERN, "pattern_frag", area, params, extra, window);
@@ -980,8 +978,7 @@ mod tests {
                 tile: rect(8., 16., 16., 40.),
                 columns: 2,
                 opacity: 1.,
-                id: 1,
-                picture: super::Picture::new([8, 8], pixels),
+                picture: super::Bitmap::new([8, 8], pixels),
             });
         });
         let all = [
