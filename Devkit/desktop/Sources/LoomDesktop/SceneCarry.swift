@@ -16,6 +16,7 @@ final class SceneCarry {
         let part: UInt32
         let element: Element
         let setting: Int
+        let row: Area?
     }
 
     private(set) var isOpen = false
@@ -139,13 +140,19 @@ final class SceneCarry {
         if let end { loom_carry_until(end - time) } else { halt() }
     }
 
-    func postpone(_ e: Element, _ canvas: Canvas, _ visible: Area, photo: UInt32 = 0) {
+    func postpone(row e: Element, _ area: Area, _ canvas: Canvas, _ visible: Area) {
+        enter(area, margin: 60, isSeen: false)
+        postpone(e, canvas, visible, row: area)
+        leave()
+    }
+
+    func postpone(_ e: Element, _ canvas: Canvas, _ visible: Area, photo: UInt32 = 0, row: Area? = nil) {
         guard let part = open.last else { return }
         let parent = open.dropLast().last
         if parent == nil || settings.last.map({ $0.parent == parent && $0.setting.visible == visible && $0.setting.canvas.t == canvas.t && $0.setting.canvas.alpha == canvas.alpha }) != true {
             settings.append((parent, (canvas, visible)))
         }
-        late.append(Late(part: part, element: e, setting: settings.count - 1))
+        late.append(Late(part: part, element: e, setting: settings.count - 1, row: row))
         loom_carry_postpone(photo)
     }
 
@@ -153,7 +160,9 @@ final class SceneCarry {
         guard let piece = late.first(where: { $0.part == part }) else { return }
         (isOpen, isResuming, isLate) = (true, true, true)
         open.append(part)
+        if let row = piece.row { enter(row) }
         paint(piece.element, settings[piece.setting].setting)
+        if piece.row != nil { leave() }
         (isOpen, isResuming, isLate) = (false, false, false)
         open.removeAll(keepingCapacity: true)
     }
