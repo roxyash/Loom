@@ -149,7 +149,7 @@ final class SceneCarryTests: XCTestCase {
         var time = 0.0, painted = 0
         for shown in stage.screens {
             let host = shown.images.host
-            shown.images.host = { name, size in name == "photo" ? album.hidesPhoto ? nil : HostPicture(id: photo) : name == "film" ? HostPicture(id: photo, next: 1.0 / 30) : name.hasPrefix("album:") ? album.picture(name, size) : host?(name, size) }
+            shown.images.host = { name, size in name.hasPrefix("photo") ? album.hidesPhoto ? nil : HostPicture(id: photo) : name == "film" ? HostPicture(id: photo, next: 1.0 / 30) : name.hasPrefix("album:") ? album.picture(name, size) : host?(name, size) }
             shown.clock.uptime = { time }
         }
         screen.clock.uptime = { time }
@@ -406,7 +406,7 @@ final class SceneCarryTests: XCTestCase {
     }
 
     func testAChangeThatComesWithNewPhotosIsShown() throws {
-        let source = tiles("Image(n % 4 == 0 ? \"photo\" : \"album:\\(n)\").contentMode(\"fill\").fillWidth().fillHeight()\nif picked == n { Circle().fill(.white).frame(width: 9, height: 9) }")
+        let source = tiles("Image(n % 4 == 0 ? \"photo:0\" : \"album:\\(n)\").contentMode(\"fill\").fillWidth().fillHeight()\nif picked == n { Circle().fill(.white).frame(width: 9, height: 9) }")
         let changes: [(name: String, least: Int, act: (Stage) -> Void)] = [
             ("another photo", 8, { $0.show(5) }),
             ("no photo", 8, { stage in
