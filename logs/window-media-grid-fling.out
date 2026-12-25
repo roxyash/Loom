@@ -1,0 +1,7 @@
+media-grid-fling run thread rc 0 pictures 240, jobs 0, last: , effect lines 0
+media-grid-fling run thread+ rc 0 pictures 240, jobs 0, last: , effect lines 0
+media-grid-fling run thread-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_WAIT_1-LOOM_APART_STATS_1 rc 0 pictures 240, jobs 316, last: apart-job 316 presented 316 us 1880, effect lines 0
+== thread against thread+: 240 of 240 steps equal, 0 missing, first other -1; other by one level only in 0 steps; most pixels 0, largest channel step 0
+  step:pixels/more than one level/largest[area]
+== thread against thread-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_WAIT_1-LOOM_APART_STATS_1: 240 of 240 steps equal, 0 missing, first other -1; other by one level only in 0 steps; most pixels 0, largest channel step 0
+  step:pixels/more than one level/largest[area]

@@ -2,6 +2,20 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, Swift from the Docker image `swift:6.2.3-noble`, Rust 1.100.0.
 
+## 2. Pictures: equal in three scenes, one level off in the zoom and in two steps of the chat
+
+`window.sh SCENE thread thread+ thread:LOOM_APART=1:GPUI_RENDERER=cpu:LOOM_APART_WAIT=1:LOOM_APART_STATS=1`, 92c876b0, read from the X server, 240 steps, byte for byte.
+
+| scene | off against off | on against off | jobs = presented |
+|---|---|---|---|
+| media-grid-zoom | 240 equal | 6 equal; 233 steps differ by one level, step 75 by two; 3245 pixels in the worst step (108) | 305 |
+| media-grid-fling | 240 equal | 240 equal | 316 |
+| search-typing | 240 equal | 240 equal | see log |
+| chat-fling-live | 240 equal | 238 equal; step 121: 1 pixel, step 122: 9 pixels, one level | see log |
+| sticker-grid-fling | 240 equal | 240 equal | see log |
+
+KEY wall had 240 of 240 in all five. The cause is not proven yet. What I read: main tells only its own atlas that a photo is gone (`cx.drop_image` in media::sweep, BEFORE the frame is painted), the painter's gpui notices it by the weak pointer AFTER its next frame. A new photo then gets another place in the shared atlas and may be sampled one level apart. A test of this is on the way (`check-thread-2`).
+
 ## 1d. Finding: an uncovered window comes back empty after the painter ended (fixed on check-thread-1)
 
 While the thread paints, main's own gpui scene holds nothing but the pointer style (`apart::paint` calls `scene.point`). When the thread ends (panic, error), the next new frame is painted by main again, but an Expose WITHOUT a new frame made `Pane::present` draw main's empty scene. Test `an_uncovered_window_shows_its_last_frame_after_the_painter_ended`: 0 red pixels for 480000 on 92c876b0's code. Fix 8cc6a644: `Pane::whole` asks gpui for a complete render (`force_render`) as long as a closed link is in LINKS, the paint that follows takes the link out. 17 of 17 tests of apart pass with it.
