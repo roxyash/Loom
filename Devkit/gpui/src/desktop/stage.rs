@@ -102,7 +102,7 @@ enum Shape {
     Specks(Box<[LoomSpeck]>),
     Shadow(Bounds<Pixels>, Corners<Pixels>, BoxShadow),
     Path(Outline, Fill),
-    Text(u32, u32, f32, f32, f32, bool, f32, Option<Hsla>),
+    Text(Option<Arc<text::Block>>, u32, f32, f32, f32, bool, f32, Option<Hsla>),
     Image(media::Draw),
     Glass(Arc<Glass>),
     Blend(Blend, Bounds<Pixels>, Corners<Pixels>, Fill),
@@ -209,7 +209,6 @@ struct Frame {
 const fn crosses_threads<T: Send + Sync>() {}
 
 const _: () = crosses_threads::<Frame>();
-const _: () = crosses_threads::<text::Block>();
 
 struct OpenGroup {
     bounds: Bounds<Pixels>,
@@ -890,7 +889,6 @@ impl Scene {
         let stops = self.stops();
         group::begin_frame();
         painter::sweep();
-        let mut last_text: Option<(u32, Arc<text::Block>)> = None;
         let mut letters = text::Letters::default();
         let mut i = 0;
         while i < items.len() {
@@ -900,8 +898,8 @@ impl Scene {
             window.with_content_mask(Some(ContentMask { bounds: clip }), |window| {
                 for (at, item) in (i..).zip(run).filter(|(_, item)| !item.is_outside()) {
                     let mut paint = |window: &mut Window| match item.curve {
-                        CornerCurve::Circular => item.shape.paint(stops, window, cx, &mut last_text, &mut letters),
-                        curve => window.with_corner_curve(curve, |window| item.shape.paint(stops, window, cx, &mut last_text, &mut letters)),
+                        CornerCurve::Circular => item.shape.paint(stops, window, cx, &mut letters),
+                        curve => window.with_corner_curve(curve, |window| item.shape.paint(stops, window, cx, &mut letters)),
                     };
                     match items.get(at + 1).and_then(|next| item.hidden_by(next, window.scale_factor())) {
                         Some(hidden) => hidden::around(clip, hidden).for_each(|bounds| window.with_content_mask(Some(ContentMask { bounds }), &mut paint)),
@@ -915,12 +913,12 @@ impl Scene {
 }
 
 impl Shape {
-    fn paint(&self, stops: &[Stop], window: &mut Window, cx: &mut gpui::App, last_text: &mut Option<(u32, Arc<text::Block>)>, letters: &mut text::Letters) {
+    fn paint(&self, stops: &[Stop], window: &mut Window, cx: &mut gpui::App, letters: &mut text::Letters) {
         match self {
             Shape::Masked(shape, bands) => {
                 let clip = window.content_mask().bounds;
                 for band in bands.iter().filter(|b| b.intersects(&clip)) {
-                    window.with_content_mask(Some(ContentMask { bounds: *band }), |window| shape.paint(stops, window, cx, last_text, letters));
+                    window.with_content_mask(Some(ContentMask { bounds: *band }), |window| shape.paint(stops, window, cx, letters));
                 }
             }
             Shape::Quad(bounds, radii, fill, edges, border) => {
@@ -964,11 +962,8 @@ impl Shape {
                     window.paint_path(outline.path.clone(), background);
                 });
             }
-            Shape::Text(id, line, x, baseline, scale, zooms, opacity, ink) => {
-                if last_text.as_ref().is_none_or(|(cached_id, _)| *cached_id != *id) {
-                    *last_text = text::block(*id).map(|block| (*id, block));
-                }
-                if let Some((_, block)) = last_text.as_ref() {
+            Shape::Text(block, line, x, baseline, scale, zooms, opacity, ink) => {
+                if let Some(block) = block {
                     block.paint_with(*line as usize, *x, *baseline, *scale, *zooms, *opacity, *ink, letters, window, cx);
                 }
             }
@@ -1636,10 +1631,10 @@ pub fn loom_path_again(kept: u64, color: u32) -> bool {
 
 #[ffi_export]
 pub fn loom_text_paint(id: u32, line: u32, x: f32, baseline: f32, scale: f32, opacity: f32, tinted: bool, color: u32) {
-    let (scale, ink) = (finite(scale), tinted.then(|| rgba(color).into()));
+    let (block, scale, ink) = (text::block(id), finite(scale), tinted.then(|| rgba(color).into()));
     let zooms = stage(|s| {
         let zooms = s.zooms(scale);
-        s.push(None, Shape::Text(id, line, finite(x), finite(baseline), scale, zooms, finite(opacity), ink));
+        s.push(None, Shape::Text(block, line, finite(x), finite(baseline), scale, zooms, finite(opacity), ink));
         zooms
     });
     if zooms {
@@ -2569,7 +2564,8 @@ mod tests {
 #[cfg(all(test, feature = "capture"))]
 mod speck_tests {
     use super::*;
-    use gpui::{AppContext, Context, IntoElement, Render, Styled, TestAppContext, canvas};
+    use gpui::{AppContext, Context, IntoElement, PlatformTextSystem, Render, Styled, TestAppContext, TextSystem, WindowTextSystem, canvas};
+    use std::{rc::Rc, thread};
 
     struct Shown(Scene);
 
@@ -2590,7 +2586,11 @@ mod speck_tests {
     }
 
     fn shot(stage: impl FnOnce() -> Scene) -> Vec<u8> {
-        let mut cx = TestAppContext::builder().with_text_system(gpui_platform::current_text_system()).with_renderer_factory(gpui_platform::current_headless_renderer).build();
+        shot_with(gpui_platform::current_text_system(), stage)
+    }
+
+    fn shot_with(platform: Arc<dyn PlatformTextSystem>, stage: impl FnOnce() -> Scene) -> Vec<u8> {
+        let mut cx = TestAppContext::builder().with_text_system(platform).with_renderer_factory(gpui_platform::current_headless_renderer).build();
         let window = cx
             .open_headless_window(size(px(80.), px(60.)), |window, cx| {
                 text::install(window.text_system().clone());
@@ -2647,6 +2647,36 @@ mod speck_tests {
         assert!(last(&[0.9, 0.9345], false) != exact);
         assert!(last(&[0.9, 0.9345, 0.9345], false) == exact);
         text::reset();
+    }
+
+    #[test]
+    fn a_text_is_painted_on_a_thread_that_has_not_recorded_it() {
+        let record = || {
+            text::loom_text_begin();
+            text::loom_text_span(c"Sent".into(), c".SystemUIFont".into(), 20., 400., 0, 0xffffffff, 0., 0.);
+            text::loom_text_line(0, u32::MAX, false, 0, 0);
+            let id = text::loom_text_end();
+            begin(rect(0., 0., 80., 60.), 1.);
+            loom_text_paint(id, 0, 4., 40., 1., 1., false, 0);
+            end()
+        };
+        text::reset();
+        reset();
+        let platform = gpui_platform::current_text_system();
+        let sender = platform.clone();
+        let sent = shot_with(platform.clone(), || {
+            thread::spawn(move || {
+                text::install(Rc::new(WindowTextSystem::new(Arc::new(TextSystem::new(sender)))));
+                record()
+            })
+            .join()
+            .unwrap()
+        });
+        assert_eq!(text::count(), 0);
+        assert!(sent == shot_with(platform.clone(), record));
+        assert!(sent != shot_with(platform, Scene::default));
+        text::reset();
+        reset();
     }
 
     #[test]

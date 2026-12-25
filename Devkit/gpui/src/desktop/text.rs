@@ -233,6 +233,12 @@ pub struct Block {
     descent: f32,
 }
 
+impl PartialEq for Block {
+    fn eq(&self, other: &Self) -> bool {
+        std::ptr::eq(self, other)
+    }
+}
+
 enum Part {
     Whole,
     Bars,

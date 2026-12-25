@@ -255,9 +255,9 @@ fn carry(shape: &Shape, is_photo: bool, now: &Sides, then: &Sides) -> Option<Sha
             Shape::Quad(area(to(bounds)?), *radii, *fill, *border, *ink)
         }
         Shape::Shadow(bounds, radii, shadow) if !grows => Shape::Shadow(area(to(bounds)?), *radii, shadow.clone()),
-        Shape::Text(id, line, x, baseline, scale, false, opacity, ink) if !grows => {
+        Shape::Text(block, line, x, baseline, scale, false, opacity, ink) if !grows => {
             let [x, y] = [(*x, 0), (*baseline, 1)].map(|(at, axis)| (then[axis] + tidy(f64::from(at) - now[axis], f64::from(at))) as f32);
-            Shape::Text(*id, *line, x, y, *scale, false, *opacity, *ink)
+            Shape::Text(block.clone(), *line, x, y, *scale, false, *opacity, *ink)
         }
         Shape::Image(draw) if is_photo && fits(&draw.radii) => {
             let bounds = to(&draw.bounds)?;

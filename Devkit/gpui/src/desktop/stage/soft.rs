@@ -473,8 +473,8 @@ impl Group {
                     cursor = Some(at + 1);
                     group.add(item.clip, outline.area, Part::Path(at, outline.bounds, Ink::new(*fill, stops)));
                 }
-                Shape::Text(id, line, x, baseline, scale, _, opacity, ink) => {
-                    let marks = text::block(*id).and_then(|block| block.marks(*line as usize, *x, *baseline, *scale, *opacity, *ink));
+                Shape::Text(block, line, x, baseline, scale, _, opacity, ink) => {
+                    let marks = block.as_ref().and_then(|block| block.marks(*line as usize, *x, *baseline, *scale, *opacity, *ink));
                     if marks.is_none() {
                         if !partial {
                             return None;
