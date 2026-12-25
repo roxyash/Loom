@@ -269,7 +269,7 @@ fn idles() -> bool {
 }
 
 fn advance(window: &mut Window, cx: &mut App) {
-    if apart::is_busy(window, cx) {
+    if apart::is_busy(window) {
         return queue_frame(window);
     }
     let _stage = stages::enter(stages::Stage::Frame);

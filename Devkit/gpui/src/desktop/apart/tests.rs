@@ -142,7 +142,7 @@ fn a_slow_painter_never_makes_main_wait_and_shows_the_newest_frame() {
     let began = Instant::now();
     for width in 3..=200 {
         send(&link, width, &[]);
-        assert!(link.slot.is_busy(TICK));
+        assert!(link.slot.is_busy());
     }
     assert!(began.elapsed() < LONGEST_RESIZE * 50);
     assert_eq!(paper.widths(), [1., 2.]);
@@ -284,7 +284,7 @@ fn main_begins_a_frame_only_when_the_last_one_was_taken() {
         tick();
     }
     let begun = FRAMES.get() - shown;
-    assert!((1..=2).contains(&begun), "{begun}");
+    assert_eq!(begun, 1);
     paper.change(|sheets| sheets.is_held = false);
     assert!(is_shown());
     assert_eq!(paper.widths().last(), Some(&(FRAMES.get() as f32 * 2.)));

@@ -8,8 +8,10 @@ use std::{
     cell::{Cell, RefCell},
     rc::Rc,
     sync::Arc,
-    time::{Duration, Instant},
+    time::Duration,
 };
+#[cfg(feature = "capture")]
+use std::time::Instant;
 
 const RETRY: Duration = Duration::from_millis(16);
 
@@ -92,6 +94,7 @@ pub fn run(slot: &Slot, open: Open, size: Size<Pixels>, scale: f32, fonts: Arc<d
     opened(stand.easel.draws_effects());
     let mut is_owed = false;
     while let Some(work) = slot.next(if is_owed { RETRY } else { turns.rest() }) {
+        #[cfg(feature = "capture")]
         let began = Instant::now();
         match work {
             Work::Paint(sheet) => {
@@ -106,10 +109,9 @@ pub fn run(slot: &Slot, open: Open, size: Size<Pixels>, scale: f32, fonts: Arc<d
             Work::Repaint | Work::Rest => {}
         }
         is_owed = !stand.show();
-        let took = began.elapsed();
-        slot.painted(!is_owed, took);
+        slot.painted(!is_owed);
         #[cfg(feature = "capture")]
-        super::times::painted(slot, !is_owed, took);
+        super::times::painted(slot, !is_owed, began.elapsed());
         turns.run();
     }
     drop(app);

@@ -22,24 +22,19 @@ use std::{
 };
 use system::Open;
 
-const TICK: Duration = Duration::from_micros(16_667);
 const LONGEST_RESIZE: Duration = Duration::from_millis(100);
 const LONGEST_FRAME: Duration = Duration::from_secs(5);
 
 struct Settings {
     is_wanted: bool,
     waits: bool,
-    tick: Option<Duration>,
 }
 
 fn is_set(name: &str) -> bool {
     env::var_os(name).is_some_and(|value| value != "0")
 }
 
-static SETTINGS: LazyLock<Settings> = LazyLock::new(|| {
-    let tick = env::var("LOOM_APART_TICK").ok().and_then(|tick| tick.parse().ok());
-    Settings { is_wanted: is_set("LOOM_APART"), waits: is_set("LOOM_APART_WAIT"), tick: tick.map(Duration::from_millis) }
-});
+static SETTINGS: LazyLock<Settings> = LazyLock::new(|| Settings { is_wanted: is_set("LOOM_APART"), waits: is_set("LOOM_APART_WAIT") });
 
 pub struct Sheet {
     scene: stage::Scene,
@@ -164,9 +159,8 @@ pub fn draws_effects(window: &Window) -> bool {
     with_link(id(window), |link| link.draws_effects).unwrap_or_else(|| window.supports_backdrop_effects())
 }
 
-pub fn is_busy(window: &Window, cx: &App) -> bool {
-    let tick = || SETTINGS.tick.or_else(|| window.refresh_interval(cx)).unwrap_or(TICK);
-    with_link(id(window), |link| link.slot.is_busy(tick())).unwrap_or(false)
+pub fn is_busy(window: &Window) -> bool {
+    with_link(id(window), |link| link.slot.is_busy()).unwrap_or(false)
 }
 
 pub fn send(scene: &stage::Scene, size: Size<Pixels>, window: &Window) -> bool {

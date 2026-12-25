@@ -15,7 +15,6 @@ struct Inside<T> {
     put: u64,
     taken: u64,
     shown: u64,
-    took: Duration,
     is_painting: bool,
     repaints: bool,
     is_closed: bool,
@@ -28,7 +27,7 @@ pub struct Slot<T> {
 
 impl<T> Default for Slot<T> {
     fn default() -> Self {
-        let inside = Inside { waiting: None, put: 0, taken: 0, shown: 0, took: Duration::ZERO, is_painting: false, repaints: false, is_closed: false };
+        let inside = Inside { waiting: None, put: 0, taken: 0, shown: 0, is_painting: false, repaints: false, is_closed: false };
         Self { inside: Mutex::new(inside), changed: Condvar::new() }
     }
 }
@@ -68,9 +67,9 @@ impl<T> Slot<T> {
         self.lock().shown
     }
 
-    pub fn is_busy(&self, tick: Duration) -> bool {
+    pub fn is_busy(&self) -> bool {
         let inside = self.lock();
-        !inside.is_closed && (inside.waiting.is_some() || inside.is_painting && inside.took > tick)
+        !inside.is_closed && (inside.waiting.is_some() || inside.is_painting)
     }
 
     pub fn wait(&self, number: u64, longest: Duration) -> bool {
@@ -108,10 +107,9 @@ impl<T> Slot<T> {
         Some(work)
     }
 
-    pub fn painted(&self, is_shown: bool, took: Duration) {
+    pub fn painted(&self, is_shown: bool) {
         self.change(|inside| {
             inside.is_painting = false;
-            inside.took = took;
             if is_shown {
                 inside.shown = inside.taken;
             }
@@ -125,7 +123,6 @@ mod tests {
     use std::{sync::Arc, thread};
 
     const NOW: Duration = Duration::ZERO;
-    const TICK: Duration = Duration::from_millis(16);
     const LONG: Duration = Duration::from_secs(30);
 
     #[test]
@@ -147,7 +144,7 @@ mod tests {
         assert!(!slot.wait(first, NOW));
         slot.next(NOW);
         let third = slot.put('c').unwrap();
-        slot.painted(true, NOW);
+        slot.painted(true);
         assert_eq!([first, second, third].map(|number| slot.wait(number, NOW)), [true, true, false]);
     }
 
@@ -156,34 +153,30 @@ mod tests {
         let slot = Slot::default();
         let number = slot.put('a').unwrap();
         slot.next(NOW);
-        slot.painted(false, NOW);
+        slot.painted(false);
         assert!(!slot.wait(number, NOW));
         assert_eq!(slot.next(NOW), Some(Work::Rest));
-        slot.painted(true, NOW);
+        slot.painted(true);
         assert!(slot.wait(number, NOW));
     }
 
     #[test]
-    fn it_is_busy_while_a_value_waits_or_one_is_painted_for_longer_than_a_tick() {
+    fn it_is_busy_while_a_value_waits_or_is_painted() {
         let slot = Slot::default();
-        assert!(!slot.is_busy(TICK));
+        assert!(!slot.is_busy());
         slot.put('a');
-        assert!(slot.is_busy(TICK));
+        assert!(slot.is_busy());
         slot.next(NOW);
-        assert!(!slot.is_busy(TICK));
-        slot.painted(true, TICK * 2);
-        assert!(!slot.is_busy(TICK));
+        assert!(slot.is_busy());
         slot.put('b');
+        slot.painted(true);
+        assert!(slot.is_busy());
         slot.next(NOW);
-        assert!(slot.is_busy(TICK));
-        slot.painted(true, TICK / 2);
+        slot.painted(true);
+        assert!(!slot.is_busy());
         slot.put('c');
-        slot.next(NOW);
-        assert!(!slot.is_busy(TICK));
-        slot.put('d');
-        assert!(slot.is_busy(TICK));
         slot.close();
-        assert!(!slot.is_busy(TICK));
+        assert!(!slot.is_busy());
     }
 
     #[test]
