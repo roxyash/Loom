@@ -5,8 +5,11 @@ import LoomCore
 final class SceneCarry {
     typealias Setting = (canvas: Canvas, visible: Area)
 
+    private struct Owner { weak var painter: Painter? }
+
     private struct Flying {
         let part: UInt32
+        let owner: Int
         let element: Element
         let scale: Double
         let slides: Bool
@@ -14,6 +17,7 @@ final class SceneCarry {
 
     private struct Late {
         let part: UInt32
+        let owner: Int
         let element: Element
         let setting: Int
         let row: Area?
@@ -21,6 +25,7 @@ final class SceneCarry {
 
     private struct Scroll {
         let part: UInt32
+        let owner: Int
         let element: Element
         let canvas: Canvas
         var offset: CGPoint
@@ -43,14 +48,17 @@ final class SceneCarry {
     private var flying: [Flying] = []
     private var handed = 0
     private var late: [Late] = []
-    private var lives: [(part: UInt32, paint: (Double) -> Void)] = []
+    private var lives: [(part: UInt32, owner: Int, paint: (Double) -> Void)] = []
     private var settings: [(parent: UInt32?, setting: Setting)] = []
     private var scrolls: [Scroll] = []
-    private var slid: (element: Element, offset: CGPoint)?
+    private var slid: (element: Element, offset: CGPoint, owner: Int)?
+    private var owners: [Owner] = []
+    var owner = 0
     var newRows: [Element] = []
+    var restingWake: Double?
 
-    func settle(_ animations: Animations) {
-        for piece in flying where !piece.slides && loom_carry_left(piece.part) { animations.forget(piece.element) }
+    func settle() {
+        for piece in flying where !piece.slides && loom_carry_left(piece.part) { owners[piece.owner].painter?.animations.forget(piece.element) }
         flies = flies && (waits || loom_carry_lasts())
         flying.removeAll(keepingCapacity: true)
         handed = 0
@@ -59,13 +67,14 @@ final class SceneCarry {
         settings.removeAll(keepingCapacity: true)
         scrolls.removeAll(keepingCapacity: true)
         newRows.removeAll(keepingCapacity: true)
-        noteSlide(animations)
+        noteSlide()
         slid = nil
+        owners.removeAll(keepingCapacity: true)
     }
 
     func begin(at time: Double, changes: Bool, if isPlain: Bool) {
         isOpen = isPlain && (changes || flies || reopens)
-        (self.time, flies, waits, awaited, parts, isBusy, reopens) = (time, false, false, nil, 0, !isPlain, false)
+        (self.time, flies, waits, awaited, parts, restingWake, isBusy, reopens) = (time, false, false, nil, 0, nil, !isPlain, false)
         paces.removeAll(keepingCapacity: true)
         open.removeAll(keepingCapacity: true)
         guard isOpen else { return }
@@ -74,10 +83,26 @@ final class SceneCarry {
         }, { curve, elapsed in
             RenderWindows.current.screen?.painter.carry.progress(of: curve, after: elapsed) ?? 1
         }, {
-            RenderWindows.current.screen?.painter.handFlights()
+            RenderWindows.current.screen?.painter.carry.hand()
         }, { part in
-            if let screen = RenderWindows.current.screen { screen.painter.paintLate(part, at: screen.clock.advanced) }
+            if let screen = RenderWindows.current.screen { screen.painter.carry.paint(part, at: screen.clock.advanced) }
         })
+    }
+
+    func interrupt() {
+        halt()
+        (isBusy, reopens) = (true, reopens || flies)
+    }
+
+    func join(_ painter: Painter) {
+        guard isOpen else { return }
+        owner = owners.count
+        owners.append(Owner(painter: painter))
+    }
+
+    private func paint(_ part: UInt32, at time: Double) {
+        let owner = lives.first { $0.part == part }?.owner ?? late.first { $0.part == part }?.owner
+        if let painter = owner.flatMap({ owners[$0].painter }) { painter.paintLate(part, at: time) } else { loom_carry_halt() }
     }
 
     func end() {
@@ -101,9 +126,10 @@ final class SceneCarry {
         return LoomLeg(from_x: Double(from.x) * scale, from_y: Double(from.y) * scale, to_x: Double(to.x) * scale, to_y: Double(to.y) * scale, curve: curve(pace))
     }
 
-    func hand(_ animations: Animations) {
+    private func hand() {
         for piece in flying[handed...] {
-            guard let flight = piece.slides ? animations.slideFlight(of: piece.element) : animations.flight(of: piece.element) else { return loom_carry_halt() }
+            let animations = owners[piece.owner].painter?.animations
+            guard let flight = piece.slides ? animations?.slideFlight(of: piece.element) : animations?.flight(of: piece.element) else { return loom_carry_halt() }
             let center = flight.center.map { leg($0.from, $0.to, $0.pace, by: piece.scale) } ?? LoomLeg()
             let size = flight.size.map { leg(CGPoint(x: $0.from.width, y: $0.from.height), CGPoint(x: $0.to.width, y: $0.to.height), $0.pace, by: piece.scale) } ?? LoomLeg()
             if center.curve > 0 || size.curve > 0 { loom_carry_fly(piece.part, center, size) }
@@ -121,7 +147,7 @@ final class SceneCarry {
         if isResuming {
             isResuming = false
         } else {
-            if let element { flying.append(Flying(part: parts, element: element, scale: scale, slides: slides)) }
+            if let element { flying.append(Flying(part: parts, owner: owner, element: element, scale: scale, slides: slides)) }
             open.append(parts)
             parts += 1
         }
@@ -135,12 +161,12 @@ final class SceneCarry {
     }
 
     func enter(contentOf e: Element, _ canvas: Canvas, at place: Affine, slides: Bool) {
-        if e.kind == .scroll { scrolls.append(Scroll(part: parts, element: e, canvas: canvas, offset: e.scrollOffset)) }
+        if e.kind == .scroll { scrolls.append(Scroll(part: parts, owner: owner, element: e, canvas: canvas, offset: e.scrollOffset)) }
         enter(place.area(.zero), flying: slides ? e : nil, by: place.a, slides: slides)
     }
 
     func live(_ area: Area, at time: Double, _ paint: @escaping (Double) -> Void) {
-        lives.append((parts, paint))
+        lives.append((parts, owner, paint))
         enter(area)
         loom_carry_live()
         isOpen = false
@@ -168,19 +194,19 @@ final class SceneCarry {
 
     var scrolling: Element? { loom_carry_slides() ? slid?.element : nil }
 
-    private func noteSlide(_ animations: Animations) {
+    private func noteSlide() {
         guard let slid, !loom_carry_slides() else { return }
-        animations.showed(slid.element, at: slid.offset)
+        owners[slid.owner].painter?.animations.showed(slid.element, at: slid.offset)
     }
 
-    func slide(_ e: Element, _ animations: Animations) -> Bool {
-        noteSlide(animations)
+    func slide(_ e: Element) -> Bool {
+        noteSlide()
         guard let index = scrolls.firstIndex(where: { $0.element === e }), index == scrolls.lastIndex(where: { $0.element === e }) else { return false }
         let scroll = scrolls[index]
         func top(_ offset: CGPoint) -> Double { scroll.canvas.scrolled(offset, slid: .zero).ty }
         guard !scroll.isHeld, scroll.offset.x == e.scrollOffset.x, loom_carry_slide(scroll.part, top(e.scrollOffset) - top(scroll.offset)) else { return false }
         (scrolls[index].offset, scrolls[index].hasSlid) = (e.scrollOffset, true)
-        slid = (e, e.scrollOffset)
+        slid = (e, e.scrollOffset, scroll.owner)
         return true
     }
 
@@ -220,13 +246,13 @@ final class SceneCarry {
         if parent == nil || settings.last.map({ $0.parent == parent && $0.setting.visible == visible && $0.setting.canvas.t == canvas.t && $0.setting.canvas.alpha == canvas.alpha }) != true {
             settings.append((parent, (canvas, visible)))
         }
-        late.append(Late(part: part, element: e, setting: settings.count - 1, row: row))
+        late.append(Late(part: part, owner: owner, element: e, setting: settings.count - 1, row: row))
         loom_carry_postpone(photo)
     }
 
     func resuming(_ part: UInt32, _ paint: (Element, Setting) -> Void) {
-        guard let piece = late.first(where: { $0.part == part }) else { return }
-        (isOpen, isResuming, isLate) = (true, true, true)
+        guard let piece = late.first(where: { $0.part == part }) else { return loom_carry_halt() }
+        (isOpen, isResuming, isLate, owner) = (true, true, true, piece.owner)
         open.append(part)
         if let row = piece.row { enter(row) }
         paint(piece.element, settings[piece.setting].setting)
@@ -237,6 +263,13 @@ final class SceneCarry {
 }
 
 extension Screen {
+    var awaitsChange: Bool { painter.animations.awaitsChange || nested.values.contains(where: \.awaitsChange) }
+
+    private func followClocks(_ time: Double) {
+        clock.follow(time)
+        for child in nested.values { child.followClocks(time) }
+    }
+
     func slidesInPlace(_ e: Element) -> Bool {
         guard parent == nil, !awaitsFrame, nested.isEmpty, slides.isEmpty, elasticEdge == nil, documentLiveScroll == nil, painter.rowPins == nil, painter.field == nil, focused == nil,
               overlayEffects.count == 0, !session.awaitsRows, painter.slides(e) else { return false }
@@ -245,7 +278,7 @@ extension Screen {
     }
 
     func passes(at time: Double) -> Bool {
-        clock.follow(time)
+        followClocks(time)
         guard let scroll = painter.carry.scrolling else { return true }
         let content = scroll.contentSize, offset = scroll.scrollOffset, generation = session.rowGeneration
         let built = runtime.lazyForEaches.map { (rows: $0, span: $0.realizedSpan) }

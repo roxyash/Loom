@@ -2,6 +2,10 @@
 import CLoomHost
 import LoomCompiler
 import LoomCore
+#if LOOM_PORTABLE
+import LoomNavigation
+@testable import LoomUI
+#endif
 import XCTest
 
 final class SceneCarryTests: XCTestCase {
@@ -24,13 +28,19 @@ final class SceneCarryTests: XCTestCase {
     }
 
     private final class Stage {
-        let screen: Screen
+        let root: Screen
+        let screens: [Screen]
         let photo: UInt32
         var size: CGSize
+        var screen: Screen { screens[0] }
+        #if LOOM_PORTABLE
+        var views: [LoomView] = []
+        var desk: DesktopStage?
+        #endif
 
-        init(_ screen: Screen, _ photo: UInt32, _ size: CGSize) { (self.screen, self.photo, self.size) = (screen, photo, size) }
+        init(_ root: Screen, showing screens: [Screen], _ photo: UInt32, _ size: CGSize) { (self.root, self.screens, self.photo, self.size) = (root, screens, photo, size) }
 
-        func zoom(_ columns: Int, _ animation: Double = 0.3) { screen.change(animation) { $0.set("columns", .int(columns)) } }
+        func zoom(_ columns: Int, _ animation: Double = 0.3, in screen: Int = 0) { screens[screen].change(animation) { $0.set("columns", .int(columns)) } }
 
         func show(_ side: UInt32) {
             let pixels: [UInt8] = (0..<side * side).flatMap { [UInt8(truncatingIfNeeded: $0 &* 37), UInt8(truncatingIfNeeded: $0 &* 91), 140, 255] }
@@ -53,6 +63,8 @@ final class SceneCarryTests: XCTestCase {
         let painted: Int
         let replayed: Int
     }
+
+    private typealias Opening = (CGSize, UInt32) throws -> Stage
 
     private static var film: Film?
 
@@ -88,13 +100,26 @@ final class SceneCarryTests: XCTestCase {
         return try Data(contentsOf: file)
     }
 
-    private func play(_ source: String, _ steps: Int, carries: Bool, _ act: (Int, Stage) -> Void) throws -> Shown {
+    private func alone(_ source: String) -> Opening {
+        { size, photo in
+            let screen = try Screen(document: LoomCompiler.compile(source), title: "", size: size, state: [:])
+            return Stage(screen, showing: [screen], photo, size)
+        }
+    }
+
+    private func play(_ open: Opening, _ steps: Int, carries: Bool, _ act: (Int, Stage) -> Void) throws -> Shown {
         let size = CGSize(width: 240, height: 320), photo = loom_image_create()
         defer { loom_image_close(photo) }
-        let screen = try Screen(document: LoomCompiler.compile(source), title: "", size: size, state: [:]), stage = Stage(screen, photo, size)
-        screen.images.host = { name, _ in name == "photo" ? HostPicture(id: photo) : name == "film" ? HostPicture(id: photo, next: 1.0 / 30) : nil }
+        let stage = try open(size, photo), screen = stage.root
         var time = 0.0, painted = 0
+        for shown in stage.screens {
+            shown.images.host = { name, _ in name == "photo" ? HostPicture(id: photo) : name == "film" ? HostPicture(id: photo, next: 1.0 / 30) : nil }
+            shown.clock.uptime = { time }
+        }
         screen.clock.uptime = { time }
+        #if LOOM_PORTABLE
+        LoomHostMotion.now = { time }
+        #endif
         let outer = RenderWindows.current
         RenderWindows.current = Window(screen)
         defer { RenderWindows.current = outer }
@@ -110,13 +135,13 @@ final class SceneCarryTests: XCTestCase {
                 loom_host_send_frame(time)
                 return true
             }))
-            return Shown(picture: picture, painted: painted, replayed: screen.painter.replayed)
+            return Shown(picture: picture, painted: painted, replayed: stage.screen.painter.replayed)
         }
     }
 
     @discardableResult
-    private func compare(_ steps: Int, of source: String? = nil, carried least: Int, _ name: String = "", _ act: (Int, Stage) -> Void) throws -> (carried: Shown, painted: Shown) {
-        let painted = try play(source ?? grid, steps, carries: false, act), carried = try play(source ?? grid, steps, carries: true, act)
+    private func compare(_ steps: Int, of source: String? = nil, in open: Opening? = nil, carried least: Int, _ name: String = "", _ act: (Int, Stage) -> Void) throws -> (carried: Shown, painted: Shown) {
+        let open = open ?? alone(source ?? grid), painted = try play(open, steps, carries: false, act), carried = try play(open, steps, carries: true, act)
         XCTAssertEqual(carried.picture, painted.picture, "\(name) step \(steps)")
         XCTAssertGreaterThanOrEqual(painted.painted - carried.painted, least, "\(name) step \(steps)")
         return (carried, painted)
@@ -382,4 +407,101 @@ final class SceneCarryTests: XCTestCase {
             }
         }
     }
+
+    #if LOOM_PORTABLE
+    override func tearDown() {
+        (LoomView.makeSurface, LoomHostMotion.onNeedsFrame) = (nil, nil)
+        LoomHostMotion.now = { LoomHostClock.now }
+        super.tearDown()
+    }
+
+    private func views(_ sources: [String]) -> Opening {
+        { size, photo in
+            prepareDesktopText()
+            DesktopStage.install()
+            LoomHostMotion.now = { 0 }
+            let window = LoomViewWindow(size: size), height = size.height / CGFloat(sources.count)
+            let views = try sources.enumerated().map { index, source in
+                let place = CGRect(x: 0, y: CGFloat(index) * height, width: size.width, height: height)
+                let view = LoomView(document: try LoomCompiler.compile(source), context: LoomUIContext(theme: .light, localize: { $0 }), frame: place, trust: .app)
+                window.root.addSubview(view)
+                return view
+            }
+            let desk = try DesktopStage(window, title: ""), root = desk.embed()
+            desk.arrange(in: size, scale: 2, time: 0)
+            let stage = Stage(root, showing: try views.map { try XCTUnwrap($0.surface as? Screen) }, photo, size)
+            (stage.views, stage.desk) = (views, desk)
+            return stage
+        }
+    }
+
+    func testAZoomInAViewLooksLikeAPaintedOne() throws {
+        for (from, to) in [(3, 5), (5, 3), (4, 2)] {
+            for steps in [4, 7, 12, 20, 29, 37, 42] {
+                try compare(steps, in: views([grid]), carried: min(steps, 38) - 5, "\(from) to \(to)") { step, stage in
+                    if step == 0 {
+                        stage.show(8)
+                        stage.zoom(from, 0)
+                    }
+                    if step == 2 { stage.zoom(to) }
+                }
+            }
+        }
+    }
+
+    func testAZoomBesideOtherViewsLooksLikeAPaintedOne() throws {
+        for flying in [[0], [1], [0, 1]] {
+            for steps in [7, 12, 20, 37, 52] {
+                try compare(steps, in: views([grid, grid]), carried: min(steps, 38) - 8, "\(flying)") { step, stage in
+                    if step == 0 { stage.show(8) }
+                    for (index, screen) in flying.enumerated() where step == 2 + 10 * index { stage.zoom(5, in: screen) }
+                }
+            }
+        }
+    }
+
+    func testAZoomThatStartsWithATapInAViewIsKept() throws {
+        let source = tiles("").replacingOccurrences(of: "{ picked = n }", with: "{ withAnimation(0.3) { columns = 5 } }")
+        for steps in [7, 8, 9, 14, 20, 30, 46] {
+            try compare(steps, in: views([source]), carried: min(steps, 40) - 10) { step, stage in
+                let point = CGPoint(x: 120, y: 40)
+                if step == 2 { stage.root.down(point, button: 0, clicks: 1, modifiers: 0) }
+                if step == 5 { stage.root.up(point, button: 0, clicks: 1, modifiers: 0) }
+            }
+        }
+    }
+
+    func testAViewThatComesOrGoesDuringAZoomIsShown() throws {
+        for steps in [9, 10, 14, 19, 20, 30, 42] {
+            try compare(steps, in: views([grid, tiles("")]), carried: min(steps, 38) - 8, "hidden") { step, stage in
+                if step == 0 { stage.show(8) }
+                if step == 2 { stage.zoom(5) }
+                if step == 8 || step == 18 { stage.views[1].isHidden = step == 8 }
+            }
+            try compare(steps, in: views([grid, tiles("")]), carried: min(steps, 38) - 8, "removed") { step, stage in
+                if step == 0 { stage.show(8) }
+                if step == 2 { stage.zoom(5, in: 1) }
+                if step == 8 { stage.views[0].removeFromSuperview() }
+                if step == 18 { stage.desk?.window.root.addSubview(stage.views[0]) }
+            }
+        }
+    }
+
+    func testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan() throws {
+        for steps in [9, 14, 20, 30, 60] {
+            try compare(steps, in: views([grid, tiles("")]), carried: min(steps, 38) - 14, "pressed") { step, stage in
+                let point = CGPoint(x: 120, y: 200)
+                if step == 0 { stage.show(8) }
+                if step == 2 { stage.zoom(5) }
+                if step == 5 { stage.root.down(point, button: 0, clicks: 1, modifiers: 0) }
+                if step == 9 { stage.root.up(point, button: 0, clicks: 1, modifiers: 0) }
+            }
+            try compare(steps, in: views([grid, "Rect().fill(\"accent\").fillWidth().fillHeight().blend(\"multiply\")"]), carried: min(steps, 38) - 16, "blended") { step, stage in
+                if step == 0 { stage.show(8) }
+                if step == 2 { stage.zoom(5) }
+                if step == 12 { stage.views[1].removeFromSuperview() }
+            }
+        }
+    }
+    #endif
 }

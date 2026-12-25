@@ -666,7 +666,8 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         awaitsFrame = false
         painter.transitions.awaitsRows = session.awaitsRows
         painter.transitions.laterRows = session.takeLaterRows()
-        painter.mayCarry = parent == nil && RenderWindows.current.screen === self && nestedBefore.isEmpty && lifted.isEmpty && raised.isEmpty
+        (painter.carry, painter.changesInside) = (rootScreen.painter.ownCarry, nestedBefore.values.contains(where: \.awaitsChange))
+        painter.mayCarry = RenderWindows.current.screen === rootScreen && lifted.isEmpty && raised.isEmpty
         let wake = timed(.painter) { painter.paint(root, size: size, background: paintsBackground ? background : .clear, on: canvas) }
         lifted.values.forEach { $0.painter.finishLifted() }
         raised.values.forEach { $0.screen.painter.finishRaised() }

@@ -43,8 +43,10 @@ final class Painter {
     let type: Typesetter
     let images: Images
     let animations: Animations
-    let carry = SceneCarry()
+    let ownCarry = SceneCarry()
+    var carry: SceneCarry
     var mayCarry = false
+    var changesInside = false
     let tilts: PointerTilts
     var bodies: ElementBodies? { didSet { tilts.bodies = bodies } }
     let cubes: Cubes
@@ -212,7 +214,6 @@ final class Painter {
     var physicsLetters: ((Element, Typesetter.Placed, Canvas, Area) -> Bool)?
     private(set) var wake: Double?
     private(set) var paced: Double?
-    private var restingWake: Double?
     private var stands: [String: Stand] = [:]
     var voiceBlobs: UInt64 = 0
     var reducesMotion = false
@@ -257,6 +258,7 @@ final class Painter {
     init(type: Typesetter, images: Images, clock: Clock = Clock(), document: Document) {
         self.document = document
         self.clock = clock
+        carry = ownCarry
         hoverColors = document.uses(.hoverColor)
         stateContent = document.uses(.hoverImage, .pressImage, .hoverTint, .pressTint)
         swipes = RowSwipes(type: type, images: images, clock: clock)
@@ -295,7 +297,7 @@ final class Painter {
     func paint(_ root: Element, size: CGSize, background: Ink, on canvas: Canvas = Canvas()) -> Double? {
         images.beginFrame()
         defer { images.endFrame() }
-        (wake, paced, restingWake) = (nil, nil, nil)
+        (wake, paced) = (nil, nil)
         followPresented()
         (showsGuarded, isGuarded) = (false, false)
         if !beganAhead { strips.removeAll(keepingCapacity: true) }
@@ -305,7 +307,7 @@ final class Painter {
         shakes.removeSettled(at: time)
         pulses.removeSettled(at: time)
         rowMoves.removeSettled(at: time)
-        carry.settle(animations)
+        if carry === ownCarry { carry.settle() }
         animations.match(in: root, leaving: !transitions.isEmpty)
         if !beganAhead {
             beginAnimations(in: size)
@@ -328,7 +330,13 @@ final class Painter {
             again(1.0 / 60)
         }
         skipsContainers = reusesChildren && !holdsContent && !usesBlend && !pinsHeaders && transitions.isEmpty && rowMoves.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
-        carry.begin(at: time, changes: animations.isChanging, if: carries)
+        let outer = carry.owner
+        if carry === ownCarry {
+            carry.begin(at: time, changes: animations.isChanging || changesInside, if: carries)
+        } else if !carries || animations.isChanging && !carry.isOpen {
+            carry.interrupt()
+        }
+        carry.join(self)
         startRows()
         turnedSparks = TurnedSparks()
         mediaPlayers.inActiveWindow = glass.keyWindow()
@@ -352,8 +360,11 @@ final class Painter {
         if !refused.isEmpty { refused = refused.filter { $0.value.turn >= oldest } }
         if portableFills.finish(turn: oldest) { again(1.0 / 60) }
         if !holdsContent { paintFront(root, on: canvas) }
-        carry.end()
-        if !carry.flies, let restingWake { wake = min(wake ?? restingWake, restingWake) }
+        carry.owner = outer
+        if carry === ownCarry {
+            carry.end()
+            if !carry.flies, let resting = carry.restingWake { wake = min(wake ?? resting, resting) }
+        }
         awaitsRaised = !held.isEmpty || !presented.isEmpty
         glass.end(keepingLast: oldestTurn < turn)
         if flights == nil, !awaitsRaised, lifted.isEmpty { animations.end() }
@@ -389,8 +400,6 @@ final class Painter {
         guard carry.follows(isFlight()) else { return again(1.0 / 60) }
         spoilRecording()
     }
-
-    func handFlights() { carry.hand(animations) }
 
     func paintLate(_ part: UInt32, at now: Double) {
         let outer = (wake, paced, replays, animations.scrolled)
@@ -2359,7 +2368,10 @@ final class Painter {
     private func media(_ e: Element, _ c: Canvas, _ rect: CGRect, _ radii: Radii) {
         let name = Self.source(e)
         let mode = e.style.contentMode.isEmpty ? "fill" : e.style.contentMode
-        if embed != nil { spoil() }
+        if embed != nil {
+            spoilRecording()
+            if carry.isLate { return carry.halt() }
+        }
         if embed?(name, e, c, rect, radii) == true { return }
         let tint = palette.ink(e.style.tint) ?? (mediaPlayers.source(name)?.flags.contains("tint") == true ? palette.ink(e.style.foreground) : nil)
         guard let resolved = mediaPicture(name, c, rect, radii, mode: mode, tint: tint, useRegistry: true, isFilled: hostsContent?(e) == true) else {
@@ -2503,7 +2515,7 @@ final class Painter {
         let outer = wake
         wake = nil
         carry.live(area, at: time, paint)
-        (restingWake, wake) = ([restingWake, wake].compactMap { $0 }.min(), outer)
+        (carry.restingWake, wake) = ([carry.restingWake, wake].compactMap { $0 }.min(), outer)
     }
 
     private func scroller(_ e: Element, _ c: Canvas, at time: Double) {
@@ -2520,7 +2532,7 @@ final class Painter {
         c.fill(knob, Radii(Double(knob.width) / 2), ink)
     }
 
-    func slides(_ e: Element) -> Bool { carry.flies && carry.slide(e, animations) }
+    func slides(_ e: Element) -> Bool { carry.flies && carry.slide(e) }
 
     var newRowsStayOutside: Bool { carry.newRows.allSatisfy(endsOutside) }
 
