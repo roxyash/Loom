@@ -1,7 +1,8 @@
 # rows: results, newest first
 
-## State 19:18 UTC, all points done on main 6e5d415f; the same commit on the newer main 540253de is building since then
-**check-rows-1 = 30089c56, one commit on main 6e5d415f, one changed line and a test.** The complete suite passes, no picture of the two bench scenes changes, no scene gets dearer. texts/rows.md is the text. Upstream main at the end: 540253de, the commit was not rebased or run on it if it is newer.
+## State 19:32 UTC, all seven points done
+**check-rows-1 = 1fb5e2ea, one commit on main 540253de (19:16 UTC), one changed line and a test.** Complete LoomDesktop suite on it: 4036 tests, 3 skipped, 0 failures (logs/suite-newest-main.txt). On that main without the repair the new test fails 28 times.
+The counts, the pictures of the benches, the trace and the pulse were made one hour earlier on main 6e5d415f with the same line (30089c56, not in a branch any more) and **not repeated on 540253de**. In between main moved Painter.swift from Devkit/desktop/Sources/LoomDesktop to Sources/LoomUI/Renderer; the paths below are the old ones. texts/rows.md is the text, not sent.
 The fault is **the other way round than it was described**: the app's way (rows reused) draws tiles 18 to 20 right, the window that paints all rows draws them wrong. The commit repairs that. **It does not repair tiles 21 to 23, which are wrong in both ways, so also in the app's (section 1).**
 
 ## 3, 4. The repair and its test

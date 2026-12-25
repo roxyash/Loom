@@ -1,0 +1,13 @@
+tests 4036
+part n0.aa rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 37.736 (37.736) seconds
+part n3.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 52.929 (52.929) seconds
+part n1.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 54.286 (54.286) seconds
+part n0.ab rc 0 	 Executed 309 tests, with 0 failures (0 unexpected) in 28.885 (28.885) seconds
+part n3.ab rc 0 	 Executed 309 tests, with 1 test skipped and 0 failures (0 unexpected) in 17.83 (17.83) seconds
+part n2.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 101.719 (101.719) seconds
+part n2.ab rc 0 	 Executed 309 tests, with 0 failures (0 unexpected) in 13.295 (13.295) seconds
+part n1.ab rc 0 	 Executed 309 tests, with 0 failures (0 unexpected) in 129.357 (129.357) seconds
+failing:
+rc done
+
+[exited with code 0]
