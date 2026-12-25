@@ -299,7 +299,9 @@ extension Screen {
         let built = runtime.lazyForEaches.map { (rows: $0, span: $0.realizedSpan) }
         relayout()
         guard scroll.contentSize == content, scroll.scrollOffset == offset, built.allSatisfy({ Self.holds($0.rows, $0.span) }) else { return false }
-        if generation != session.rowGeneration { painter.meetRows(in: runtime.lazyForEaches) }
+        if generation != session.rowGeneration {
+            for rows in runtime.lazyForEaches { painter.meetRows(in: rows, beside: built.first { $0.rows === rows }?.span) }
+        }
         guard painter.newRowsStayOutside(in: scroll), painter.keptPhotosStayOutside(), !session.runAppearanceHandlers(), !runtime.publishGeometry(feedback: .heldUntilSettled) else { return false }
         loadMore.check(runtime) { _ = runtime.handle("loadMore", [.string($0)]) }
         return !runtime.hasPendingChanges

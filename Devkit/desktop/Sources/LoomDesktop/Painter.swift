@@ -2554,13 +2554,12 @@ final class Painter {
 
     func keptPhotosStayOutside() -> Bool { carry.keptPhotos.allSatisfy(endsOutside) }
 
-    func meetRows(in loops: [Element]) {
-        for loop in loops {
-            for row in loop.children where row.renderObject == nil {
-                carry.newRows.append(row)
-                readLooks(of: row)
-            }
-        }
+    func meetRows(in loop: Element, beside built: ClosedRange<Int>?) {
+        let rows = loop.children
+        var added = rows[...]
+        if let built, let span = loop.realizedSpan, rows.count == span.count { added = rows.prefix(max(0, built.lowerBound - span.lowerBound)) + rows.suffix(max(0, span.upperBound - built.upperBound)) }
+        carry.newRows += added
+        added.forEach(readLooks)
     }
 
     private func readLooks(of e: Element) {
