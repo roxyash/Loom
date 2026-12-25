@@ -1,0 +1,7 @@
+base-emoji-picker-fling rc 0, parts 890, 185 s, base 5985f90707ef070957537444d1c074b5c867bd3f
+last-emoji-picker-fling rc 0, parts 890, 186 s, last 7109d193c605394fcfded745eaa2d426d6204eb2
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+base-emoji-picker-fling                    11.911  17.361   24.35   26.76   27.72     163   17.53      0   0.000    77  0.010
+    pppppppppppsppsppsppspspppspsppppspsppsppsppspsppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppsppsppsppspspppspsppppspsppsppsppspsppppppppppppsppsppsppspspppspsppppspsppsppsppspsppppppppppppspspspspspspspspspspspspspspspspspsps
+last-emoji-picker-fling                    11.306  15.635   21.95   23.82   25.79     163   16.64      0   0.000    77  0.010
+    pppppppppppsppsppsppspspppspsppppspsppsppsppspsppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppsppsppsppspspppspsppppspsppsppsppspsppppppppppppsppsppsppspspppspsppppspsppsppsppspsppppppppppppspspspspspspspspspspspspspspspspspsps

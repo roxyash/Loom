@@ -1,0 +1,68 @@
+0 rc 0 NOBODY
+1 rc 0 NOBODY
+3 rc 0 NOBODY
+9 rc 0 NOBODY
+12 rc 1 RowBandTests.testAMovedBandLooksLikePaintedRows
+13 rc 0 NOBODY
+14 rc 0 NOBODY
+16 rc 1 RowBandTests.testAListThatMovesByAPartOfAPixelIsPaintedAgain
+17 rc 1 RowBandTests.testAMovedBandLooksLikePaintedRows RowBandTests.testRowsThatComeAndGoAreShownAmongTheOthers
+18 rc 0 NOBODY
+18,22 rc 1 RowBandTests.testAnItemOfTwoRowsIsPaintedWhole
+20 rc 0 NOBODY
+21 rc 0 NOBODY
+22 rc 1 RowBandTests.testAnItemOfTwoRowsIsPaintedWhole
+25 rc 1 RowBandTests.testAListWhoseSurroundingsChangeIsPaintedAgain RowBandTests.testAMovedBandLooksLikePaintedRows RowBandTests.testAPictureThatChangesIsShownInABand RowBandTests.testAPictureThatPlaysIsShownInEveryFrame RowBandTests.testAPictureThatStartsToPlayIsShownInEveryFrame RowBandTests.testAnEmojiThatArrivesIsShownInABand RowBandTests.testRowsThatHoldOtherListsOrStandInFrontArePaintedInOrder
+26 rc 1 RowBandTests.testAPictureThatPlaysIsShownInEveryFrame RowBandTests.testAPictureThatStartsToPlayIsShownInEveryFrame
+27 rc 1 RowBandTests.testAMovedBandLooksLikePaintedRows RowBandTests.testRowsThatHoldOtherListsOrStandInFrontArePaintedInOrder
+28 rc 0 NOBODY
+29 rc 0 NOBODY
+30 rc 0 NOBODY
+31 rc 0 NOBODY
+32 rc 0 NOBODY
+33 rc 1 RowBandTests.testAPictureThatChangesIsShownInABand RowBandTests.testAPictureThatStartsToPlayIsShownInEveryFrame
+34 rc 1 RowBandTests.testAPictureThatChangesIsShownInABand
+35 rc 1 RowBandTests.testAPictureThatChangesIsShownInABand
+36 rc 0 NOBODY
+37 rc 1 RowBandTests.testAListWhoseSurroundingsChangeIsPaintedAgain RowBandTests.testAMovedBandLooksLikePaintedRows RowBandTests.testAPictureThatChangesIsShownInABand RowBandTests.testAPictureThatStartsToPlayIsShownInEveryFrame RowBandTests.testRowsThatComeAndGoAreShownAmongTheOthers RowBandTests.testRowsThatHoldOtherListsOrStandInFrontArePaintedInOrder
+38 rc 0 NOBODY
+39 rc 0 NOBODY
+40 rc 0 NOBODY
+41 rc 1 RowBandTests.testAListThatMovesByAPartOfAPixelIsPaintedAgain RowBandTests.testAListWhoseSurroundingsChangeIsPaintedAgain RowBandTests.testAMovedBandLooksLikePaintedRows RowBandTests.testAPictureThatChangesIsShownInABand RowBandTests.testAPictureThatPlaysIsShownInEveryFrame RowBandTests.testAPictureThatStartsToPlayIsShownInEveryFrame RowBandTests.testAnEmojiThatArrivesIsShownInABand RowBandTests.testRowsThatComeAndGoAreShownAmongTheOthers RowBandTests.testRowsThatHoldOtherListsOrStandInFrontArePaintedInOrder
+42 rc 0 NOBODY
+43 rc 0 NOBODY
+44 rc 1 RowBandTests.testAPictureThatStartsToPlayIsShownInEveryFrame
+45 rc 1 RowBandTests.testAPictureThatChangesIsShownInABand
+46 rc 0 NOBODY
+47 rc 0 NOBODY
+48 rc 0 NOBODY
+49 rc 0 NOBODY
+50 rc 0 NOBODY
+51 rc 0 NOBODY
+52 rc 0 NOBODY
+53 rc 0 NOBODY
+54 rc 0 NOBODY
+55 rc 0 NOBODY
+56 rc 0 NOBODY
+57 rc 1 RowBandTests.testAWheelFindsTheRowUnderThePointer
+59 rc 0 NOBODY
+60 rc 0 NOBODY
+61 rc 0 NOBODY
+62 rc 0 NOBODY
+63 rc 0 NOBODY
+64 rc 0 NOBODY
+65 rc 1 RowBandTests.testAWheelFindsTheRowUnderThePointer
+66 rc 0 NOBODY
+67 rc 0 NOBODY
+68 rc 0 NOBODY
+69 rc 0 NOBODY
+70 rc 0 NOBODY
+71 rc 0 NOBODY
+72 rc 0 NOBODY
+73 rc 0 NOBODY
+74 rc 0 NOBODY
+75 rc 0 NOBODY
+76 rc 0 NOBODY
+77 rc 0 NOBODY
+78 rc 0 NOBODY
+79 rc 1 RowBandTests.testAnEmojiThatArrivesIsShownInABand

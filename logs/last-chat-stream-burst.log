@@ -1,0 +1,7 @@
+last-chat-stream-burst rc 0, parts 890, 182 s, last 7109d193c605394fcfded745eaa2d426d6204eb2
+base-chat-stream-burst rc 0, parts 890, 187 s, base 5985f90707ef070957537444d1c074b5c867bd3f
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+base-chat-stream-burst                     13.263   9.875   23.86   24.74  128.96     240   13.26      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+last-chat-stream-burst                     13.259   9.889   23.88   24.76  129.04     240   13.26      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

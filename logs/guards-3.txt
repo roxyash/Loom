@@ -1,0 +1,4 @@
+31 rc 0 NOBODY
+0 rc 0 NOBODY
+29,27 rc 1 RowBandTests.testAMovedBandLooksLikePaintedRows RowBandTests.testRowsThatComeAndGoAreShownAmongTheOthers RowBandTests.testRowsThatHoldOtherListsOrStandInFrontArePaintedInOrder
+32,20 rc 0 NOBODY

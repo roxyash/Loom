@@ -1,0 +1,7 @@
+last-media-grid-fling rc 0, parts 890, 137 s, last 7109d193c605394fcfded745eaa2d426d6204eb2
+base-media-grid-fling rc 0, parts 890, 141 s, base 5985f90707ef070957537444d1c074b5c867bd3f
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+base-media-grid-fling                       5.075   4.104    8.91    9.94   13.38     240    5.07      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+last-media-grid-fling                       2.570   1.423    7.07    8.64   10.02     240    2.57      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

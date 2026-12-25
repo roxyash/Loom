@@ -1,0 +1,7 @@
+last-sticker-grid-fling rc 0, parts 890, 148 s, last 7109d193c605394fcfded745eaa2d426d6204eb2
+base-sticker-grid-fling rc 0, parts 890, 149 s, base 5985f90707ef070957537444d1c074b5c867bd3f
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+base-sticker-grid-fling                     8.223   9.889   16.30   17.84   18.27     164   12.03      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+last-sticker-grid-fling                     7.965   9.360   15.72   16.90   17.41     164   11.65      0   0.000    76  0.010
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps

@@ -1,0 +1,7 @@
+base-chat-fling-live rc 0, parts 890, 125 s, base 5985f90707ef070957537444d1c074b5c867bd3f
+last-chat-fling-live rc 0, parts 890, 126 s, last 7109d193c605394fcfded745eaa2d426d6204eb2
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+base-chat-fling-live                        8.107   7.381   15.56   28.86  136.49     240    8.11      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+last-chat-fling-live                        8.095   7.391   15.58   28.80  136.44     240    8.10      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

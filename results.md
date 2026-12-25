@@ -1,8 +1,23 @@
 # KEY fling: media-grid-fling, newest first
 
-Short: 5.244 to 2.595 M per step on main bed25979 (50.5 % less), all 240 pictures equal byte for byte, branch check-fling-4 (5713b46a). check-fling-5 is the same on the newest main in few commits.
+## Where this session stopped (19:30 UTC)
 
-Now (18:50 UTC): check-fling-5 is final (7109d193, tests and the guard table are in). Counts are running alone on the machine, since 18:50, then the other scenes and memory.
+**Proven, `check-fling-5` = 7109d193, six commits on main 5985f907:**
+- media-grid-fling: 5.075 to 2.570 M main-thread instructions per step, 49.4 % less. Two runs of each side, the same mean to 0.001. All 240 pictures equal, byte for byte.
+- Six other scenes, one run each: all at or below main, from 0.01 % (search-typing) to 5.1 % (emoji-picker-fling).
+- Suites: Rust 924 passed, LoomDesktop 3,873 tests without a failure, root package 4,586 tests with one failure that is repaired (its class ran again: 2 tests, 0 failures).
+
+**Open:**
+- Pictures of the other scenes were compared on the old main only (check-fling-4 against bed25979, 240 of 240 in seven scenes and the cpu renderer). On 5985f907 only the fling was compared. This matters: the port brought one wrong picture (emoji in text, repaired) that no scene of the bench shows.
+- Peak memory was not measured. `tools/memory.sh` is written and was never run.
+- The third count of main bed25979 and 17a7a1e3 was dropped, two runs each are there.
+- The guard table (section 11) is not complete: some guards are not noticed by any test that was run.
+- LoomUIPortableTests did not run. macOS, Windows, a real graphics card and times: nothing was run.
+- One failure seen once on an earlier state and never on the final one: FieldSpellingTests.testMarksAreThoseOfTheWholeTextAfterAnyEdits (random edits). Not looked into on main.
+
+**Next step:** `ONE=1 tools/pair.sh SCENE - base last` for the other six scenes on 5985f907, then `tools/memory.sh media-grid-fling 3 base last`.
+
+**Hashes:** check-fling-5 7109d193 (final), check-fling-4 5713b46a (same idea on bed25979), check-fling-guards afa1b8b4 (throwaway, switches for the guards), main 5985f907 and bed25979.
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, swift:6.2.3-noble (docker), Rust 1.100.0. Numbers are user instructions of the main thread under callgrind, M = million, mean over all 240 steps unless said otherwise. No times.
 
@@ -27,6 +42,38 @@ What the port needed beside the conflicts (Painter.swift, Screen.swift, window.r
 - `skipsContainers` and the plain way of `drawChildren` as in be5ba68b, `entering` is `swapSide` now.
 - Fewer conditions than in check-fling-4: those the band shared with the single row (`clips`, `blend`, `frame`, `mixing`, hovered and lively rows) are asked in one place, `setting(of:in:on:)`. `isListing`, the exact frames, the turn, `fits` and an empty setting were asked twice and are gone.
 
+### Counts of check-fling-5 against main 5985f907
+
+`JOBS=2 tools/count.sh base:SCENE last:SCENE`, nothing else on the machine. Raw parts in raw/five.
+
+| media-grid-fling | mean 240 | median | p95 | p99 | max |
+|---|---|---|---|---|---|
+| main, run a | 5.075 | 4.104 | 8.91 | 9.94 | 13.38 |
+| main, run b | 5.075 | 4.105 | 8.90 | 9.94 | 13.38 |
+| check-fling-5, run a | 2.570 | 1.423 | 7.07 | 8.64 | 10.02 |
+| check-fling-5, run b | 2.570 | 1.422 | 7.08 | 8.64 | 10.01 |
+
+| kind of step | steps | main | check-fling-5 | less |
+|---|---|---|---|---|
+| rest | 146 | 3.995 | 1.363 | 66 % |
+| rest with selection | 28 | 4.595 | 2.172 | 53 % |
+| landing | 6 | 6.116 | 4.751 | 22 % |
+| scroll | 48 | 7.507 | 5.140 | 32 % |
+| scroll with selection | 12 | 9.080 | 6.804 | 25 % |
+
+2 of the 240 steps cost more than on main.
+
+| scene, one run each | main | check-fling-5 | change | p99 main | p99 check-fling-5 |
+|---|---|---|---|---|---|
+| media-grid-zoom | 13.175 | 13.100 | -0.57 % | 39.83 | 39.78 |
+| chat-fling-live | 8.107 | 8.095 | -0.15 % | 28.86 | 28.80 |
+| sticker-grid-fling | 8.223 | 7.965 | -3.14 % | 17.84 | 16.90 |
+| search-typing | 9.815 | 9.814 | -0.01 % | 45.79 | 45.45 |
+| chat-stream-burst | 13.263 | 13.259 | -0.03 % | 24.74 | 24.76 |
+| emoji-picker-fling | 11.911 | 11.306 | -5.08 % | 26.76 | 23.82 |
+
+The new bench draws on after step 240 (890 parts instead of about 270). Step f is still part f + 31: the scrolls lie at 0, 45, 90.
+
 ### Suites on check-fling-5
 
 | suite | result |
@@ -36,6 +83,33 @@ What the port needed beside the conflicts (Painter.swift, Screen.swift, window.r
 | root package, LoomTests and Loom3DPhysicsTests as in xplat.yml, and LoomToolsPortableTests | 4,586 tests, 2 skipped, 1 failure, repaired |
 
 The failure was mine: `OneImplementationRatchetTests.testEveryDesktopFileIsListed` wants a line in Tests/Fixtures/one-implementation.json for each new file of LoomDesktop. RowBand.swift has one now, under drawing. That file is a list of sources, no fixture of a bench. LoomUIPortableTests did not run, the names of all its tests are too long for one command line.
+
+## 11. Guards, not complete
+
+Branch check-fling-guards: each guard of check-fling-5 has a number (`tools/guard_patch.py`), `LOOM_GUARD=n` takes it out, `LOOM_GUARD=n,m` takes out several. Run against RowBandTests, then most of the rest against 23 classes of rows, headers, swipes, pointer and transitions, a few also against RowReplayTests. Logs: logs/guards-1.txt to guards-3.txt. Some of the lines come from a build a few commits before the last one, the guard itself was the same.
+
+**A mistake that this found:** the first picture tests drew no picture. Swift read the pixels as `[[Any]]` and the upload was refused without a word. Every test of a change now has to show that the change is seen at all.
+
+Noticed by a test, Rust: 101 to 109, 111 to 113, 115 to 121, 123, 127 to 136.
+Noticed by a test, Swift: 1, 12, 13, 16, 17, 20, 22, 25, 26, 27, 30, 33, 34, 35, 37, 40, 41, 42, 43, 44, 45, 53, 54, 57, 61, 65, 74, 75, 79. Together with others: 29 to 32.
+
+Not noticed. The reason is read in the code, not proven:
+
+| number | guard | why it may not show |
+|---|---|---|
+| 3, 9, 14 | uneven place, drawn as a leaving or swapped side, number of the frame | rows are not recorded there, and Rust refuses a layer or an older frame |
+| 29, 31, 32 | rows that move, a row leaving last in a condition, a row in transition | such rows are revised or carry an animation (20, 27). Two tests were written for 31, both pass without it |
+| 36, 46, 48 to 52, 55, 56, 63, 137 | age, first picture held, renewing, accepted revisions, size and margin of a row recorded whole | only decide whether a row is painted once more |
+| 38 | rows with paths do not move | Rust refuses them, the rows are painted then |
+| 39, 47 | text and icons of a kept row stay alive | **not covered, a test with more frames or an icon that changes is missing** |
+| 59, 60, 72, 73 | fitted or raised lists | their parent sorts the rows itself, the list is not walked |
+| 62, 70, 71 | hidden or pinned rows | asked again when the row is drawn or hit |
+| 64 | bands are forgotten with the rows | **not covered** |
+| 66 to 69 | a changed look, colours, swiped or pinned rows under the pointer | **not covered** |
+| 76 | a scroll handler of the app is loud | 74 and 75 count what it does |
+| 77, 78 | no slider in the document | 77 only saves work. **78 (a slider under the wheel) is not covered** |
+
+Taken out of the code because they asked twice or could not be reached: a list in a list, exact frames, the turn, `fits`, an empty setting, the count of rows, the pinned row, raised tabs, a dragged row.
 
 ## 9. Collisions, `git merge-tree`, no merge
 
