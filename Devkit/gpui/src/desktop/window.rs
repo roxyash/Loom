@@ -2,7 +2,7 @@ use super::{access, drag_out, drops, field, glass, glide::{Glide, Momentum}, hel
 #[cfg(target_os = "linux")]
 use super::webkit;
 use gpui::{
-    App, AppContext, Bounds, ClipboardItem, Context, FocusHandle, InteractiveElement, IntoElement,
+    App, AppContext, Bounds, ClipboardItem, Context, Entity, FocusHandle, InteractiveElement, IntoElement, StyleRefinement,
     KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, MouseButton, MouseDownEvent, MouseExitEvent, MouseMoveEvent, MouseUpEvent,
     ParentElement, Render, ScrollDelta, ScrollEvent, Styled, Subscription, TaskExt, Window, WindowOptions,
     Pixels, canvas, div, px, size,
@@ -243,12 +243,27 @@ fn advance(window: &mut Window, cx: &mut App) {
         return window.refresh();
     };
     let Some(scene) = stage_frame(shown.bounds, window, cx) else { return };
-    if scene == shown.scene && !field::moved() && !access::changed() {
+    let same = scene.same_start(&shown.scene);
+    if scene.is_same(&shown.scene, same) && !field::moved() && !access::changed() {
         surface::unchanged();
         settle(window, cx);
     } else {
-        NEXT.set(Some(Shown { scene, ..shown }));
-        window.refresh();
+        let screen = window.root::<Screen>().flatten();
+        NEXT.set(Some(Shown { scene: scene.clone(), ..shown }));
+        let Some(screen) = screen.filter(|_| !access::is_active()) else { return window.refresh() };
+        let ground = screen.read(cx).ground.clone();
+        let count = ground.read(cx).count;
+        let wanted = scene.ground(same, count.unwrap_or_default());
+        if wanted == 0 && count.unwrap_or_default() == 0 {
+            return window.refresh();
+        }
+        if count != Some(wanted) {
+            ground.update(cx, |ground, cx| {
+                (ground.count, ground.scene) = (Some(wanted), scene);
+                cx.notify();
+            });
+        }
+        cx.notify(screen.entity_id());
     }
 }
 
@@ -444,7 +459,24 @@ pub fn settle(window: &mut Window, cx: &mut App) {
         .detach();
 }
 
+#[derive(Default)]
+struct Ground {
+    scene: stage::Scene,
+    count: Option<usize>,
+}
+
+impl Render for Ground {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let ground = cx.entity();
+        canvas(|_, _, _| {}, move |_, _, window: &mut Window, cx: &mut App| {
+            let (scene, count) = ground.read_with(cx, |ground, _| (ground.scene.clone(), ground.count.unwrap_or_default()));
+            scene.paint_part(0..count, window, cx);
+        }).size_full()
+    }
+}
+
 pub struct Screen {
+    ground: Entity<Ground>,
     pane: u32,
     focus: FocusHandle,
     _visibility: Subscription,
@@ -512,6 +544,7 @@ fn canonical(stroke: &Keystroke) -> (&str, Modifiers) {
 impl Render for Screen {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         panes::enter(window);
+        let (ground, below) = (self.ground.clone(), self.ground.clone());
         drops::accept(div())
             .size_full()
             .track_focus(&self.focus)
@@ -551,32 +584,36 @@ impl Render for Screen {
                 webkit::takes(&event.keystroke, false, false, cx);
             }))
             .child(
-                access::Described(field::track(div().size_full()).child(
+                access::Described(field::track(div().size_full()).child(below.cached(StyleRefinement::default().absolute().top_0().left_0().size_full())).child(
                 canvas(
-                    |bounds, window, cx| {
+                    move |bounds, window, cx| {
                         panes::enter(window);
                         let handle = window.window_handle();
                         let scale = window.scale_factor();
                         let matches = |s: &Shown| s.window == handle && s.bounds == bounds && s.scale == scale;
                         let next = NEXT.take().filter(|n| window.is_visible() && matches(n));
+                        let held = if next.is_some() { ground.read(cx).count.unwrap_or_default() } else { 0 };
+                        if next.is_none() {
+                            ground.update(cx, |ground, _| *ground = Ground::default());
+                        }
                         let staged = next.map(|n| n.scene).or_else(|| {
                             stage::expect_single_frame();
                             stage_frame(bounds, window, cx)
                         });
                         let Some(scene) = staged else {
                             if !window.is_visible() {
-                                return SHOWN.with_borrow(Option::clone).filter(matches).map(|s| s.scene).unwrap_or_default();
+                                return (SHOWN.with_borrow(Option::clone).filter(matches).map(|s| s.scene).unwrap_or_default(), 0);
                             }
                             SHOWN.set(None);
-                            return stage::Scene::default();
+                            return (stage::Scene::default(), 0);
                         };
                         surface::painted(scene.len());
                         SHOWN.set(Some(Shown { window: handle, bounds, scale, scene: scene.clone() }));
-                        scene
+                        (scene, held)
                     },
-                    |_, scene, window, cx| {
+                    |_, (scene, held), window, cx| {
                         panes::enter(window);
-                        scene.paint(window, cx);
+                        scene.paint_from(held, window, cx);
                         listen(window);
                         drops::listen(window);
                         drag_out::listen(window, cx);
@@ -857,7 +894,7 @@ pub(super) fn pane_view(pane: u32, window: &mut Window, cx: &mut Context<Screen>
         super::web::moved();
     });
     report_presence(window);
-    Screen { pane, focus, _visibility: visibility, _activation: activation, _bounds: bounds }
+    Screen { ground: cx.new(|_| Ground::default()), pane, focus, _visibility: visibility, _activation: activation, _bounds: bounds }
 }
 
 fn signals() -> futures::channel::mpsc::UnboundedReceiver<()> {

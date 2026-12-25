@@ -43,6 +43,7 @@ const SHRINK_LOW_FRAMES: u8 = 64;
 const MIN_SHRUNK_ITEMS: usize = 64;
 const MAX_RETAINED_STOPS: usize = 64;
 const SHRUNK_STOPS: usize = 8;
+const LEAST_GROUND: usize = 48;
 
 type Stop = (f32, Hsla);
 
@@ -841,12 +842,43 @@ fn clip_run_end(items: &[Item], start: usize) -> usize {
 }
 
 impl Scene {
+    pub fn same_start(&self, other: &Self) -> usize {
+        match (&self.frame, &other.frame) {
+            (Some(a), Some(b)) if Rc::ptr_eq(a, b) => a.items.len(),
+            (Some(a), Some(b)) if a.stops == b.stops => a.items.iter().zip(&b.items).take_while(|(a, b)| a == b).count(),
+            _ => 0,
+        }
+    }
+
+    pub fn is_same(&self, other: &Self, same: usize) -> bool {
+        self.cursor == other.cursor && same == self.items().len() && same == other.items().len() && self.stops() == other.stops()
+    }
+
+    pub fn ground(&self, same: usize, now: usize) -> usize {
+        if same >= now && same < now + LEAST_GROUND {
+            return now;
+        }
+        let plain = |item: &&Item| matches!(item.shape, Shape::Quad(..) | Shape::Image(_) | Shape::Text(..) | Shape::Shadow(..) | Shape::Path(..));
+        let count = self.items()[..same].iter().take_while(plain).count();
+        if count == now || count >= LEAST_GROUND { count } else { 0 }
+    }
+
     pub fn paint(&self, window: &mut Window, cx: &mut gpui::App) {
+        self.paint_from(0, window, cx);
+    }
+
+    pub fn paint_from(&self, first: usize, window: &mut Window, cx: &mut gpui::App) {
         window.set_window_cursor_style(pointer::style(self.cursor));
-        let all = self.items();
-        let items = self.frame.as_deref().map_or(all, |frame| visible_tail(all, frame.viewport, window.scale_factor()));
-        let stops = self.stops();
         group::begin_frame();
+        self.paint_part(first..self.items().len(), window, cx);
+    }
+
+    pub fn paint_part(&self, part: std::ops::Range<usize>, window: &mut Window, cx: &mut gpui::App) {
+        let all = self.items();
+        let seen = self.frame.as_deref().map_or(all, |frame| visible_tail(all, frame.viewport, window.scale_factor()));
+        let start = (all.len() - seen.len()).max(part.start);
+        let items = all.get(start..part.end.min(all.len())).unwrap_or_default();
+        let stops = self.stops();
         let mut last_text: Option<(u32, Rc<text::Block>)> = None;
         let mut letters = text::Letters::default();
         let mut i = 0;
