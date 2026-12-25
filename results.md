@@ -2,6 +2,23 @@
 
 Branch `check-send-0` = 202c13e5 on the zoom candidate e45ad74f. Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image `swift:6.2.3-noble` (/usr copied to /opt/swift), Rust 1.100.0. Below "base" is e45ad74f and "send" is the last commit of `check-send-N`.
 
+## 3. Main thread, M instructions per step, mean of all 240 steps
+
+`scripts/counts.sh` (tools/count.sh, 4 at a time): base:SCENE, base:SCENE:AGAIN=1 (the second run of the same package), send:SCENE. base = e45ad74f, send = f93009ba, same Swift program, only libloom_gpui.so differs, both with thin LTO as in package.sh. (A first library without thin LTO was thrown away before any number was taken from it.)
+
+| scene | base mean | base again | send mean | send - base | base p99 | again p99 | send p99 |
+|---|---|---|---|---|---|---|---|
+| chat-fling-live | 8.240 | 8.238 | 8.237 | -0.003 | 29.19 | 29.20 | 29.20 |
+| sticker-grid-fling | 8.403 | 8.405 | 8.406 | +0.002 | 18.15 | 18.15 | 18.13 |
+| search-typing | 9.959 | 9.959 | 9.956 | -0.004 | 45.51 | 45.51 | 45.49 |
+| chat-glass-chrome | 4.890 | 4.890 | 4.889 | -0.001 | 16.33 | 16.34 | 16.35 |
+| nested-cards | 8.443 | 8.444 | 8.448 | +0.004 | 23.47 | 23.46 | 23.53 |
+| media-grid-zoom | 5.362 | 5.117 | 5.215 | -0.147 | 39.35 | 39.37 | 39.37 |
+| media-grid-fling | 6.730 | 6.735 | 6.788 | +0.059 | 12.65 | 12.28 | 12.89 |
+
+The first five are far under the limit of 0.05. The two scenes with photos cannot be judged from one run: photos arrive at another frame in every run, single steps differ by up to 11 M between two runs of the base. The median of the differences step by step is -0.002 (zoom) and -0.006 (fling). More runs follow.
+A turned picture is painted by the base in 224 steps of chat-fling-live, 120 of chat-glass-chrome and 240 of nested-cards (Turned::paint in callgrind; in send this function is inlined and has no symbol).
+
 ## 6. Complete suite of Devkit/desktop, f93009ba: 3559 run, 2 skipped, 2 failed, both fail on the base too
 
 `scripts/suite.sh ~/r/tree-test/Devkit/desktop desk 3`, every listed test, three processes side by side, a Release build beside them. Swift Package without PlatformServices, as in verify-cheap. The Swift tests do not differ from e45ad74f, only the host library does (unmarked Release library of f93009ba).
