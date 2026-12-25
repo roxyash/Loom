@@ -1,0 +1,25 @@
+search-chat-fling-live rc 0, parts 890, 275 s, search a272c1f13f666790bbb22e80af7e702e45e51c8e lib main
+all-chat-fling-live rc 0, parts 890, 282 s, all 4ab9f1eb20701f987f4ba2bfff52be197005a0fe lib boxes
+main-chat-fling-live rc 0, parts 890, 284 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+main2-chat-fling-live rc 0, parts 890, 284 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+main-sticker-grid-fling rc 0, parts 890, 339 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+search-sticker-grid-fling rc 0, parts 890, 335 s, search a272c1f13f666790bbb22e80af7e702e45e51c8e lib main
+all-sticker-grid-fling rc 0, parts 890, 337 s, all 4ab9f1eb20701f987f4ba2bfff52be197005a0fe lib boxes
+main2-sticker-grid-fling rc 0, parts 890, 337 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-chat-fling-live                        8.108   7.383   15.57   28.86  136.48     240    8.11      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search-chat-fling-live                      8.109   7.381   15.57   28.86  136.50     240    8.11      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all-chat-fling-live                         8.101   7.369   15.55   28.88  136.45     240    8.10      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main2-chat-fling-live                       8.110   7.391   15.57   28.85  136.54     240    8.11      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-sticker-grid-fling                     8.225   9.891   16.30   17.83   18.27     164   12.03      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+search-sticker-grid-fling                   8.224   9.889   16.30   17.83   18.28     164   12.03      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+all-sticker-grid-fling                      8.218   9.880   16.29   17.83   18.27     164   12.02      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+main2-sticker-grid-fling                    8.221   9.883   16.29   17.82   18.27     164   12.03      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps

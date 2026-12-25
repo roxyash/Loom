@@ -9,6 +9,18 @@ Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image swift:6.2.3-nobl
 - Four packages: main, boxes (program of main, library of the branch), search (program of the branch, library of main), all. Libraries are built by scripts/so.sh in one tree with the settings of package.sh (thin LTO), programs by package.sh in one tree. logs/packages.log has their checksums. The LoomDesktop suite ran with libraries of the same source without LTO.
 - Pictures of all scenes are compared, see the table. The counts are running.
 
+## Counts
+M user instructions of the main thread per step, all 240 steps (`scripts/counts.sh`, `tools/count.sh PKG:SCENE`, table by scripts/rows.py). Main b692297d.
+
+| scene | main | search | all |
+|---|---|---|---|
+| search-typing | 9.816 (first value, main is played twice more) | 8.523 (-13.2 %) | 8.522 (-13.2 %) |
+| chat-fling-live | 8.108, 8.110 | 8.109 (+0.00 %) | 8.101 (-0.10 %) |
+| sticker-grid-fling | 8.225, 8.221 | 8.224 (+0.01 %) | 8.218 (-0.06 %) |
+
+**894f50af and be5ba68b took nothing of the gain of search: 13 % are left, far over the limit of 3 %.** The other scenes are running.
+The first two plays of main in search-typing lost their parts to a collector that a stopped count had left behind. One of the two came out complete (890 parts, 9.816), but it is not used until it is confirmed.
+
 ## Pictures
 Steps of 240 whose picture is that of main b692297d, byte for byte (`scripts/pairs.sh`, it runs `tools/pair.sh SCENE - main main+ boxes search all`, wgpu on lavapipe):
 

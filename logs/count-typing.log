@@ -1,0 +1,12 @@
+search-search-typing rc 0, parts 890, 281 s, search a272c1f13f666790bbb22e80af7e702e45e51c8e lib main
+all-search-typing rc 0, parts 890, 283 s, all 4ab9f1eb20701f987f4ba2bfff52be197005a0fe lib boxes
+main2-search-typing rc 0, parts 1, 284 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+main-search-typing rc 0, parts 1, 284 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-search-typing                          9.816   7.488   29.82   45.59   51.81     240    9.82      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search-search-typing                        8.523   6.411   27.51   44.04   50.22     240    8.52      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all-search-typing                           8.522   6.409   27.52   44.07   50.22     240    8.52      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main2-search-typing missing parts 240 of 1

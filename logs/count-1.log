@@ -1,0 +1,32 @@
+main-media-grid-zoom rc 143, parts 0, 65 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+==21942== 
+==21942== Events    : Ir
+==21942== Collected : 1267156506
+==21942== 
+==21942== I   refs:      1,267,156,506
+boxes-media-grid-zoom rc 143, parts 0, 66 s, boxes 33071011683a952c1beccc6091d4740f96617df7
+==21948== 
+==21948== Events    : Ir
+==21948== Collected : 1314641769
+==21948== 
+==21948== I   refs:      1,314,641,769
+touch: cannot touch '/root/r/cg/main-search-typing/ended': No such file or directory
+touch: cannot touch '/root/r/cg/main2-search-typing/ended': No such file or directory
+main2-search-typing rc 1, , 1380 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+==28813== 
+==28813== Events    : Ir
+==28813== Collected : 11676710795
+==28813== 
+==28813== I   refs:      11,676,710,795
+main-search-typing rc 1, parts 1, 1382 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+==28812== 
+==28812== Events    : Ir
+==28812== Collected : 11469880720
+==28812== 
+==28812== I   refs:      11,469,880,720
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+Traceback (most recent call last):
+  File "/root/kit/tools/clean-table.py", line 5, in <module>
+    rows = {r["part"]: r for r in json.load(open(path))}
+                                            ~~~~^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/root/r/cg/main-media-grid-zoom/frames.json'

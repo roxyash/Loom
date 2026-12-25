@@ -1,0 +1,1 @@
+[{"part": 1, "total": 560849033, "emoji self": 3707853, "stage_frame": 93887066, "layout": 78998483, "painter": 6960767, "tick": 3289, "Window::draw": 122962724, "WgpuRenderer::draw": 317631756, "damage": 676652, "record": 164895, "acquire": 26966, "submit": 86674, "queue present": 6677, "settle": 2821, "encode": 316232456, "finish encoder": 63109}]
