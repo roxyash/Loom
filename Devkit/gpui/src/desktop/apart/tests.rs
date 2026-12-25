@@ -1,11 +1,14 @@
-use super::{system::Easel, *};
+use super::{
+    system::{Easel, Open},
+    *,
+};
 use crate::desktop::{
     media::{Draw, tests::exclusive},
     surface,
     window::{forget, install_hooks, loom_host_redraw, screen_view},
 };
 use gpui::{
-    BgraImage, Bounds, DevicePixels, DrawOutcome, GpuSpecs, HeadlessAtlas, ImageFrame, NoopTextSystem, PlatformAtlas, Point, RenderImage, Scene,
+    BgraImage, Bounds, DevicePixels, GpuSpecs, HeadlessAtlas, ImageFrame, NoopTextSystem, PlatformAtlas, Point, RenderImage, Scene,
     TestAppContext, VisualTestContext, point, px, size,
 };
 use std::{
@@ -92,17 +95,40 @@ fn extent() -> Size<Pixels> {
     size(px(480.), px(320.))
 }
 
-fn start(open: Open) -> Option<Link> {
-    Link::start(open, extent(), 1., Arc::new(NoopTextSystem))
+#[derive(Default)]
+struct Below {
+    paper: Arc<Paper>,
+    needs_main: bool,
+    fitted: RefCell<Vec<(Size<Pixels>, f32, usize)>>,
+    presented: Cell<u32>,
+}
+
+impl Mount for Rc<Below> {
+    fn fit(&self, size: Size<Pixels>, scale: f32) {
+        self.fitted.borrow_mut().push((size, scale, self.paper.drawn().len()));
+    }
+
+    fn needs_main(&self) -> bool {
+        self.needs_main
+    }
+
+    fn main_presented(&self) {
+        self.presented.set(self.presented.get() + 1);
+    }
+}
+
+fn start(mount: Box<dyn Mount>, open: Open) -> Option<Link> {
+    Link::start(Place { mount, open }, extent(), 1., Arc::new(NoopTextSystem))
+}
+
+fn painter_above(below: &Rc<Below>) -> Link {
+    let paper = Arc::clone(&below.paper);
+    start(Box::new(Rc::clone(below)), Box::new(move |_| Ok(Rc::new(Painter { paper, atlas: Rc::default() })))).unwrap()
 }
 
 fn painter() -> (Arc<Paper>, Link) {
-    let paper = Arc::<Paper>::default();
-    let open: Open = Box::new({
-        let paper = Arc::clone(&paper);
-        move |_| Ok(Rc::new(Painter { paper, atlas: Rc::default() }))
-    });
-    (paper, start(open).unwrap())
+    let below = Rc::<Below>::default();
+    (Arc::clone(&below.paper), painter_above(&below))
 }
 
 fn sheet(width: u32, photos: &[&Arc<RenderImage>]) -> Sheet {
@@ -234,7 +260,53 @@ fn an_uncovered_window_is_painted_again_unless_a_new_frame_came() {
 
 #[test]
 fn a_window_without_a_surface_for_the_thread_gets_no_link() {
-    assert!(start(Box::new(|_| Err(io::Error::other("no surface").into()))).is_none());
+    assert!(start(Box::new(Rc::<Below>::default()), Box::new(|_| Err(io::Error::other("no surface").into()))).is_none());
+}
+
+#[test]
+fn main_makes_room_before_it_sends_a_frame_of_a_new_size() {
+    let _guard = exclusive();
+    let below = Rc::<Below>::default();
+    let link = painter_above(&below);
+    let wide = size(px(500.), px(300.));
+    show(&link, 1);
+    show(&link, 2);
+    for (number, scale) in [(3, 1.), (4, 2.)] {
+        assert!(link.send(Sheet { size: wide, scale, ..sheet(number, &[]) }));
+        assert!(link.slot.wait(u64::from(number), LONGEST_FRAME));
+    }
+    assert_eq!(*below.fitted.borrow(), [(extent(), 1., 0), (wide, 1., 2), (wide, 2., 3)]);
+    stage::reset();
+}
+
+#[test]
+fn main_presents_once_a_tick_below_a_painter_that_needs_it() {
+    let _guard = exclusive();
+    for needs_main in [false, true] {
+        let below = Rc::new(Below { needs_main, ..Below::default() });
+        let link = painter_above(&below);
+        let id = WindowId::default();
+        show(&link, 1);
+        keep(id, Some(link));
+        let drawn = Cell::new(0);
+        let draw = || {
+            drawn.set(drawn.get() + 1);
+            DrawOutcome::Unchanged
+        };
+        assert!(!awaits_main(id));
+        requested(id, false, || {
+            assert_eq!(awaits_main(id), needs_main);
+            assert_eq!(present_below(id, draw), if needs_main { DrawOutcome::Unchanged } else { DrawOutcome::Presented });
+            assert!(!awaits_main(id));
+        });
+        requested(id, false, || {});
+        assert!(!awaits_main(id));
+        assert_eq!([drawn.get(), below.presented.get()], [u32::from(needs_main); 2]);
+        with_link(id, |link| link.slot.close());
+        requested(id, false, || assert!(!awaits_main(id)));
+        close(id);
+    }
+    stage::reset();
 }
 
 #[test]
@@ -264,7 +336,7 @@ fn main_begins_a_frame_only_when_the_last_one_was_taken() {
     let id = handle.window_id();
     let (paper, link) = painter();
     keep(id, Some(link));
-    let mut tick = || {
+    let tick = || {
         visual.platform_window().simulate_scheduled_frame();
         visual.run_until_parked();
     };

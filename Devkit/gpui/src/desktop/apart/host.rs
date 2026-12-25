@@ -39,10 +39,14 @@ impl Pane {
         }
     }
 
+    fn present_below(&self, id: WindowId) -> DrawOutcome {
+        super::present_below(id, || self.window.draw_if_changed(&Scene::default()))
+    }
+
     fn present(&self, scene: &Scene, draw: impl FnOnce(&dyn PlatformWindow) -> DrawOutcome) -> DrawOutcome {
         match &self.side {
             Side::Behind(stand) => stand.draw(scene),
-            Side::Front(id) if super::is_running(*id) => DrawOutcome::Presented,
+            Side::Front(id) if super::is_running(*id) => self.present_below(*id),
             Side::Front(_) => {
                 let outcome = draw(&*self.window);
                 #[cfg(feature = "capture")]
@@ -220,7 +224,13 @@ impl PlatformWindow for Pane {
     fn on_should_close(&self, callback: Box<dyn FnMut() -> bool>) { self.window.on_should_close(callback) }
     fn on_close(&self, callback: Box<dyn FnOnce()>) { self.window.on_close(callback) }
     fn on_appearance_changed(&self, callback: Box<dyn FnMut()>) { self.window.on_appearance_changed(callback) }
-    fn schedule_frame(&self) { if self.stand().is_none() { self.window.schedule_frame() } }
+    fn schedule_frame(&self) {
+        match &self.side {
+            Side::Behind(_) => {}
+            Side::Front(id) if super::awaits_main(*id) => _ = self.present_below(*id),
+            Side::Front(_) => self.window.schedule_frame(),
+        }
+    }
     fn sprite_atlas(&self) -> Rc<dyn PlatformAtlas> { self.stand().map_or_else(|| self.window.sprite_atlas(), |stand| stand.easel.atlas()) }
     fn is_subpixel_rendering_supported(&self) -> bool { self.stand().map_or_else(|| self.window.is_subpixel_rendering_supported(), |stand| stand.easel.draws_subpixels()) }
     fn gpu_specs(&self) -> Option<GpuSpecs> { self.stand().map_or_else(|| self.window.gpu_specs(), |stand| stand.easel.specs()) }

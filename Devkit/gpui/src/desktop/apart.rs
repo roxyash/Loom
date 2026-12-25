@@ -10,7 +10,7 @@ mod times;
 pub use times::ticked;
 
 use super::{stage, text};
-use gpui::{App, Pixels, Platform, PlatformTextSystem, Size, Window, WindowId};
+use gpui::{App, DrawOutcome, Pixels, Platform, PlatformTextSystem, Size, Window, WindowId};
 use std::{
     cell::{Cell, RefCell},
     collections::HashMap,
@@ -20,7 +20,7 @@ use std::{
     thread::{self, JoinHandle},
     time::Duration,
 };
-use system::Open;
+use system::{Mount, Place};
 
 const TICK: Duration = Duration::from_micros(16_667);
 const LONGEST_RESIZE: Duration = Duration::from_millis(100);
@@ -52,12 +52,15 @@ pub type Slot = slot::Slot<Sheet>;
 struct Link {
     slot: Arc<Slot>,
     thread: Option<JoinHandle<()>>,
+    mount: Box<dyn Mount>,
     draws_effects: bool,
     extent: Cell<Option<(Size<Pixels>, f32)>>,
+    is_ticking: Cell<bool>,
 }
 
 impl Link {
-    fn start(open: Open, size: Size<Pixels>, scale: f32, fonts: Arc<dyn PlatformTextSystem>) -> Option<Self> {
+    fn start(place: Place, size: Size<Pixels>, scale: f32, fonts: Arc<dyn PlatformTextSystem>) -> Option<Self> {
+        let Place { mount, open } = place;
         let slot = Arc::<Slot>::default();
         let (tell, told) = mpsc::channel();
         let thread = thread::Builder::new().name("loom-render".into()).spawn({
@@ -71,17 +74,20 @@ impl Link {
                 }
             }
         });
-        let mut link = Self { slot, thread: Some(thread.ok()?), draws_effects: false, extent: Cell::default() };
+        let mut link = Self { slot, thread: Some(thread.ok()?), mount, draws_effects: false, extent: Cell::default(), is_ticking: Cell::default() };
         link.draws_effects = told.recv().ok()?;
         Some(link)
     }
 
     fn send(&self, sheet: Sheet) -> bool {
-        let extent = Some((sheet.size, sheet.scale));
+        let (size, scale) = (sheet.size, sheet.scale);
+        let is_resized = self.extent.replace(Some((size, scale))) != Some((size, scale));
+        if is_resized {
+            self.mount.fit(size, scale);
+        }
         #[cfg(feature = "capture")]
         times::sent(self.slot.last() + 1);
         let Some(number) = self.slot.put(sheet) else { return false };
-        let is_resized = self.extent.replace(extent) != extent;
         if SETTINGS.waits || is_resized {
             self.slot.wait(number, if SETTINGS.waits { LONGEST_FRAME } else { LONGEST_RESIZE });
         }
@@ -123,15 +129,33 @@ fn is_running(id: WindowId) -> bool {
 }
 
 fn requested(id: WindowId, shows_again: bool, frame: impl FnOnce()) {
-    let last = with_link(id, |link| link.slot.last());
+    let last = with_link(id, |link| {
+        link.is_ticking.set(true);
+        link.slot.last()
+    });
     frame();
-    if shows_again {
-        with_link(id, |link| {
-            if last == Some(link.slot.last()) {
-                link.slot.repaint();
-            }
-        });
+    with_link(id, |link| {
+        link.is_ticking.set(false);
+        if shows_again && last == Some(link.slot.last()) {
+            link.slot.repaint();
+        }
+    });
+}
+
+fn awaits_main(id: WindowId) -> bool {
+    with_link(id, |link| link.mount.needs_main() && link.is_ticking.get() && !link.slot.is_closed()).unwrap_or(false)
+}
+
+fn present_below(id: WindowId, draw: impl FnOnce() -> DrawOutcome) -> DrawOutcome {
+    if with_link(id, |link| link.mount.needs_main()) != Some(true) {
+        return DrawOutcome::Presented;
     }
+    let outcome = draw();
+    with_link(id, |link| {
+        link.is_ticking.set(false);
+        link.mount.main_presented();
+    });
+    outcome
 }
 
 pub fn platform(platform: Rc<dyn Platform>) -> Rc<dyn Platform> {
@@ -147,7 +171,7 @@ pub fn begin(size: Size<Pixels>, window: &Window) {
     if !SETTINGS.is_wanted || LINKS.with_borrow(|links| links.contains_key(&id)) {
         return;
     }
-    let link = text::platform().zip(system::open(window)).and_then(|(fonts, open)| Link::start(open, size, window.scale_factor(), fonts));
+    let link = text::platform().zip(system::open(window)).and_then(|(fonts, place)| Link::start(place, size, window.scale_factor(), fonts));
     if link.is_none() {
         eprintln!("Loom render thread: the main thread paints this window");
     }

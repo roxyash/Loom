@@ -3238,10 +3238,10 @@ dependencies = [
  "jiff",
  "linuxvideo",
  "log",
+ "loom_linux_surface",
  "loom_media",
  "loom_wayland_window",
  "loom_win32_shell",
- "loom_x11_surface",
  "lyon_path",
  "naga",
  "objc2 0.6.5",
@@ -3269,6 +3269,15 @@ dependencies = [
  "winsafe",
  "x11rb",
  "zbus 5.19.0",
+]
+
+[[package]]
+name = "loom_linux_surface"
+version = "0.1.0"
+dependencies = [
+ "raw-window-handle",
+ "wayland-client",
+ "x11rb",
 ]
 
 [[package]]
@@ -3303,14 +3312,6 @@ dependencies = [
  "webview2-com",
  "windows 0.62.2",
  "windows-core 0.62.2",
-]
-
-[[package]]
-name = "loom_x11_surface"
-version = "0.1.0"
-dependencies = [
- "raw-window-handle",
- "x11rb",
 ]
 
 [[package]]

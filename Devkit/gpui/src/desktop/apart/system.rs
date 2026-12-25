@@ -1,7 +1,7 @@
 #[cfg(target_os = "linux")]
 mod linux;
 
-use gpui::{DevicePixels, DrawOutcome, GpuSpecs, PlatformAtlas, Scene, Size};
+use gpui::{DevicePixels, DrawOutcome, GpuSpecs, Pixels, PlatformAtlas, Scene, Size};
 use std::rc::Rc;
 
 #[cfg(target_os = "linux")]
@@ -16,9 +16,22 @@ pub trait Easel {
     fn draws_subpixels(&self) -> bool;
 }
 
+pub trait Mount {
+    fn fit(&self, _: Size<Pixels>, _: f32) {}
+    fn needs_main(&self) -> bool {
+        false
+    }
+    fn main_presented(&self) {}
+}
+
 pub type Open = Box<dyn FnOnce(Size<DevicePixels>) -> gpui::Result<Rc<dyn Easel>> + Send>;
 
+pub struct Place {
+    pub mount: Box<dyn Mount>,
+    pub open: Open,
+}
+
 #[cfg(not(target_os = "linux"))]
-pub fn open(_: &gpui::Window) -> Option<Open> {
+pub fn open(_: &gpui::Window) -> Option<Place> {
     None
 }

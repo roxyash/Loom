@@ -1,8 +1,11 @@
-use super::{Easel, Open};
+mod wayland;
+mod x11;
+
+use super::{Easel, Open, Place};
 use gpui::{DevicePixels, DrawOutcome, GpuSpecs, PlatformAtlas, Scene, Size, Window};
-use gpui_renderer_wgpu::{GpuContext, WgpuRenderer, WgpuSurfaceConfig};
-use loom_x11_surface::Surface;
-use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+use gpui_renderer_wgpu::{GpuContext, WgpuRenderer, WgpuSurfaceConfig, wgpu::PresentMode};
+use loom_linux_surface::Surface;
+use raw_window_handle::{HasDisplayHandle, HasWindowHandle, RawWindowHandle};
 use std::{cell::RefCell, rc::Rc};
 
 struct Canvas {
@@ -44,15 +47,18 @@ impl Easel for Canvas {
     }
 }
 
-pub fn open(window: &Window) -> Option<Open> {
-    if window.gpu_specs()?.driver_name != "gpui_renderer_cpu" {
-        return None;
-    }
-    let RawWindowHandle::Xcb(handle) = HasWindowHandle::window_handle(window).ok()?.as_raw() else { return None };
-    let surface = Surface::open(handle.window, handle.visual_id)?;
-    Some(Box::new(move |size| {
-        let config = WgpuSurfaceConfig { size, transparent: false, preferred_present_mode: None };
+pub fn open(window: &Window) -> Option<Place> {
+    let handle = HasWindowHandle::window_handle(window).ok()?;
+    let (mount, surface) = match handle.as_raw() {
+        RawWindowHandle::Wayland(_) => wayland::mount(HasDisplayHandle::display_handle(window).ok()?, handle)?,
+        RawWindowHandle::Xcb(handle) => x11::mount(handle, window)?,
+        _ => return None,
+    };
+    let open: Open = Box::new(move |size| {
+        let preferred_present_mode = matches!(surface, Surface::Wayland { .. }).then_some(PresentMode::Mailbox);
+        let config = WgpuSurfaceConfig { size, transparent: false, preferred_present_mode };
         let renderer = WgpuRenderer::new(GpuContext::default(), &surface, config, None)?;
         Ok(Rc::new(Canvas { renderer: RefCell::new(renderer), surface }))
-    }))
+    });
+    Some(Place { mount, open })
 }

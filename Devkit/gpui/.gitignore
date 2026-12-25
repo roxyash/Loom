@@ -1,4 +1,4 @@
 /target/
+/linux_surface/target/
 /wayland_window/target/
 /windows_shell/target/
-/x11_surface/target/

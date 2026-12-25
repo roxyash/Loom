@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [features]
-desktop = ["dep:alsa", "dep:ashpd", "dep:clipboard-win", "dep:cpal", "dep:display-info", "dep:futures", "dep:gpui_platform", "dep:gpui_renderer_wgpu", "dep:icu_properties", "dep:icu_segmenter", "dep:image", "dep:jiff", "dep:linuxvideo", "dep:log", "dep:loom_media", "dep:loom_wayland_window", "dep:loom_x11_surface", "dep:lyon_path", "dep:png", "dep:pulseaudio", "dep:raw-window-handle", "dep:resvg", "dep:rustix", "dep:serde", "dep:smallvec", "dep:wayland-client", "dep:wayland-protocols", "dep:wayland-protocols-wlr", "dep:windows", "dep:windows-collections", "dep:windows-future", "dep:windows-registry", "dep:winsafe", "dep:x11rb", "dep:zbus", "gpui_platform/text-system"]
+desktop = ["dep:alsa", "dep:ashpd", "dep:clipboard-win", "dep:cpal", "dep:display-info", "dep:futures", "dep:gpui_platform", "dep:gpui_renderer_wgpu", "dep:icu_properties", "dep:icu_segmenter", "dep:image", "dep:jiff", "dep:linuxvideo", "dep:log", "dep:loom_linux_surface", "dep:loom_media", "dep:loom_wayland_window", "dep:lyon_path", "dep:png", "dep:pulseaudio", "dep:raw-window-handle", "dep:resvg", "dep:rustix", "dep:serde", "dep:smallvec", "dep:wayland-client", "dep:wayland-protocols", "dep:wayland-protocols-wlr", "dep:windows", "dep:windows-collections", "dep:windows-future", "dep:windows-registry", "dep:winsafe", "dep:x11rb", "dep:zbus", "gpui_platform/text-system"]
 pipewire-camera = ["desktop", "dep:pipewire"]
 demo = []
 capture = ["desktop", "dep:image", "gpui/test-support", "gpui_platform/headless-renderer", "gpui_platform/test-support"]
@@ -33,8 +33,8 @@ alsa = { version = "0.9.1", optional = true }
 ashpd = { version = "0.14", default-features = false, features = ["async-io", "raw_handle", "wayland"], optional = true }
 gpui_renderer_wgpu = { git = "https://github.com/TelegramMessenger/gpui", rev = "e66a0f5de1dda84b5acd9c23f458ed5cfb6fdef6", optional = true }
 linuxvideo = { version = "0.3.5", optional = true }
+loom_linux_surface = { path = "linux_surface", optional = true }
 loom_wayland_window = { path = "wayland_window", optional = true }
-loom_x11_surface = { path = "x11_surface", optional = true }
 pipewire = { version = "0.10.1", features = ["v1_0_0"], optional = true }
 png = { version = "0.18", optional = true }
 pulseaudio = { version = "0.3.2", default-features = false, optional = true }
