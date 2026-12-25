@@ -66,6 +66,7 @@ pub fn loom_pattern_paint(
     let Some(blend) = Blend::new(mode, linear).filter(|_| tw > 0. && th > 0.) else { return false };
     let picture = STORE.with_borrow_mut(|s| {
         let index = id.wrapping_sub(1);
+        s.wake(index);
         let media = s.items.get_mut(index as usize)?;
         if media.handle == 0 {
             media.expects = [f32::INFINITY; 2];

@@ -368,6 +368,7 @@ struct Media {
     pixels: Option<Pixmap>,
     prepared: HashMap<u32, Arc<RenderImage>>,
     used: HashSet<u32>,
+    awake: bool,
     painted: bool,
     pane: u32,
     idle: u32,
@@ -515,17 +516,30 @@ struct Store {
     retired: Vec<Arc<RenderImage>>,
     still_images: StillImages,
     asked: Vec<u32>,
+    awake: Vec<u32>,
+    sweeps: u32,
 }
 
 impl Store {
+    fn wake(&mut self, index: u32) {
+        if let Some(media) = self.items.get_mut(index as usize)
+            && !std::mem::replace(&mut media.awake, true)
+            && !self.awake.contains(&index)
+        {
+            self.awake.push(index);
+        }
+    }
+
     fn place(&mut self, media: Media) -> u32 {
         let media = Media { stamp: next_stamp(), ..media };
         if let Some(id) = self.vacant.pop() {
             self.items[id as usize] = media;
+            self.wake(id);
             return id;
         }
         let id = self.items.len() as u32;
         self.items.push(media);
+        self.wake(id);
         id
     }
 
@@ -721,6 +735,7 @@ fn apply(done: Vec<Done>) -> Vec<Arc<RenderImage>> {
                     media.size = (loom_media_width(handle), loom_media_height(handle));
                     media.extent.scales = loom_media_scales(handle);
                     media.idle = 0;
+                    s.wake(request.id);
                 }
                 Done::Reduced(request, source, reduced) => {
                     if request.generation == s.generation
@@ -775,37 +790,63 @@ fn apply(done: Vec<Done>) -> Vec<Arc<RenderImage>> {
     })
 }
 
-fn retire_idle(store: &mut Store) {
-    for (index, media) in store.items.iter_mut().enumerate() {
-        if !media.painted && media.pane != panes::current() && panes::is_open(media.pane) {
-            continue;
+const SWEEPS_ASLEEP: u32 = 8;
+
+impl Media {
+    fn rest(&mut self, generation: u64, index: u32, sweeps: u32, retired: &mut Vec<Arc<RenderImage>>) {
+        if !self.painted && self.pane != panes::current() && panes::is_open(self.pane) {
+            return;
         }
-        if media.painted {
-            media.idle = 0;
-            media.drew = std::mem::take(&mut media.drawn);
-            media.extent.settle();
-            store.retired.extend(
-                media
-                    .prepared
-                    .extract_if(|key, _| !media.used.contains(key))
-                    .map(|(_, image)| image),
-            );
+        if self.painted {
+            self.idle = 0;
+            self.drew = std::mem::take(&mut self.drawn);
+            self.extent.settle();
+            retired.extend(self.prepared.extract_if(|key, _| !self.used.contains(key)).map(|(_, image)| image));
         } else {
-            media.idle = media.idle.saturating_add(1);
-            if media.idle >= crate::budget::PREPARED_IDLE_SWEEPS {
-                store
-                    .retired
-                    .extend(media.prepared.drain().map(|(_, image)| image));
+            self.idle = self.idle.saturating_add(sweeps);
+            if self.idle >= crate::budget::PREPARED_IDLE_SWEEPS && !self.prepared.is_empty() {
+                retired.extend(self.prepared.drain().map(|(_, image)| image));
             }
-            if media.idle > 1 {
-                media.read_unseen(store.generation, index as u32);
+            if self.idle > 1 {
+                self.read_unseen(generation, index);
             }
         }
-        media.used.clear();
-        media.painted = false;
-        media.retire_soft(&mut store.retired);
-        media.retire_texture();
+        self.used.clear();
+        self.painted = false;
+        self.retire_soft(retired);
+        self.retire_texture();
     }
+
+    fn may_sleep(&self) -> bool {
+        let has_no_copies = self.prepared.is_empty() && self.soft.is_empty() && self.texture.is_none();
+        let waits_for_pixels = self.pixels.is_none() && (self.handle != 0 || self.expects != [0.; 2]);
+        self.idle > 2 && has_no_copies && !waits_for_pixels
+    }
+}
+
+fn retire_idle(store: &mut Store) {
+    let is_full = store.sweeps.is_multiple_of(SWEEPS_ASLEEP);
+    let missed = if store.sweeps == 0 { 1 } else { SWEEPS_ASLEEP };
+    store.sweeps = store.sweeps.wrapping_add(1);
+    if is_full {
+        store.awake.clear();
+        for (index, media) in store.items.iter_mut().enumerate() {
+            let sweeps = if media.awake { 1 } else { missed };
+            media.rest(store.generation, index as u32, sweeps, &mut store.retired);
+            media.awake = !media.may_sleep();
+            if media.awake {
+                store.awake.push(index as u32);
+            }
+        }
+        return;
+    }
+    let Store { items, awake, retired, generation, .. } = store;
+    awake.retain(|&index| {
+        let Some(media) = items.get_mut(index as usize).filter(|media| media.awake) else { return false };
+        media.rest(*generation, index, 1, retired);
+        media.awake = !media.may_sleep();
+        media.awake
+    });
 }
 
 fn shrink_unseen(store: &mut Store, budget: usize) {
@@ -836,7 +877,9 @@ pub fn sweep(cx: &mut App, window: &mut Window) {
     let mut retired = apply(done);
     STORE.with_borrow_mut(|s| {
         retire_idle(s);
-        shrink_unseen(s, CLOSED_PICTURES_BUDGET);
+        if s.sweeps % SWEEPS_ASLEEP == 1 {
+            shrink_unseen(s, CLOSED_PICTURES_BUDGET);
+        }
         retired.extend(std::mem::take(&mut s.retired));
         remove_live_retirements(s, &mut retired);
     });
@@ -1058,6 +1101,7 @@ impl LoomPhoto {
         let shown = [width, height].map(|side| side * stage::scale());
         STORE.with_borrow_mut(|s| {
             let index = id.wrapping_sub(1);
+            s.wake(index);
             let media = s.items.get_mut(index as usize).filter(|media| media.content == content)?;
             if media.handle == 0 && media.pixels.is_none() {
                 media.expects = [0, 1].map(|axis| media.expects[axis].max(shown[axis] * grows));
@@ -1111,6 +1155,7 @@ impl LoomPhoto {
 #[ffi_export]
 pub fn loom_image_keep(id: u32) -> u32 {
     STORE.with_borrow_mut(|s| {
+        s.wake(id.wrapping_sub(1));
         let Some(media) = s.items.get_mut(id.wrapping_sub(1) as usize) else { return 0 };
         if media.softens || media.texture.is_some() || media.prepared.len() > 1 {
             return 0;
