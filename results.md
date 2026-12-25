@@ -2,8 +2,21 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
-## State 18:39 UTC
-**check-all-2 is ready to be taken: compiled, pictures equal to main in the three scenes, counted.** Running: the pictures with the second thread on.
+## TAKE THIS: `check-all-2` = ca0a8aec5fcd44ac77ac992a4ad4bb6bdb299e68
+Zoom check-proof-2, search, boxes, second thread and fling check-fling-5, one commit each, on main 5985f907. Compiled. Pictures equal to main in the three scenes with the thread off, and equal to that with the thread on: 240 of 240 everywhere. Thread on: `LOOM_APART=1 GPUI_RENDERER=cpu LOOM_APART_TICK=0`. Built and measured is ce84d264, ca0a8aec adds one test and the switch it needs.
+
+## State 19:03 UTC
+Next: the complete LoomDesktop suite, then counts with the thread on and the three other scenes.
+
+## 8. Pictures with the second thread on, ce84d264
+`ONE=1 tools/window.sh SCENE all2 all2+ all2:LOOM_APART=1:GPUI_RENDERER=cpu:LOOM_APART_TICK=0:LOOM_APART_WAIT=1:LOOM_APART_STATS=1`, read from the X server, byte for byte (logs/window-*.txt).
+| scene | off against off | on against off | jobs = presented |
+|---|---|---|---|
+| media-grid-zoom | 240 equal | **240 equal** | 304 |
+| media-grid-fling | 240 equal | **240 equal** | 315 |
+| search-typing | 240 equal | **240 equal** | 361 |
+
+KEY thread saw 233 steps of the zoom one level off with 92c876b0. That is gone here (its later commit 6f0a8442, which tells the painter what main dropped, is in).
 
 ## 7. Counts, check-all-2 ce84d264 (thread off) against main 5985f907
 `JOBS=3 tools/count.sh main:SCENE all2:SCENE ...`, LP_NO_RAST=1, M user instructions of the main thread, all 240 steps, one run each, no build beside it. Raw: cg/*/frames.json, logs/count-first.txt.
