@@ -40,6 +40,7 @@ pub struct LoomPart {
     pub cuts: bool,
     pub snaps: bool,
     pub is_seen: bool,
+    pub is_live: bool,
 }
 
 impl LoomLeg {
@@ -58,7 +59,7 @@ impl LoomLeg {
 
 #[derive(Clone, Copy)]
 enum Step {
-    Enter(LoomPart),
+    Enter(usize, LoomPart),
     Leave,
     Cut(Bounds<Pixels>),
     Uncut,
@@ -96,7 +97,6 @@ struct Part {
     shift: [f64; 2],
     spot: Spot,
     left: bool,
-    is_live: bool,
     first: usize,
     seat: usize,
 }
@@ -172,6 +172,7 @@ pub(super) struct Carry {
     late: Vec<Late>,
     lives: Vec<Live>,
     resumed: Option<usize>,
+    entered: usize,
     open_parts: Vec<usize>,
     open_cuts: Vec<usize>,
     is_open: bool,
@@ -287,7 +288,7 @@ impl Part {
             true => [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY],
             false => parent.view,
         };
-        Spot { sides, view, visited: parent.inside, inside: parent.inside && !self.is_live && touches(&sides, &parent.view, self.place.margin) }
+        Spot { sides, view, visited: parent.inside, inside: parent.inside && !self.place.is_live && touches(&sides, &parent.view, self.place.margin) }
     }
 }
 
@@ -321,6 +322,7 @@ impl Carry {
     fn open(&mut self, view: Bounds<Pixels>, calls: Calls, start: f64) {
         (self.calls, self.view, self.start, self.until) = (Some(calls), view, start, f64::INFINITY);
         (self.is_open, self.is_placed, self.slides, self.lasts) = (true, false, false, false);
+        self.entered = 0;
         self.parts.clear();
     }
 
@@ -338,6 +340,13 @@ impl Carry {
         if self.is_open {
             self.notes.push(Note { first, seat: self.asides.len(), step });
         }
+    }
+
+    fn note_enter(&mut self, place: LoomPart, first: usize) -> usize {
+        let part = self.resumed.take().unwrap_or(self.entered);
+        self.entered = self.entered.max(part + 1);
+        self.note(first, Step::Enter(part, place));
+        part
     }
 
     pub(super) fn cut(&mut self, whole: Bounds<Pixels>, first: usize) {
@@ -398,10 +407,7 @@ impl Carry {
         let is_whole = notes.iter().enumerate().all(|(index, note)| {
             seat = self.settle_asides(seat, index);
             match note.step {
-                Step::Enter(place) => {
-                    let part = self.parts.len();
-                    self.enter(place, note, flying.next_if(|flight| self.resumed.is_none() && flight.part == part));
-                }
+                Step::Enter(part, place) => self.enter(part, place, note, flying.next_if(|flight| flight.part == part)),
                 Step::Leave => {
                     self.open_parts.pop();
                 }
@@ -437,21 +443,20 @@ impl Carry {
         from + settled.map(|aside| (aside.part, aside.cut) = (part, cut)).count()
     }
 
-    fn enter(&mut self, place: LoomPart, note: &Note, flight: Option<&Flight>) {
-        let Note { first, seat, .. } = *note;
-        if let Some(part) = self.resumed.take() {
-            (self.parts[part].first, self.parts[part].seat) = (first, seat);
-            return self.open_parts.push(part);
+    fn enter(&mut self, part: usize, place: LoomPart, note: &Note, flight: Option<&Flight>) {
+        let (Note { first, seat, .. }, parent) = (*note, self.open_parts.last().copied());
+        self.open_parts.push(part);
+        if let Some(known) = self.parts.get_mut(part) {
+            (known.first, known.seat) = (first, seat);
+            return;
         }
-        let parent = self.open_parts.last().copied();
         let from = parent.map_or_else(|| self.root(), |parent| self.parts[parent].spot);
         let (center, size) = flight.map_or_else(Default::default, |flight| (flight.center, flight.size));
         let size = if size.curve > 0 { size } else { LoomLeg::rest(place.width, place.height) };
-        let mut part = Part { parent, place, center, size, shift: [0.; 2], spot: from, left: false, is_live: false, first, seat };
+        let mut part = Part { parent, place, center, size, shift: [0.; 2], spot: from, left: false, first, seat };
         let [left, top, ..] = part.at(&from, &self.now).sides;
         part.shift = [place.x - left, place.y - top];
         part.spot = Spot { inside: place.is_seen, ..part.at(&from, &self.now) };
-        self.open_parts.push(self.parts.len());
         self.parts.push(part);
     }
 
@@ -476,7 +481,6 @@ impl Carry {
 
     fn enliven(&mut self, clip: Bounds<Pixels>) -> bool {
         let Some(&part) = self.open_parts.last() else { return false };
-        self.parts[part].is_live = true;
         self.lives.push(Live { part, clip, shapes: Vec::new() });
         true
     }
@@ -769,8 +773,15 @@ pub fn loom_carry_finish() -> bool {
 }
 
 #[ffi_export]
-pub fn loom_carry_enter(part: LoomPart) {
-    stage(|s| s.carry.note(s.frame.items.len(), Step::Enter(part)));
+pub fn loom_carry_enter(place: LoomPart) -> u32 {
+    stage(|s| {
+        let first = s.frame.items.len();
+        let part = s.carry.note_enter(place, first);
+        if place.is_live {
+            s.carry.live(first, s.clips.last().copied().unwrap_or_default());
+        }
+        part as u32
+    })
 }
 
 #[ffi_export]
@@ -783,14 +794,6 @@ pub fn loom_carry_postpone(photo: u32) {
     stage(|s| {
         let clip = s.clips.last().copied().unwrap_or_default();
         s.carry.note(s.frame.items.len(), Step::Postpone((photo > 0).then_some(photo), clip));
-    });
-}
-
-#[ffi_export]
-pub fn loom_carry_live() {
-    stage(|s| {
-        let clip = s.clips.last().copied().unwrap_or_default();
-        s.carry.live(s.frame.items.len(), clip);
     });
 }
 
@@ -829,10 +832,9 @@ mod tests {
     thread_local! {
         static STARTS: RefCell<Vec<f64>> = const { RefCell::new(Vec::new()) };
         static PAINTED: RefCell<Option<(Grid, f64)>> = const { RefCell::new(None) };
-        static PARTS: Cell<u32> = const { Cell::new(0) };
         static FLYING: RefCell<Vec<(u32, [Track; 2], f64)>> = const { RefCell::new(Vec::new()) };
         static LATE: RefCell<Vec<(u32, usize, bool)>> = const { RefCell::new(Vec::new()) };
-        static RESUMED: Cell<Option<u32>> = const { Cell::new(None) };
+        static RESUMES: Cell<bool> = const { Cell::new(false) };
         static IS_LATE: Cell<bool> = const { Cell::new(false) };
     }
 
@@ -864,7 +866,7 @@ mod tests {
 
     extern "C" fn late(part: u32) {
         let (_, index, is_photo) = LATE.with_borrow(|late| late.iter().find(|(known, ..)| *known == part).copied()).unwrap();
-        RESUMED.set(Some(part));
+        RESUMES.set(true);
         IS_LATE.set(true);
         PAINTED.with_borrow(|painted| {
             let (grid, time) = painted.as_ref().unwrap();
@@ -877,17 +879,15 @@ mod tests {
         STARTS.take();
         FLYING.take();
         LATE.take();
-        PARTS.set(0);
         loom_carry_begin(pass, progress, fly, paint);
     }
 
     fn enter(place: LoomPart, legs: [Track; 2], time: f64) -> u32 {
-        loom_carry_enter(place);
-        RESUMED.take().unwrap_or_else(|| {
-            let part = PARTS.replace(PARTS.get() + 1);
+        let part = loom_carry_enter(place);
+        if !RESUMES.take() {
             FLYING.with_borrow_mut(|flying| flying.push((part, legs, time)));
-            part
-        })
+        }
+        part
     }
 
     #[derive(Clone, Copy, PartialEq)]
@@ -1056,9 +1056,7 @@ mod tests {
         fn alone(&self, time: f64) -> Scene {
             let mut other = Stage::default();
             swap(&mut other);
-            let parts = PARTS.get();
             let scene = Self { carries: false, ..self.clone() }.paint(time);
-            PARTS.set(parts);
             swap(&mut other);
             scene
         }
@@ -1326,8 +1324,7 @@ mod tests {
             SHOWN.set([x, time]);
             enter(part(x + 20., 40., 60.), [center, Track::still([40.; 2])], time);
             quad(x as f32, 40.);
-            enter(LoomPart { x, y: 10., width: 40., height: 40., margin: f64::INFINITY, is_seen: true, ..LoomPart::default() }, [Track::still([20.; 2]), Track::still([40.; 2])], time);
-            loom_carry_live();
+            enter(LoomPart { x, y: 10., width: 40., height: 40., margin: f64::INFINITY, is_seen: true, is_live: true, ..LoomPart::default() }, [Track::still([20.; 2]), Track::still([40.; 2])], time);
             strip();
             loom_carry_leave();
             loom_quad(x as f32 + 5., 10., 5., 5., 0., 0., 0., 0., 0xffffffff, 0., 0);

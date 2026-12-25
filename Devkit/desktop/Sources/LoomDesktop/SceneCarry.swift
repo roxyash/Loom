@@ -44,7 +44,6 @@ final class SceneCarry {
     private var reopens = false
     private var awaited: (part: UInt32, photo: UInt32)?
     private var time = 0.0
-    private var parts: UInt32 = 0
     private var open: [UInt32] = []
     private var paces: [Pace] = []
     private var flying: [Flying] = []
@@ -85,7 +84,7 @@ final class SceneCarry {
     func begin(at time: Double, changes: Bool, if isPlain: Bool) {
         isOpen = isPlain && (changes || flies || reopens)
         hasOpened = isOpen
-        (self.time, flies, waits, awaited, parts, restingWake, isBusy, reopens) = (time, false, false, nil, 0, nil, !isPlain, false)
+        (self.time, flies, waits, awaited, restingWake, isBusy, reopens) = (time, false, false, nil, nil, !isPlain, false)
         paces.removeAll(keepingCapacity: true)
         open.removeAll(keepingCapacity: true)
         guard isOpen else { return }
@@ -154,15 +153,13 @@ final class SceneCarry {
         return isOpen
     }
 
-    func enter(_ area: Area, flying element: Element? = nil, by scale: Double = 1, slides: Bool = false, margin: Double = .infinity, cuts: Bool = false, snaps: Bool = false, isSeen: Bool = true) {
-        if isResuming {
-            isResuming = false
-        } else {
-            if let element { flying.append(Flying(part: parts, owner: owner, element: element, scale: scale, slides: slides)) }
-            open.append(parts)
-            parts += 1
-        }
-        loom_carry_enter(LoomPart(x: area.left, y: area.top, width: area.width, height: area.height, margin: margin, cuts: cuts, snaps: snaps, is_seen: isSeen))
+    @discardableResult
+    func enter(_ area: Area, flying element: Element? = nil, by scale: Double = 1, slides: Bool = false, margin: Double = .infinity, cuts: Bool = false, snaps: Bool = false, isSeen: Bool = true, isLive: Bool = false) -> UInt32 {
+        let part = loom_carry_enter(LoomPart(x: area.left, y: area.top, width: area.width, height: area.height, margin: margin, cuts: cuts, snaps: snaps, is_seen: isSeen, is_live: isLive))
+        if let element, !isResuming { flying.append(Flying(part: part, owner: owner, element: element, scale: scale, slides: slides)) }
+        isResuming = false
+        open.append(part)
+        return part
     }
 
     func leave() {
@@ -172,14 +169,12 @@ final class SceneCarry {
     }
 
     func enter(contentOf e: Element, _ canvas: Canvas, at place: Affine, slides: Bool) {
-        if e.kind == .scroll { scrolls.append(Scroll(part: parts, owner: owner, element: e, canvas: canvas, offset: e.scrollOffset)) }
-        enter(place.area(.zero), flying: slides ? e : nil, by: place.a, slides: slides, snaps: !canvas.clips.isEmpty)
+        let part = enter(place.area(.zero), flying: slides ? e : nil, by: place.a, slides: slides, snaps: !canvas.clips.isEmpty)
+        if e.kind == .scroll { scrolls.append(Scroll(part: part, owner: owner, element: e, canvas: canvas, offset: e.scrollOffset)) }
     }
 
     func live(_ area: Area, at time: Double, _ paint: @escaping (Double) -> Void) {
-        lives.append((parts, owner, paint))
-        enter(area)
-        loom_carry_live()
+        lives.append((enter(area, isLive: true), owner, paint))
         isOpen = false
         paint(time)
         isOpen = true
@@ -268,7 +263,6 @@ final class SceneCarry {
     func resuming(_ part: UInt32, _ paint: (Element, Setting) -> Void) {
         guard let piece = late.first(where: { $0.part == part }) else { return loom_carry_halt() }
         (isOpen, isResuming, isLate, owner) = (true, true, true, piece.owner)
-        open.append(part)
         if let row = piece.row { enter(row) }
         paint(piece.element, settings[piece.setting].setting)
         if piece.row != nil { leave() }
