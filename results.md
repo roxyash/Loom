@@ -1,6 +1,6 @@
 # rows: results, newest first
 
-## State 19:20 UTC, all seven points done
+## State 19:18 UTC, all points done on main 6e5d415f; the same commit on the newer main 540253de is building since then
 **check-rows-1 = 30089c56, one commit on main 6e5d415f, one changed line and a test.** The complete suite passes, no picture of the two bench scenes changes, no scene gets dearer. texts/rows.md is the text. Upstream main at the end: 540253de, the commit was not rebased or run on it if it is newer.
 The fault is **the other way round than it was described**: the app's way (rows reused) draws tiles 18 to 20 right, the window that paints all rows draws them wrong. The commit repairs that. **It does not repair tiles 21 to 23, which are wrong in both ways, so also in the app's (section 1).**
 
