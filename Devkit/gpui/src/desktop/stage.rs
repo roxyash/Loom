@@ -248,6 +248,7 @@ struct Frame {
     stops: Vec<Stop>,
     colors: Vec<u32>,
     cycles: Vec<cycle::Cycling>,
+    cuts: Vec<(u32, Bounds<Pixels>)>,
     specks: usize,
 }
 
@@ -257,6 +258,7 @@ impl Frame {
         self.stops.clear();
         self.colors.clear();
         self.cycles.clear();
+        self.cuts.clear();
         self.specks = 0;
     }
 }
