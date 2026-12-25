@@ -14,8 +14,14 @@ final class SceneCarryTests: XCTestCase {
         let screen: Screen?
         var shown: [Screen] { screen.map { [$0] } ?? [] }
         var stage: DesktopStage? { nil }
+        private(set) var cursor: UInt32?
 
         init(_ screen: Screen) { self.screen = screen }
+
+        func show(cursor: UInt32) {
+            self.cursor = cursor
+            loom_cursor(cursor)
+        }
 
         func perform<T>(_ work: () throws -> T) rethrows -> T { try work() }
         func retitle(_ title: String) {}
@@ -95,6 +101,7 @@ final class SceneCarryTests: XCTestCase {
         var picture = Data()
         var painted = 0
         var replayed = 0
+        var cursor: UInt32?
     }
 
     private typealias Opening = (CGSize) throws -> Stage
@@ -156,8 +163,8 @@ final class SceneCarryTests: XCTestCase {
         #if LOOM_PORTABLE
         LoomHostMotion.now = { time }
         #endif
-        let outer = RenderWindows.current
-        RenderWindows.current = Window(screen)
+        let outer = RenderWindows.current, window = Window(screen)
+        RenderWindows.current = window
         defer { RenderWindows.current = outer }
         return try withoutActuallyEscaping(act) { act in
             let picture = try self.picture(size, Film(frame: { scale in
@@ -173,7 +180,7 @@ final class SceneCarryTests: XCTestCase {
                 loom_host_send_frame(time)
                 return true
             }))
-            return Shown(picture: picture, painted: painted, replayed: stage.screen.painter.replayed)
+            return Shown(picture: picture, painted: painted, replayed: stage.screen.painter.replayed, cursor: window.cursor)
         }
     }
 
@@ -248,13 +255,25 @@ final class SceneCarryTests: XCTestCase {
     }
 
     func testAWheelDuringAZoomMovesTheKeptScene() throws {
-        for (dy, change, least) in [(-6.0, false, 14), (-14, true, 21), (-30, false, 12)] {
+        for (dy, change, least) in [(-6.0, false, 16), (-14, true, 23), (-30, false, 14)] {
             try compare(1...30, carried: least, "wheel \(dy), change \(change)") { step, stage in
                 if step == 0 { stage.show(8) }
                 if step == 2 { stage.zoom(5) }
                 if step >= 6, step < 12 { wheel(stage, dy) }
                 if change, step == 12 { stage.zoom(4) }
             }
+        }
+    }
+
+    func testAPointerThatOnlyChangesTheCursorDuringAZoomAsksForNoFrame() throws {
+        let source = tiles("Rect().fill(\"surface\").cursor(\"pointer\").fillWidth().fillHeight()"), point = CGPoint(x: 100, y: 100)
+        for (name, act) in [("wheel", { self.wheel($0, -6) }), ("move", { $0.screen.move(point, held: false) })] as [(String, (Stage) -> Void)] {
+            let shown = try compare(1...12, of: source, carried: 8, name) { step, stage in
+                if step == 2 { stage.zoom(5) }
+                if step == 6 { act(stage) }
+            }
+            XCTAssertEqual(shown.carried.cursor, CursorName.kind("pointer"), name)
+            XCTAssertEqual(shown.painted.cursor, CursorName.kind("pointer"), name)
         }
     }
 

@@ -83,7 +83,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     private var pointer: CGPoint?
     private let hoverHandler = LoomHoverHandler(keepsElement: true)
     private var cursorChecks = CursorChecks()
-    private var shownCursor: UInt32?
+    private var shownCursor: UInt32? { didSet { if let shownCursor { RenderWindows.current.show(cursor: shownCursor) } } }
     private var drawnPointer: PointerLook?
     private var drawnDue: Double?
     var awaitsFrame = false
@@ -707,11 +707,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         if let child = pinchedChild, !nested.values.contains(where: { $0 === child }) { cancelPinch() }
         if hoveredChild == nil, let pointer {
             let drawsAgainSoon = swiping || scrolling || !slides.isEmpty || painter.carry.flies || [wake, painter.paced].contains { $0.map { $0 <= 1.0 / 30 } == true }
-            if cursorChecks.isDue(at: pointer, time: time, drawsAgainSoon: drawsAgainSoon) {
-                let kind = cursor(at: pointer)
-                shownCursor = kind
-                RenderWindows.current.show(cursor: kind)
-            }
+            if cursorChecks.isDue(at: pointer, time: time, drawsAgainSoon: drawsAgainSoon) { shownCursor = cursor(at: pointer) }
         }
         publish()
         var speaking: Double?
@@ -1078,9 +1074,13 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
 
     private var pointerLook: PointerLook { PointerLook(painter, at: pointer, tooltip: tooltips.current(in: runtime.root)?.at) }
 
-    private var pointerChangesPicture: Bool {
-        guard pointerLook == drawnPointer, (clock.next ?? .infinity) >= (drawnDue ?? .infinity), let pointer else { return true }
-        return cursor(at: pointer) != shownCursor
+    private var pointerChangesPicture: Bool { pointerLook != drawnPointer || (clock.next ?? .infinity) < (drawnDue ?? .infinity) }
+
+    private func showsCursor() -> Bool {
+        guard let pointer else { return false }
+        let kind = cursor(at: pointer)
+        if kind != shownCursor, painter.carry.flies { shownCursor = kind }
+        return kind == shownCursor
     }
 
     private func hover(_ point: CGPoint?, leavingAt: CGPoint? = nil, cause: LoomHoverHandler.Cause = .content, redraws: Bool = true) {
@@ -1123,7 +1123,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
             acted = true
             runtime.perform(action: $0, on: $1, arguments: $2)
         }, searchAgain: { if point != nil { hover(point) } })
-        if !awaitsFrame { awaitsFrame = acted || pointerChangesPicture }
+        if !awaitsFrame { awaitsFrame = acted || pointerChangesPicture || !showsCursor() }
         if awaitsFrame { loom_host_redraw() }
     }
 
