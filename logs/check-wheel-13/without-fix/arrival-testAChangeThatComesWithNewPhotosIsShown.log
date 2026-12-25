@@ -1,0 +1,12 @@
+Test Suite 'Selected tests' started at 2026-12-25 15:29:51.846
+Test Suite 'SceneCarryTests' started at 2026-12-25 15:29:51.847
+Test Case 'SceneCarryTests.testAChangeThatComesWithNewPhotosIsShown' started at 2026-12-25 15:29:51.847
+C moved 15 of 26, wanted 8: another photo
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:188: error: SceneCarryTests.testAChangeThatComesWithNewPhotosIsShown : failed - no photo differs after step 8
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:188: error: SceneCarryTests.testAChangeThatComesWithNewPhotosIsShown : failed - a tile differs after step 8
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:188: error: SceneCarryTests.testAChangeThatComesWithNewPhotosIsShown : failed - theme differs after step 8
+Test Case 'SceneCarryTests.testAChangeThatComesWithNewPhotosIsShown' failed (17.341 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 15:30:09.188
+	 Executed 1 test, with 3 failures (0 unexpected) in 17.341 (17.341) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 15:30:09.188
+	 Executed 1 test, with 3 failures (0 unexpected) in 17.341 (17.341) seconds

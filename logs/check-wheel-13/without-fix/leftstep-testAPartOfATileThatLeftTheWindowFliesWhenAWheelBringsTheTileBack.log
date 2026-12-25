@@ -1,0 +1,12 @@
+Test Suite 'Selected tests' started at 2026-12-25 15:29:31.631
+Test Suite 'SceneCarryTests' started at 2026-12-25 15:29:31.636
+Test Case 'SceneCarryTests.testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack' started at 2026-12-25 15:29:31.636
+C moved 18 of 26, wanted 10: turn 16, picks false
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:188: error: SceneCarryTests.testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack : failed - turn 16, picks true differs after step 17
+C moved 24 of 32, wanted 10: turn 22, picks false
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:188: error: SceneCarryTests.testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack : failed - turn 22, picks true differs after step 23
+Test Case 'SceneCarryTests.testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack' failed (2.851 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 15:29:34.487
+	 Executed 1 test, with 2 failures (0 unexpected) in 2.851 (2.851) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 15:29:34.487
+	 Executed 1 test, with 2 failures (0 unexpected) in 2.851 (2.851) seconds

@@ -1,0 +1,11 @@
+Test Suite 'Selected tests' started at 2026-12-25 15:29:44.695
+Test Suite 'SceneCarryTests' started at 2026-12-25 15:29:44.697
+Test Case 'SceneCarryTests.testRowsWithPicturesThatStandBesideAFlightAreShown' started at 2026-12-25 15:29:44.697
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:570: error: SceneCarryTests.testRowsWithPicturesThatStandBesideAFlightAreShown : XCTAssertEqual failed: ("0") is not equal to ("66") - 
+C moved 16 of 28, wanted 11: change 0
+C moved 14 of 28, wanted 11: change 10
+Test Case 'SceneCarryTests.testRowsWithPicturesThatStandBesideAFlightAreShown' failed (7.061 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 15:29:51.759
+	 Executed 1 test, with 1 failure (0 unexpected) in 7.061 (7.061) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 15:29:51.759
+	 Executed 1 test, with 1 failure (0 unexpected) in 7.061 (7.061) seconds

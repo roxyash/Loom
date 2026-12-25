@@ -1,0 +1,13 @@
+Test Suite 'Selected tests' started at 2026-12-25 15:30:30.899
+Test Suite 'SceneCarryTests' started at 2026-12-25 15:30:30.904
+Test Case 'SceneCarryTests.testAChangeThatComesWithNewPhotosIsShown' started at 2026-12-25 15:30:30.904
+C moved 14 of 26, wanted 8: another photo
+C moved 3 of 26, wanted 8: no photo
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:193: error: SceneCarryTests.testAChangeThatComesWithNewPhotosIsShown : XCTAssertGreaterThanOrEqual failed: ("3") is less than ("8") - no photo
+C moved 14 of 26, wanted 8: a tile
+C moved 14 of 26, wanted 4: theme
+Test Case 'SceneCarryTests.testAChangeThatComesWithNewPhotosIsShown' failed (1.823 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 15:30:32.728
+	 Executed 1 test, with 1 failure (0 unexpected) in 1.823 (1.823) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 15:30:32.728
+	 Executed 1 test, with 1 failure (0 unexpected) in 1.823 (1.823) seconds

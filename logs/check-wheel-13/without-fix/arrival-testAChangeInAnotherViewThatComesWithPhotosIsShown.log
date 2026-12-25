@@ -1,0 +1,10 @@
+Test Suite 'Selected tests' started at 2026-12-25 15:30:22.628
+Test Suite 'SceneCarryTests' started at 2026-12-25 15:30:22.629
+Test Case 'SceneCarryTests.testAChangeInAnotherViewThatComesWithPhotosIsShown' started at 2026-12-25 15:30:22.629
+C moved 14 of 26, wanted 8: change first true
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:188: error: SceneCarryTests.testAChangeInAnotherViewThatComesWithPhotosIsShown : failed - change first false differs after step 8
+Test Case 'SceneCarryTests.testAChangeInAnotherViewThatComesWithPhotosIsShown' failed (8.19 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 15:30:30.819
+	 Executed 1 test, with 1 failure (0 unexpected) in 8.19 (8.19) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 15:30:30.819
+	 Executed 1 test, with 1 failure (0 unexpected) in 8.19 (8.19) seconds

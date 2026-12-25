@@ -1,0 +1,11 @@
+Test Suite 'Selected tests' started at 2026-12-25 15:30:27.942
+Test Suite 'SceneCarryTests' started at 2026-12-25 15:30:27.943
+Test Case 'SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene' started at 2026-12-25 15:30:27.943
+C moved 14 of 32, wanted 14: wheel -6.0, change false
+C moved 21 of 32, wanted 21: wheel -14.0, change true
+C moved 12 of 32, wanted 12: wheel -30.0, change false
+Test Case 'SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene' passed (2.86 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 15:30:30.804
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.86 (2.86) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 15:30:30.804
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.86 (2.86) seconds

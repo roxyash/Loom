@@ -5,6 +5,26 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image 
 ## check-wheel-13 4e6ab970 (contains 11 and 12)
 **testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn shows two wrong pictures, with the fix d16ecb54 in place:** `VoiceBlob(level: 0.5, animated: true)` differs after step 21, `Slider(0.5, ..., lineWidth: 8).linear([:]).playback(["duration": 1])` differs after step 23. `Scene3D` moves 0 of 8 steps. The other four contents are equal and move enough. One run so far. Still open: whether two painted runs of these two contents are equal, that check follows.
 
+The same two contents differ in a second run of another build (after step 21 and 23 again).
+
+### Fix by fix on check-wheel-13 (scripts/mut13.py, mutrun13.sh, all steps; logs/check-wheel-13/without-fix)
+| taken out | test | result | moved steps with the fix |
+|---|---|---|---|
+| 94eee3d2, `forget` for `dropMotions` | testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack | fails, 4 of 4 cases, first step after the turn | 18, 12, 24, 18 (10 wanted) |
+| 94eee3d2, no `dropLeft` in the moved step | the same | fails, both cases with `picks`; the two without stay equal | the same |
+| d16ecb54, `shows` | testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn | all 7 contents differ (after step 21, 22 or 23). With the fix VoiceBlob and Slider still differ | 14 for the four that pass, Scene3D 0 |
+| 07759990, `snaps: false` | testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList | **no answer: 0 of 32 steps move, with and without it** | 0, 12 wanted |
+| 34ec8498, Swift half | testRowsWithPicturesThatStandBesideAFlightAreShown | fails now, 0 replays against 66 | 16 and 14 (11 wanted) |
+| a redraw in the same step after an awaited photo counts as an arrival too | testAChangeThatComesWithNewPhotosIsShown | fails for the right reason: "no photo", "a tile" and "theme" differ after step 8 ("another photo" stays equal) | 14, 3, 14, 14 |
+| the same | testAChangeInAnotherViewThatComesWithPhotosIsShown | fails: "change first false" differs after step 8 ("true" stays equal) | 14, 14 |
+
+Why the list with round corners moves nothing: round corners are a layer, and the first shape painted in a layer ends the kept scene (`Stage::add`, `is_layered`, stage.rs:486). So no list with round corners is ever moved, and 07759990 is never asked on this way.
+
+### The wheel during a zoom, which steps are painted in full (trace, last step count)
+- All three: 0 to 3 (start, the zoom begins at 2), 6 and 7 (the first wheel asks for a redraw, the frame after it is asked for too). After step 19 the zoom has landed.
+- wheel -14: also step 9, and 12 and 13 (the second zoom). wheel -30: also steps 9 and 10.
+- Steps 9 and 10 are not asked for by anybody and nothing ends the kept scene: `carried` gives no answer, so a condition refuses the frame. Which one (new row nearer than 60, kept photo, rows let go) is being traced on check-wheel-15. Until then the numbers 21 and 12 are not confirmed.
+
 ## Step 3: the zoom inside an app window, pictures (check-wheel-10 c888aafc against main bed25979, Release, `LOOM_HOST_AVX2=0`)
 The app (scripts/appbench.py, throwaway in both trees): `DesktopStage` with two `LoomView`s in a window of 1800 x 1360. On top a `TextField` that has the focus and a blinking caret, below it a grid of 2000 tiles with photos from a `LoomImageSource` that arrive one step after they are asked for. A zoom between 10 and 14 columns, 0.3 s, every 48 steps, 240 steps at 1/120 s. It is played by the bench, so the picture and count tools work on it.
 - **LOOM_APP=1, a tap on a tile starts the zoom:** main against itself 240 of 240 equal. **check-wheel-10 against main: 240 of 240 equal, byte for byte.** 53 steps moved, 147 painted in full, 40 without a frame (main: 200 painted, 40 without). The first 24 frames after the finger is up are full because of the press fade (see check-wheel-5, b), so only 10 or 11 of about 36 frames of a zoom are moved.

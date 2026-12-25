@@ -1,0 +1,10 @@
+Test Suite 'Selected tests' started at 2026-12-25 15:30:09.320
+Test Suite 'SceneCarryTests' started at 2026-12-25 15:30:09.322
+Test Case 'SceneCarryTests.testAChangeInAnotherViewThatComesWithPhotosIsShown' started at 2026-12-25 15:30:09.322
+C moved 14 of 26, wanted 8: change first true
+C moved 14 of 26, wanted 8: change first false
+Test Case 'SceneCarryTests.testAChangeInAnotherViewThatComesWithPhotosIsShown' passed (13.192 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 15:30:22.514
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.192 (13.192) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 15:30:22.514
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.192 (13.192) seconds

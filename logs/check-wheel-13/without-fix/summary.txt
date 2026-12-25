@@ -1,0 +1,82 @@
+out 'forget' testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack: with 4 failures (0 unexp
+      failed - turn 16, picks false differs after step 17
+      failed - turn 16, picks true differs after step 17
+      failed - turn 22, picks false differs after step 23
+      failed - turn 22, picks true differs after step 23
+out 'leftstep' testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack: with 2 failures (0 unexp
+      C moved 18 of 26, wanted 10: turn 16, picks false
+      failed - turn 16, picks true differs after step 17
+      C moved 24 of 32, wanted 10: turn 22, picks false
+      failed - turn 22, picks true differs after step 23
+out 'none' testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack: with 0 failures (0 unexp
+      C moved 18 of 26, wanted 10: turn 16, picks false
+      C moved 12 of 26, wanted 10: turn 16, picks true
+      C moved 24 of 32, wanted 10: turn 22, picks false
+      C moved 18 of 32, wanted 10: turn 22, picks true
+out 'none' testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn: with 3 failures (0 unexp
+      C moved 14 of 32, wanted 8: MetalView("gradient")
+      C moved 14 of 32, wanted 8: MetalView("blob", "red", [7], animated: true)
+      C moved 14 of 32, wanted 8: Rect().fill("red").alphaMorphology(radius: 2, color: "#0000F
+      failed - VoiceBlob(level: 0.5, animated: true) differs after step 21
+      C moved 14 of 32, wanted 8: Particles(engine: "spritekit", size: 12, velocity: 0, lifeti
+      failed - Slider(0.5, min: 0, max: 1, lineWidth: 8).linear([:]).playback(["duration": 1]) differs after step 23
+      C moved 0 of 32, wanted 8: Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target: [0, 0, 0])) { Mesh(.box) }
+out 'outside' testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn: with 7 failures (0 unexp
+      failed - MetalView("gradient") differs after step 21
+      failed - MetalView("blob", "red", [7], animated: true) differs after step 21
+      failed - Rect().fill("red").alphaMorphology(radius: 2, color: "#0000FF") differs after step 21
+      failed - VoiceBlob(level: 0.5, animated: true) differs after step 22
+      failed - Particles(engine: "spritekit", size: 12, velocity: 0, lifetime: 100, birthRate: 40) differs after step 22
+      failed - Slider(0.5, min: 0, max: 1, lineWidth: 8).linear([:]).playback(["duration": 1]) differs after step 23
+      failed - Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target: [0, 0, 0])) { Mesh(.box) } differs after step 22
+out 'none' testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList: with 1 failure (0 unexp
+      C moved 0 of 32, wanted 12: 
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("12") - 
+out 'snaps' testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList: with 1 failure (0 unexp
+      C moved 0 of 32, wanted 12: 
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("12") - 
+out 'none' testRowsWithPicturesThatStandBesideAFlightAreShown: with 0 failures (0 unexp
+      C moved 16 of 28, wanted 11: change 0
+      C moved 14 of 28, wanted 11: change 10
+out 'row' testRowsWithPicturesThatStandBesideAFlightAreShown: with 1 failure (0 unexp
+      XCTAssertEqual failed: ("0") is not equal to ("66") - 
+      C moved 16 of 28, wanted 11: change 0
+      C moved 14 of 28, wanted 11: change 10
+out 'arrival' testAChangeThatComesWithNewPhotosIsShown: with 3 failures (0 unexp
+      C moved 15 of 26, wanted 8: another photo
+      failed - no photo differs after step 8
+      failed - a tile differs after step 8
+      failed - theme differs after step 8
+out 'none' testAChangeInAnotherViewThatComesWithPhotosIsShown: with 0 failures (0 unexp
+      C moved 14 of 26, wanted 8: change first true
+      C moved 14 of 26, wanted 8: change first false
+out 'none' testAChangeThatComesWithNewPhotosIsShown: with 1 failure (0 unexp
+      C moved 14 of 26, wanted 8: another photo
+      C moved 3 of 26, wanted 8: no photo
+      XCTAssertGreaterThanOrEqual failed: ("3") is less than ("8") - no photo
+      C moved 14 of 26, wanted 8: a tile
+      C moved 14 of 26, wanted 4: theme
+out 'arrival' testAChangeInAnotherViewThatComesWithPhotosIsShown: with 1 failure (0 unexp
+      C moved 14 of 26, wanted 8: change first true
+      failed - change first false differs after step 8
+out 'none' testAWheelDuringAZoomMovesTheKeptScene: with 0 failures (0 unexp
+      C moved 14 of 32, wanted 14: wheel -6.0, change false
+      C moved 21 of 32, wanted 21: wheel -14.0, change true
+      C moved 12 of 32, wanted 12: wheel -30.0, change false
+out 'none' testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn: with 3 failures (0 unexp
+      C moved 14 of 32, wanted 8: MetalView("gradient")
+      C moved 14 of 32, wanted 8: MetalView("blob", "red", [7], animated: true)
+      C moved 14 of 32, wanted 8: Rect().fill("red").alphaMorphology(radius: 2, color: "#0000F
+      failed - VoiceBlob(level: 0.5, animated: true) differs after step 30
+      C moved 14 of 32, wanted 8: Particles(engine: "spritekit", size: 12, velocity: 0, lifeti
+      failed - Slider(0.5, min: 0, max: 1, lineWidth: 8).linear([:]).playback(["duration": 1]) differs after step 30
+      C moved 0 of 32, wanted 8: Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target: [0, 0, 0])) { Mesh(.box) }
+out 'none' testAChangeThatComesWithNewPhotosIsShown: with 1 failure (0 unexp
+      C moved 14 of 26, wanted 8: another photo
+      C moved 3 of 26, wanted 8: no photo
+      XCTAssertGreaterThanOrEqual failed: ("3") is less than ("8") - no photo
+      C moved 14 of 26, wanted 8: a tile
+      C moved 14 of 26, wanted 4: theme
+rc done

@@ -1,0 +1,16 @@
+Test Suite 'Selected tests' started at 2026-12-25 15:29:34.610
+Test Suite 'SceneCarryTests' started at 2026-12-25 15:29:34.611
+Test Case 'SceneCarryTests.testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn' started at 2026-12-25 15:29:34.611
+C moved 14 of 32, wanted 8: MetalView("gradient")
+C moved 14 of 32, wanted 8: MetalView("blob", "red", [7], animated: true)
+C moved 14 of 32, wanted 8: Rect().fill("red").alphaMorphology(radius: 2, color: "#0000F
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:188: error: SceneCarryTests.testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn : failed - VoiceBlob(level: 0.5, animated: true) differs after step 21
+C moved 14 of 32, wanted 8: Particles(engine: "spritekit", size: 12, velocity: 0, lifeti
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:188: error: SceneCarryTests.testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn : failed - Slider(0.5, min: 0, max: 1, lineWidth: 8).linear([:]).playback(["duration": 1]) differs after step 23
+C moved 0 of 32, wanted 8: Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:193: error: SceneCarryTests.testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target: [0, 0, 0])) { Mesh(.box) }
+Test Case 'SceneCarryTests.testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn' failed (5.141 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 15:29:39.751
+	 Executed 1 test, with 3 failures (0 unexpected) in 5.141 (5.141) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 15:29:39.751
+	 Executed 1 test, with 3 failures (0 unexpected) in 5.141 (5.141) seconds

@@ -1,0 +1,12 @@
+Test Suite 'Selected tests' started at 2026-12-25 15:29:30.685
+Test Suite 'SceneCarryTests' started at 2026-12-25 15:29:30.686
+Test Case 'SceneCarryTests.testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack' started at 2026-12-25 15:29:30.686
+C moved 18 of 26, wanted 10: turn 16, picks false
+C moved 12 of 26, wanted 10: turn 16, picks true
+C moved 24 of 32, wanted 10: turn 22, picks false
+C moved 18 of 32, wanted 10: turn 22, picks true
+Test Case 'SceneCarryTests.testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack' passed (5.845 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 15:29:36.531
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.845 (5.845) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 15:29:36.532
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.845 (5.845) seconds
