@@ -1,0 +1,16 @@
+carry-sse-search-typing rc 0, parts 890, 147 s, carry 3d4908ee5773900ba8b4985c35d99a99de4c3446
+carry-sse-chat-fling-live rc 0, parts 890, 149 s, carry 3d4908ee5773900ba8b4985c35d99a99de4c3446
+carry-sse-media-grid-fling rc 0, parts 890, 183 s, carry 3d4908ee5773900ba8b4985c35d99a99de4c3446
+carry-sse-media-grid-zoom rc 0, parts 890, 194 s, carry 3d4908ee5773900ba8b4985c35d99a99de4c3446
+carry-sse-sticker-grid-fling rc 0, parts 890, 193 s, carry 3d4908ee5773900ba8b4985c35d99a99de4c3446
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+carry-sse-media-grid-zoom                  12.292  11.034   20.33   40.15   52.32     228   12.80     10   3.052     2  0.347
+    sspppppppppppppppppppppppppppppppppppppppppppppppppmmmmmmmmmmppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+carry-sse-media-grid-fling                 17.285  16.482   21.91   23.55   24.84     240   17.29      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+carry-sse-search-typing                    10.959   8.586   31.16   46.75   52.88     240   10.96      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+carry-sse-chat-fling-live                   9.067   8.340   16.46   30.16  137.38     240    9.07      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+carry-sse-sticker-grid-fling               15.374  19.169   27.46   29.08   29.84     164   22.49      0   0.000    76  0.010
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps

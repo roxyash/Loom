@@ -1,0 +1,17 @@
+environment: line 15: 16422 Aborted                 env LD_PRELOAD=$R/tool/start.so:$NB/out/meter/libframe_meter.so valgrind --tool=callgrind --instr-atstart=no --fair-sched=yes --separate-threads=yes --dump-line=no '--dump-before=*frame_meter_mark*' --callgrind-out-file=$out/cg $NB/out/qt/native-baseline --scene $scene --data $NB/out/data --frames 240 --settle 5 --pace 0 > $out/log 2>&1
+search-typing rc 134, parts 276, 80 s
+==16422== 
+==16422== Events    : Ir
+==16422== Collected : 6957936217
+==16422== 
+==16422== I   refs:      6,957,936,217
+media-grid-fling rc 0, parts 276, 66 s
+media-grid-zoom rc 0, parts 276, 66 s
+environment: line 15: 17170 Aborted                 env LD_PRELOAD=$R/tool/start.so:$NB/out/meter/libframe_meter.so valgrind --tool=callgrind --instr-atstart=no --fair-sched=yes --separate-threads=yes --dump-line=no '--dump-before=*frame_meter_mark*' --callgrind-out-file=$out/cg $NB/out/qt/native-baseline --scene $scene --data $NB/out/data --frames 240 --settle 5 --pace 0 > $out/log 2>&1
+chat-fling-live rc 134, parts 276, 95 s
+==17170== 
+==17170== Events    : Ir
+==17170== Collected : 7473179668
+==17170== 
+==17170== I   refs:      7,473,179,668
+sticker-grid-fling rc 0, parts 276, 28 s

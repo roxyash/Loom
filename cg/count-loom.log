@@ -1,0 +1,16 @@
+main-sse-search-typing rc 0, parts 890, 281 s, main bed2597945bfa048617b45770abc6ebe97177810
+main-sse-media-grid-fling rc 0, parts 890, 293 s, main bed2597945bfa048617b45770abc6ebe97177810
+main-sse-chat-fling-live rc 0, parts 890, 329 s, main bed2597945bfa048617b45770abc6ebe97177810
+main-sse-media-grid-zoom rc 0, parts 890, 353 s, main bed2597945bfa048617b45770abc6ebe97177810
+main-sse-sticker-grid-fling rc 0, parts 890, 161 s, main bed2597945bfa048617b45770abc6ebe97177810
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-sse-search-typing                      9.918   7.547   30.03   45.57   51.83     240    9.92      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-sse-media-grid-fling                   5.339   4.432    8.86   10.91   14.18     240    5.34      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-sse-media-grid-zoom                   12.650  11.968   19.82   39.85   46.50     238   12.75      0   0.000     2  0.347
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-sse-chat-fling-live                    8.227   7.484   15.61   29.30  136.69     240    8.23      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-sse-sticker-grid-fling                 8.377  10.111   16.56   18.10   18.54     164   12.25      0   0.000    76  0.010
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps

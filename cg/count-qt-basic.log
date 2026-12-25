@@ -1,0 +1,29 @@
+environment: line 15: 18816 Aborted                 env LD_PRELOAD=$R/tool/start.so:$NB/out/meter/libframe_meter.so valgrind --tool=callgrind --instr-atstart=no --fair-sched=yes --separate-threads=yes --dump-line=no '--dump-before=*frame_meter_mark*' --callgrind-out-file=$out/cg $NB/out/qt/native-baseline --scene $scene --data $NB/out/data --frames 240 --settle 5 --pace 0 > $out/log 2>&1
+media-grid-zoom rc 134, parts 276, 57 s
+==18816== 
+==18816== Events    : Ir
+==18816== Collected : 4953928503
+==18816== 
+==18816== I   refs:      4,953,928,503
+environment: line 15: 19482 Aborted                 env LD_PRELOAD=$R/tool/start.so:$NB/out/meter/libframe_meter.so valgrind --tool=callgrind --instr-atstart=no --fair-sched=yes --separate-threads=yes --dump-line=no '--dump-before=*frame_meter_mark*' --callgrind-out-file=$out/cg $NB/out/qt/native-baseline --scene $scene --data $NB/out/data --frames 240 --settle 5 --pace 0 > $out/log 2>&1
+search-typing rc 134, parts 276, 74 s
+==19482== 
+==19482== Events    : Ir
+==19482== Collected : 6083966183
+==19482== 
+==19482== I   refs:      6,083,966,183
+environment: line 15: 20258 Aborted                 env LD_PRELOAD=$R/tool/start.so:$NB/out/meter/libframe_meter.so valgrind --tool=callgrind --instr-atstart=no --fair-sched=yes --separate-threads=yes --dump-line=no '--dump-before=*frame_meter_mark*' --callgrind-out-file=$out/cg $NB/out/qt/native-baseline --scene $scene --data $NB/out/data --frames 240 --settle 5 --pace 0 > $out/log 2>&1
+media-grid-fling rc 134, parts 276, 59 s
+==20258== 
+==20258== Events    : Ir
+==20258== Collected : 4702934483
+==20258== 
+==20258== I   refs:      4,702,934,483
+chat-fling-live rc 0, parts 276, 85 s
+environment: line 15: 21732 Aborted                 env LD_PRELOAD=$R/tool/start.so:$NB/out/meter/libframe_meter.so valgrind --tool=callgrind --instr-atstart=no --fair-sched=yes --separate-threads=yes --dump-line=no '--dump-before=*frame_meter_mark*' --callgrind-out-file=$out/cg $NB/out/qt/native-baseline --scene $scene --data $NB/out/data --frames 240 --settle 5 --pace 0 > $out/log 2>&1
+sticker-grid-fling rc 134, parts 276, 29 s
+==21732== 
+==21732== Events    : Ir
+==21732== Collected : 908185368
+==21732== 
+==21732== I   refs:      908,185,368
