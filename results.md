@@ -12,6 +12,10 @@ Linked with the host library (Devkit/gpui, release, feature capture, no patch): 
 
 3542 run, 2 skipped, 0 failed (`scripts/suite.sh ~/r/tree-test/Devkit/desktop desk0 2`, every listed test, two processes side by side, a Release build beside them). Swift Package without PlatformServices, so HostInputTests and LinuxPortalTests are not part of it.
 
+## 1c. Root suite, complete, 06d98061
+
+9923 run, 6 skipped, 0 failed (`scripts/suite.sh ~/r/tree-root root0 3`, every listed test, three processes side by side, a Release build beside them).
+
 ## 6. Correctness (check-cheap-1 = check-cheap-0 plus two tests and one simplification)
 
 Read, c7b984c0: `latest` is only filled from `motions[id]` (in `found`) or right after `motions.updateValue` with the same object (in `track`). Every write goes through the property, so `didSet` clears it: `updateValue` in `track`, `removeValue` in `forget`, `motions[id] = nil` in `settle`, the filter in `begin`. There is no other write. A Motion is a class, so a change inside one is seen through `latest` too. For an address that comes back, `latest` answers what `motions[id]` would answer, as before; `motion(of:)` still compares `link` and the host. `covers`, `moves`, `slides`, `play`, `settle`, `canSleepWhenCulled` do not compare the link, on main neither.
