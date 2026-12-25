@@ -1,7 +1,7 @@
 # search: which switch makes search-typing cheap?
 
 ## F. check-search-1 on main 7b555569 (e31b8079)
-Rebased without a conflict onto 7b555569, which has ebdf3cb2. Four commits: the change, the flag per frame, the guard that no test noticed taken out, tests. **LoomDesktop suite: 296 classes, 3669 tests, 0 failures** (`suite.sh`, list in suite-final.txt). The state that A was measured on is kept as check-search-0 (c180e10b). Release package: running.
+Rebased without a conflict onto 7b555569, which has ebdf3cb2. Four commits: the change, the flag per frame, the guard that no test noticed taken out, tests. **LoomDesktop suite: 296 classes, 3669 tests, 0 failures** (`suite.sh`, list in suite-final.txt). The state that A was measured on is kept as check-search-0 (c180e10b). The Release package builds.
 
 ## A. check-search-1 (c180e10b) against main 56fd92cd
 The second commit asks for a running transition once per frame instead of at every view. The GPUI library is the same file in both packages.
@@ -17,6 +17,17 @@ The second commit asks for a running transition once per frame instead of at eve
 
 search-typing by kind of step: key 32.54 to 30.76, wheel 9.81 to 8.49, after the wheel 5.77 to 4.60, others 7.13 to 6.07. p99 45.78 to 44.54, max 52.11 to 50.88. The 0.36 % more in chat-fling-live of the first commit is gone.
 In the two media scenes photos arrive from another thread, so single steps are up to 1.9 M apart in both directions. A second play of both sides is to say whether the 0.6 % is more than that.
+
+## E. Clusters kept when only the colours change: the bound (stopped here)
+check-search-2 (b7ad1bcd) is a throwaway probe on check-search-1: every text that is cut into clusters goes through one of two functions, one for letters (text, font, kerning, without colour) that were cut before in this run, one for new letters. `KEEP=0,10,...,230 count.sh probe:search-typing`, then `letters.py`. Mean of the 24 key steps:
+
+| | M per key step | texts per key step |
+|---|---|---|
+| new letters | 3.59 | 15.1 |
+| letters cut before | **0.61** | 7.7 |
+
+**0.61 M is under the limit of 1.5 M, so nothing is built.** It would be 2 % of a key step and 0.7 % of the mean at the very best. Most steps bring rows with texts that were not on the screen before. This corrects point 2 of step 6: the 4.05 M are real, but only a small part comes from highlights.
+The first key step (0) counts the warm up as before, so a text from the warm up is "cut before" too.
 
 ## C. Every guard taken out, with the tests that are in the branch
 On main 7b555569 with the branch on it. One guard at a time out of the code, then the classes RowReplayTests, TransitionTests, MatchedGeometryTests, PinnedHeaderTests, ChildSwapTests and OpeningRowsTests (`guard.sh`, output in guard-1.txt and guard-2.txt). Failed assertions per class; the classes not named passed. With nothing taken out all pass.
