@@ -2,6 +2,29 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0. Glibc 2.39.
 
+## 6. check-wheel-6 3dedac93: counts, and the experiment with loom_host_arrive (15:20 UTC)
+Commands: `count.sh six:media-grid-zoom main:media-grid-zoom:AGAIN=2`, `count.sh six-arrive:media-grid-zoom`. Million user instructions of the main thread. Moved is counted here in the callgrind run. The experiment is one line in BenchPictures.photo(), not on any branch.
+
+| media-grid-zoom | mean of 240 | 10 change frames | step after each | p99 (third largest) | max | moved |
+|---|---|---|---|---|---|---|
+| main | 12.70 | 31.75 | 14.77 | 39.85 | 46.52 | 0 |
+| main again | 12.66 | 31.78 | 14.16 | 39.86 | 46.54 | 0 |
+| wheel-6 | 8.08 | 32.40 | 11.55 | 39.66 | 46.83 | 129 |
+| wheel-6 + experiment | 4.20 | 32.35 | 5.70 | 39.49 | 46.84 | 224 |
+
+- Pictures of the experiment: 240 of 240 equal to main too, 225 moved in that run, all 560 photo asks the same.
+- Change frames (main / wheel-6 / experiment): 2: 24.5 / 24.6 / 24.7, 26: 39.9 / 39.7 / 39.5, 50: 46.5 / 46.8 / 46.6, 74: 24.4 / 25.5 / 25.3, 98: 16.6 / 17.9 / 17.8, 122: 31.9 / 32.8 / 32.8, 146: 37.3 / 37.8 / 37.7, 170: 19.2 / 20.4 / 20.3, 194: 30.8 / 31.7 / 31.9, 218: 46.4 / 46.8 / 46.8.
+- Goal "mean far under main": met by both. p99: not above main. Max: 0.3 above main, more than its scatter of 0.02. Change frames: in the mean above main. So the goal for change frames and max is NOT met.
+- Steps dearer than main by more than 1 %: 96 with wheel-6, 11 with the experiment: [(6, 5.4, 6.1), (61, 17.8, 19.2), (64, 14.7, 16.1), (74, 24.4, 25.3), (98, 16.6, 17.8), (122, 31.9, 32.8), (146, 37.3, 37.7), (170, 19.2, 20.3), (182, 8.6, 9.8), (186, 8.5, 9.5), (194, 30.8, 31.9)].
+- Without the experiment each step in which the bench announces a photo is a painted one, that is the whole difference between the two.
+
+### Suite LoomDesktop on 3dedac93, debug, `suite.sh ... desk6 3`, 3 processes beside a Release build
+3576 run, 2 skipped, 8 tests failed, all in SceneCarryTests. Every other test passes, also testATurnedPictureAndAFadeReachTheScreen. Log: logs/suite-desk6-failures.txt.
+- **One is a wrong picture**: testRowsThatAWheelBuildsWhileTheirListFliesAreShown, "wheel -12 / -15 / -18 differs after step 8". Alone twice: the same three each time. Cause open.
+- Seven fail only by the number of moved steps: testATapDuringAZoomIsShown (2 for 4), testAThemeOrASizeThatChangesDuringAZoomIsShown (3 for 4), testAWheelDuringAZoomMovesTheKeptScene (12 for 14, 21 for 22), testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan (5 for 24), testAZoomIsKeptAgainAfterATap (5 for 24), testAZoomThatStartsWithATapInAViewIsKept (0 for 18), testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList (0 for 8). The two with 5 for 24 were not run alone, the others fail alone twice too.
+- KEY apps runs SceneCarryTests on the same commit, so I leave these to it.
+- The count shows 129 moved steps with wheel-6, the picture run 191: under callgrind the photos arrive spread over more steps, and each one is a painted step there.
+
 ## 5. check-wheel-6 3dedac93, media-grid-zoom against main bed25979: pictures equal in 240 of 240 steps (15:00 UTC)
 - Library, Swift, tests and Release compile without an error and without a fix.
 - Command: `raw.sh media-grid-zoom 0,...,239 six`, `sums.py main.sums six.sums`: 240 of 240 byte for byte equal, 191 moved, 48 painted (45 asked, 3 the kept scene refused), 1 idle. Steps 217 to 228 are repaired.

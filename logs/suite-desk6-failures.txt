@@ -1,0 +1,26 @@
+Tests.swift:182: error: SceneCarryTests.testRowsThatAWheelBuildsWhileTheirListFliesAreShown : failed - wheel -12.0 differs after step 8
+Tests.swift:182: error: SceneCarryTests.testRowsThatAWheelBuildsWhileTheirListFliesAreShown : failed - wheel -15.0 differs after step 8
+Tests.swift:182: error: SceneCarryTests.testRowsThatAWheelBuildsWhileTheirListFliesAreShown : failed - wheel -18.0 differs after step 8
+Tests.swift:186: error: SceneCarryTests.testATapDuringAZoomIsShown : XCTAssertGreaterThanOrEqual failed: ("2") is less than ("4") - tap
+Tests.swift:186: error: SceneCarryTests.testAThemeOrASizeThatChangesDuringAZoomIsShown : XCTAssertGreaterThanOrEqual failed: ("3") is less than ("4") - size
+Tests.swift:186: error: SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene : XCTAssertGreaterThanOrEqual failed: ("12") is less than ("14") - wheel -30.0, change false
+Tests.swift:186: error: SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene : XCTAssertGreaterThanOrEqual failed: ("21") is less than ("22") - wheel -14.0, change true
+Tests.swift:186: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertGreaterThanOrEqual failed: ("5") is less than ("24") - pressed
+Tests.swift:186: error: SceneCarryTests.testAZoomIsKeptAgainAfterATap : XCTAssertGreaterThanOrEqual failed: ("5") is less than ("24") - 
+Tests.swift:186: error: SceneCarryTests.testAZoomThatStartsWithATapInAViewIsKept : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("18") - 
+Tests.swift:186: error: SceneCarryTests.testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - 
+tests 3576 bundle .build/debug/LoomDesktopPackageTests.xctest
+part /root/r/suite/desk6/n1.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 51.936 (51.936) seconds
+part /root/r/suite/desk6/n0.aa rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 68.146 (68.146) seconds
+part /root/r/suite/desk6/n1.ab rc 0 	 Executed 473 tests, with 0 failures (0 unexpected) in 66.495 (66.495) seconds
+part /root/r/suite/desk6/n0.ab rc 0 	 Executed 602 tests, with 0 failures (0 unexpected) in 105.72 (105.72) seconds
+part /root/r/suite/desk6/n2.aa rc 1 	 Executed 700 tests, with 3 failures (0 unexpected) in 217.927 (217.927) seconds
+part /root/r/suite/desk6/n2.ab rc 1 	 Executed 401 tests, with 9 failures (0 unexpected) in 305.86 (305.86) seconds
+      2 SceneCarryTests.testATapDuringAZoomIsShown
+      1 SceneCarryTests.testAThemeOrASizeThatChangesDuringAZoomIsShown
+      2 SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene
+      1 SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan
+      1 SceneCarryTests.testAZoomIsKeptAgainAfterATap
+      1 SceneCarryTests.testAZoomThatStartsWithATapInAViewIsKept
+      3 SceneCarryTests.testRowsThatAWheelBuildsWhileTheirListFliesAreShown
+      1 SceneCarryTests.testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList

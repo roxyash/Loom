@@ -1,0 +1,11 @@
+six-media-grid-zoom rc 0, parts 890, 192 s, six 3dedac939924f1503a7e369868735bfc16c03569 
+main-media-grid-zoom-AGAIN_2 rc 0, parts 890, 209 s, main bed2597945bfa048617b45770abc6ebe97177810 
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+six-media-grid-zoom                         8.075   4.124   19.83   39.66   46.83     109   14.78    129   2.527     2  0.347
+    sspppppppppppppppppppppmmmppppppppppppppmmmmmmmmmmpmmmmmmmmmmppppppppppppmppppppppppppmmmmmmmmmmmmppppppppppppppmmmmmmmppmppppppppppppppmmmmpmmmmmppmmmmmmmmmmmmmmmmmmmmmmppppppmmmmmmpmmmpmmmmppppmmmmmmmmmmmmmmmmmmmmmmmpmmpmmmmmmmmmmmmppmmmm
+main-media-grid-zoom-AGAIN_2               12.659  12.028   19.83   39.86   46.54     238   12.76      0   0.000     2  0.347
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+six-arrive-media-grid-zoom rc 0, parts 890, 162 s, six-arrive 3dedac939924f1503a7e369868735bfc16c03569 experiment
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+six-arrive-media-grid-zoom                  4.197   2.696    9.83   39.49   46.84      14   27.01    224   2.806     2  0.347
+    sspmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmpmmpmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmpmmmpmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmm
