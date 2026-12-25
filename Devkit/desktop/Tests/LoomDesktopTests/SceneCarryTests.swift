@@ -193,6 +193,10 @@ final class SceneCarryTests: XCTestCase {
             (carried, painted) = (try play(open, step, carries: true, act), try play(open, step, carries: false, act))
             guard carried.picture == painted.picture else {
                 XCTFail("\(name) differs after step \(step)")
+                if let folder = ProcessInfo.processInfo.environment["SAVE"] {
+                    try carried.picture.write(to: URL(fileURLWithPath: "\(folder)/carried.png"))
+                    try painted.picture.write(to: URL(fileURLWithPath: "\(folder)/painted.png"))
+                }
                 return (carried, painted)
             }
         }
@@ -657,7 +661,8 @@ final class SceneCarryTests: XCTestCase {
     }
 
     func testTransitionsBesideAListMoveTheKeptScene() throws {
-        for transition in ["pop", "opacity", "slideBottom@30/0.2/linear|slideTop@30/0.2/linear", "grow@3/0.2/linear|shrink@3/0.2/linear", "springGrow/0.3|"] {
+        let asked = ProcessInfo.processInfo.environment["ONE"].map { [$0] }
+        for transition in asked ?? ["pop", "opacity", "slideBottom@30/0.2/linear|slideTop@30/0.2/linear", "grow@3/0.2/linear|shrink@3/0.2/linear", "springGrow/0.3|"] {
             try compare(1...40, of: strip(transition), carried: 0, transition, type)
             try compare(40...40, of: strip(transition), carried: 12, transition, type)
         }

@@ -73,6 +73,7 @@ final class SceneCarry {
         noteSlide()
         slid = nil
         let lasts = hasOpened && loom_carry_finish()
+        if Tries.halts { print("FINISH opened \(hasOpened) lasts \(lasts) flies \(flies) at \(time)") }
         flies = flies && (waits || lasts) && (paces.isEmpty || paces.contains { !$0.isOver(at: time) })
         flying.removeAll(keepingCapacity: true)
         handed = 0
@@ -242,8 +243,9 @@ final class SceneCarry {
         return true
     }
 
-    func halt() {
+    func halt(_ from: String = #fileID, _ line: Int = #line) {
         guard isOpen || isInPlace else { return }
+        if Tries.halts { print("HALT \(from):\(line) at \(time)") }
         (isOpen, isInPlace) = (false, false)
         loom_carry_halt()
     }

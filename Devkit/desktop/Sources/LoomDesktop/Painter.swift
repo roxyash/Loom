@@ -43,6 +43,7 @@ enum Tries {
     static let all = Set((ProcessInfo.processInfo.environment["TRY"] ?? "").split(separator: ",").map(String.init))
     static let carry = all.contains("carry")
     static let log = all.contains("log")
+    static let halts = all.contains("halts")
     static var layouts = 0
     static var measured: [(element: Element, bytes: Int, layouts: Int)] = []
     static func report(_ root: Element, _ size: CGSize, _ time: Double) {
