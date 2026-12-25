@@ -788,8 +788,10 @@ final class Animations {
 
         var running: Bool { center.running || size.running || dressing }
 
-        var dressing: Bool {
-            opacity.running || turn.running || radii.running || fill.running || border.running || edge.running || blur.running || path.running || stroke.running || sides.running || shadow.running
+        var dressing: Bool { radii.running || changesMoreThanRadii }
+
+        var changesMoreThanRadii: Bool {
+            opacity.running || turn.running || fill.running || border.running || edge.running || blur.running || path.running || stroke.running || sides.running || shadow.running
         }
     }
 
@@ -968,7 +970,8 @@ final class Animations {
     var onlyFlies: Bool { timed.isEmpty && matching.isEmpty }
 
     func flight(of e: Element) -> Flight? {
-        guard lag == 0, tail == 0, let motion = motion(of: e), !motion.dressing, motion.frames == nil, motion.settling == nil else { return nil }
+        guard lag == 0, tail == 0, let motion = motion(of: e), !motion.changesMoreThanRadii, motion.frames == nil, motion.settling == nil else { return nil }
+        guard !motion.radii.running || (e.renderObject as? Look).map({ $0.isPlain && $0.isFrameOnly }) == true else { return nil }
         return (motion.center.leg, motion.size.leg)
     }
 
