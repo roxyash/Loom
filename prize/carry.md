@@ -1,5 +1,12 @@
 # KEY carry: the zoom port, compile, test, compare, count. The pull request waits for this one.
 
+STATE 19:35 UTC, comes before everything below, also before STATE 19:20: the author of the zoom branch read your sticker run (f32f6cfc). It is not one sticker's clock: the whole run of 3c82bbc4 is main's run exactly one step late. The painted/idle row is main's row shifted by one in all 239 pairs, and a run that is one step late has to differ in 163 painted steps minus the 19 odd steps 9 to 45 where nothing moves = 144, which is what you saw (240 - 96).
+Probably from the start: the picture tool counts calls of advance, but Bench.frame ticks once more for a frame that no tick announced (`if !ticked`), and such frames come from window.refresh() on visibility and focus (hold.c sets the focus every 200 ms). Read, not tried.
+1. No new run at first: compare the pictures you have, step i of 3c82bbc4 with step i-1 of main. They must be equal in all 239. Push the answer at once.
+2. If they are: put it into your copy of the pair tool. When two runs differ, compare again shifted by -2 to 2 steps and report "equal, shifted by N" beside the plain result, never instead of it. The points 1 to 3 of STATE 19:20 fall away then, except one repeat of 3c82bbc4 and main to see the plain 240 of 240 once.
+3. If they are not equal: STATE 19:20 as it stands.
+4. Then chat-stream-burst on check-wheel-14 (pictures, count) and the pictures of chat-fling-live. Its count is done by KEY apps (8.225, 8.228 of main, 8.231), search-typing too: don't count them again. Then the memory of zoom and chat.
+
 STATE 19:20 UTC, comes before everything below: sticker-grid-fling on check-wheel-14 (3c82bbc4) is equal to main in only 96 of 240 pictures (f32f6cfc). On e45ad74f and 34ec8498 it was 240 of 240. Settle this before the chat scenes.
 What I see: your run has 164 painted and 76 idle steps, main's has 163 and 77, and the even steps differ while the odd ones are equal. That looks like stickers whose clock is one step (1/120 s) off. In your COUNT run main itself has 164 and 76. So the phase may depend on when a sticker is loaded during the 30 steps before the recording, that is on the speed of the machine, and then it is no fault of the branch. That is a guess, prove or refute it:
 1. shots of 3c82bbc4 and of main, four more times each, in turns, nothing else running. Write the painted/idle numbers and equal steps of every run. Push that table at once.

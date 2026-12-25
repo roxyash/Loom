@@ -1,5 +1,11 @@
 # KEY base: the zoom branch on the newest main, and one repair of what already landed
 
+STATE 19:35 UTC, comes before everything below: check-base-1 = ec40a0b7 is there, with five commits of your own for what is new in main: good work, that list was the reason for this task. News:
+1. Main is b692297d now, 56 commits after 2700c9db. Finish compile, suites and the two media scenes on 2700c9db first, push them.
+2. Then `check-base-2` = the same on b692297d. A merge says three files are in conflict: Painter.swift, Screen.swift, window.rs. Most of it comes from 894f50af (a view that stands still is drawn without the checks of a moving one: isSettled, isAtRest, drawAtRest, drawMoving) and be5ba68b (a blended view no longer switches the short ways off). 894f50af says "a new early exit at the top of drawMoving needs its condition in drawAfresh too": look at every early exit the zoom branch adds. A view that is drawn at rest inside a kept scene must still get its part, its photo and its clip into the scene.
+3. For check-base-2 take the newest zoom branch: `check-wheel-20` = dc387e29 once KEY apps has compiled it (verify-apps), else `check-wheel-18` = 6f11c377, which compiles and passes its press tests.
+KEY ready brings the small finished pieces (boxes, search, the repair 226f33dd) onto b692297d: when you have the numbers of 226f33dd, push them, KEY ready waits for them and does not count them again.
+
 Two things that belong together, because both touch Animations.swift and Painter.swift.
 - Our #3581 (ebdf3cb2) landed in main: four commits that make the frame cheaper in which an animated change starts. The zoom branch stands on bed25979, before them. KEY cheap found afterwards that the fourth one makes every ordinary animated frame about 0.19 M dearer (an optional of the large struct Shown is cleared and copied, verify-cheap d6972a01, section 4) and that `moves` through the kept answer costs a little in the fling.
 - `check-again-0` = 226f33dd is main 2700c9db plus the repair of both, one commit. Only read, never compiled.

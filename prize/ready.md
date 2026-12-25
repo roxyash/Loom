@@ -1,0 +1,30 @@
+# KEY ready: the small finished pieces of #1384 as clean branches on the newest main, and all of them together
+
+Speed work waits in TelegramMessenger/Loom until after the launch (#3576), so nothing is opened now. On the day it opens again three branches have to be ready without another day of work: each on the newest main, few commits, true to the last number. You make them so. Newest main when this was written: b692297d. Take it as the base for everything here and stay on it, also when main moves on.
+
+Read results.md of `verify-boxes`, `verify-search` and `verify-cheap` first. They hold the measurements, the tools and the texts. Don't repeat what they prove, only what the new base can change.
+
+## 1. Boxes: `check-ready-boxes`
+From `check-boxes-2` = a88fc05d (on bed25979; it merges with b692297d without a conflict). A box right under an opaque photo is not drawn. Wanted history, in this order:
+- c19339f8 whether a picture is opaque is asked of whole blocks of its pixels
+- a03b77df a box right under an opaque photo is not drawn, with 48c5fc8f (a photo that finds no place in the atlas hides nothing) and the tests b18294d0 and bab29742 folded in
+- a88fc05d the walk over all photos after a frame does less for those that rest
+f0481c48 stays OUT: it brings nothing. 48c5fc8f and the tests were written on top of it and need a small change without it: make it, and say what it was.
+Then: `cargo test --lib --features capture`, the mutations of verify-boxes that touch what you changed, the LoomDesktop suite (a failure also on b692297d), pictures of media-grid-zoom, media-grid-fling and chat-fling-live, counts of the two media scenes, all threads of media-grid-zoom. New here: once the whole program at a scale of 1.25, pictures of media-grid-zoom against main.
+
+## 2. Search: `check-ready-search`
+From `check-search-1` = e31b8079 (four commits on 7b555569). It conflicts with b692297d in Painter.swift, because 894f50af (a view that stands still is drawn without the checks of a moving one) and be5ba68b (a blended view no longer switches the short ways off) changed the same place. First count main b692297d against main 7b555569 in search-typing: part of our gain may be in main already. Then bring over only what still wins. If less than 3 % of search-typing is left, say so and stop: then the branch is not worth a request.
+894f50af says that a new early exit at the top of drawMoving needs its condition in drawAfresh too: keep to that.
+Then: the LoomDesktop suite, pictures and counts of search-typing, chat-fling-live, sticker-grid-fling, media-grid-zoom and media-grid-fling. At most 0.1 % above main in any of them; media-grid-fling was 0.35 % above in instructions, inside the scatter of 0.65 %: play it six times on each side and settle it.
+
+## 3. The repair: `check-ready-again`
+`check-again-0` = 226f33dd (one commit on 2700c9db, merges without a conflict): what our landed #3581 made dearer in ordinary animated frames. KEY base compiles and counts it on 2700c9db: take its numbers from verify-base, only cherry-pick it, compile it and run AnimationTests on b692297d.
+
+## 4. All together: `check-ready-all`
+The three on one branch on b692297d. Pictures of all six scenes against main, counts of all six, all threads of the two media scenes, peak memory of the two media scenes (as tools/arena measures it). This is what KEY clock takes against GTK next.
+
+## 5. A text for each request
+`text-boxes.md`, `text-search.md`, `text-again.md` in verify-ready, in plain short English: what it does and why, how it works in a few lines (the rule of #3576: the shared part, the step for each system, what it extends or replaces), a table before and after with commit and method, tests that ran, what was not run (macOS, Windows, a real graphics card, times). No claim that no measurement backs. Nothing about prizes.
+
+Order: 1, 3, 2, 4, 5. Push after every finished step. A Release package takes about 30 minutes: build b692297d first, you need it for everything.
+Not yours: the zoom (KEY base), the fling (KEY fling), the second thread, times on the clock (KEY clock). Never open a pull request.
