@@ -9,3 +9,38 @@ out 'none' testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack: 
 out 'cull' testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack: with 1 failure (0 unexp
       C moved 1 of 51, wanted 24: 
       XCTAssertGreaterThanOrEqual failed: ("1") is less than ("24") - 
+out 'none' testAPhotoThatIsStillAwaitedWhenAWheelBringsItsTileInIsShown: with 0 failures (0 unexp
+      C moved 10 of 19, wanted 0: wheel -8.0, old at 9, the other at 13
+      C moved 9 of 19, wanted 0: wheel -8.0, new at 9, the other at 13
+      C moved 14 of 24, wanted 0: wheel -8.0, old at 12, the other at 18
+      C moved 14 of 24, wanted 0: wheel -8.0, new at 12, the other at 18
+      C moved 12 of 22, wanted 0: wheel -8.0, old at 15, the other at 16
+      C moved 12 of 22, wanted 0: wheel -8.0, new at 15, the other at 16
+      C moved 20 of 30, wanted 0: wheel -8.0, old at 20, the other at 24
+      C moved 20 of 30, wanted 0: wheel -8.0, new at 20, the other at 24
+      C moved 7 of 19, wanted 0: wheel -14.0, old at 9, the other at 13
+      C moved 9 of 19, wanted 0: wheel -14.0, new at 9, the other at 13
+      C moved 12 of 24, wanted 0: wheel -14.0, old at 12, the other at 18
+      C moved 14 of 24, wanted 0: wheel -14.0, new at 12, the other at 18
+      C moved 11 of 22, wanted 0: wheel -14.0, old at 15, the other at 16
+      C moved 12 of 22, wanted 0: wheel -14.0, new at 15, the other at 16
+      C moved 18 of 30, wanted 0: wheel -14.0, old at 20, the other at 24
+      C moved 20 of 30, wanted 0: wheel -14.0, new at 20, the other at 24
+      C moved 7 of 19, wanted 0: wheel -30.0, old at 9, the other at 13
+      C moved 7 of 19, wanted 0: wheel -30.0, new at 9, the other at 13
+      C moved 11 of 24, wanted 0: wheel -30.0, old at 12, the other at 18
+      C moved 11 of 24, wanted 0: wheel -30.0, new at 12, the other at 18
+      C moved 9 of 22, wanted 0: wheel -30.0, old at 15, the other at 16
+      C moved 9 of 22, wanted 0: wheel -30.0, new at 15, the other at 16
+      C moved 16 of 30, wanted 0: wheel -30.0, old at 20, the other at 24
+      C moved 16 of 30, wanted 0: wheel -30.0, new at 20, the other at 24
+== rust none
+test desktop::stage::carry::tests::a_part_in_place_is_painted_between_the_shapes_that_fly ... FAILED
+test result: FAILED. 869 passed; 1 failed; 13 ignored; 0 measured; 0 filtered out; finished in 110.49s
+== rust still
+test desktop::stage::carry::tests::a_part_in_place_is_painted_between_the_shapes_that_fly ... FAILED
+test desktop::stage::carry::tests::a_shape_in_place_that_cannot_be_moved_ends_the_kept_scene ... FAILED
+test result: FAILED. 250 passed; 2 failed; 0 ignored; 0 measured; 631 filtered out; finished in 68.16s
+== rust gapphotos
+test desktop::stage::carry::tests::a_part_in_place_is_painted_between_the_shapes_that_fly ... FAILED
+test result: FAILED. 251 passed; 1 failed; 0 ignored; 0 measured; 631 filtered out; finished in 67.58s

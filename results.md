@@ -12,7 +12,15 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image 
 | testATextOfAnotherSizeInAPressedTileIsShown | **1 of 48 moved**, 6 wanted | without `is_still`: 30 of 48 moved **and every picture is equal** |
 | testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack | **1 of 51 moved**, 24 wanted | without the halt in `cull()`: 1 of 51, the same |
 
-So in the first one `is_still` refuses 29 steps that would have been right, and the second one says nothing about `cull()` as long as something else ends the kept scene. The Rust switches and the complete SceneCarryTests follow.
+So in the first one `is_still` refuses 29 steps that would have been right, and the second one says nothing about `cull()` as long as something else ends the kept scene. SceneCarryTests, every step (with my test, 41): **no picture differs**, 39 pass, only these two fail.
+
+**`cargo test --lib --locked --features capture` fails on the untouched a2d9be31: 869 passed, 1 failed, 13 ignored.** a_part_in_place_is_painted_between_the_shapes_that_fly, carry.rs:1504, fails alone too (3 of 3 runs, one of them on the clean tree):
+```
+assert_eq!(pictures(&carried), pictures(&painted))
+  left: [3, 0, 1, 2]   right: [4, 0, 1, 2]
+```
+`pictures` compares `draw.data.id`. The other three photos agree in place and id, `assert_same` and the groups pass before it. Only the first photo has another id in the painted scene, one higher, so its `RenderImage` was made anew between the two. Read, not proven: that would be a flaw of the comparison (ids in place of pixels), not a wrong photo. It has to be decided before this test can prove the photos behind a gap: with the switch `gapphotos` it fails too, but it fails anyway.
+With the switch `still`, a_shape_in_place_that_cannot_be_moved_ends_the_kept_scene fails as it should.
 
 ## check-wheel-21 b51c5128
 - **Compiles: host library, all Swift sources and all tests, debug. No fix needed.**
