@@ -1,5 +1,7 @@
 # KEY change: the ten frames in which media-grid-zoom changes its columns
 
+STATE 16:50 UTC, a hint, nothing falls away: the four commits of #3581 are in main (ebdf3cb2) but NOT in 3dedac93, and KEY cheap has repaired the fourth one since (verify-cheap d6972a01): together they take 3.1 % out of the change frames (31.745 to 30.746), p99 39.85 to 38.08. So don't look for these four again: a second lookup of the motion, the walk up to the root per element, comparing whole empty style values, aiming what can't differ. KEY base brings them and the zoom together on main 2700c9db (`check-base-1`). If you start an experiment, start it on check-wheel-15 = ffe6a0de (`check-wheel-10` counted 4.21 against 12.70 in the mean, change frames 32.35).
+
 Why: against GTK 4.20 (branch verify-gtk, 14:40 UTC) the zoom of main is at 4.22 times the main-thread mean and 1.91 times the main-thread p99 (10.63 ms against 5.55). The frames between the changes are solved: `check-wheel-6` (3dedac93) moves the finished scene, 240 of 240 pictures equal. The p99 is not: it is the third dearest of 240 steps, and the dearest are the change frames (steps 2, 26, 50, 74, 98, 122, 146, 170, 194, 218). In M user instructions of the main thread, main / check-wheel-6: 24.5 / 24.6, 39.9 / 39.7, 46.5 / 46.8, 24.4 / 25.5, 16.6 / 17.9, 31.9 / 32.8, 37.3 / 37.8, 19.2 / 20.4, 30.8 / 31.7, 46.4 / 46.8; the step after each: 14.77 on main.
 Aim: the third dearest step at or below 21 M, pictures byte for byte as main. Every step on the way counts.
 
