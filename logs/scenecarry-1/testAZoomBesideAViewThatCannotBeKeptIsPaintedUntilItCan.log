@@ -1,0 +1,31 @@
+Test Suite 'Selected tests' started at 2026-12-25 13:59:14.570
+Test Suite 'SceneCarryTests' started at 2026-12-25 13:59:14.576
+Test Case 'SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan' started at 2026-12-25 13:59:14.576
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("6") - pressed step 20
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("16") - pressed step 30
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertGreaterThanOrEqual failed: ("4") is less than ("24") - pressed step 60
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertTrue failed - 
+Test Case 'SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan' failed (4.27 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 13:59:18.846
+	 Executed 1 test, with 23 failures (0 unexpected) in 4.27 (4.27) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 13:59:18.846
+	 Executed 1 test, with 23 failures (0 unexpected) in 4.27 (4.27) seconds

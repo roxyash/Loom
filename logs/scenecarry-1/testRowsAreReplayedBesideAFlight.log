@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 13:59:04.256
+Test Suite 'SceneCarryTests' started at 2026-12-25 13:59:04.258
+Test Case 'SceneCarryTests.testRowsAreReplayedBesideAFlight' started at 2026-12-25 13:59:04.258
+Test Case 'SceneCarryTests.testRowsAreReplayedBesideAFlight' passed (1.918 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 13:59:06.175
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.918 (1.918) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 13:59:06.175
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.918 (1.918) seconds

@@ -1,0 +1,9 @@
+Test Suite 'Selected tests' started at 2026-12-25 13:59:10.644
+Test Suite 'SceneCarryTests' started at 2026-12-25 13:59:10.646
+Test Case 'SceneCarryTests.testACaretInAViewBlinksBesideAZoomInAnotherView' started at 2026-12-25 13:59:10.646
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testACaretInAViewBlinksBesideAZoomInAnotherView : XCTAssertGreaterThanOrEqual failed: ("65") is less than ("108") -  step 124
+Test Case 'SceneCarryTests.testACaretInAViewBlinksBesideAZoomInAnotherView' failed (3.182 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 13:59:13.827
+	 Executed 1 test, with 1 failure (0 unexpected) in 3.182 (3.182) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 13:59:13.827
+	 Executed 1 test, with 1 failure (0 unexpected) in 3.182 (3.182) seconds

@@ -1,0 +1,15 @@
+Test Suite 'Selected tests' started at 2026-12-25 13:59:01.480
+Test Suite 'SceneCarryTests' started at 2026-12-25 13:59:01.481
+Test Case 'SceneCarryTests.testACaretBlinksBesideAZoom' started at 2026-12-25 13:59:01.481
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testACaretBlinksBesideAZoom : XCTAssertGreaterThanOrEqual failed: ("70") is less than ("84") - caret step 100
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testACaretBlinksBesideAZoom : XCTAssertGreaterThanOrEqual failed: ("70") is less than ("108") - caret step 124
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testACaretBlinksBesideAZoom : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("14") - caret step 30
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testACaretBlinksBesideAZoom : XCTAssertGreaterThanOrEqual failed: ("18") is less than ("46") - caret step 62
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testACaretBlinksBesideAZoom : XCTAssertGreaterThanOrEqual failed: ("36") is less than ("64") - caret step 80
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testACaretBlinksBesideAZoom : XCTAssertGreaterThanOrEqual failed: ("56") is less than ("84") - caret step 100
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testACaretBlinksBesideAZoom : XCTAssertGreaterThanOrEqual failed: ("70") is less than ("108") - caret step 124
+Test Case 'SceneCarryTests.testACaretBlinksBesideAZoom' failed (6.179 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 13:59:07.660
+	 Executed 1 test, with 7 failures (0 unexpected) in 6.179 (6.179) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 13:59:07.660
+	 Executed 1 test, with 7 failures (0 unexpected) in 6.179 (6.179) seconds

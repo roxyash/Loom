@@ -1,0 +1,12 @@
+Test Suite 'Selected tests' started at 2026-12-25 13:59:07.744
+Test Suite 'SceneCarryTests' started at 2026-12-25 13:59:07.745
+Test Case 'SceneCarryTests.testAZoomThatStartsWithATapInAViewIsKept' started at 2026-12-25 13:59:07.745
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomThatStartsWithATapInAViewIsKept : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("4") -  step 14
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomThatStartsWithATapInAViewIsKept : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("10") -  step 20
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomThatStartsWithATapInAViewIsKept : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("20") -  step 30
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomThatStartsWithATapInAViewIsKept : XCTAssertGreaterThanOrEqual failed: ("11") is less than ("30") -  step 46
+Test Case 'SceneCarryTests.testAZoomThatStartsWithATapInAViewIsKept' failed (2.815 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 13:59:10.560
+	 Executed 1 test, with 4 failures (0 unexpected) in 2.815 (2.815) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 13:59:10.560
+	 Executed 1 test, with 4 failures (0 unexpected) in 2.815 (2.815) seconds

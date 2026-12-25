@@ -1,0 +1,49 @@
+Test Suite 'Selected tests' started at 2026-12-25 13:59:06.273
+Test Suite 'SceneCarryTests' started at 2026-12-25 13:59:06.275
+Test Case 'SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne' started at 2026-12-25 13:59:06.275
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("3") is less than ("4") - [0] step 12
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("10") is less than ("12") - [0] step 20
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("27") is less than ("29") - [0] step 37
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("28") is less than ("30") - [0] step 52
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("4") - [1] step 12
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("12") - [1] step 20
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("29") - [1] step 37
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("30") - [1] step 52
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("3") is less than ("4") - [0, 1] step 12
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("4") is less than ("12") - [0, 1] step 20
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("20") is less than ("29") - [0, 1] step 37
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:47: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertTrue failed - 
+Test Case 'SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne' failed (8.172 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 13:59:14.448
+	 Executed 1 test, with 41 failures (0 unexpected) in 8.172 (8.172) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 13:59:14.448
+	 Executed 1 test, with 41 failures (0 unexpected) in 8.172 (8.172) seconds

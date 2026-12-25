@@ -1,0 +1,15 @@
+Test Suite 'Selected tests' started at 2026-12-25 13:58:49.979
+Test Suite 'SceneCarryTests' started at 2026-12-25 13:58:49.981
+Test Case 'SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne' started at 2026-12-25 13:58:49.981
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("1") is less than ("107") -  step 116
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("7") is less than ("113") -  step 122
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("11") is less than ("117") -  step 126
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("25") is less than ("131") -  step 140
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("34") is less than ("141") -  step 150
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("34") is less than ("142") -  step 156
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:147: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("34") is less than ("142") -  step 165
+Test Case 'SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne' failed (5.423 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 13:58:55.404
+	 Executed 1 test, with 7 failures (0 unexpected) in 5.423 (5.423) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 13:58:55.404
+	 Executed 1 test, with 7 failures (0 unexpected) in 5.423 (5.423) seconds

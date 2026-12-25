@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 13:58:53.208
+Test Suite 'SceneCarryTests' started at 2026-12-25 13:58:53.209
+Test Case 'SceneCarryTests.testAPhotoThatArrivesDuringAZoomIsShown' started at 2026-12-25 13:58:53.209
+Test Case 'SceneCarryTests.testAPhotoThatArrivesDuringAZoomIsShown' passed (1.905 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 13:58:55.114
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.905 (1.905) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 13:58:55.114
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.905 (1.905) seconds
