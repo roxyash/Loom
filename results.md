@@ -11,16 +11,15 @@ Commands: `count.sh PKG:media-grid-zoom`, `raw.sh media-grid-zoom - PKG`, `sums.
 | 26 | 39.9 | 39.7 | 39.0 | 37.3 | 29.9 | 18.6 | 19.7 | 27.2 |
 | 50 | 46.5 | 46.8 | 42.2 | 40.2 | 40.2 | 20.9 | 6.8 | 6.5 |
 | 74 | 24.5 | 25.5 | 23.0 | 22.8 | 22.8 | 12.6 | 13.8 | 14.1 |
-| 98 | 16.6 | 17.8 | - | 16.1 | 15.2 | 9.0 | 9.7 | 11.1 |
+| 98 | 16.6 | 17.8 | 15.6 | 16.1 | 15.2 | 9.0 | 9.7 | 11.1 |
 | 122 | 31.9 | 32.8 | 30.9 | 30.5 | 24.2 | 16.9 | 18.2 | 25.1 |
 | 146 | 37.3 | 37.8 | 35.0 | 34.0 | 34.0 | 20.1 | 21.9 | 22.4 |
-| 170 | 19.2 | 20.3 | - | 18.0 | 18.0 | 12.6 | 13.6 | 13.9 |
+| 170 | 19.2 | 20.3 | 17.7 | 18.0 | 18.0 | 12.6 | 13.6 | 13.9 |
 | 194 | 30.8 | 31.7 | 30.1 | 30.1 | 26.0 | 9.6 | 2.4 | 5.8 |
 | 218 | 46.4 | 46.7 | 45.0 | 43.6 | 34.1 | 17.6 | 4.9 | 11.7 |
 | p99 of 240 (third largest) | 39.86 | 39.67 | 39.05 | 37.30 | 33.99 | | | |
 | max | 46.54 | 46.77 | 45.05 | 43.59 | 40.2 | | | |
 
-"-": the frames.json of that run has it, it was not put into this table.
 Pictures: 1+2 and 1+2+3 each equal main in 240 of 240 steps, byte for byte. Commit 1 alone was not compared by itself.
 The mean is not compared: it went between 6.9 and 9.2 for equal code, with the number of steps in which photos arrive (runs beside a compiler).
 
