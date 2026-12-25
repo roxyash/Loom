@@ -13,7 +13,7 @@ struct GPUIMirrorNode {
     var rect: CGRect { space.rect(bounds) }
 
     func clipped(to rect: CGRect) -> GPUIMirrorNode {
-        guard !GPUIFlight.enabled else { return self }
+        guard !GPUIFlight.isFree || space.clip.width < 1e6 else { return self }
         var inner = self
         inner.space.clip = space.clip.intersection(rect)
         return inner

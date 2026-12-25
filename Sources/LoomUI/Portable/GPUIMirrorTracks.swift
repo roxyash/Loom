@@ -349,17 +349,19 @@ final class GPUILayerTracks {
                 }
             }
             let time: Double
+            var moves = true
             switch timing.moment(parent) {
             case .inactive: return .rest
             case .over:
                 if group == nil, timing.ends { return .ended }
                 guard timing.fillsAfter else { return .rest }
                 time = timing.last
+                moves = false
             case let .at(moment): time = moment
             }
             switch curve {
-            case let .ease(ease, from, to): return .value(Self.mix(from ?? current, to ?? current, GPUIFlight.part(ease(time / timing.duration), of: self)))
-            case let .spring(spring, from, to): return .value(Self.mix(from ?? current, to ?? current, GPUIFlight.part(spring(time), of: self)))
+            case let .ease(ease, from, to): return .value(Self.mix(from ?? current, to ?? current, GPUIFlight.part(ease(time / timing.duration), of: self, moves: moves)))
+            case let .spring(spring, from, to): return .value(Self.mix(from ?? current, to ?? current, GPUIFlight.part(spring(time), of: self, moves: moves)))
             case let .keys(ease, times, values, eases, isDiscrete):
                 return .value(GPUIFlight.value(Self.key(ease(time / timing.duration), times, values, eases, isDiscrete), of: self, among: values))
             }

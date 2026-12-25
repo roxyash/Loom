@@ -23,9 +23,15 @@ final class GPUIFlight {
         let track: GPUILayerTracks.Track
         let axis: Int?
         let value: Double
+        var step: Double { axis == nil ? (1 - value) / 2 : 16 }
     }
 
-    enum Mode { case off, collect, nudge(Int, Double), nudgeAll(Double) }
+    enum Mode { case off, free, collect, nudge(Int), nudgeAll }
+
+    static var isFree: Bool {
+        if case .off = mode { return false }
+        return true
+    }
 
     static let enabled = ProcessInfo.processInfo.environment["LOOM_FLIGHT"] != nil
     final class Nowhere: GPUIDisplaySink {
@@ -127,17 +133,18 @@ final class GPUIFlight {
             $0.value == value && $0.axis == axis && $0.track.timing.begin == track.timing.begin && $0.track.timing.duration == track.timing.duration
         }
         switch mode {
-        case .off: return value
+        case .off, .free: return value
         case .collect:
             if index == nil, let reading { paces.append(Pace(state: reading, track: track, axis: axis, value: value)) }
             return value
-        case let .nudge(chosen, step): return index == chosen ? value + step : value
-        case let .nudgeAll(step): return index == nil ? value : value + step
+        case let .nudge(chosen): return index == chosen ? value + paces[chosen].step : value
+        case .nudgeAll: return index.map { value + paces[$0].step * 0.6 } ?? value
         }
     }
 
-    static func part(_ part: Double, of track: GPUILayerTracks.Track) -> Double {
+    static func part(_ part: Double, of track: GPUILayerTracks.Track, moves: Bool) -> Double {
         if case .off = mode { return part }
+        guard moves else { return part }
         return shift(part, of: track, axis: nil)
     }
 
@@ -153,14 +160,14 @@ final class GPUIFlight {
     static func learned(from rest: Words, _ walk: (Mode) -> Words) -> GPUIFlight? {
         defer { mode = .off }
         let paces = paces, count = rest.values.count
-        guard !isForeign, !paces.isEmpty, paces.count <= 6 else { return failed("paces \(paces.count) foreign \(isForeign)") }
+        guard !isForeign, !paces.isEmpty, paces.count <= 6, paces.allSatisfy({ abs($0.step) > 0.01 }) else { return failed("paces \(paces.count) foreign \(isForeign)") }
         var moved: [Words] = []
         for index in paces.indices {
-            let next = walk(.nudge(index, 1))
+            let next = walk(.nudge(index))
             guard next.values.count == count, next.exact == rest.exact else { return failed("shape") }
             moved.append(next)
         }
-        let proof = walk(.nudgeAll(0.37))
+        let proof = walk(.nudgeAll)
         guard proof.values.count == count, proof.exact == rest.exact else { return failed("proof shape") }
         var patches: [Patch] = []
         for word in 0 ..< count {
@@ -171,14 +178,14 @@ final class GPUIFlight {
             }
             var steps = [Double](repeating: 0, count: paces.count), known = base, start = base, moves = false
             for index in paces.indices {
-                let step = moved[index].values[word] - base
-                guard abs(step) > 1e-9 else { continue }
+                let change = moved[index].values[word] - base, step = change / paces[index].step
+                guard abs(change) > 1e-9 else { continue }
                 steps[index] = step
                 moves = true
-                known += step * 0.37
+                known += change * 0.6
                 start -= step * paces[index].value
             }
-            guard abs(known - proof.values[word]) <= 2e-6 * max(1, abs(known)) else { return failed("bent word \(word) \(known) \(proof.values[word])") }
+            guard abs(known - proof.values[word]) <= 1.0 / 4096 else { return failed("bent word \(word) \(known) \(proof.values[word])") }
             if moves { patches.append(Patch(word: word, base: start, steps: steps)) }
         }
         return GPUIFlight(paces, Motion(paces: paces.count, patches: patches), rest)

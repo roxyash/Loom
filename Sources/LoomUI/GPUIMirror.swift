@@ -127,7 +127,7 @@ final class GPUIMirror {
     private var sequence: UInt64 = 0
     private var shownSequence: UInt64 = 0
     private var flight: GPUIFlight?
-    private var triedFlight = false
+    private var flightTries = 0
     private var reference: GPUIMirror?
     private var delay = 0.0
     private var onlyChild: [ObjectIdentifier: CALayer?] = [:]
@@ -173,20 +173,22 @@ final class GPUIMirror {
 
     private func encoded(root: CALayer, size: CGSize, scale: CGFloat, time: Double) -> GPUIMirrorFrame {
         let isQuiet = applyChanges()
-        if !isQuiet { triedFlight = false }
+        if !isQuiet { flightTries = 0 }
         if let flight {
             now = CACurrentMediaTime()
             if isQuiet, size == lastSize, max(1, scale) == lastScale, let values = flight.values(at: now, in: self), !checkRoster() {
                 statistics = Statistics()
                 if GPUIFlight.isChecked {
+                    GPUIFlight.mode = .free
                     walkAgain(root, size: size)
+                    GPUIFlight.mode = .off
                     flight.check(GPUIDisplayEncoder.wide(items), at: values)
                 }
                 return GPUIMirrorFrame(parts: encoder.move(sequence: shownSequence, time: time, learning: flight.takeMotion(), to: values), natives: shownNatives, animates: true)
             }
             encodeAgain()
         }
-        let learns = GPUIFlight.enabled && isQuiet && !triedFlight
+        let learns = GPUIFlight.enabled && isQuiet && flightTries < 3
         if learns { GPUIFlight.collect() }
         defer { GPUIFlight.mode = .off }
         guard needsWalk(root, size: size, scale: scale) else {
@@ -199,7 +201,7 @@ final class GPUIMirror {
         shownSequence = sequence
         if GPUIFlight.comparesCarry { compareCarry(root, size: size, scale: scale, time: time) }
         if learns, result.animates {
-            triedFlight = true
+            flightTries += 1
             if natives.isEmpty, !resources.hasPendingWork, result.animates {
                 flight = GPUIFlight.learned(from: GPUIDisplayEncoder.wide(items)) { mode in
                     GPUIFlight.mode = mode
@@ -450,7 +452,7 @@ final class GPUIMirror {
         let local = flipped
             ? CGAffineTransform(translationX: -bounds.origin.x, y: -bounds.origin.y)
             : CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: -bounds.origin.x, ty: bounds.origin.y + bounds.size.height)
-        let space = GPUIMirrorSpace(local: local, clip: GPUIFlight.enabled ? Self.everywhere : CGRect(origin: .zero, size: size), flipped: flipped)
+        let space = GPUIMirrorSpace(local: local, clip: CGRect(origin: .zero, size: size), flipped: flipped)
         paint(GPUIMirrorNode(state: rootState, space: space), sublayers: children(of: rootState))
         let inverse = local.inverted()
         shownNatives = natives.map { $0.applying(inverse) }
@@ -809,8 +811,9 @@ final class GPUIMirror {
         }
         if waits { refresh(state) }
         guard state.opacity > 0.001, state.kind != .backdrop else { return }
-        let placed = state.space(in: space, of: parent)
+        var placed = state.space(in: space, of: parent)
         guard !placed.facesAway else { return }
+        if GPUIFlight.isFree, state.isAnimated { placed.space.clip = Self.everywhere }
         let redrawn = state.takeRedraw()
         if clean, !redrawn, state.opacity == state.emittedOpacity ? reuse(state, in: placed.space) || rewrap(state, in: placed.space) : rewrap(state, in: placed.space) { return }
         let start = items.count, native = natives.count
