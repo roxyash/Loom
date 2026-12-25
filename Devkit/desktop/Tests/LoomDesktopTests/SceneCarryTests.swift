@@ -149,7 +149,7 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
-    private func play(_ open: Opening, _ steps: Int, carries: Bool, _ act: (Int, Stage) -> Void) throws -> Shown {
+    private func play(_ open: Opening, _ steps: Int, carries: Bool, later: Bool = true, _ act: (Int, Stage) -> Void) throws -> Shown {
         let size = CGSize(width: 240, height: 320), stage = try open(size), screen = stage.root, photo = stage.photo, album = stage.album
         defer {
             loom_image_close(photo)
@@ -160,6 +160,7 @@ final class SceneCarryTests: XCTestCase {
             let host = shown.images.host
             shown.images.host = { name, size in name.hasPrefix("photo") ? album.hidesPhoto ? nil : HostPicture(id: photo) : name == "film" ? HostPicture(id: photo, next: 1.0 / 30) : name.hasPrefix("album:") ? album.picture(name, size) : host?(name, size) }
             shown.clock.uptime = { time }
+            if !later { shown.session.hostRules.buildsRowsAheadLater = false }
         }
         screen.clock.uptime = { time }
         #if LOOM_PORTABLE
@@ -206,6 +207,83 @@ final class SceneCarryTests: XCTestCase {
     }
 
     private func wheel(_ stage: Stage, _ dy: Double, at y: Double = 100) { stage.screen.scroll(CGPoint(x: 100, y: y), dx: 0, dy: dy, precise: true) }
+
+    private func compareLaterRows(_ steps: ClosedRange<Int>, of source: String? = nil, _ name: String, _ act: @escaping (Int, Stage) -> Void) throws {
+        var waited = 0, spans: [Int: [ClosedRange<Int>?]] = [:]
+        for step in steps {
+            let open = alone(source ?? grid)
+            var end: Stage?
+            func watched(_ turn: Int, _ stage: Stage) {
+                act(turn, stage)
+                end = stage
+            }
+            let later = try play(open, step, carries: true, watched)
+            let laterSpan = end?.screen.runtime.lazyForEaches.map(\.realizedSpan) ?? [], waits = end?.screen.session.awaitsRows == true
+            let now = try play(open, step, carries: false, later: false, watched)
+            let nowSpan = end?.screen.runtime.lazyForEaches.map(\.realizedSpan) ?? []
+            if later.picture != now.picture { XCTFail("\(name) differs after step \(step)") }
+            if waits { waited += 1 } else if laterSpan != nowSpan { spans[step] = laterSpan + nowSpan }
+        }
+        XCTAssertGreaterThan(waited, 0, "\(name) never waits")
+        XCTAssertTrue(spans.isEmpty, "\(name) other rows \(spans)")
+    }
+
+    private var tallGrid: String { grid.replacingOccurrences(of: "range(80)", with: "range(400)") }
+    private var unevenGrid: String { tallGrid.replacingOccurrences(of: ".frame(width: \"100%\").aspect(1)", with: ".frame(width: \"100%\", height: 30 + n % 5 * 9)") }
+
+    func testRowsAheadAreBuiltInTheStepAfterAChange() throws {
+        for (from, to) in [(3, 5), (5, 3), (4, 2), (2, 6)] {
+            try compareLaterRows(3...9, of: tallGrid, "\(from) to \(to)") { step, stage in
+                if step == 0 {
+                    stage.show(8)
+                    stage.zoom(from, 0)
+                }
+                if step == 2 { stage.zoom(to) }
+            }
+        }
+    }
+
+    func testAScrollBarThatShowsDuringAChangeStandsWhereItStood() throws {
+        for source in [grid, tallGrid, unevenGrid] {
+            for (from, to) in [(3, 5), (5, 3), (4, 2)] {
+                try compareLaterRows(4...10, of: source, "bar \(from) to \(to)") { step, stage in
+                    if step == 0 { stage.zoom(from, 0) }
+                    if step == 1 { self.wheel(stage, -500) }
+                    if step == 3 { stage.zoom(to) }
+                }
+            }
+        }
+    }
+
+    func testAWheelInTheStepAfterAChangeFindsItsRows() throws {
+        for dy in [-40.0, -700, 300] {
+            try compareLaterRows(5...12, of: tallGrid, "wheel \(dy)") { step, stage in
+                if step == 1 { self.wheel(stage, -900) }
+                if step == 3 { stage.zoom(5) }
+                if step == 4 { self.wheel(stage, dy) }
+            }
+        }
+    }
+
+    func testASecondChangeInTheStepAfterAChangeFliesFromTheSamePlaces() throws {
+        for next in [2, 7] {
+            try compareLaterRows(5...12, of: tallGrid, "then \(next)") { step, stage in
+                if step == 1 { self.wheel(stage, -900) }
+                if step == 3 { stage.zoom(5) }
+                if step == 4 { stage.zoom(next) }
+            }
+        }
+    }
+
+    func testAChangeAtTheEndOfAListLooksAsBefore() throws {
+        for (from, to) in [(3, 5), (5, 3)] {
+            try compareLaterRows(4...10, "end \(from) to \(to)") { step, stage in
+                if step == 0 { stage.zoom(from, 0) }
+                if step == 1 { self.wheel(stage, -100000) }
+                if step == 3 { stage.zoom(to) }
+            }
+        }
+    }
 
     func testACarriedZoomLooksLikeAPaintedOne() throws {
         for (from, to) in [(3, 5), (5, 3), (4, 2)] {
