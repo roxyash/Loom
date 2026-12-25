@@ -2580,6 +2580,8 @@ final class Painter {
 
     func slides(_ e: Element) -> Bool { carry.flies && carry.slide(e) }
 
+    func laterRowsStayOutside(in e: Element) -> Bool { carry.newRows.isEmpty || e.parent.map(carry.isFlying) != true && carry.newRows.allSatisfy(contentEndsOutside) }
+
     func newRowsStayOutside(in e: Element) -> Bool { carry.newRows.isEmpty || !carry.isFlying(above: e) && carry.newRows.allSatisfy(contentEndsOutside) }
 
     private func contentEndsOutside(_ e: Element) -> Bool {

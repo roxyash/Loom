@@ -367,7 +367,7 @@ extension Screen {
         for list in lists {
             guard list.rows.children.count == list.count + painter.meetRows(of: list.rows, beside: list.span), list.places.allSatisfy({ $0.row.frame == $0.frame }) else { return false }
         }
-        return lists.allSatisfy { list in list.scroll.map(painter.newRowsStayOutside) == true }
+        return lists.allSatisfy { list in list.scroll.map(painter.laterRowsStayOutside) == true }
     }
 
     private static func holds(_ rows: Element, _ span: ClosedRange<Int>?) -> Bool {

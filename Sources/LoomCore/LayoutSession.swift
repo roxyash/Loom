@@ -41,6 +41,7 @@ public final class LoomLayoutSession {
     public private(set) var awaitsRows = false
     public private(set) var reflowsLater = false
     public var mayReflowLater = false
+    public var runningSlide: CGFloat = 0
     private var laterRows = Set<ObjectIdentifier>()
 
     public init(document: Document, state: [String: Value] = [:], measurer: TextMeasurer,
@@ -121,8 +122,7 @@ public final class LoomLayoutSession {
             settleVisibleRows(in: viewport, holding: anchors, except: kept)
             for rows in runtime.lazyForEaches { rows.renderedRange = rows.isConcealed ? 0..<0 : RowWindow(rows, in: viewport)?.shownRows ?? 0..<0 }
             recordPlacedRows(in: viewport)
-            if reflowsLater, scrolls(leaving: engine.leftOffsets, since: before).contains(where: { $0.slid != .zero }) {
-                buildAllRows()
+            if reflowsLater, buildRowsThatSlideIn(scrolls(leaving: engine.leftOffsets, since: before), in: viewport) {
                 settleVisibleRows(in: viewport, holding: anchors, except: kept)
                 for rows in runtime.lazyForEaches { rows.renderedRange = rows.isConcealed ? 0..<0 : RowWindow(rows, in: viewport)?.shownRows ?? 0..<0 }
                 recordPlacedRows(in: viewport)
@@ -261,6 +261,18 @@ public final class LoomLayoutSession {
         guard let window = RowWindow(rows, in: viewport), window.length.isFinite, let scroll = window.scroll, scroll.restsAtItsStart,
               !runtime.hasLoadMore || scroll.sticksToBottom else { return false }
         return !runtime.document.hasAppearanceHandlers || !runtime.document.handlesAppearance(under: rows.node)
+    }
+
+    private func buildRowsThatSlideIn(_ slides: [(element: Element, carried: CGPoint, slid: CGPoint)], in viewport: CGSize) -> Bool {
+        var found = false
+        for rows in runtime.lazyForEaches where rows.lazyState.openedAhead == 0 {
+            guard let window = RowWindow(rows, in: viewport), window.length > 0 else { continue }
+            let slid = slides.first { $0.element === window.scroll }.map { abs($0.slid.y) } ?? 0
+            guard slid + runningSlide > 0 else { continue }
+            rows.lazyState.openedAhead = (slid + runningSlide) * 1.25 / window.length
+            found = true
+        }
+        return found
     }
 
     private func evenHeight(of rows: Element) -> CGFloat? {

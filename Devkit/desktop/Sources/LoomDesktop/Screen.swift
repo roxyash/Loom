@@ -524,6 +524,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         stepEdge()
         if session.awaitsRows { session.buildMoreRows() }
         session.mayReflowLater = parent == nil && nested.isEmpty
+        session.runningSlide = painter.animations.slideReach(at: time)
         var root = layout(in: size)
         #if LOOM_PORTABLE
         if let carried {

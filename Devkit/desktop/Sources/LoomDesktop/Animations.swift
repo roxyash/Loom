@@ -1013,6 +1013,8 @@ final class Animations {
 
     var isChanging: Bool { update != nil }
 
+    func slideReach(at time: Double) -> CGFloat { slides.values.map { abs($0.track.value(at: time).y) }.max() ?? 0 }
+
     private var movesPlaces: Bool { !left.isEmpty || !shifts.isEmpty }
 
     var startsFlights: Bool { isChanging && movesPlaces }
