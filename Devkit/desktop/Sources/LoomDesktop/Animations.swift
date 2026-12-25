@@ -1133,64 +1133,77 @@ final class Animations {
             let playing = motion.frames?.apply(e, to: &output, palette: palette, at: time, host: host, ends: ends) == true
             return (Moving(output), playing || motion.settling != nil || running)
         }
-        guard let motion = known.motion ?? left(e, model()) else {
-            let look = model(), made = track(e, look)
+        func follow(_ motion: Motion, isFresh: Bool, _ model: () -> Shown) -> (Moving, Bool) {
+            keep(motion)
+            motion.rest = nil
+            guard lag == 0 else { return present(motion, motion.look(model(), at: time), running: motion.running) }
+            let tail = trail(e, time)
+            let lands = still || tracking, own = s.animation > 0
+            let curve = curves(s).move
+            if owns(e) { motion.lent = !own && (curve != nil || motion.lent && motion.running) }
+            let keeps = motion.lent && !lands
+            let center = CGPoint(x: rest.frame.midX, y: rest.frame.midY)
+            let arrives = motion.arrival == paint, slides = reordered != nil && e.layoutParent === reordered
+            if !arrives, slides || scrolled.moved && (e.layoutParentKind == .list || e.layoutParentKind == .hlist) { motion.center.carry(to: center) }
+            if !arrives, scrolled.carry != .zero, !motion.origin.isNear(rest.frame.origin), !isCarried(e) {
+                let carried = motion.center.target + scrolled.carry
+                motion.center.carry(to: carried.isNear(center) ? center : carried)
+                carriers.insert(ObjectIdentifier(e))
+            }
+            let hollow = curve != nil && !arrives && motion.lent && motion.origin.isNear(rest.frame.origin) && !motion.running && (e.renderObject as? Look).map { $0.isPlain && $0.isFrameOnly } == true
+            let slide = hollow ? nil : curve
+            let size = motion.size.aim(rest.frame.size, pace: pace(slide, from: time), at: time, keeps: keeps, tail: tail), middle = motion.center.aim(center, pace: pace(slide, from: time), at: time, keeps: keeps, tail: tail)
+            let moves = motion.size.running || motion.center.running
+            let frame = moves ? CGRect(x: middle.x - size.width / 2, y: middle.y - size.height / 2, width: size.width, height: size.height) : rest.frame
+            if let kept = motion.look(for: rest) {
+                let shown = Moving(kept, frame)
+                return motion.plays(rest) ? present(motion, shown.shown, running: moves) : (shown, moves)
+            }
+            let look = model()
+            var out = look
+            out.frame = frame
+            let dress = curves(s).dress
+            if isFresh, look.shadow == nil, s.pathData.isEmpty, s.borderSides == .null, e.kind != .svg {
+                out.opacity = max(0, min(1, look.opacity))
+                out.radii = motion.radii.aim(look.radii, arrives ? curve : dress, at: time, keeps: keeps, tail: tail)
+                out.border = max(0, look.border)
+                let dressing = motion.radii.running
+                motion.kept = dressing ? nil : (rest, KeptLook(out))
+                return present(motion, out, running: moves || dressing)
+            }
+            let recolor = lands ? nil : s.colorCurve ?? dress
+            let state = look.fill.state || motion.fill.target.state
+            let hover = still || s.animation <= 0 ? nil : LoomCurve(kind: .timing("easeOut"), duration: s.animation, delay: 0)
+            out.opacity = max(0, min(1, motion.opacity.aim(look.opacity, dress, at: time, keeps: keeps, tail: tail)))
+            if motion.turn.running || motion.turn.target != look.turn { out.turn = motion.turn.aim(look.turn, dress, at: time, keeps: keeps, tail: tail) }
+            out.radii = motion.radii.aim(look.radii, arrives ? curve : dress, at: time, keeps: keeps, tail: tail)
+            out.fill = motion.fill.aim(look.fill, state ? hover : recolor, at: time, keeps: keeps, tail: tail)
+            out.border = max(0, motion.border.aim(look.border, dress, at: time, keeps: keeps, tail: tail))
+            out.edge = motion.edge.aim(look.edge, recolor, at: time, keeps: keeps, tail: tail)
+            let blur = motion.blur.aim(Look.blur(e), dress, at: time, keeps: keeps, tail: tail)
+            if motion.blur.running { out.blur = max(0, blur) }
+            out.pathFrame = motion.path.aim(s.pathData, fits: s.contentMode != "original", in: out.frame.size, dress, at: time, keeps: keeps, tail: tail)
+            if s.borderSides != .null || !motion.sides.target.isEmpty {
+                let sides = Insets(borderSides: s.borderSides).borderRects(in: look.frame.size)
+                let morphs = LoomPathMorph.start(from: motion.sides.target, to: sides, commands: \.count) != nil
+                let moved = motion.sides.aim(sides, morphs ? dress : nil, at: time, keeps: keeps && morphs, tail: tail)
+                if motion.sides.running { out.sides = moved }
+            }
+            out.shadow = motion.shadow.aim(look.shadow, dress, fading: recolor, at: time, keeps: keeps, tail: tail)
+            if e.kind == .svg || !s.pathData.isEmpty {
+                let trim = motion.stroke.aim(StrokeTrim(s.stroke), dress, at: time, keeps: keeps, tail: tail)
+                if motion.stroke.running { out.pathStroke = trim }
+            }
+            let dressing = motion.dressing
+            motion.kept = dressing ? nil : (rest, KeptLook(out))
+            return present(motion, out, running: moves || dressing)
+        }
+        if let motion = known.motion { return follow(motion, isFresh: false, model) }
+        let look = model()
+        guard let motion = left(e, look) else {
+            let made = track(e, look)
             return present(made, look, running: made.running)
         }
-        keep(motion)
-        motion.rest = nil
-        guard lag == 0 else { return present(motion, motion.look(model(), at: time), running: motion.running) }
-        let tail = trail(e, time)
-        let lands = still || tracking, own = s.animation > 0
-        let curve = curves(s).move
-        if owns(e) { motion.lent = !own && (curve != nil || motion.lent && motion.running) }
-        let keeps = motion.lent && !lands
-        let center = CGPoint(x: rest.frame.midX, y: rest.frame.midY)
-        let arrives = motion.arrival == paint, slides = reordered != nil && e.layoutParent === reordered
-        if !arrives, slides || scrolled.moved && (e.layoutParentKind == .list || e.layoutParentKind == .hlist) { motion.center.carry(to: center) }
-        if !arrives, scrolled.carry != .zero, !motion.origin.isNear(rest.frame.origin), !isCarried(e) {
-            let carried = motion.center.target + scrolled.carry
-            motion.center.carry(to: carried.isNear(center) ? center : carried)
-            carriers.insert(ObjectIdentifier(e))
-        }
-        let hollow = curve != nil && !arrives && motion.lent && motion.origin.isNear(rest.frame.origin) && !motion.running && (e.renderObject as? Look).map { $0.isPlain && $0.isFrameOnly } == true
-        let slide = hollow ? nil : curve
-        let size = motion.size.aim(rest.frame.size, pace: pace(slide, from: time), at: time, keeps: keeps, tail: tail), middle = motion.center.aim(center, pace: pace(slide, from: time), at: time, keeps: keeps, tail: tail)
-        let moves = motion.size.running || motion.center.running
-        let frame = moves ? CGRect(x: middle.x - size.width / 2, y: middle.y - size.height / 2, width: size.width, height: size.height) : rest.frame
-        if let kept = motion.look(for: rest) {
-            let shown = Moving(kept, frame)
-            return motion.plays(rest) ? present(motion, shown.shown, running: moves) : (shown, moves)
-        }
-        let look = model()
-        var out = look
-        out.frame = frame
-        let dress = curves(s).dress
-        let recolor = lands ? nil : s.colorCurve ?? dress
-        let state = look.fill.state || motion.fill.target.state
-        let hover = still || s.animation <= 0 ? nil : LoomCurve(kind: .timing("easeOut"), duration: s.animation, delay: 0)
-        out.opacity = max(0, min(1, motion.opacity.aim(look.opacity, dress, at: time, keeps: keeps, tail: tail)))
-        if motion.turn.running || motion.turn.target != look.turn { out.turn = motion.turn.aim(look.turn, dress, at: time, keeps: keeps, tail: tail) }
-        out.radii = motion.radii.aim(look.radii, arrives ? curve : dress, at: time, keeps: keeps, tail: tail)
-        out.fill = motion.fill.aim(look.fill, state ? hover : recolor, at: time, keeps: keeps, tail: tail)
-        out.border = max(0, motion.border.aim(look.border, dress, at: time, keeps: keeps, tail: tail))
-        out.edge = motion.edge.aim(look.edge, recolor, at: time, keeps: keeps, tail: tail)
-        let blur = motion.blur.aim(Look.blur(e), dress, at: time, keeps: keeps, tail: tail)
-        if motion.blur.running { out.blur = max(0, blur) }
-        out.pathFrame = motion.path.aim(s.pathData, fits: s.contentMode != "original", in: out.frame.size, dress, at: time, keeps: keeps, tail: tail)
-        if s.borderSides != .null || !motion.sides.target.isEmpty {
-            let sides = Insets(borderSides: s.borderSides).borderRects(in: look.frame.size)
-            let morphs = LoomPathMorph.start(from: motion.sides.target, to: sides, commands: \.count) != nil
-            let moved = motion.sides.aim(sides, morphs ? dress : nil, at: time, keeps: keeps && morphs, tail: tail)
-            if motion.sides.running { out.sides = moved }
-        }
-        out.shadow = motion.shadow.aim(look.shadow, dress, fading: recolor, at: time, keeps: keeps, tail: tail)
-        if e.kind == .svg || !s.pathData.isEmpty {
-            let trim = motion.stroke.aim(StrokeTrim(s.stroke), dress, at: time, keeps: keeps, tail: tail)
-            if motion.stroke.running { out.pathStroke = trim }
-        }
-        let dressing = motion.dressing
-        motion.kept = dressing ? nil : (rest, KeptLook(out))
-        return present(motion, out, running: moves || dressing)
+        return follow(motion, isFresh: true) { look }
     }
 }
