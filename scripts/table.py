@@ -3,7 +3,7 @@ import glob, json, os, statistics as st, math
 def rank(v, p): v = sorted(v); return v[min(len(v) - 1, max(0, math.ceil(len(v) * p) - 1))] if v else float("nan")
 def flat(rows): return sum(sum(r) if isinstance(r, list) else r for r in rows)
 B = "LOOM_APART_TIMES_1"; ON = "LOOM_APART_1-GPUI_RENDERER_cpu-"
-TAGS = [("thread-" + B, "off"), ("thread+-" + B, "off again"), ("thread-" + ON + B, "on"), ("thread-" + ON + "LOOM_APART_TICK_0-" + B, "on, tick 0")]
+TAGS = [("three-" + ON + B, "on, check-thread-3"), ("thread-" + B, "off"), ("thread+-" + B, "off again"), ("thread-" + ON + B, "on"), ("thread-" + ON + "LOOM_APART_TICK_0-" + B, "on, tick 0")]
 names = ["main ms", "process ms", "frame p95", "frame p99", "wallMs", "shown median", "shown p95", "shown p99", "peak MB", "shown lines"]
 for base, title in (("times", "with drawing"), ("times-norast", "LP_NO_RAST=1")):
     for d in sorted(glob.glob(os.path.expanduser(f"~/r/{base}/*/"))):

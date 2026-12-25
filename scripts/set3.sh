@@ -1,0 +1,1 @@
+. ~/kit/env.sh; A=LOOM_APART_TIMES=1; O=LOOM_APART=1:GPUI_RENDERER=cpu; for s in media-grid-zoom sticker-grid-fling chat-fling-live media-grid-fling search-typing; do CORES=2,3 taskset -c 0,1 bash ~/kit/tools/times.sh $s 5 thread:$A three:$O:$A thread+:$A thread:$O:LOOM_APART_TICK=0:$A 2>&1 | grep -v "^times\|process ms" | sed -E 's/ +/ /g'; done; echo ALLDONE
