@@ -4,7 +4,7 @@ a,b,out=sys.argv[1:4]; import os
 names=sorted(n for n in os.listdir(a) if n.endswith(".png")); W=350
 rows=[]
 for n in names:
-    ims=[Image.open(os.path.join(d,n)).convert("RGB") if os.path.exists(os.path.join(d,n)) else Image.new("RGB",(1400,1000)) for d in (a,b)]
+    ims=[Image.open(os.path.join(d,n)).convert("RGB") if os.path.exists(os.path.join(d,n)) else Image.new("RGB",(1800,1500)) for d in (a,b)]
     d=sum(1 for p,q in zip(ims[0].getdata(),ims[1].getdata()) if p!=q); print(n,"different pixels",d); rows.append(ims)
 s=Image.new("RGB",(4*W*2//2*1+4*W, (len(rows)+3)//4*250+0),"white")
 for i,(x,y) in enumerate(rows):
