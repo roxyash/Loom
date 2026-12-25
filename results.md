@@ -2,7 +2,44 @@
 
 Base: check-mix-1 = cfdb4633 (zoom with boxes on main bed25979). Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image swift:6.2.3-noble, Rust 1.100.0, lavapipe of Mesa 25.2.8-0ubuntu0.24.04.5.
 
-- 19:53 UTC: **Correction. The clock says the opposite of the instruction counts.** Processor time of all threads, 12 rounds in turns on two cores (data/patches): patches alone -4.5 % (cheaper in 11 of 12 rounds), the cut background alone -0.2 % (nothing), both -5.2 %. By instructions it was -6.3 %, -17.6 % and -18.1 %. The background is made of very cheap instructions, the photos of dear ones. Frame time is processor time, so the sentence "patches are given up, the background goes on" in the version before this one was wrong. The patches are now made cheaper for the main thread on check-pixels-5, the background is not proposed.
+## Result against GTK 4.20, media-grid-zoom, by the clock
+
+12 rounds in turns, cores 2 and 3, nothing else running, lavapipe on both sides, frame meter and rounds.py of verify-clock: `OUT=data/final scripts/versus.sh 12 mix=mix pixels=c7 worker=mixfair pixels-worker=c7fair`, table by `scripts/ratio.py`. Ratio = median of the ratios of one round (quarters of the 12 ratios).
+
+| ms per step | GTK 4.20 | check-mix-1 | check-pixels-5 | check-mix-1 with the proposed worker | both |
+|---|---|---|---|---|---|
+| all threads, mean | 33.45 | 38.68 | 36.88 | 37.90 | 35.83 |
+| ratio to GTK | 1 | 1.158 (1.148 to 1.179) | **1.100** (1.081 to 1.113) | 1.108 (1.099 to 1.162) | **1.064** (1.030 to 1.105) |
+| all threads, p99 | 56.23 | 65.04 | 64.32 | 54.18 | 51.98 |
+| ratio to GTK | 1 | 1.167 (1.123 to 1.193) | 1.137 (1.104 to 1.171) | 0.960 (0.925 to 0.996) | **0.936** (0.884 to 0.950) |
+| threads of the driver, ratio | 1 | 1.089 | 1.025 | 1.094 | 1.045 |
+| main thread, mean, ratio | 1 | 1.984 | 2.087 | 1.941 | 2.140 |
+
+- **The mean of all threads is still not met: 1.10, and 1.06 with the worker.** p99 is met only with the worker (cheaper than GTK in 12 of 12 rounds).
+- check-pixels-5 alone against check-mix-1: all threads -4.8 % (cheaper in 11 of 12 rounds), p99 no safe difference (7 of 12), main thread about +4 % by the clock.
+- The worker alone: all threads -3.4 % (10 of 12), p99 -17 % (12 of 12). The p99 of the zoom are the steps in which many photos are scaled at once. It is code of the bench (point 4), so it was only tried here (worker/bench.patch), nothing on a branch uses it.
+- The goal of 15 to 20 % fewer drawing costs is **not reached** by the clock. What is left of the photos is one shader run for each pixel in a pipeline of gpui with blending and depth test, and nothing outside gpui changes that.
+
+- 20:05 UTC: check-pixels-5 = 24c16a58 (patches only) measured, pictures of the zoom equal in 240 of 240 steps. Still running: the other scenes, main thread counts, full Rust tests, mutations.
+
+## 5. Ideas: what the counter says and what the clock says
+
+| idea | instructions, all threads | processor time, all threads | pictures of the zoom | |
+|---|---|---|---|---|
+| patches (7632c638, then check-pixels-5) | -6.3 % | **-4.5 %** (cheaper in 11 of 12 rounds), check-pixels-5 -4.8 % (11 of 12) | 240 of 240 equal | **goes on** |
+| background on cells of 8 pixels (check-pixels-2, then -4) | **-17.6 %** | -0.2 % (7 of 12) | 240 of 240 equal | given up |
+| both (check-pixels-3 = e6feb387) | -18.1 % | -5.2 % (12 of 12) | 240 of 240 equal (f135bbc5) | not worth the second part |
+| photos cut in two (throwaway) | -10.5 % | -8.1 % (5 rounds, noisy) | **11 of 240 equal** | given up |
+
+**The two measures disagree, and the condition is processor time.** The background is one fixed color: many instructions, but each block of 4 x 4 pixels is written once and nothing is read from a texture. Photos read a texture for each pixel. So callgrind over all threads (tools/total.sh) must not decide about pixels alone. An earlier version of this file gave the patches up because of it, that was wrong. The -11.5 % for the boxes of check-ready-boxes is such a count too, its time was not measured here.
+Clock: data/patches, `OUT=data/patches scripts/versus.sh 12 mix=mix patches=c1 pixels=c6 both=c5`.
+
+- *Background*: 86 % of the background lie under photos. It is painted as rectangles on cells of 8 pixels, about 80 a step, that leave out what opaque photos cover: 0.23 of the window instead of 1 (`scripts/holes.py`, worked out).
+- *Patches*: the box under a photo is dropped by check-mix-1. Where the photo covers another photo that was painted before, the box is painted after all, but only there. gpui draws opaque boxes first and with depth, so the driver throws the covered pixels of the lower photo away before its shader runs. The photos themselves are handed over unchanged, so nothing about their pixels can change.
+- *Cut photos*: the driver works out the place in the texture from other corners then, and the rounding differs. Step 10: 18 pixels by 1 level, step 40: 266 pixels by up to 136 levels. So a photo must not be cut.
+- Photos that are hidden completely: 3.5 of 114 a step, too few to be worth a commit of their own.
+- Looked at and not possible from outside gpui: opaque photos without blending, no depth test, no division by alpha (see point 1), photos cut by the clip instead of the quad (gpui cuts the quad already, `clip_to_mask` in shaders.wgsl).
+
 
 ## 1. The table: what each kind of draw costs in the zoom
 
