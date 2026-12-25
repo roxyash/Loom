@@ -510,6 +510,29 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    func testAPressedTileFadesBetweenTheShapesThatFlyOverAndUnderIt() throws {
+        for width in ["160", "columns * 32"] {
+            let source = """
+            state columns = 3
+            state picked = 0
+            ZStack(alignment: .topLeading) {
+                Rect().fill("red").frame(width: columns * 40, height: 60)
+                ZStack {
+                    Rect().fill("accent").fillWidth().fillHeight()
+                    Circle().fill(.white).frame(width: 40, height: 40)
+                }.frame(width: \(width), height: 80).onTap { picked = 1 }
+                Rect().fill("#0000ff").frame(width: 20, height: columns * 30)
+            }.fillWidth().fillHeight().background(.background)
+            """
+            try compare(3...44, of: source, carried: 24, width) { step, stage in
+                let point = CGPoint(x: 60, y: 40)
+                if step == 2 { stage.zoom(5, 0.3) }
+                if step == 5 { stage.screen.down(point, button: 0, clicks: 1, modifiers: 0) }
+                if step == 9 { stage.screen.up(point, button: 0, clicks: 1, modifiers: 0) }
+            }
+        }
+    }
+
     func testAPointerThatHoversOverMovingTilesIsShown() throws {
         let tile = "Rect().fill(\"surface\").hoverColor(\"#0000ff\").fillWidth().fillHeight().margin(6)"
         try disturb(tiles(tile), "hover", in: 4...16) { step, stage in

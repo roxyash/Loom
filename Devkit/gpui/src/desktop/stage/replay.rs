@@ -1,4 +1,4 @@
-use super::{Fill, Frame, Group, Item, Shape, Stage, stage};
+use super::{Fill, Frame, Group, Item, Shape, Stage, carry::is_kept, stage};
 use crate::desktop::{media::{Draw, LoomPhoto}, window::loom_host_redraw};
 use gpui::{Bounds, Pixels, Point, point, px};
 use safer_ffi::prelude::*;
@@ -48,7 +48,7 @@ impl Replay {
     }
 
     pub(super) fn is_movable(&self) -> bool {
-        !self.was_lost && self.last.iter().flat_map(|last| last.items.iter().rev()).all(moves)
+        !self.was_lost && self.last.iter().flat_map(|last| last.items.iter().rev()).all(is_kept)
     }
 
     pub(super) fn record(&mut self, item: usize, photo: LoomPhoto) {

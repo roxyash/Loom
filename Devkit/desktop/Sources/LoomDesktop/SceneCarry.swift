@@ -34,7 +34,15 @@ final class SceneCarry {
         var hasSlid = false
     }
 
+    private struct Live {
+        let part: UInt32
+        let owner: Int
+        let isInPlace: Bool
+        let paint: (Double) -> Void
+    }
+
     private(set) var isOpen = false
+    private(set) var isInPlace = false
     private var hasOpened = false
     private(set) var flies = false
     private(set) var isLate = false
@@ -49,7 +57,7 @@ final class SceneCarry {
     private var flying: [Flying] = []
     private var handed = 0
     private var late: [Late] = []
-    private var lives: [(part: UInt32, owner: Int, paint: (Double) -> Void)] = []
+    private var lives: [Live] = []
     private var settings: [(parent: UInt32?, setting: Setting)] = []
     private var scrolls: [Scroll] = []
     private var slid: (element: Element, offset: CGPoint, owner: Int)?
@@ -106,7 +114,7 @@ final class SceneCarry {
     }
 
     func join(_ painter: Painter) {
-        guard isOpen else { return }
+        guard isOpen else { return halt() }
         owner = owners.count
         owners.append(Owner(painter: painter))
     }
@@ -149,15 +157,17 @@ final class SceneCarry {
     }
 
     func follows(_ isFlight: @autoclosure () -> Bool) -> Bool {
-        guard isOpen || isBusy, isFlight() else { return false }
-        if isOpen { flies = true } else { reopens = true }
-        return isOpen
+        let isKept = isOpen || isInPlace
+        guard isKept || isBusy, isFlight() else { return false }
+        if isKept { flies = true } else { reopens = true }
+        return isKept
     }
 
     @discardableResult
     func enter(_ area: Area, flying element: Element? = nil, by scale: Double = 1, slides: Bool = false, margin: Double = .infinity, cuts: Bool = false,
-               isSeen: Bool = true, isLive: Bool = false) -> UInt32 {
-        let part = loom_carry_enter(LoomPart(x: area.left, y: area.top, width: area.width, height: area.height, margin: margin, cuts: cuts, is_seen: isSeen, is_live: isLive))
+               isSeen: Bool = true, isLive: Bool = false, isInPlace: Bool = false) -> UInt32 {
+        let place = LoomPart(x: area.left, y: area.top, width: area.width, height: area.height, margin: margin, cuts: cuts, is_seen: isSeen, is_live: isLive, in_place: isInPlace)
+        let part = loom_carry_enter(place)
         if let element, !isResuming { flying.append(Flying(part: part, owner: owner, element: element, scale: scale, slides: slides)) }
         isResuming = false
         open.append(part)
@@ -175,17 +185,19 @@ final class SceneCarry {
         if e.kind == .scroll { scrolls.append(Scroll(part: part, owner: owner, element: e, canvas: canvas, offset: e.scrollOffset)) }
     }
 
-    func live(_ area: Area, at time: Double, _ paint: @escaping (Double) -> Void) {
-        lives.append((enter(area, isLive: true), owner, paint))
-        isOpen = false
+    func live(_ area: Area, at time: Double, inPlace: Bool, _ paint: @escaping (Double) -> Void) {
+        lives.append(Live(part: enter(area, isLive: true, isInPlace: inPlace), owner: owner, isInPlace: inPlace, paint: paint))
+        (isOpen, isInPlace) = (false, inPlace)
         paint(time)
-        isOpen = true
+        (isOpen, isInPlace) = (isInPlace == inPlace, false)
         leave()
     }
 
     func repaint(_ part: UInt32, at time: Double) -> Bool {
         guard let live = lives.first(where: { $0.part == part }) else { return false }
+        isInPlace = live.isInPlace
         live.paint(time)
+        isInPlace = false
         return true
     }
 
@@ -223,8 +235,8 @@ final class SceneCarry {
     }
 
     func halt() {
-        guard isOpen else { return }
-        isOpen = false
+        guard isOpen || isInPlace else { return }
+        (isOpen, isInPlace) = (false, false)
         loom_carry_halt()
     }
 

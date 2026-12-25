@@ -449,7 +449,7 @@ impl Stage {
     fn visible_clip(&mut self, bounds: Option<Bounds<Pixels>>) -> Option<Bounds<Pixels>> {
         let clip = self.shown_clip(bounds);
         if clip.is_none() {
-            self.carry.lose();
+            self.carry.refuse();
         }
         clip
     }
@@ -468,7 +468,7 @@ impl Stage {
             return Some((clip, true));
         }
         if self.is_layered() {
-            self.carry.lose();
+            self.carry.refuse();
             return None;
         }
         self.clips.last().filter(|_| self.carry.is_open() && self.frame.items.len() < MAX_ITEMS).map(|clip| (*clip, false))
@@ -1037,7 +1037,7 @@ pub fn forget_glyphs() {
 
 pub fn image(draw: media::Draw) {
     stage(|s| {
-        s.carry.lose();
+        s.carry.refuse();
         s.push(Some(draw.bounds), Shape::Image(draw));
     });
 }

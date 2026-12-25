@@ -91,7 +91,7 @@ typedef struct { uint32_t id; uint32_t content; uint32_t tint; float grows; uint
 LoomPhoto loom_record_photo(uint32_t index);
 LoomStretch loom_replay(uint32_t number, uint32_t start, uint32_t end, float dx, float dy);
 typedef struct { double from_x; double from_y; double to_x; double to_y; uint32_t curve; } LoomLeg;
-typedef struct { double x; double y; double width; double height; double margin; bool cuts; bool is_seen; bool is_live; } LoomPart;
+typedef struct { double x; double y; double width; double height; double margin; bool cuts; bool is_seen; bool is_live; bool in_place; } LoomPart;
 bool loom_carry_begin(bool (*_Nonnull pass)(double time), double (*_Nonnull progress)(uint32_t curve, double elapsed), void (*_Nonnull fly)(void), void (*_Nonnull paint)(uint32_t part));
 uint32_t loom_carry_curve(double progress, double lasts);
 void loom_carry_until(double seconds);
