@@ -34,10 +34,13 @@ impl Carried {
             s.text_scales[0].clear();
             (s.is_painting, s.carry.fills) = (true, true);
         });
-        let mut added = 0;
+        let mut above = take(&mut self.frame.items).into_iter();
+        self.frame.items.reserve(above.len() + 8 * self.gaps.len());
+        let (mut passed, mut painted) = (0, Vec::with_capacity(self.gaps.len()));
         for Gap { part, at, clip } in take(&mut self.gaps) {
-            let first = at + added;
-            let above = self.frame.items.split_off(first);
+            self.frame.items.extend(above.by_ref().take(at - passed));
+            passed = at;
+            let first = self.frame.items.len();
             let (frame, clips) = stage(|s| (replace(&mut s.frame, take(&mut self.frame)), replace(&mut s.clips, vec![clip])));
             paint(part as u32);
             self.frame = stage(|s| {
@@ -48,12 +51,11 @@ impl Carried {
                 stage(|s| s.stop_filling(false));
                 return None;
             }
-            let painted = self.frame.items.len() - first;
-            for item in self.photos.iter_mut().filter_map(|(item, ..)| item.as_mut()).filter(|item| **item >= first) {
-                *item += painted;
-            }
-            self.frame.items.extend(above);
-            added += painted;
+            painted.push((at, self.frame.items.len() - first));
+        }
+        self.frame.items.extend(above);
+        for item in self.photos.iter_mut().filter_map(|(item, ..)| item.as_mut()) {
+            *item += painted.iter().take_while(|(at, _)| *at <= *item).map(|(_, count)| count).sum::<usize>();
         }
         stage(|s| {
             let is_whole = s.carry.kept.is_some() && !s.replay.is_lost();
