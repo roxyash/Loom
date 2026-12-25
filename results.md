@@ -2,13 +2,13 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift, swift.org is blocked here), Rust 1.100.0.
 
-## State 17:16 UTC (clock of this machine)
+## State 17:13 UTC (clock of this machine)
 All packages wanted so far are built (main 2700c9db, 226f33dd, main 5985f907, check-base-2 3486d6c4). Pictures of media-grid-zoom are running, then the counts, about 25 minutes, with nothing else on the machine. After that the complete suite of check-base-3, its package, and the other four scenes.
 
 ## 5. check-base-3 a45148bb = check-base-2 and check-wheel-27 ec5dc487 (main 5985f907)
 - Conflicts: Animations.swift, Painter.swift, stage.rs. Kept: the look on the heap and in place of the branch (`Moving(look, onlyMoves:)`, `var out`), but **`first` stays a KeptLook as in 226f33dd**, the branch still has it as an optional of the large struct, which is what 226f33dd repairs; `lands` of main; the short way without the guards for path and svg, as on main; `zooms` false outside a painted frame as main and 33504e56 have it, the own rule of this port is gone; the branch's version of `contentEndsOutside`; `drawAtRest` of main with `paintKept` in it.
 - Compiles, library and all tests, debug, no fix needed.
-- AnimationTests, RestingPaintTests, BlendReachTests and all SceneCarryTests, each in a process of its own: **0 failed, no picture differs.** Complete suite and `cargo test` not run yet.
+- AnimationTests, RestingPaintTests, BlendReachTests and all SceneCarryTests, each in a process of its own: 50 processes, 49 without a failure, **no picture differs.** One fails, only by the number of moved steps: testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn, the case with blur(40) moves 3 steps, 4 are wanted. Cause not looked for yet. Complete suite and `cargo test` not run yet. (The first push of this section said 0 failed, that was wrong.)
 
 ## 4. check-base-2 3486d6c4 = check-base-1, check-wheel-20 dc387e29 and main 5985f907
 - **main b692297d does not build on Linux**: LayerHostSlot.swift sets `contentSlot`, which the portable LoomLayerHost does not have. The next commit, 5985f907, is one line and repairs it. So the base is 5985f907, not b692297d.
