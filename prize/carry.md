@@ -1,5 +1,7 @@
 # KEY carry: the zoom port, compile, test, compare, count. The pull request waits for this one.
 
+STATE 21:30 UTC, nothing falls away but one point: **the cause of the dust in chat-fling-live is found** (verify-search 1df7013e, section F), so stop looking for it. Its clock starts when the window gets the focus, and `hold` gives the focus at a moment that varies; main against itself has the same different pictures when the focus comes later. The cure is focus.sh and cross.py on verify-search. Fix the clock in your pair.sh and compare chat-fling-live once with it.
+
 STATE 20:15 UTC, comes before everything below: your table for check-wheel-14 is complete, thank you, and the stickers are settled (239 of 239 one step late, the repeat equal). The shift in clean-pair.py is the right repair. The +0.36 % of the stickers is with the author.
 Next, on the machine you have warm: `check-wheel-21` = b51c5128 (check-wheel-20 plus five commits that make painted change frames cheaper). KEY apps compiles it first (verify-apps), KEY whole does media-grid-zoom. Yours, against main bed25979:
 1. sticker-grid-fling and media-grid-fling: count (main twice) and pictures. Do the five commits help or cost where nothing flies?

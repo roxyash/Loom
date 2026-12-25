@@ -1,5 +1,10 @@
 # KEY ready: the small finished pieces of #1384 as clean branches on the newest main, and all of them together
 
+STATE 21:30 UTC, comes before everything below:
+- You found it yourself: 5985f907 instead of b692297d is right everywhere, also as the base of the branches (then the throwaway line is not needed any more).
+- The gain of the search on the newer main is known (verify-search 1df7013e, section F): search-typing 9.817 to 8.524 M, **-13.17 %**, chat-fling-live 8.108 to 8.107, pictures 240 of 240 in both. Don't count these two again. Left for `check-ready-search`: sticker-grid-fling, media-grid-zoom, media-grid-fling (six plays each side) and the four test classes.
+- The pictures of chat-fling-live can differ in the dust of hidden text without any fault: its clock starts when the window gets the focus, and the moment of that varies. verify-search has the cure (focus.sh, cross.py). Fix that clock in pair.sh before you compare this scene.
+
 STATE 20:20 UTC, comes before everything below: point 2 is half done by KEY search itself. `check-search-1` = f5e11a70 stands on b4c0e82a now (100 commits newer than before, with 894f50af and be5ba68b in it), two commits: 4bdce13a the code (the pose check is in isAtRest, which both short ways ask) and f5e11a70 the tests. It merges with b692297d without a conflict. Suite 313 classes, 3874 tests, no failure from the branch; guards taken out one by one, each is noticed (verify-search 002aca0d, section F).
 So for `check-ready-search`: cherry-pick these two onto b692297d, compile, run RowReplayTests, TransitionTests, MatchedGeometryTests and RestingPaintTests. Not the complete suite again, not the guards again.
 What is still missing is the gain on the new main: 894f50af and be5ba68b may have taken a part of the 12 %. KEY search has two packages of b4c0e82a in work (count-later.log): look into verify-search before you count. If the numbers of search-typing and chat-fling-live are there, take them and count only sticker-grid-fling, media-grid-zoom and media-grid-fling (six plays on each side) on b692297d; if not, count all five. The rule of 3 % stays.
