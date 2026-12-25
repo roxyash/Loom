@@ -1,0 +1,5 @@
+times-norast search-typing
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+wall-LOOM_FLIGHT_8-LOOM_APART_TIMES_1                 7.013 [6.841 to 8.241]    3.480 [3.411 to 4.076]    7.691 [7.442 to 8.098]   11.463 [10.870 to 12.702]   12.275 [11.812 to 14.539]   16.074 [15.470 to 18.884]  197.902 [197.180 to 199.832] 5 runs
+wall-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_TIMES_1    7.110 [7.008 to 7.901]    2.111 [2.058 to 2.297]    7.695 [7.375 to 8.512]   11.525 [11.456 to 12.152]   13.148 [12.822 to 14.203]   16.232 [15.700 to 20.105]  199.840 [198.777 to 201.184] 5 runs
+wall+-LOOM_FLIGHT_8-LOOM_APART_TIMES_1                7.354 [6.791 to 8.236]    3.642 [3.405 to 4.088]    7.607 [7.179 to 8.960]   11.356 [11.101 to 13.449]   12.977 [12.152 to 14.142]   16.447 [15.331 to 18.311]  197.941 [197.812 to 199.816] 5 runs

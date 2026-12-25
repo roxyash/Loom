@@ -1,0 +1,5 @@
+times-norast media-grid-fling
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+wall-LOOM_FLIGHT_8-LOOM_APART_TIMES_1                 9.578 [9.231 to 10.285]    2.260 [2.131 to 2.421]    2.339 [2.268 to 2.501]    2.689 [2.623 to 4.662]    5.754 [5.153 to 6.911]    7.801 [6.976 to 10.798]  276.137 [275.625 to 277.102] 5 runs
+wall-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_TIMES_1    9.697 [9.238 to 9.764]    1.445 [1.381 to 1.494]    2.371 [2.171 to 2.427]    2.673 [2.585 to 2.867]    5.775 [5.663 to 6.004]    9.179 [9.055 to 9.490]  279.949 [277.426 to 282.754] 5 runs
+wall+-LOOM_FLIGHT_8-LOOM_APART_TIMES_1               10.099 [9.547 to 10.333]    2.460 [2.260 to 2.502]    2.550 [2.361 to 2.608]    2.994 [2.694 to 3.726]    6.031 [5.626 to 6.527]    7.529 [7.229 to 10.072]  275.609 [273.113 to 276.684] 5 runs

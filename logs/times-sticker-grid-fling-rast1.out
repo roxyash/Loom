@@ -1,0 +1,5 @@
+times sticker-grid-fling
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+wall-LOOM_FLIGHT_8-LOOM_APART_TIMES_1                10.888 [10.658 to 11.070]    2.242 [2.178 to 2.305]    2.571 [2.436 to 2.779]    3.013 [2.818 to 3.090]   11.803 [11.509 to 12.285]   12.550 [12.170 to 14.665]  254.008 [251.910 to 258.164] 5 runs
+wall-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_TIMES_1   10.993 [10.726 to 11.085]    1.406 [1.351 to 1.455]    2.491 [2.462 to 2.596]    2.842 [2.777 to 3.012]   11.835 [11.408 to 12.040]   12.986 [12.017 to 13.766]  261.516 [261.453 to 261.840] 5 runs
+wall+-LOOM_FLIGHT_8-LOOM_APART_TIMES_1               10.799 [10.525 to 11.103]    2.214 [2.154 to 2.295]    2.582 [2.453 to 2.699]    3.068 [2.894 to 3.174]   11.991 [11.315 to 12.415]   12.727 [11.665 to 13.152]  253.980 [251.793 to 254.238] 5 runs

@@ -1,0 +1,5 @@
+times-norast chat-fling-live
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+wall-LOOM_FLIGHT_8-LOOM_APART_TIMES_1                 6.969 [6.779 to 7.098]    2.804 [2.684 to 2.877]    2.425 [2.335 to 2.519]    3.239 [3.100 to 3.299]    7.618 [7.436 to 8.002]    9.448 [9.110 to 9.816]  244.285 [243.883 to 245.781] 5 runs
+wall-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_TIMES_1    6.965 [6.818 to 7.158]    1.392 [1.365 to 1.443]    2.406 [2.314 to 2.570]    3.183 [3.149 to 3.340]    7.757 [7.454 to 8.182]   12.324 [11.460 to 12.785]  246.180 [245.398 to 246.512] 5 runs
+wall+-LOOM_FLIGHT_8-LOOM_APART_TIMES_1                6.933 [6.794 to 7.202]    2.794 [2.728 to 2.854]    2.417 [2.363 to 2.483]    3.193 [3.137 to 3.278]    7.549 [7.380 to 8.272]    9.429 [8.519 to 9.498]  244.695 [243.926 to 245.648] 5 runs

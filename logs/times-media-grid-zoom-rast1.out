@@ -1,0 +1,5 @@
+times media-grid-zoom
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+wall-LOOM_FLIGHT_8-LOOM_APART_TIMES_1                66.708 [64.668 to 68.638]    4.003 [3.850 to 4.178]    4.622 [4.117 to 4.889]    8.437 [7.813 to 9.305]   44.286 [43.038 to 46.573]   54.451 [52.733 to 56.914]  330.793 [330.566 to 340.344] 5 runs
+wall-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_TIMES_1   67.211 [64.359 to 70.453]    3.222 [2.999 to 3.433]   11.874 [9.547 to 13.310]   18.462 [15.280 to 21.140]  112.105 [107.915 to 119.952]  122.760 [120.491 to 151.250]  335.184 [334.191 to 339.348] 5 runs
+wall+-LOOM_FLIGHT_8-LOOM_APART_TIMES_1               65.484 [64.263 to 68.236]    3.895 [3.783 to 4.183]    4.423 [4.166 to 4.729]    7.835 [7.641 to 8.917]   44.673 [41.924 to 44.829]   50.391 [49.456 to 54.834]  330.980 [330.492 to 333.531] 5 runs

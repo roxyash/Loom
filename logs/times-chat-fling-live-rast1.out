@@ -1,0 +1,5 @@
+times chat-fling-live
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+wall-LOOM_FLIGHT_8-LOOM_APART_TIMES_1                21.142 [20.615 to 21.617]    2.764 [2.638 to 2.851]    2.407 [2.278 to 2.578]    3.150 [3.013 to 3.190]   24.364 [23.216 to 25.190]   27.855 [27.494 to 30.156]  247.781 [246.145 to 248.344] 5 runs
+wall-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_TIMES_1   21.275 [21.001 to 23.788]    1.379 [1.356 to 1.607]    3.550 [2.737 to 5.586]    7.655 [6.508 to 9.135]   60.081 [59.621 to 77.401]   86.281 [76.319 to 103.717]  251.273 [249.340 to 253.762] 5 runs
+wall+-LOOM_FLIGHT_8-LOOM_APART_TIMES_1               21.398 [20.788 to 21.845]    2.827 [2.743 to 2.845]    2.461 [2.351 to 2.516]    3.269 [3.178 to 3.340]   23.828 [23.619 to 25.424]   28.824 [26.980 to 32.884]  248.289 [246.051 to 249.980] 5 runs
