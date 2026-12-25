@@ -1,0 +1,5 @@
+window 4194304 children: 0
+windows: Hand,Second window
+closed after 33 ms
+program still runs
+LoomDesktop: glass: gpui
