@@ -324,6 +324,26 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    func testWhatWaitsInALayerComesInWithTheLayer() throws {
+        for look in ["opacity(0.5)", "blur(4)"] {
+            let source = """
+            state columns = 3
+            ScrollView {
+                VStack(spacing: 0) {
+                    Rect().fill("red").fillWidth().frame(height: columns == 3 ? 900 : 40)
+                    VStack(spacing: 10) {
+                        Rect().fill("accent").fillWidth().frame(height: 60)
+                        Rect().fill("red").fillWidth().frame(height: 60)
+                    }.fillWidth().\(look)
+                }
+            }.fillWidth().fillHeight().background(.background)
+            """
+            try compare(3...40, of: source, carried: 6, look) { step, stage in
+                if step == 2 { stage.zoom(5, 0.3) }
+            }
+        }
+    }
+
     func testABarThatFadesDuringAZoomLooksLikeAPaintedOne() throws {
         try compare(5...46, carried: 24) { step, stage in
             if step == 0 { stage.show(8) }

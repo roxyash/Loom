@@ -65,7 +65,7 @@ enum Event {
     Cut(Bounds<Pixels>),
     Uncut,
     Rest,
-    Postpone(Option<u32>, Bounds<Pixels>),
+    Postpone(Option<u32>, Option<Bounds<Pixels>>),
     Live(Bounds<Pixels>),
 }
 
@@ -136,7 +136,7 @@ struct Late {
     first: usize,
     seat: usize,
     cut: Option<usize>,
-    clip: Bounds<Pixels>,
+    clip: Option<Bounds<Pixels>>,
 }
 
 #[derive(Default)]
@@ -379,7 +379,7 @@ impl Carry {
         }
     }
 
-    fn postpone(&mut self, photo: Option<u32>, note: &Note, clip: Bounds<Pixels>) -> bool {
+    fn postpone(&mut self, photo: Option<u32>, note: &Note, clip: Option<Bounds<Pixels>>) -> bool {
         let Some(&part) = self.open_parts.last() else { return false };
         let (known, Note { first, seat, .. }) = (&self.parts[part], *note);
         let is_alone = self.latest == Some(part) && known.first == first && known.seat == seat;
@@ -620,6 +620,9 @@ pub fn loom_carry_enter(place: LoomPart) -> u32 {
         let first = s.frame.items.len();
         let part = s.carry.note_enter(place, first);
         if place.is_live {
+            if s.is_layered() {
+                s.carry.lose();
+            }
             s.carry.live(first, s.clips.last().copied().unwrap_or_default());
         }
         part as u32
@@ -634,7 +637,7 @@ pub fn loom_carry_leave() {
 #[ffi_export]
 pub fn loom_carry_postpone(photo: u32) {
     stage(|s| {
-        let clip = s.clips.last().copied().unwrap_or_default();
+        let clip = s.clips.last().copied().filter(|_| !s.is_layered());
         s.carry.note(s.frame.items.len(), Event::Postpone((photo > 0).then_some(photo), clip));
     });
 }
@@ -660,9 +663,10 @@ mod tests {
     use crate::desktop::{
         media::{self, tests::{empty_photo, exclusive, hosted_photo, show_photo}},
         stage::{
-            Stage, begin, end, layer::{loom_fade_begin, loom_fade_end}, loom_clip_pop, loom_clip_push, loom_gradient, loom_gradient_stop, loom_group_begin, loom_group_end, loom_path_begin,
-            loom_path_close, loom_path_fill, loom_path_line, loom_path_move, loom_quad, loom_shadow, loom_text_paint, replay::{LoomStretch, loom_record_begin, loom_record_end, loom_replay, loom_replay_number},
-            rect, reset, swap,
+            Stage, begin, end, layer::{loom_fade_begin, loom_fade_end, loom_round_begin, loom_round_end}, loom_clip_pop, loom_clip_push, loom_gradient, loom_gradient_stop,
+            loom_group_begin, loom_group_end, loom_path_begin, loom_path_close, loom_path_fill, loom_path_line, loom_path_move, loom_quad, loom_shadow, loom_text_paint,
+            replay::{LoomStretch, loom_record_begin, loom_record_end, loom_replay, loom_replay_number}, rect, reset, soft::{loom_blur_begin, loom_blur_end, loom_reveal_begin,
+            loom_reveal_end, loom_shade_begin, loom_shade_end}, swap,
         },
     };
     use std::cell::{Cell, RefCell};
@@ -1066,6 +1070,67 @@ mod tests {
             quad(x + 10., width);
             assert!(loom_fade_end(0.5));
         }).is_none());
+    }
+
+    #[test]
+    fn what_waits_in_a_layer_is_not_painted_alone() {
+        extern "C" fn arrive(_: u32) {
+            loom_carry_enter(part(-100., 40., 0.));
+            quad(-120., 40.);
+            loom_carry_leave();
+        }
+        extern "C" fn paint_strip(_: u32) {
+            quad(-120., 40.);
+        }
+        let layers: [fn(&dyn Fn()); 6] = [
+            |paint| paint(),
+            |paint| {
+                assert!(loom_fade_begin());
+                paint();
+                assert!(loom_fade_end(0.5));
+            },
+            |paint| {
+                loom_round_begin();
+                paint();
+                loom_round_end(0., 0., 200., 200., 20., 20., 20., 20., false);
+            },
+            |paint| {
+                loom_blur_begin();
+                paint();
+                loom_blur_end(4.);
+            },
+            |paint| {
+                loom_shade_begin();
+                paint();
+                loom_shade_end(0., 2., 4., 0x000000ff);
+            },
+            |paint| {
+                loom_reveal_begin();
+                paint();
+                loom_reveal_end(200., 200., 20., false, 1., 0., 0., 1., 0., 0.);
+            },
+        ];
+        for (index, layer) in layers.iter().enumerate() {
+            for is_live in [false, true] {
+                reset();
+                begin(rect(0., 0., 200., 200.), 2.);
+                start(if is_live { paint_strip } else { arrive });
+                loom_quad(0., 0., 200., 200., 0., 0., 0., 0., 0x101010ff, 0., 0);
+                layer(&|| {
+                    let center = Track { from: [-100., 30.], to: [100., 30.], start: Some(0.) };
+                    enter(LoomPart { is_live, ..part(-100., 40., 0.) }, [center, Track::still([40.; 2])], 0.);
+                    if !is_live {
+                        loom_carry_postpone(0);
+                    }
+                    loom_carry_leave();
+                });
+                end();
+                let is_alone = index == 0;
+                assert_eq!(moved(0.02).is_some(), is_alone || !is_live, "layer {index}, live {is_live}");
+                assert_eq!(moved(0.2).is_some(), is_alone, "layer {index}, live {is_live}");
+            }
+        }
+        reset();
     }
 
     #[test]

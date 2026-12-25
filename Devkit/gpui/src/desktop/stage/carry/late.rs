@@ -21,14 +21,15 @@ impl Stage {
     pub(super) fn resume(&mut self, part: usize) -> Option<Held> {
         let carry = &mut self.carry;
         let at = carry.late.iter().position(|late| late.part == part)?;
-        let (whole, late) = (carry.kept.as_ref()?, carry.late.remove(at));
+        let (whole, clip) = (carry.kept.as_ref()?, carry.late[at].clip?);
+        let late = carry.late.remove(at);
         let stops = if carry.stops.is_empty() { whole.stops.clone() } else { take(&mut carry.stops) };
         carry.parts[part].spot.inside = true;
         carry.resumed = Some(part);
         carry.open_parts.extend(carry.parts[part].parent);
         carry.open_cuts.extend(late.cut);
         let (lates, curves) = (carry.late.len(), carry.ends.len());
-        let outer = self.open_late(late.clip, stops, Vec::new());
+        let outer = self.open_late(clip, stops, Vec::new());
         Some(Held { at, late, lates, curves, outer })
     }
 
