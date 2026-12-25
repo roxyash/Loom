@@ -1,0 +1,28 @@
+all2-search-typing-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TICK_0 rc 0, parts 890, 134 s, all2 ce84d264bfec438dde8d9b879f6c1fc2f47350e9
+all2-media-grid-fling-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TICK_0 rc 0, parts 890, 157 s, all2 ce84d264bfec438dde8d9b879f6c1fc2f47350e9
+all2-media-grid-zoom-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TICK_0 rc 0, parts 890, 174 s, all2 ce84d264bfec438dde8d9b879f6c1fc2f47350e9
+main-chat-fling-live rc 0, parts 890, 202 s, main 5985f90707ef070957537444d1c074b5c867bd3f
+all2-chat-fling-live rc 0, parts 890, 187 s, all2 ce84d264bfec438dde8d9b879f6c1fc2f47350e9
+main-sticker-grid-fling rc 0, parts 890, 198 s, main 5985f90707ef070957537444d1c074b5c867bd3f
+all2-sticker-grid-fling rc 0, parts 890, 201 s, all2 ce84d264bfec438dde8d9b879f6c1fc2f47350e9
+main-chat-stream-burst rc 0, parts 890, 243 s, main 5985f90707ef070957537444d1c074b5c867bd3f
+all2-chat-stream-burst rc 0, parts 890, 237 s, all2 ce84d264bfec438dde8d9b879f6c1fc2f47350e9
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+all2-media-grid-zoom-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TICK_0    2.192   0.801    4.21   35.95   39.05      10   27.93      0   0.000   230  1.073
+    sspssssssssssssssssssssssspssssssssssssssssssssssspssssssssssssssssssssssspssssssssssssssssssssssspssssssssssssssssssssssspssssssssssssssssssssssspssssssssssssssssssssssspssssssssssssssssssssssspssssssssssssssssssssssspsssssssssssssssssssss
+all2-media-grid-fling-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TICK_0    1.588   0.649    5.75    7.06    8.99     240    1.59      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all2-search-typing-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TICK_0    4.390   1.597   20.99   40.93   44.85     240    4.39      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-chat-fling-live                        8.108   7.382   15.56   28.85  136.44     240    8.11      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all2-chat-fling-live                        8.091   7.372   15.57   28.77  136.45     240    8.09      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-sticker-grid-fling                     8.222   9.880   16.29   17.83   18.26     164   12.03      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+all2-sticker-grid-fling                     7.989   9.386   15.77   16.96   17.45     164   11.69      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+main-chat-stream-burst                     13.262   9.877   23.85   24.73  128.95     240   13.26      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all2-chat-stream-burst                     13.293   9.923   23.90   24.79  129.04     240   13.29      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

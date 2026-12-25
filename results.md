@@ -6,7 +6,27 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
 Zoom check-proof-2, search, boxes, second thread and fling check-fling-5, one commit each, on main 5985f907. Compiled. Pictures equal to main in the three scenes with the thread off, and equal to that with the thread on: 240 of 240 everywhere. Thread on: `LOOM_APART=1 GPUI_RENDERER=cpu LOOM_APART_TICK=0`. Built and measured is ce84d264, ca0a8aec adds one test and the switch it needs.
 
 ## State 19:03 UTC
-Running: counts with the thread on, counts and pictures of the three other scenes.
+Running: peak memory.
+
+## 10. The three other scenes, ce84d264 with the thread off, and the counts with the thread on
+`JOBS=3 tools/count.sh`, M per step, mean of 240, one run each (logs/count-second.txt); pictures as in section 6.
+| scene | main | check-all-2 | | pictures equal to main |
+|---|---|---|---|---|
+| chat-fling-live | 8.108 | 8.091 | -0.2 % | 240 of 240 |
+| sticker-grid-fling | 8.222 | 7.989 | -2.8 % | 240 of 240 |
+| chat-stream-burst | 13.262 | 13.293 | **+0.23 %, above the limit of 0.1 %** | 240 of 240 |
+
+The dearer chat-stream-burst: KEY fling had +0.11 % there for the fling alone (one run each), the rest was not split by piece. In sticker-grid-fling the second play of main has only 96 of 240 pictures like its first one, while check-all-2 has all 240: main's own scatter there, cause not looked for.
+
+Main thread with the thread on (`LOOM_APART=1 GPUI_RENDERER=cpu LOOM_APART_TICK=0`), user instructions of the main thread only, the painter's work is not in it:
+| scene | main | off | on | on against main |
+|---|---|---|---|---|
+| media-grid-zoom | 13.167 | 3.599 | 2.192 | -83.4 % |
+| media-grid-fling | 5.078 | 2.528 | 1.588 | -68.7 % |
+| search-typing | 9.816 | 8.500 | 4.390 | -55.3 % |
+| p99 zoom, fling, search | 39.84, 9.94, 45.64 | 39.56, 8.52, 43.89 | 35.95, 7.06, 40.93 | |
+
+These are instructions, not times. The times against GTK are KEY clock's.
 
 ## 9. The complete LoomDesktop suite on ca0a8aec
 **3935 tests, 0 failures, 2 skipped.** `scripts/suite.sh ~/r/tree-t0/Devkit/desktop full 4`, debug build, 4 processes, host library of ce84d264 (release, capture, with the mark; the Rust sources of both commits are the same). These tests have no X window, the second thread does not run in them.
