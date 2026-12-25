@@ -402,12 +402,12 @@ final class Painter {
         if paintsAlone { carry.postpone(row: row.element, area, canvas, visible) } else { carry.halt() }
     }
 
-    private func leave(_ e: Element, _ canvas: Canvas, _ visible: Area) {
+    private func leave(_ e: Element, _ canvas: @autoclosure () -> Canvas, _ visible: Area) {
         if carry.keepsPhoto() {
-            if paintsAlone { carry.hold(photo: e, canvas, visible) } else { carry.halt() }
+            if paintsAlone { carry.hold(photo: e, canvas(), visible) } else { carry.halt() }
         }
         if let photo = carry.missing() {
-            if paintsAlone { carry.postpone(e, canvas, visible, photo: photo) } else { carry.wait() }
+            if paintsAlone { carry.postpone(e, canvas(), visible, photo: photo) } else { carry.wait() }
         }
         carry.leave()
     }
@@ -419,11 +419,11 @@ final class Painter {
         leave(e, canvas, visible)
     }
 
-    private func enter(_ e: Element, _ look: Look, _ shown: Moving?, _ canvas: Canvas, _ c: Canvas, _ area: Area, margin: Double, isBent: Bool, isSeen: Bool) -> Bool {
-        if isBent || look.guarded || look.isFractional || !c.t.isEven || shown.map({ fliesPlainly($0, c.t, from: canvas.t) }) == false { carry.halt() }
+    private func enter(_ e: Element, _ look: Look, _ shown: Moving?, _ place: Affine, from outer: Affine, _ area: Area, margin: Double, isBent: Bool, isSeen: Bool) -> Bool {
+        if isBent || look.guarded || look.isFractional || !place.isEven || shown.map({ fliesPlainly($0, place, from: outer) }) == false { carry.halt() }
         let cuts = look.clips || e.kind.isScroll
         guard carry.isOpen, shown != nil || cuts || margin < .infinity else { return false }
-        carry.enter(area, flying: shown == nil ? nil : e, by: canvas.t.a, margin: margin, cuts: cuts, isSeen: isSeen)
+        carry.enter(area, flying: shown == nil ? nil : e, by: outer.a, margin: margin, cuts: cuts, isSeen: isSeen)
         return true
     }
 
@@ -1060,7 +1060,7 @@ final class Painter {
         let blur = shown?.blur ?? look.blur
         let isBounded = (look.clips || leaf) && look.path == nil, margin = isBounded ? Self.nearby + 3 * blur * c.t.magnitude : .infinity
         let isSeen = !isBounded || area.touches(visible, within: margin) || carry.isResuming || bend != nil && c.reaches(visible.wider(margin), bounds, bend)
-        let isCarrying = carry.isOpen && enter(e, look, shown, canvas, c, area, margin: margin, isBent: bend != nil, isSeen: isSeen)
+        let isCarrying = carry.isOpen && enter(e, look, shown, c.t, from: canvas.t, area, margin: margin, isBent: bend != nil, isSeen: isSeen)
         defer { if isCarrying { leave(e, canvas, visible) } }
         if !isSeen {
             culled = true

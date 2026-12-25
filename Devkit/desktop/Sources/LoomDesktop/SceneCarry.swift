@@ -294,8 +294,9 @@ final class SceneCarry {
 
     private func piece(_ e: Element, _ canvas: Canvas, _ visible: Area, row: Area? = nil) -> Late? {
         guard let part = open.last else { return nil }
-        let parent = open.dropLast().last
-        if parent == nil || settings.last.map({ $0.parent == parent && $0.setting.visible == visible && $0.setting.canvas.t == canvas.t && $0.setting.canvas.alpha == canvas.alpha }) != true {
+        let parent = open.count > 1 ? open[open.count - 2] : nil, last = settings.count - 1
+        if parent == nil || last < 0 || settings[last].parent != parent || settings[last].setting.visible != visible || settings[last].setting.canvas.t != canvas.t
+            || settings[last].setting.canvas.alpha != canvas.alpha {
             settings.append((parent, (canvas, visible)))
         }
         return Late(part: part, owner: owner, element: e, setting: settings.count - 1, row: row)
