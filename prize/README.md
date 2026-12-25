@@ -23,6 +23,7 @@ Goal of the issue: in media-grid-zoom, media-grid-fling and search-typing frame 
 ## Limits
 - No pull requests, issues, comments, releases or workflow runs. No pushes to TelegramMessenger. No branch with another prefix than `verify-` and `check-`.
 - At most 5 GitHub API requests, use plain git.
+- Never end your turn while something you started still runs: a session that ends its turn to wait for a build in the background is not woken up again (KEY change lost an hour that way). Start long work in the background, then wait for it in the foreground in pieces of at most nine minutes (`for i in $(seq 50); do grep -q DONE log && break; sleep 10; done`), and use the time for reading. Your turn ends when the task is done.
 - The pinned gpui fork (Cargo.lock) stays unchanged. No new unsafe code, no comments in code, no change to benches, fixtures or arena tools.
 - Author and committer roxyash <47809943+roxyash@users.noreply.github.com>, short factual subjects, no trailers, no mention of any AI tool, no long dash in any text.
 - Don't ask questions. Decide, write the reason down and go on.
