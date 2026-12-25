@@ -4,7 +4,10 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image 
 
 ## check-wheel-18 6f11c377
 - Compiles, debug with all tests, no fix needed.
-- First tests, every step equal: testAPressedTileFadesBetweenTheShapesThatFlyOverAndUnderIt passes (24 moved wanted), testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn passes (Scene3D moves now), testATapDuringAZoomIsShown passes with its old number. The rest is running.
+- **The press fade is solved.** Every step equal, and all four press tests reach their old wanted numbers now (the seen ones follow with the switches): testATapDuringAZoomIsShown 4, testAZoomIsKeptAgainAfterATap 24, testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan 24, testAZoomThatStartsWithATapInAViewIsKept 18. On check-wheel-15 they were 2, 5, 5 and 0.
+- testAPressedTileFadesBetweenTheShapesThatFlyOverAndUnderIt passes, every step equal, 24 wanted.
+- testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn passes with all 8 contents, Scene3D moves its 8 steps.
+- Running: all SceneCarryTests, gpui tests, the switches, the complete suite (with the tests of Scene3D and Loom3D), the app window.
 
 ## check-wheel-16 06ad1ba8
 ### What flies in starts its own clock

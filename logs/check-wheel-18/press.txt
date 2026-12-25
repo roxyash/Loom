@@ -1,0 +1,6 @@
+0 testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn | differs 0 few 0 photo 0 all 0 | in 9.126 
+0 testAPressedTileFadesBetweenTheShapesThatFlyOverAndUnderIt | differs 0 few 0 photo 0 all 0 | in 10.879 
+0 testATapDuringAZoomIsShown | differs 0 few 0 photo 0 all 0 | in 23.438 
+0 testAZoomIsKeptAgainAfterATap | differs 0 few 0 photo 0 all 0 | in 20.677 
+0 testAZoomThatStartsWithATapInAViewIsKept | differs 0 few 0 photo 0 all 0 | in 11.956 
+0 testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan | differs 0 few 0 photo 0 all 0 | in 37.094 
