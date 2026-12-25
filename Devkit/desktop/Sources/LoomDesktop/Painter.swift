@@ -953,6 +953,7 @@ final class Painter {
         if let offset = moving?.offset { canvas.t = canvas.t.moved(Double(offset.x), Double(offset.y)) }
         if raisedTabs == nil, let tabs, e === tabs.container, e !== tabs.group { drawMarker(tabs, canvas.moved(Double(e.frame.minX), Double(e.frame.minY), opacity: 1)) }
         let leaf = !e.hasChildren
+        if departs(e, look, canvas, visible) { return }
         let (shown, wakesUnlessCulled) = animated(e, deferringWake: leaf)
         var culled = false
         defer { if wakesUnlessCulled, !culled { again(1.0 / 60) } }
@@ -1473,6 +1474,17 @@ final class Painter {
     func cycles(_ e: Element) -> Bool { animations.cycles(e, rest(of: e)) }
 
     func animated(_ e: Element) -> Moving? { animated(e, deferringWake: false).look }
+
+    private func departs(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area) -> Bool {
+        guard isCalm, carry.isOpen, !carry.isResuming, paintsAlone, recording == nil, look.isPlain, look.clips, look.path == nil, look.children == nil, !canvas.isShifted, !isGuarded, swells.isEmpty,
+              externalGlassPresses.isEmpty, !e.rightToLeft, !e.kind.isScroll, canvas.t.isEven, !reducesMotion, !isFixture, animations.onlyFlies, animations.covers(e),
+              let frame = animations.departs(e, rest(of: e), isOutside: { !canvas.t.area($0).touches(visible, within: 60) }) else { return false }
+        fly(if: true)
+        carry.enter(canvas.t.moved(frame.origin.x.native, frame.origin.y.native).area(CGRect(origin: .zero, size: frame.size)), flying: e, by: canvas.t.a, margin: 60, cuts: true, snaps: !canvas.clips.isEmpty, isSeen: false)
+        postpone(e, canvas, visible)
+        leave(e, canvas, visible)
+        return true
+    }
 
     private func animated(_ e: Element, deferringWake: Bool) -> (look: Moving?, wakesUnlessCulled: Bool) {
         animations.follow(e)
