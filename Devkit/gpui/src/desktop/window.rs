@@ -92,6 +92,7 @@ thread_local! {
     static ASKED: Cell<bool> = const { Cell::new(false) };
     static ARRIVED: Cell<Option<bool>> = const { Cell::new(None) };
     static GENERATION: Cell<u64> = const { Cell::new(0) };
+    static WOKEN: Cell<Option<f64>> = const { Cell::new(None) };
     static STAGED_AT: Cell<f64> = const { Cell::new(0.) };
     static PACED: Cell<Option<f64>> = const { Cell::new(None) };
     static FOLLOWING: Cell<bool> = const { Cell::new(false) };
@@ -130,6 +131,7 @@ pub struct Kept {
     asked: bool,
     arrived: Option<bool>,
     generation: u64,
+    woken: Option<f64>,
     staged_at: f64,
     paced: Option<f64>,
     following: bool,
@@ -160,6 +162,7 @@ pub fn swap(kept: &mut Kept) {
     kept.asked = ASKED.replace(kept.asked);
     kept.arrived = ARRIVED.replace(kept.arrived);
     kept.generation = GENERATION.replace(kept.generation);
+    kept.woken = WOKEN.replace(kept.woken);
     kept.staged_at = STAGED_AT.replace(kept.staged_at);
     kept.paced = PACED.replace(kept.paced);
     kept.following = FOLLOWING.replace(kept.following);
@@ -187,6 +190,7 @@ fn stage_frame(bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) -> Opt
         STAGED_AT.set(time);
         ASKED.set(false);
         ARRIVED.set(None);
+        WOKEN.set(None);
         PACED.set(None);
         #[cfg(feature = "capture")]
         DUE.set(None);
@@ -295,6 +299,7 @@ pub fn forget() {
     STAGING.set(false);
     ASKED.set(false);
     ARRIVED.set(None);
+    WOKEN.set(None);
     PACED.set(None);
     FOLLOWING.set(false);
     #[cfg(feature = "capture")]
@@ -463,6 +468,11 @@ pub fn settle(window: &mut Window, cx: &mut App) {
         follow(window);
     }
     let Some(delay) = delay else { return };
+    let woken = (delay > 0.02).then(|| now() + delay);
+    if woken.is_some_and(|due| WOKEN.get().is_some_and(|armed| armed <= due)) {
+        return;
+    }
+    WOKEN.set(woken);
     let generation = GENERATION.get() + 1;
     GENERATION.set(generation);
     if delay <= 0.02 {
@@ -476,8 +486,11 @@ pub fn settle(window: &mut Window, cx: &mut App) {
             cx.background_executor().timer(Duration::from_secs_f64(delay.min(3600.))).await;
             let _ = cx.update(|window, _| {
                 panes::enter(window);
-                if GENERATION.get() == generation && surface::request_redraw() {
-                    request_frame(window);
+                if GENERATION.get() == generation {
+                    WOKEN.set(None);
+                    if surface::request_redraw() {
+                        request_frame(window);
+                    }
                 }
             });
         })
@@ -1869,6 +1882,50 @@ mod tests {
         loom_host_redraw();
         share(&mut other);
         assert!(other.pending.redraw && !PENDING.take().redraw);
+    }
+
+    #[test]
+    fn the_earlier_of_two_wakes_paints_the_next_frame() {
+        extern "C" fn still(_: f32, _: f32, _: f32, _: f64) {
+            PREPARED.set(PREPARED.get() + 1);
+            stage::loom_quad(PREPARED.get() as f32, 0., 10., 10., 0., 0., 0., 0., 0xff00_00ff, 0., 0);
+        }
+        let _guard = media::tests::exclusive();
+        forget();
+        surface::recycle();
+        TEST_TIME.set(Some(10.));
+        install_hooks(still, mouse, scroll, key);
+        let mut cx = TestAppContext::builder().with_text_system(gpui_platform::current_text_system()).build();
+        let handle = cx.open_window(size(px(480.), px(320.)), screen_view);
+        let mut visual = gpui::VisualTestContext::from_window(handle.into(), &cx);
+        visual.update(|window, _| window.activate_window());
+        visual.run_until_parked();
+        visual.update(|window, cx| window.draw(cx).clear(cx));
+        visual.run_until_parked();
+        let mut time = 10.;
+        for wakes in [[0.1, 0.5], [0.5, 0.1]] {
+            for wake in wakes {
+                visual.update(|window, cx| {
+                    loom_host_wake(wake);
+                    settle(window, cx);
+                });
+            }
+            for painted in [1, 0] {
+                PREPARED.set(0);
+                time += 0.1 + f64::from(1 - painted);
+                TEST_TIME.set(Some(time));
+                visual.executor().advance_clock(Duration::from_millis(100 + 1000 * (1 - u64::from(painted))));
+                visual.run_until_parked();
+                visual.platform_window().simulate_scheduled_frame();
+                visual.run_until_parked();
+                assert_eq!(PREPARED.get(), painted, "{wakes:?}");
+            }
+        }
+        TEST_TIME.set(None);
+        drop(visual);
+        drop(cx);
+        forget();
+        surface::recycle();
     }
 
     #[test]
