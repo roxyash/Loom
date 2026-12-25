@@ -441,7 +441,7 @@ final class Painter {
 
     private func stablePanelPose(_ e: Element, in rect: CGRect, anchor: CGPoint) -> Affine? {
         #if os(Linux) || os(Windows)
-        guard let panels = bodies as? ScenePanels, e.style.panel3d != .null else { return nil }
+        guard let panels = bodies as? ScenePanels, !e.style.panel3d.isNull else { return nil }
         let point = CGPoint(x: anchor.x + swipes.offset(e), y: anchor.y)
         if let placed = panels.placement(of: e, stableAnchor: point) { return placed.pose(Turn(e), rect) }
         return Cubes.Face(e)?.pose(rect) ?? Turn(e).pose(rect)
@@ -1324,7 +1324,7 @@ final class Painter {
     }
 
     private static func clipRadii(_ e: Element, _ look: Look, _ radii: Radii) -> Radii {
-        look.shadow == nil && (e.roundsLayer || e.style.corners != .null) ? radii : Radii()
+        look.shadow == nil && (e.roundsLayer || !e.style.corners.isNull) ? radii : Radii()
     }
 
     static func inner(_ bounds: CGRect, _ padding: Insets) -> CGRect {
@@ -1412,9 +1412,9 @@ final class Painter {
         if baked {
             if let ink, !hasStencil { c.fill(bounds, radii, ink) }
             BakedGlass(backdrop, palette, corner: Double(s.cornerRadius), size: bounds.size).paint(c, bounds)
-        } else if s.backdrop != .null, isFlat {
+        } else if !s.backdrop.isNull, isFlat {
             blurred = Backdrop(s.backdrop, palette).map { c.backdrop($0, bounds, radii) } ?? false
-            if !blurred, backdrop != .null { surface(backdrop, c, bounds, radii) }
+            if !blurred, !backdrop.isNull { surface(backdrop, c, bounds, radii) }
         }
         if let ink, case let .image(id, size, mode)? = stencil {
             self.stencil(id, size, mode, c, bounds, ink)
@@ -1463,7 +1463,7 @@ final class Painter {
     }
 
     private static func mixesFill(_ style: ElementStyle) -> Bool {
-        guard style.shader == .null else { return false }
+        guard style.shader.isNull else { return false }
         guard let fields = style.gradient.fields else { return true }
         let type = fields["type"]?.asString
         return type != "radial" && type != "conic" && (fields["colors"]?.asList?.count ?? 0) <= 16
@@ -1706,7 +1706,7 @@ final class Painter {
                 return
             }
         }
-        if s.roll != .null || look.roll != nil, rolls(placed, e, look, c) { return }
+        if !s.roll.isNull || look.roll != nil, rolls(placed, e, look, c) { return }
         if physicsLetters?(e, placed, c, visible) == true { return }
         guard let shown = look.changes else { return draw(placed, e, c) }
         if shown.show(placed, e, type, turn: turn, reducesMotion: reducesMotion, moves: animations.moves(e), splits: s.glyphRange.isNull && selection?.element !== e, at: time) { contentSteps += 1 }
