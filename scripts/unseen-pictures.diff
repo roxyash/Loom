@@ -1,0 +1,58 @@
+--- /root/r/tree-six/Devkit/gpui/src/budget.rs	2026-12-25 14:43:35.135080615 +0000
++++ Devkit/gpui/src/budget.rs	2026-12-25 16:09:59.132754301 +0000
+@@ -9,6 +9,8 @@
+ pub const GUTTER: u32 = 2;
+ pub const PREPARED_IDLE_SWEEPS: u32 = 1;
+ pub const PREPARED_COPY_CAP: usize = 32;
++pub const UNSEEN_PICTURES_BUDGET: usize = 16 * 1024 * 1024;
++pub const UNSEEN_PICTURE_SWEEPS: u32 = 120;
+ pub const CLOSED_PICTURES_BUDGET: usize = 16 * 1024 * 1024;
+ pub const WHOLE_PICTURE_BYTES: usize = 256 * 1024;
+ pub(crate) const MIN_LAYER_BUDGET: usize = 32 * 1024 * 1024;
+--- /root/r/tree-six/Devkit/gpui/src/desktop/media.rs	2026-12-25 14:43:35.142586844 +0000
++++ Devkit/gpui/src/desktop/media.rs	2026-12-25 16:18:00.560442441 +0000
+@@ -419,6 +419,10 @@
+         frames.saturating_add(reduced)
+     }
+ 
++    fn waits_unseen(&self) -> bool {
++        self.handle == hosted::HANDLE && self.frames == 1 && !self.softens && self.prepared.len() == 1 && self.prepared.contains_key(&0) && self.idle < crate::budget::UNSEEN_PICTURE_SWEEPS
++    }
++
+     fn can_shrink(&self) -> bool {
+         let is_shown_smaller = (1..self.size.0.max(self.size.1)).contains(&self.rest);
+         let is_seen_elsewhere = self.panes.iter().any(|&pane| pane != panes::current() && panes::is_open(pane));
+@@ -789,7 +793,7 @@
+             );
+         } else {
+             media.idle = media.idle.saturating_add(1);
+-            if media.idle >= crate::budget::PREPARED_IDLE_SWEEPS {
++            if media.idle >= crate::budget::PREPARED_IDLE_SWEEPS && !media.waits_unseen() {
+                 store
+                     .retired
+                     .extend(media.prepared.drain().map(|(_, image)| image));
+@@ -803,6 +807,24 @@
+         media.retire_soft(&mut store.retired);
+         media.retire_texture();
+     }
++    retire_oldest(store, crate::budget::UNSEEN_PICTURES_BUDGET);
++}
++
++fn retire_oldest(store: &mut Store, budget: usize) {
++    let is_unseen = |media: &Media| media.idle > 0 && media.waits_unseen();
++    let mut unseen: Vec<(u32, usize, usize)> = store.items.iter().enumerate().filter(|(_, media)| is_unseen(media)).map(|(index, media)| (media.idle, index, media.bytes())).collect();
++    let mut bytes: usize = unseen.iter().map(|(.., bytes)| bytes).sum();
++    if bytes <= budget {
++        return;
++    }
++    unseen.sort_unstable_by(|a, b| b.cmp(a));
++    for (_, index, size) in unseen {
++        if bytes <= budget {
++            break;
++        }
++        bytes -= size;
++        store.retired.extend(store.items[index].prepared.drain().map(|(_, image)| image));
++    }
+ }
+ 
+ fn shrink_unseen(store: &mut Store, budget: usize) {

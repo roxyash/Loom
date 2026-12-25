@@ -2,6 +2,39 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0, valgrind 3.22.0.
 
+## 4. Idea B: what works, one count per commit (check-change-1, base 3dedac93)
+Commands: `count.sh PKG:media-grid-zoom`, `raw.sh media-grid-zoom - PKG`, `sums.py main.sums PKG.sums`. M user instructions of the main thread. Libraries and scripts as in section 1.
+
+| step | main | wheel-6 | 1: 703b97b5 | 1+2: 09533aa8 | 1+2+3: head | step after: main | wheel-6 | head |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 24.5 | 24.8 | 24.6 | 23.5 | 18.6 | 10.3 | 11.1 | 16.3 |
+| 26 | 39.9 | 39.7 | 39.0 | 37.3 | 29.9 | 18.6 | 19.7 | 27.2 |
+| 50 | 46.5 | 46.8 | 42.2 | 40.2 | 40.2 | 20.9 | 6.8 | 6.5 |
+| 74 | 24.5 | 25.5 | 23.0 | 22.8 | 22.8 | 12.6 | 13.8 | 14.1 |
+| 98 | 16.6 | 17.8 | - | 16.1 | 15.2 | 9.0 | 9.7 | 11.1 |
+| 122 | 31.9 | 32.8 | 30.9 | 30.5 | 24.2 | 16.9 | 18.2 | 25.1 |
+| 146 | 37.3 | 37.8 | 35.0 | 34.0 | 34.0 | 20.1 | 21.9 | 22.4 |
+| 170 | 19.2 | 20.3 | - | 18.0 | 18.0 | 12.6 | 13.6 | 13.9 |
+| 194 | 30.8 | 31.7 | 30.1 | 30.1 | 26.0 | 9.6 | 2.4 | 5.8 |
+| 218 | 46.4 | 46.7 | 45.0 | 43.6 | 34.1 | 17.6 | 4.9 | 11.7 |
+| p99 of 240 (third largest) | 39.86 | 39.67 | 39.05 | 37.30 | 33.99 | | | |
+| max | 46.54 | 46.77 | 45.05 | 43.59 | 40.2 | | | |
+
+"-": the frames.json of that run has it, it was not put into this table.
+Pictures: 1+2 and 1+2+3 each equal main in 240 of 240 steps, byte for byte. Commit 1 alone was not compared by itself.
+The mean is not compared: it went between 6.9 and 9.2 for equal code, with the number of steps in which photos arrive (runs beside a compiler).
+
+1. 703b97b5: an element whose style did not change but whose size did took the long way through a new model and 11 tracks. It now keeps its finished look.
+2. 09533aa8: a new motion made 13 tracks. Now it has place and size, the other 11 are made when one is needed.
+3. head of check-change-1: when a grid changes its columns, only the rows in the window are built in that frame, the ones ahead of it in the next one. The machine for that is there since lists open that way (hostRules.buildsRowsAheadLater). A moved frame builds them without a full painting, as long as the rows that stood keep their places.
+   It moves work into the next step: 27 costs 27.2 (wheel-6 19.7), 123 costs 25.1 (18.2). Those two are painted steps in wheel-6 as well, because photos arrive.
+
+Limits of 3, only read, not tested: the content height is an estimate until the rows ahead are built (seen: 84598 and 84238 points in step 218), so a scroll bar that shows could be off by a part of a pixel in the change step. It was not in these 240 pictures. Grids whose document has loadMore or handlers for appearing rows keep the old way.
+
+### Tried and not taken
+- Tiles that start outside the window get a motion without a look (check-change-2): pictures 240 of 240 equal, but only 0.6 M in step 26 and nothing in 218. The elements outside are mostly new rows, and those are what idea 3 moves.
+- Photos that are not shown stay in the atlas, the newest 16 MB of them (scripts/unseen-pictures.diff, no branch): step 50 46.8 to 39.4, 146 37.8 to 36.2, 194 and 218 nothing, their photos are too many for the budget. Peak memory 353.2 MB against 335.8 without it (median of 5, `mem.sh media-grid-zoom 5 main two twoup`; main 328.2). And only 5 of 240 pictures stay byte for byte equal, because photos get other places in the atlas: in the steps looked at 176 to 1120 pixels differ, all by one level. So it breaks the rule for a change that only makes a step cheaper.
+
 ## 3. Idea C: the same change in the GTK program (only read)
 GTK = origin/native-linux-final, Benchmarks/NativeBaseline/Gtk4/src. Loom = 3dedac93, Devkit/desktop/Sources/LoomDesktop.
 

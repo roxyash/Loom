@@ -1,0 +1,19 @@
+                                               keep-57   keep-58   keep-81  keep-177  keep-249  keep-250
+renderer: photo pixels into the atlas             0.01      1.58      6.19      0.10      3.38      0.05
+renderer: draw, present                           0.67      0.99      2.68      2.87      1.60      0.87
+GPUI: scene built                                 0.57      0.62      1.23      0.85      0.71      0.77
+bench                                             1.29      0.96      1.19      0.92      0.67      0.01
+photos asked for                                  0.28      1.21      0.41      0.29      0.21      0.00
+state, view tree                                  2.72      2.80      0.67      1.02      2.12      3.49
+layout                                            2.66      1.09      2.65      2.31      2.78      1.47
+scene kept: does it end outside, pictures kept      0.01      0.00      0.04      0.03      0.01      0.00
+scene kept: notes                                 0.33      0.41      0.40      0.24      0.33      1.96
+motions                                           7.84      3.45      9.00     10.52      8.90      0.53
+looks                                             1.71      1.99      0.18      1.37      1.17      1.41
+text                                              1.78      0.95      0.74      0.85      0.69      0.50
+box, symbol, bar                                  1.70      1.70      2.76      2.14      1.76      0.00
+walk of the elements                              7.85      8.91     11.35      9.47      8.83      0.11
+stage in Rust                                     0.31      0.25      0.43      0.32      0.26      0.07
+frame, rest                                       0.17      0.29      0.27      0.70      0.64      0.47
+no caller                                         0.01      0.01      0.01      0.01      0.01      0.01
+sum                                              29.90     27.21     40.21     34.01     34.07     11.73
