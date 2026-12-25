@@ -1017,7 +1017,7 @@ final class Animations {
 
     func displaces(_ e: Element) -> Bool { lending && (!left.isEmpty && left[ObjectIdentifier(e)] != nil || moves(e)) }
 
-    func moves(_ e: Element) -> Bool { found(e).map { $0.center.running || $0.size.running || $0.turn.running } ?? false }
+    func moves(_ e: Element) -> Bool { motions[ObjectIdentifier(e)].map { $0.center.running || $0.size.running || $0.turn.running } ?? false }
     func slid(_ e: Element) -> CGPoint {
         guard let motion = motion(of: e), motion.center.running || motion.size.running else { return .zero }
         let time = clock(e, at: time), center = motion.center.value(at: time), size = motion.size.value(at: time)
