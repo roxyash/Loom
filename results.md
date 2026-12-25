@@ -2,6 +2,18 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, Swift from the Docker image `swift:6.2.3-noble`, Rust 1.100.0. "system-0" is 369655e8 (`check-system-0`), "base" is 714606b8 (`check-send-3`).
 
+## Summary (all seven points done, last code: `check-system-1` = f43eb1fd)
+
+- Compiles on Linux without a fix, types are right for Windows and macOS. f43eb1fd: 898 tests listed, 884 passed, 0 failed, 14 ignored, the ignored X11 test passes by hand, the tests of apart 10 of 10 times.
+- X11 and Wayland (headless sway, scale 1, 1.25, 2) work: scroll, resize, menu, hide, cover, full screen, close, two windows, clicks and wheel. Equal pictures in the fling and the search. The zoom, and a few pixels of the chat, differ by one level (two in one step), as KEY thread found before these four commits.
+- Two commits: a test for a leak, and a limit for two endless waits. Without it a hidden Wayland window with a driver that has only Fifo keeps the program for ever (shown).
+- Not repaired: with the thread a file drag has no picture (7a). On Windows text gets fixed ClearType values (7, point 3, only read).
+- Price of 714606b8 with the option off: none in five scenes, memory not higher.
+- Memory of the option: 9 MB for the first window, 18 for the second. No wake up more in a still window.
+- Off by default is right. For a request see 7.
+
+Not run: anything on Windows or macOS, a graphics card, weston and cage, the Swift tests (also the new one for the option), the fix 8cc6a644 of `check-thread-1` together with this branch.
+
 ## 7. Read as the strict maintainer (read, except where a point says measured)
 
 What I would refuse:
@@ -115,8 +127,9 @@ Chat, 107 equal: only the moving dust over a hidden text differs. It is not a fa
 | sticker-grid-fling | 8.404 | 8.403 | -0.001 | 18.14 | 18.13 |
 | chat-glass-chrome | 4.888 | 4.881 | -0.007 | 16.33 | 16.34 |
 | nested-cards | 8.445 | 8.442 | -0.003 | 23.50 | 23.52 |
+| media-grid-zoom, mean of 3 runs each | 4.285 (4.288, 4.285, 4.282) | 4.276 (4.280, 4.276, 4.271) | -0.009 | 39.37 | 39.36 |
 
-The limit is 0.05. media-grid-zoom follows, its photos arrive at another step in every run.
+The limit is 0.05: passed, no scene costs more.
 
 Peak memory of 714606b8, `CORES=0,1,2,3 times.sh SCENE 5 base send base+`, five runs each in turns, median [min to max], MB:
 

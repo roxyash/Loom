@@ -1,0 +1,20 @@
+send-media-grid-zoom rc 0, parts 890, 167 s, send 714606b8
+base-media-grid-zoom-N_1 rc 0, parts 890, 167 s, base e45ad74f
+base-media-grid-zoom rc 0, parts 890, 170 s, base e45ad74f
+send-media-grid-zoom-N_1 rc 0, parts 890, 160 s, send 714606b8
+base-media-grid-zoom-N_2 rc 0, parts 890, 160 s, base e45ad74f
+send-media-grid-zoom-N_2 rc 0, parts 890, 161 s, send 714606b8
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+base-media-grid-zoom                        4.288   2.638   16.97   39.35   46.54      17   25.59    221   2.684     2  0.347
+    sspmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmpmmmmmmmmmmmmpmmpmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmpmmmmmmmmmmppmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmpmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmpmmmmmmmmmmmmmmmmmmm
+send-media-grid-zoom                        4.280   2.599   16.97   39.36   46.55      17   25.60    221   2.675     2  0.347
+    sspmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmpmmmmmmmmmmmmpmmpmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmpmmmmmmmmmmppmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmpmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmpmmmmmmmmmmmmmmmmmmm
+base-media-grid-zoom-N_1                    4.285   2.616   16.95   39.37   46.55      17   25.59    221   2.682     2  0.347
+    sspmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmpmmmmmmmmmmmmpmmpmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmpmmmmmmmmmmppmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmpmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmpmmmmmmmmmmmmmmmmmmm
+send-media-grid-zoom-N_1                    4.276   2.598   16.78   39.36   46.58      17   25.52    221   2.678     2  0.346
+    sspmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmpmmmmmmmmmmmmpmmpmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmpmmmmmmmmmmppmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmpmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmpmmmmmmmmmmmmmmmmmmm
+base-media-grid-zoom-N_2                    4.282   2.605   16.96   39.38   46.57      17   25.57    221   2.680     2  0.346
+    sspmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmpmmmmmmmmmmmmpmmpmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmpmmmmmmmmmmppmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmpmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmpmmmmmmmmmmmmmmmmmmm
+send-media-grid-zoom-N_2                    4.271   2.597   16.59   39.36   46.56      17   25.59    221   2.667     2  0.346
+    sspmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmpmmmmmmmmmmmmpmmpmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmpmmmmmmmmmmppmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmpmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmpmmmmmmmmmmmmmmmmmmm
+DONE
