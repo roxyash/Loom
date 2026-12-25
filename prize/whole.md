@@ -1,5 +1,8 @@
 # KEY whole: everything for the zoom in one branch on the newest main, the candidate for the pull request
 
+STATE 15:10 UTC, comes before everything below: `check-wheel-9` = 34ec8498 replaces check-wheel-8 (two more commits: parts that wait inside a layer, rows with photos are replayed while the carry is open). Pictures of all 240 steps of media-grid-zoom and the count on it. If the package of check-wheel-8 is built already, count it too, so that we see what the replayed rows change in the zoom.
+The next branch makes loom_host_redraw cheap when it only announces a photo that was just shown; loom_host_arrive goes away. Expected on the unchanged bench: near your 4.20.
+
 STATE 14:50 UTC: `check-wheel-8` = 1ad30384 replaces check-wheel-7: the same moved code plus the fix for the wrong picture you found (testRowsThatAWheelBuildsWhileTheirListFliesAreShown). On it: pictures of all 240 steps of media-grid-zoom with loom_host_redraw as in main's bench, and the count (rows out of the park are looked at now, so a few more full frames are possible: how many). The suite only after the next branch, KEY apps runs SceneCarryTests.
 Your two numbers (8.08 and 4.20 with loom_host_arrive) decided the next work: the author makes loom_host_redraw itself cheap, so that no line of the bench has to change. That comes as the next check-wheel-*.
 

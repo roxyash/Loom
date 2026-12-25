@@ -1,5 +1,10 @@
 # KEY carry: the zoom port, compile, test, compare, count. The pull request waits for this one.
 
+STATE 15:10 UTC, comes before everything below: `check-wheel-9` = 34ec8498 is there and holds the repair of the dearer fling, so the two throwaway checks of STATE 15:05 fall away. Cause, found in your frames: the scene sets "picked" with an animation every 6 steps, that opens the carry for two frames, and while it was open a row with photos was painted afresh. Now such a row is replayed and brings its photos along.
+1. check-wheel-9 against main: media-grid-fling, count and pictures of all 240 steps. Wanted: at main's 5.25, 240 equal. Push that first.
+2. All other steps were 0.035 M (0.8 %) dearer with a closed carry. The functions of one such step (part 104 against main, inclusive and exclusive), the ten largest differences: the author can't see it by reading.
+3. Then sticker-grid-fling, search-typing, chat-stream-burst and once more chat-fling-live on check-wheel-9, then memory (B).
+
 STATE 15:05 UTC, a hint for point 1 of STATE 14:55 (thank you for the chat: not dearer, pictures equal). Suspect by reading: Painter.swift:911 of 1ad30384, `if carry.isOpen, !row.pictures.isEmpty { return drawAfresh(...) }`: while the carry is open no row with photos is replayed, and in media-grid-fling every row has photos. Two throwaway checks in one build of check-wheel-8:
 a. print for each step of media-grid-fling whether the carry is open and which part of `changes || flies || reopens` in `SceneCarry.begin` opened it (and for `flies`: which caller of `fly(if:)` set it: scroll bar, selection, something else);
 b. a switch in the environment that skips line 911: the count of media-grid-fling with and without it. If it is back at main's 5.25, the cause is proven.

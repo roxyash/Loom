@@ -1,5 +1,10 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 15:10 UTC, comes before everything below: `check-wheel-9` = 34ec8498 follows check-wheel-8: fec50f78 (a part that waits in a fade, blur, round corners, shade or reveal is not painted alone, this replaces bf840c88) and 34ec8498 (a row with photos is replayed while the carry is open). Finish what runs on check-wheel-8 only if it is nearly through, then take check-wheel-9 for everything:
+1. Compile, Rust library tests, SceneCarryTests complete with every step compared. New: what_waits_in_a_layer_is_not_painted_alone, a_replayed_row_brings_its_photos_into_a_carried_scene (Rust), testWhatWaitsInALayerComesInWithTheLayer and the new count of replays in testRowsWithPicturesThatStandBesideAFlightAreShown (Swift).
+2. Fix by fix: each of the two commits taken out, the new tests have to fail. And `isFlying(above:)` taken out of 1ad30384: the wheel test has to fail (the author says it is still needed).
+3. Then step c.
+
 STATE 14:50 UTC: `check-wheel-8` = 1ad30384 is there: check-wheel-7 (moves and names code) plus the fix for the wrong picture of the wheel over a flying list (a row that comes back out of the park still has its old look, so it was not met as new). It replaces check-wheel-7.
 1. Compile it, then SceneCarryTests complete, every step compared. First testRowsThatAWheelBuildsWhileTheirListFliesAreShown, all three wheels: push that answer at once.
 2. The same test with the new part taken out (`meetRows` as on check-wheel-7) has to fail.
