@@ -1,0 +1,7 @@
+three-arrive-media-grid-zoom rc 0, parts 890, 172 s, three-arrive 70f66e6d1a0eca96e3af71cb43f633ae5ffbadb1 experiment
+three-media-grid-zoom-QUIET_1 rc 0, parts 890, 180 s, three 70f66e6d1a0eca96e3af71cb43f633ae5ffbadb1 
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+three-arrive-media-grid-zoom                4.199   2.713    9.85   39.49   46.85      14   27.01    224   2.808     2  0.346
+    sspmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmpmmpmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmpmmmpmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmm
+three-media-grid-zoom-QUIET_1               7.023   3.315   19.60   39.66   46.78      77   16.52    161   2.563     2  0.346
+    ssppppppppmmmmmmmmmmmmmmmmpppppppmpmpmppmmmmmmmmmmpmmmmmmmmmmppmppppppmppmpppppppppmmmmmmmmmmmmmmmpppppppmmmppmpmmmmmmmppmppppppppmmpmppmmmmpmmmmmppmmmmmmmmmmmmmmmmmmmmmmppppmmmmmmmmpmmmpmmmppmmpmmmmmmmmmmmmmmmmmmmmmmmpmmpmmmmmmmmmmmmpmmmmm

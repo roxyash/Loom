@@ -1,0 +1,16 @@
+tests 9995 bundle .build/debug/LoomPackageTests.xctest
+part /root/r/suite/root3/n1.aa rc 0 	 Executed 700 tests, with 4 tests skipped and 0 failures (0 unexpected) in 32.436 (32.436) seconds
+part /root/r/suite/root3/n1.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 4.147 (4.147) seconds
+part /root/r/suite/root3/n2.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 47.929 (47.929) seconds
+part /root/r/suite/root3/n0.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 56.481 (56.481) seconds
+part /root/r/suite/root3/n2.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 13.008 (13.008) seconds
+part /root/r/suite/root3/n0.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 4.894 (4.894) seconds
+part /root/r/suite/root3/n0.ac rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 98.855 (98.855) seconds
+part /root/r/suite/root3/n2.ac rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 109.612 (109.612) seconds
+part /root/r/suite/root3/n1.ac rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 211.156 (211.156) seconds
+part /root/r/suite/root3/n0.ad rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 111.997 (111.997) seconds
+part /root/r/suite/root3/n2.ad rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 155.452 (155.452) seconds
+part /root/r/suite/root3/n2.ae rc 0 	 Executed 509 tests, with 0 failures (0 unexpected) in 27.572 (27.572) seconds
+part /root/r/suite/root3/n1.ad rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 194.627 (194.627) seconds
+part /root/r/suite/root3/n0.ae rc 0 	 Executed 551 tests, with 0 failures (0 unexpected) in 190.806 (190.806) seconds
+part /root/r/suite/root3/n1.ae rc 0 	 Executed 535 tests, with 0 failures (0 unexpected) in 75.332 (75.332) seconds
