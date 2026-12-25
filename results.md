@@ -2,8 +2,12 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0, valgrind 3.22.0.
 
+## 6. On the newest zoom, check-wheel-26 7ffb3b47 (STATE 22:15)
+Building since 17:30 UTC: 7ffb3b47 and check-change-3 (457c0a71 with one repair, dea5e349), Release and debug tests.
+The repair: a grid beside or inside another view keeps the old way, else its kept scene was not taken up again (testAZoomBesideOtherViewsLooksLikeAPaintedOne). With it SceneCarryTests, AnimationTests and OpeningRowsTests on check-change-1 fail in the same 9 of 161 tests as 3dedac93 itself, each test alone in its process (logs/classes-*.log). One of the nine, OpeningRowsTests.testTheRestOfTheRowsFollowsInTheNextFrame, was not in the list of verify-whole: alone it fails 6 of 6 times on 3dedac93 too.
+
 ## 5. The other scenes, the tests, the floor (check-change-1 4abebb47 against 3dedac93)
-Building since 17:20 UTC: debug tests of the plain base and of a repair, see "Tests".
+
 
 Counts, `count.sh six:SCENE three:SCENE`, mean and p99 of 240 steps, M:
 
