@@ -386,6 +386,8 @@ final class Painter {
         return isVisible
     }
 
+    private func isLeaf(_ e: Element) -> Bool { !e.hasChildren || e.kind == .scene3D }
+
     private func postpone(_ e: Element, _ canvas: Canvas, _ visible: Area) {
         cull()
         if carry.isOpen, paintsAlone { carry.postpone(e, canvas, visible) }
@@ -959,7 +961,7 @@ final class Painter {
         if !rowMoves.isEmpty, carried(e, canvas, { drawAfresh(e, look, $0, visible, raised: raised) }) { return }
         var canvas = look.isFractional && !canvas.isShifted ? shaken(e, canvas).anchored(above: e) : shaken(e, canvas), c = canvas
         if isCalm, look.isPlain, !canvas.isShifted, look.children == nil, !isGuarded, swells.isEmpty, externalGlassPresses.isEmpty, !e.rightToLeft, canvas.t.isEven, animations.leaves(e) {
-            let frame = e.layerFrame, leaf = !e.hasChildren
+            let frame = e.layerFrame, leaf = isLeaf(e)
             c.t = canvas.t.moved(frame.origin.x.native, frame.origin.y.native)
             if look.isFrameOnly { return leaf ? () : drawChildren(e, c, visible) }
             let bounds = CGRect(origin: .zero, size: frame.size)
@@ -975,7 +977,7 @@ final class Painter {
         let moving = transitions.pose(e)
         if let offset = moving?.offset { canvas.t = canvas.t.moved(Double(offset.x), Double(offset.y)) }
         if raisedTabs == nil, let tabs, e === tabs.container, e !== tabs.group { drawMarker(tabs, canvas.moved(Double(e.frame.minX), Double(e.frame.minY), opacity: 1)) }
-        let leaf = !e.hasChildren
+        let leaf = isLeaf(e)
         let (shown, wakesUnlessCulled) = animated(e, deferringWake: leaf)
         var culled = false
         defer { if wakesUnlessCulled, !culled { again(1.0 / 60) } }
@@ -1267,7 +1269,7 @@ final class Painter {
     }
 
     private func paint(_ e: Element, _ look: Look, _ shown: Moving?, _ c: Canvas, _ bounds: CGRect, _ radii: Radii, resting: Affine, _ visible: Area) {
-        let leaf = !e.hasChildren
+        let leaf = isLeaf(e)
         var finishSurface: (() -> Void)?
         var blurred = false
         var plainBorder: (width: Double, ink: Ink)?
@@ -1293,7 +1295,7 @@ final class Painter {
                 particleOverlay(e, c, bounds)
             }
         }
-        if !leaf, e.kind != .scene3D {
+        if !leaf {
             if look.groups, glass.enabled {
                 if look.clips { c.clipping(bounds, radii) { group(e, $0) } } else { group(e, c) }
             }
