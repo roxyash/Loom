@@ -2,6 +2,12 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0. Glibc 2.39.
 
+## 5. check-wheel-6 3dedac93, media-grid-zoom against main bed25979: pictures equal in 240 of 240 steps (15:00 UTC)
+- Library, Swift, tests and Release compile without an error and without a fix.
+- Command: `raw.sh media-grid-zoom 0,...,239 six`, `sums.py main.sums six.sums`: 240 of 240 byte for byte equal, 191 moved, 48 painted (45 asked, 3 the kept scene refused), 1 idle. Steps 217 to 228 are repaired.
+- Photos (`asks.c`, `asks.py`): 560 asked for on both sides, all 560 at the same step, in the same size, with the same pixels.
+- Counts, the experiment with loom_host_arrive and the suite are running.
+
 ## 4. Third state, check-whole-2 ae702a1a = e45ad74f plus my fixes, pictures of all 240 steps against main (14:50 UTC)
 Command: `raw.sh media-grid-zoom 0,...,239 whole2`, `sums.py`, `diffs.py`.
 - 227 steps moved (222 before), 12 painted. Photos: 560 asked for on both sides, at the same step except 64 (main 10, candidate 0), 200 (0 / 4) and 209 (0 / 6).
