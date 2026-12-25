@@ -20,7 +20,26 @@ New, to weigh:
 - A frame holds its text blocks. A block that Swift has freed lives on as long as the frame, the kept frame of the replay and the kept scene hold it.
 - `Shape::Text` looks up and clones the block once per recorded line, also for lines that are not painted. Before it was once per run of lines with the same block, while painting.
 
-### d. The price: running, see below when it is done.
+### d. The price: none that can be measured in these scenes
+`scripts/three.sh`. send3 = 714606b8, base = e45ad74f, same Swift program, thin LTO both. Main thread, M instructions per step, mean of 240 steps, three runs each, 2 at a time:
+
+| scene | base | send3 | difference of the means | p99 base | p99 send3 |
+|---|---|---|---|---|---|
+| media-grid-zoom | 4.293, 4.293, 4.293 | 4.284, 4.278, 4.285 | -0.011 | 39.38 | 39.37 |
+| chat-fling-live | 8.235, 8.237, 8.238 | 8.232, 8.230, 8.230 | -0.006 | 29.20 | 29.20 |
+| sticker-grid-fling | 8.406, 8.406, 8.404 | 8.403, 8.404, 8.400 | -0.003 | 18.13 | 18.14 |
+
+Peak memory (VmHWM), five runs in turns, MB, median [min to max]:
+
+| scene | base | send3 | base again |
+|---|---|---|---|
+| media-grid-zoom | 336.4 [335.8 to 339.5] | 337.1 [336.1 to 338.0] | 336.2 [335.7 to 338.9] |
+| chat-fling-live | 247.9 [246.0 to 248.7] | 248.0 [247.5 to 248.2] | 248.0 [247.6 to 248.4] |
+| sticker-grid-fling | 254.1 [253.8 to 254.9] | 254.5 [254.2 to 255.1] | 254.2 [254.0 to 254.5] |
+
+All inside the scatter of base against base. The 2 MB less that check-send-1 had in the chat are not there with check-send-3.
+Pictures: 240 of 240 steps equal, byte for byte, in all seven scenes of section 4, base again and send3.
+NOT measured: the doubled pixels of a LARGE turned picture. The pictures that turn in these scenes are small. From reading, `painter::image` clones the pixels, so a picture of N bytes costs N more as long as it is shown, up to the 33.5 MB the author names. No scene here shows that case, so this result does not clear it: a scene with a large turned layer is needed, or an image that shares the pixels (EffectContents takes a Vec today, and the gpui fork stays unchanged). The complete Swift suite was not run again on check-send-3.
 
 ## Summary of check-send-1 (all seven points done)
 

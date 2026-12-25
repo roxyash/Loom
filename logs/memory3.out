@@ -1,0 +1,15 @@
+times media-grid-zoom
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+base                                                 60.024 [59.829 to 60.338]    1.607 [1.565 to 1.611]    3.602 [3.535 to 3.651]    7.672 [7.397 to 8.253]          nan [nan to nan]          nan [nan to nan]  336.359 [335.824 to 339.461] 5 runs
+send3                                                59.815 [59.665 to 60.528]    1.587 [1.582 to 1.648]    3.626 [3.594 to 3.780]    7.527 [7.424 to 7.824]          nan [nan to nan]          nan [nan to nan]  337.098 [336.098 to 337.961] 5 runs
+base+                                                60.149 [59.916 to 61.351]    1.623 [1.605 to 1.646]    3.645 [3.529 to 3.710]    7.479 [7.408 to 7.544]          nan [nan to nan]          nan [nan to nan]  336.184 [335.746 to 338.938] 5 runs
+times chat-fling-live
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+base                                                 20.703 [20.123 to 21.243]    2.601 [2.466 to 2.671]    2.278 [2.137 to 2.287]    3.190 [3.181 to 3.318]          nan [nan to nan]          nan [nan to nan]  247.918 [246.023 to 248.664] 5 runs
+send3                                                20.850 [19.870 to 21.109]    2.617 [2.375 to 2.657]    2.208 [2.170 to 2.341]    3.206 [3.186 to 3.252]          nan [nan to nan]          nan [nan to nan]  247.992 [247.500 to 248.230] 5 runs
+base+                                                20.845 [19.729 to 21.132]    2.617 [2.390 to 2.653]    2.252 [2.156 to 2.337]    3.220 [3.111 to 3.577]          nan [nan to nan]          nan [nan to nan]  247.957 [247.633 to 248.387] 5 runs
+times sticker-grid-fling
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+base                                                 10.841 [10.405 to 11.174]    2.153 [2.073 to 2.191]    2.568 [2.503 to 2.601]    2.942 [2.862 to 3.085]          nan [nan to nan]          nan [nan to nan]  254.062 [253.758 to 254.859] 5 runs
+send3                                                10.666 [9.991 to 10.927]    2.104 [1.921 to 2.179]    2.598 [2.339 to 2.625]    2.921 [2.651 to 3.014]          nan [nan to nan]          nan [nan to nan]  254.453 [254.215 to 255.055] 5 runs
+base+                                                10.779 [9.936 to 11.946]    2.128 [1.945 to 2.280]    2.580 [2.438 to 2.626]    3.070 [2.665 to 3.272]          nan [nan to nan]          nan [nan to nan]  254.246 [253.969 to 254.527] 5 runs

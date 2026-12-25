@@ -1,0 +1,77 @@
+media-grid-zoom run base rc 0 110 s, base e45ad74f
+media-grid-zoom run base+ rc 0 110 s, base e45ad74f
+media-grid-zoom run send3 rc 0 110 s, send3 714606b82531ec7e59f35bec9cfec4a8b438c884
+base: 240 of 240 steps, 30 before them, 240 different pictures, size ['1800', '1360']
+  kinds iammmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmammmmmmmmmmmmammcmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmmmmammmmmcmmmmmmmmmmcammmmmammmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmcmmmmmmmmmammmmmmmmmmmmmmmmmmmmmmmamcmmmmmmmmmmmmmmmmmmmm
+== base+ against base: equal in 240 of 240, others []
+  kinds iammmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmammmmmmmmmmmmammcmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmmmmammmmmcmmmmmmmmmmcammmmmammmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmcmmmmmmmmmammmmmmmmmmmmmmmmmmmmmmmamcmmmmmmmmmmmmmmmmmmmm {'i': 1, 'a': 12, 'm': 222, 'c': 5}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== send3 against base: equal in 240 of 240, others []
+  kinds iammmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmammmmmmmmmmmmammcmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmmmmammmmmcmmmmmmmmmmcammmmmammmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmcmmmmmmmmmammmmmmmmmmmmmmmmmmmmmmmamcmmmmmmmmmmmmmmmmmmmm {'i': 1, 'a': 12, 'm': 222, 'c': 5}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+media-grid-fling run send3 rc 0 109 s, send3 714606b82531ec7e59f35bec9cfec4a8b438c884
+media-grid-fling run base+ rc 0 109 s, base e45ad74f
+media-grid-fling run base rc 0 110 s, base e45ad74f
+base: 240 of 240 steps, 30 before them, 240 different pictures, size ['1800', '1360']
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+== base+ against base: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {'a': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== send3 against base: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {'a': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+chat-fling-live run base rc 0 103 s, base e45ad74f
+chat-fling-live run base+ rc 0 103 s, base e45ad74f
+chat-fling-live run send3 rc 0 103 s, send3 714606b82531ec7e59f35bec9cfec4a8b438c884
+base: 240 of 240 steps, 30 before them, 236 different pictures, size ['960', '1360']
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+== base+ against base: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {'a': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== send3 against base: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {'a': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+sticker-grid-fling run send3 rc 0 99 s, send3 714606b82531ec7e59f35bec9cfec4a8b438c884
+sticker-grid-fling run base rc 0 99 s, base e45ad74f
+sticker-grid-fling run base+ rc 0 99 s, base e45ad74f
+base: 240 of 240 steps, 30 before them, 128 different pictures, size ['520', '1360']
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiai
+== base+ against base: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiai {'a': 163, 'i': 77}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== send3 against base: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiai {'a': 163, 'i': 77}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+search-typing run base+ rc 0 101 s, base e45ad74f
+search-typing run base rc 0 101 s, base e45ad74f
+search-typing run send3 rc 0 101 s, send3 714606b82531ec7e59f35bec9cfec4a8b438c884
+base: 240 of 240 steps, 30 before them, 240 different pictures, size ['520', '1360']
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+== base+ against base: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {'a': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== send3 against base: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {'a': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+chat-glass-chrome run base rc 0 108 s, base e45ad74f
+chat-glass-chrome run send3 rc 0 108 s, send3 714606b82531ec7e59f35bec9cfec4a8b438c884
+chat-glass-chrome run base+ rc 0 108 s, base e45ad74f
+base: 240 of 240 steps, 30 before them, 188 different pictures, size ['960', '1360']
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+== base+ against base: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {'a': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== send3 against base: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {'a': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+nested-cards run base+ rc 0 103 s, base e45ad74f
+nested-cards run base rc 0 103 s, base e45ad74f
+nested-cards run send3 rc 0 103 s, send3 714606b82531ec7e59f35bec9cfec4a8b438c884
+base: 240 of 240 steps, 30 before them, 240 different pictures, size ['760', '1360']
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+== base+ against base: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {'a': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== send3 against base: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {'a': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
