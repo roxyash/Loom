@@ -202,7 +202,10 @@ extension Painter {
 
     func spoilRecording() { if recording != nil { spoils &+= 1 } }
 
-    func cull() { if recording != nil { culls &+= 1 } }
+    func cull() {
+        if recording != nil { culls &+= 1 }
+        if carry.isInPlace { carry.halt() }
+    }
 
     func recordPicture(_ id: UInt32, hosted: (name: String, size: CGSize)? = nil, isHeld: Bool = false, isAwaited: Bool = false) {
         guard let recording else { return }

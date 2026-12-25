@@ -1,7 +1,7 @@
-use super::{Aside, Late, Live};
-use crate::desktop::stage::{Frame, Stage, Stop, replay};
+use super::{Aside, Carried, Carry, Late, Live, Part, Spot, is_kept};
+use crate::desktop::stage::{Frame, Item, Shape, Stage, Stop, replay, stage};
 use gpui::{Bounds, Pixels};
-use std::mem::{replace, take};
+use std::{iter::successors, mem::{replace, take}};
 
 pub(super) struct Outer {
     asides: Vec<Aside>,
@@ -15,6 +15,64 @@ pub(super) struct Held {
     lates: usize,
     curves: usize,
     outer: Outer,
+}
+
+pub(super) struct Gap {
+    pub(super) part: usize,
+    pub(super) at: usize,
+    pub(super) clip: Bounds<Pixels>,
+}
+
+impl Carried {
+    pub(super) fn filled(mut self, paint: extern "C" fn(u32)) -> Option<Self> {
+        if self.gaps.is_empty() {
+            return Some(self);
+        }
+        stage(|s| s.layers.begin());
+        let mut added = 0;
+        for Gap { part, at, clip } in take(&mut self.gaps) {
+            let first = at + added;
+            let above = self.frame.items.split_off(first);
+            let (frame, clips) = stage(|s| (replace(&mut s.frame, take(&mut self.frame)), replace(&mut s.clips, vec![clip])));
+            paint(part as u32);
+            self.frame = stage(|s| {
+                s.clips = clips;
+                replace(&mut s.frame, frame)
+            });
+            let is_still = |item: &Item| is_kept(item) && !matches!(item.shape, Shape::Text(_, _, _, _, _, true, ..));
+            let painted = self.frame.items.get(first..).filter(|items| items.iter().all(is_still))?.len();
+            for item in self.photos.iter_mut().filter_map(|(item, ..)| item.as_mut()).filter(|item| **item >= first) {
+                *item += painted;
+            }
+            self.frame.items.extend(above);
+            added += painted;
+        }
+        stage(|s| s.carry.kept.is_some() && !s.replay.is_lost()).then_some(self)
+    }
+}
+
+impl Carry {
+    pub(super) fn repaint(&mut self, part: usize) -> Option<usize> {
+        let (first, seat, mut cut) = if let Some(seat) = self.asides.iter().position(|aside| aside.part == Some(part)) {
+            (self.asides[seat].first, seat, self.asides[seat].cut)
+        } else {
+            let mark = self.marks.iter().find(|mark| mark.part == Some(part))?;
+            (mark.first, self.asides.partition_point(|aside| aside.first <= mark.first), mark.cut)
+        };
+        while let Some(own) = cut.map(|cut| &self.cuts[cut]).filter(|cut| cut.part == Some(part)) {
+            cut = own.outer;
+        }
+        let clip = successors(cut, |&cut| self.cuts[cut].outer).fold(self.view, |clip, cut| clip.intersect(&self.cuts[cut].whole));
+        let is_alone = self.late.iter().all(|late| late.part != part) && self.parts.iter().all(|other| other.parent != Some(part));
+        let (repainted, old) = (self.parts.len(), self.parts.get_mut(part).filter(|part| is_alone && !part.place.is_live)?);
+        let fresh = Part { spot: Spot { inside: false, ..old.spot }, ..*old };
+        old.place.is_live = true;
+        self.parts.push(fresh);
+        self.entered = self.parts.len();
+        let at = self.late.partition_point(|late| (late.first, late.seat) <= (first, seat));
+        self.late.insert(at, Late { part: repainted, photo: None, first, seat, cut, clip: Some(clip) });
+        Some(repainted)
+    }
 }
 
 impl Stage {

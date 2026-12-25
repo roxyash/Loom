@@ -22,6 +22,8 @@ struct PressFades {
 
     var isEmpty: Bool { fades.isEmpty }
 
+    func holds(_ e: Element) -> Bool { fades.contains { $0.element === e } }
+
     mutating func update(pressed: Element?, at time: Double) {
         for i in fades.indices where fades[i].to < 1 && fades[i].element !== pressed {
             fades[i] = Fade(element: fades[i].element, from: fades[i].opacity(at: time), to: 1, start: time)
@@ -53,6 +55,8 @@ extension Painter {
         guard dims || !fades.isEmpty else { return }
         let shown = fades.opacity(e, to: dims ? Double(e.style.pressOpacity) : 1, at: time)
         c.alpha *= shown.value
-        if shown.isRunning { again(1.0 / 60) }
+        guard shown.isRunning else { return }
+        if carry.isInPlace { spoilRecording() } else { spoil() }
+        setWake(1.0 / 60)
     }
 }

@@ -34,7 +34,15 @@ final class SceneCarry {
         var hasSlid = false
     }
 
+    private struct Live {
+        let part: UInt32
+        let owner: Int
+        let isInPlace: Bool
+        let paint: (Double) -> Void
+    }
+
     private(set) var isOpen = false
+    private(set) var isInPlace = false
     private var hasOpened = false
     private(set) var flies = false
     private(set) var isLate = false
@@ -49,13 +57,14 @@ final class SceneCarry {
     private var flying: [Flying] = []
     private var handed = 0
     private var late: [Late] = []
-    private var lives: [(part: UInt32, owner: Int, paint: (Double) -> Void)] = []
+    private var lives: [Live] = []
     private var settings: [(parent: UInt32?, setting: Setting)] = []
     private var scrolls: [Scroll] = []
     private var slid: (element: Element, offset: CGPoint, owner: Int)?
     private var owners: [Owner] = []
     var owner = 0
-    private(set) var keptPhotos: [Element] = []
+    private var kept: UInt32?
+    private var keptPhotos: [Late] = []
     var newRows: [Element] = []
     var restingWake: Double?
 
@@ -95,7 +104,7 @@ final class SceneCarry {
             if let screen = RenderWindows.current.screen { screen.painter.carry.paint(part, at: screen.clock.advanced) }
         })
         hasOpened = isOpen
-        (self.time, flies, waits, awaited, restingWake, isBusy, reopens) = (time, false, false, nil, nil, !isPlain || isAsked && !isOpen, false)
+        (self.time, flies, waits, awaited, kept, restingWake, isBusy, reopens) = (time, false, false, nil, nil, nil, !isPlain || isAsked && !isOpen, false)
         paces.removeAll(keepingCapacity: true)
         open.removeAll(keepingCapacity: true)
     }
@@ -106,7 +115,7 @@ final class SceneCarry {
     }
 
     func join(_ painter: Painter) {
-        guard isOpen else { return }
+        guard isOpen else { return halt() }
         owner = owners.count
         owners.append(Owner(painter: painter))
     }
@@ -149,15 +158,17 @@ final class SceneCarry {
     }
 
     func follows(_ isFlight: @autoclosure () -> Bool) -> Bool {
-        guard isOpen || isBusy, isFlight() else { return false }
-        if isOpen { flies = true } else { reopens = true }
-        return isOpen
+        let isKept = isOpen || isInPlace
+        guard isKept || isBusy, isFlight() else { return false }
+        if isKept { flies = true } else { reopens = true }
+        return isKept
     }
 
     @discardableResult
-    func enter(_ area: Area, flying element: Element? = nil, by scale: Double = 1, slides: Bool = false, margin: Double = .infinity, cuts: Bool = false, snaps: Bool = false,
-               isSeen: Bool = true, isLive: Bool = false) -> UInt32 {
-        let part = loom_carry_enter(LoomPart(x: area.left, y: area.top, width: area.width, height: area.height, margin: margin, cuts: cuts, snaps: snaps, is_seen: isSeen, is_live: isLive))
+    func enter(_ area: Area, flying element: Element? = nil, by scale: Double = 1, slides: Bool = false, margin: Double = .infinity, cuts: Bool = false,
+               isSeen: Bool = true, isLive: Bool = false, isInPlace: Bool = false) -> UInt32 {
+        let place = LoomPart(x: area.left, y: area.top, width: area.width, height: area.height, margin: margin, cuts: cuts, is_seen: isSeen, is_live: isLive, in_place: isInPlace)
+        let part = loom_carry_enter(place)
         if let element, !isResuming { flying.append(Flying(part: part, owner: owner, element: element, scale: scale, slides: slides)) }
         isResuming = false
         open.append(part)
@@ -171,21 +182,23 @@ final class SceneCarry {
     }
 
     func enter(contentOf e: Element, _ canvas: Canvas, at place: Affine, slides: Bool) {
-        let part = enter(place.area(.zero), flying: slides ? e : nil, by: place.a, slides: slides, snaps: !canvas.clips.isEmpty)
+        let part = enter(place.area(.zero), flying: slides ? e : nil, by: place.a, slides: slides)
         if e.kind == .scroll { scrolls.append(Scroll(part: part, owner: owner, element: e, canvas: canvas, offset: e.scrollOffset)) }
     }
 
-    func live(_ area: Area, at time: Double, _ paint: @escaping (Double) -> Void) {
-        lives.append((enter(area, isLive: true), owner, paint))
-        isOpen = false
+    func live(_ area: Area, at time: Double, inPlace: Bool, _ paint: @escaping (Double) -> Void) {
+        lives.append(Live(part: enter(area, isLive: true, isInPlace: inPlace), owner: owner, isInPlace: inPlace, paint: paint))
+        (isOpen, isInPlace) = (false, inPlace)
         paint(time)
-        isOpen = true
+        (isOpen, isInPlace) = (isInPlace == inPlace, false)
         leave()
     }
 
     func repaint(_ part: UInt32, at time: Double) -> Bool {
         guard let live = lives.first(where: { $0.part == part }) else { return false }
+        isInPlace = live.isInPlace
         live.paint(time)
+        isInPlace = false
         return true
     }
 
@@ -223,8 +236,8 @@ final class SceneCarry {
     }
 
     func halt() {
-        guard isOpen else { return }
-        isOpen = false
+        guard isOpen || isInPlace else { return }
+        (isOpen, isInPlace) = (false, false)
         loom_carry_halt()
     }
 
@@ -241,11 +254,30 @@ final class SceneCarry {
         return missing.photo
     }
 
-    func keepPhoto(of e: Element, until end: Double?) {
+    func keepPhoto(until end: Double?) {
         guard isOpen else { return }
-        guard let end else { return halt() }
-        keptPhotos.append(e)
+        guard let end, let part = open.last, kept.map({ $0 == part }) != false else { return halt() }
+        kept = part
         loom_carry_until(end - time)
+    }
+
+    func keepsPhoto() -> Bool {
+        guard let part = kept, part == open.last else { return false }
+        kept = nil
+        return true
+    }
+
+    func hold(photo e: Element, _ canvas: Canvas, _ visible: Area) {
+        if let photo = piece(e, canvas, visible) { keptPhotos.append(photo) }
+    }
+
+    func repaintPhotos(where isAsked: (Element) -> Bool) -> Bool {
+        for index in keptPhotos.indices.reversed() where isAsked(keptPhotos[index].element) {
+            let photo = keptPhotos.remove(at: index), part = loom_carry_repaint(photo.part)
+            guard part != .max else { return false }
+            late.append(Late(part: part, owner: photo.owner, element: photo.element, setting: photo.setting, row: nil))
+        }
+        return true
     }
 
     func postpone(row e: Element, _ area: Area, _ canvas: Canvas, _ visible: Area) {
@@ -255,13 +287,18 @@ final class SceneCarry {
     }
 
     func postpone(_ e: Element, _ canvas: Canvas, _ visible: Area, photo: UInt32 = 0, row: Area? = nil) {
-        guard let part = open.last else { return }
+        guard let piece = piece(e, canvas, visible, row: row) else { return }
+        late.append(piece)
+        loom_carry_postpone(photo)
+    }
+
+    private func piece(_ e: Element, _ canvas: Canvas, _ visible: Area, row: Area? = nil) -> Late? {
+        guard let part = open.last else { return nil }
         let parent = open.dropLast().last
         if parent == nil || settings.last.map({ $0.parent == parent && $0.setting.visible == visible && $0.setting.canvas.t == canvas.t && $0.setting.canvas.alpha == canvas.alpha }) != true {
             settings.append((parent, (canvas, visible)))
         }
-        late.append(Late(part: part, owner: owner, element: e, setting: settings.count - 1, row: row))
-        loom_carry_postpone(photo)
+        return Late(part: part, owner: owner, element: e, setting: settings.count - 1, row: row)
     }
 
     func resuming(_ part: UInt32, _ paint: (Element, Setting) -> Void) {
@@ -302,7 +339,7 @@ extension Screen {
             let met = generation == session.rowGeneration ? 0 : painter.meetRows(of: rows, beside: span)
             guard rows.children.count == count + met else { return false }
         }
-        guard painter.newRowsStayOutside(in: scroll), painter.keptPhotosStayOutside(), !painter.transitions.awaitsChange, !session.runAppearanceHandlers(), !runtime.publishGeometry(feedback: .heldUntilSettled) else { return false }
+        guard painter.newRowsStayOutside(in: scroll), painter.repaintKeptPhotos(), !painter.transitions.awaitsChange, !session.runAppearanceHandlers(), !runtime.publishGeometry(feedback: .heldUntilSettled) else { return false }
         loadMore.check(runtime) { _ = runtime.handle("loadMore", [.string($0)]) }
         return !runtime.hasPendingChanges
     }

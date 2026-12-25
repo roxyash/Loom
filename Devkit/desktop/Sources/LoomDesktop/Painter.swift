@@ -158,6 +158,7 @@ final class Painter {
         let clips: [Clip]
     }
     private var hidesDividers = false
+    private var isSteady = false
     private var isCalm = false
     private var skipsContainers = false
     private var replays = false
@@ -288,8 +289,10 @@ final class Painter {
     func again(_ seconds: Double) {
         spoil()
         watch?.ask(in: seconds)
-        wake = min(wake ?? seconds, seconds)
+        setWake(seconds)
     }
+
+    func setWake(_ seconds: Double) { wake = min(wake ?? seconds, seconds) }
 
     func pace(_ seconds: Double) {
         spoil()
@@ -330,7 +333,8 @@ final class Painter {
         watch?.begin(at: time)
         defer { watch?.end() }
         raisedTabs = tabs?.hasLens == true ? tabs : nil
-        isCalm = tilts.isEmpty && cubes.isEmpty && swipes.isEmpty && presses.isEmpty && pressed == nil && fades.isEmpty && reorder == nil && textDrag?.isActive != true && tabs?.isEmpty != false && rowPins?.isFollowing != true && poses.isEmpty && rowMoves.isEmpty && pulses.isEmpty
+        isSteady = tilts.isEmpty && cubes.isEmpty && swipes.isEmpty && presses.isEmpty && pressed == nil && reorder == nil && textDrag?.isActive != true && tabs?.isEmpty != false && rowPins?.isFollowing != true && poses.isEmpty && rowMoves.isEmpty && pulses.isEmpty
+        isCalm = isSteady && fades.isEmpty
         transitions.begin(root, size: size, scale: scale, at: time, rests: isFixture, order: { self.ordered($0) })
         prepareExternalGlassPresses(in: root)
         replays = reusesRows && isCalm && swells.isEmpty && externalGlassPresses.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil && flights == nil
@@ -382,7 +386,7 @@ final class Painter {
     }
 
     private var carries: Bool {
-        mayCarry && isCalm && swells.isEmpty && externalGlassPresses.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil && flights == nil && transitions.isEmpty
+        mayCarry && isSteady && swells.isEmpty && externalGlassPresses.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil && flights == nil && transitions.isEmpty
             && !holdsRaised && !holdsContent && !isBetweenFrames && presented.isEmpty && exactFrames.isEmpty && !usesBlend && !reducesMotion && !isFixture && animations.onlyFlies
             && game == nil && confetti == nil && physicsLetters == nil && carriedRow == nil
     }
@@ -396,6 +400,8 @@ final class Painter {
         return isVisible
     }
 
+    private func isLeaf(_ e: Element) -> Bool { !e.hasChildren || e.kind == .scene3D }
+
     private func postpone(_ e: Element, _ canvas: Canvas, _ visible: Area) {
         cull()
         if carry.isOpen, paintsAlone { carry.postpone(e, canvas, visible) }
@@ -407,6 +413,9 @@ final class Painter {
     }
 
     private func leave(_ e: Element, _ canvas: Canvas, _ visible: Area) {
+        if carry.keepsPhoto() {
+            if paintsAlone { carry.hold(photo: e, canvas, visible) } else { carry.halt() }
+        }
         if let photo = carry.missing() {
             if paintsAlone { carry.postpone(e, canvas, visible, photo: photo) } else { carry.wait() }
         }
@@ -415,7 +424,7 @@ final class Painter {
 
     private func paintKept(_ e: Element, _ look: Look, _ canvas: Canvas, _ c: Canvas, _ bounds: CGRect, _ area: Area, _ visible: Area) {
         let isSeen = area.touches(visible, within: Self.nearby) || carry.isResuming
-        carry.enter(area, margin: Self.nearby, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty, isSeen: isSeen)
+        carry.enter(area, margin: Self.nearby, cuts: look.clips || e.kind.isScroll, isSeen: isSeen)
         if isSeen { paint(e, look, nil, c, bounds, look.radii(e, bounds.size), resting: c.place, visible) } else { postpone(e, canvas, visible) }
         leave(e, canvas, visible)
     }
@@ -424,7 +433,7 @@ final class Painter {
         if isBent || look.guarded || look.isFractional || !c.t.isEven || shown.map({ fliesPlainly(e, $0, c.t, from: canvas.t) }) == false { carry.halt() }
         let cuts = look.clips || e.kind.isScroll
         guard carry.isOpen, shown != nil || cuts || margin < .infinity else { return false }
-        carry.enter(area, flying: shown == nil ? nil : e, by: canvas.t.a, margin: margin, cuts: cuts, snaps: !c.clips.isEmpty, isSeen: isSeen)
+        carry.enter(area, flying: shown == nil ? nil : e, by: canvas.t.a, margin: margin, cuts: cuts, isSeen: isSeen)
         return true
     }
 
@@ -438,6 +447,7 @@ final class Painter {
     }
 
     func paintLate(_ part: UInt32, at now: Double) {
+        if time != now { (time, animations.stepTime) = (now, now) }
         let outer = (wake, paced, replays, animations.scrolled)
         defer { (wake, paced, replays, animations.scrolled) = outer }
         if carry.repaint(part, at: now) { return }
@@ -1013,6 +1023,12 @@ final class Painter {
         record(row, setting, at: origin, on: canvas, visible) { drawAfresh(e, look, canvas, visible) }
     }
 
+    private func drawInPlace(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool) {
+        live(canvas.t.area(e.layerFrame), inPlace: true) { [unowned self] time in
+            animations.painting(at: time) { drawAfresh(e, look, canvas, visible, raised: raised) }
+        }
+    }
+
     private func drawAfresh(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool = false) {
         if look.holdsBody, isUnseen(e) { return }
         if !raised, !isPresenting, !presented.isEmpty, isPresented(e) { return }
@@ -1034,9 +1050,10 @@ final class Painter {
         if !concealed.isEmpty, concealed.contains(where: { $0.element === e }) { return }
         if !rowMoves.isEmpty, carried(e, canvas, { drawAfresh(e, look, $0, visible, raised: raised) }) { return }
         if swapSide?.element !== e, let swap = swap(e, look) { return drawSides(e, look, swap, canvas, visible, raised: raised) }
+        if carry.isOpen, fades.holds(e), !animations.isRepeating { return drawInPlace(e, look, canvas, visible, raised: raised) }
         var canvas = look.isFractional && !canvas.isShifted ? shaken(e, canvas).anchored(above: e) : shaken(e, canvas), c = canvas
         if isCalm, look.isPlain, !canvas.isShifted, look.children == nil, !isGuarded, swells.isEmpty, externalGlassPresses.isEmpty, !e.rightToLeft, canvas.t.isEven, animations.leaves(e) {
-            let frame = e.layerFrame, leaf = !e.hasChildren
+            let frame = e.layerFrame, leaf = isLeaf(e)
             c.t = canvas.t.moved(frame.origin.x.native, frame.origin.y.native)
             if look.isFrameOnly { return leaf ? () : drawChildren(e, c, visible) }
             let bounds = CGRect(origin: .zero, size: frame.size)
@@ -1052,7 +1069,7 @@ final class Painter {
         let moving = transitions.pose(e)
         if let offset = moving?.offset { canvas.t = canvas.t.moved(Double(offset.x), Double(offset.y)) }
         if raisedTabs == nil, let tabs, e === tabs.container, e !== tabs.group { drawMarker(tabs, canvas.moved(Double(e.frame.minX), Double(e.frame.minY), opacity: 1)) }
-        let leaf = !e.hasChildren
+        let leaf = isLeaf(e)
         let (shown, wakesUnlessCulled) = oldSide(e).map { ($0, false) } ?? animated(e, deferringWake: leaf)
         var culled = false
         defer { if wakesUnlessCulled, !culled { again(1.0 / 60) } }
@@ -1341,7 +1358,7 @@ final class Painter {
     }
 
     private func paint(_ e: Element, _ look: Look, _ shown: Moving?, _ c: Canvas, _ bounds: CGRect, _ radii: Radii, resting: Affine, _ visible: Area) {
-        let leaf = !e.hasChildren
+        let leaf = isLeaf(e)
         var finishSurface: (() -> Void)?
         var blurred = false
         var plainBorder: (width: Double, ink: Ink)?
@@ -1367,7 +1384,7 @@ final class Painter {
                 particleOverlay(e, c, bounds)
             }
         }
-        if !leaf, e.kind != .scene3D {
+        if !leaf {
             if look.groups, glass.enabled {
                 if look.clips { c.clipping(bounds, radii) { group(e, $0) } } else { group(e, c) }
             }
@@ -2426,7 +2443,7 @@ final class Painter {
     private func asking(_ e: Element, _ look: Look, shown: CGSize, _ draw: () -> Void) {
         let size = e.layerFrame.size
         if look.asked != size {
-            if look.asked == nil || shown == size || !endsOutside(e) { look.asked = size } else { carry.keepPhoto(of: e, until: animations.flight(of: e)?.size?.pace.end) }
+            if look.asked == nil || shown == size || !endsOutside(e) { look.asked = size } else { carry.keepPhoto(until: animations.flight(of: e)?.size?.pace.end) }
         }
         restingSize = look.asked
         draw()
@@ -2628,14 +2645,14 @@ final class Painter {
         live(c.t.area(bounds)) { [unowned self] in scroller(e, c, at: $0) }
     }
 
-    private func live(_ area: Area, _ paint: @escaping (Double) -> Void) {
+    private func live(_ area: Area, inPlace: Bool = false, _ paint: @escaping (Double) -> Void) {
         guard carry.isOpen, paintsAlone else {
             carry.halt()
             return paint(time)
         }
         let outer = wake
         wake = nil
-        carry.live(area, at: time, paint)
+        carry.live(area, at: time, inPlace: inPlace, paint)
         (carry.restingWake, wake) = ([carry.restingWake, wake].compactMap { $0 }.min(), outer)
     }
 
@@ -2663,7 +2680,7 @@ final class Painter {
 
     func newRowsStayOutside(in e: Element) -> Bool { carry.newRows.isEmpty || !carry.isFlying(above: e) && carry.newRows.allSatisfy(endsOutside) }
 
-    func keptPhotosStayOutside() -> Bool { carry.keptPhotos.allSatisfy(endsOutside) }
+    func repaintKeptPhotos() -> Bool { carry.repaintPhotos { !endsOutside($0) } }
 
     func meetRows(of loop: Element, beside known: ClosedRange<Int>?) -> Int {
         let met = carry.newRows.count

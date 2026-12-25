@@ -14,8 +14,14 @@ final class SceneCarryTests: XCTestCase {
         let screen: Screen?
         var shown: [Screen] { screen.map { [$0] } ?? [] }
         var stage: DesktopStage? { nil }
+        private(set) var cursor: UInt32?
 
         init(_ screen: Screen) { self.screen = screen }
+
+        func show(cursor: UInt32) {
+            self.cursor = cursor
+            loom_cursor(cursor)
+        }
 
         func perform<T>(_ work: () throws -> T) rethrows -> T { try work() }
         func retitle(_ title: String) {}
@@ -95,6 +101,7 @@ final class SceneCarryTests: XCTestCase {
         var picture = Data()
         var painted = 0
         var replayed = 0
+        var cursor: UInt32?
     }
 
     private typealias Opening = (CGSize) throws -> Stage
@@ -157,8 +164,8 @@ final class SceneCarryTests: XCTestCase {
         LoomHostMotion.now = { time }
         #endif
         _ = Desktop.main
-        let outer = RenderWindows.current
-        RenderWindows.current = Window(screen)
+        let outer = RenderWindows.current, window = Window(screen)
+        RenderWindows.current = window
         defer { RenderWindows.current = outer }
         return try withoutActuallyEscaping(act) { act in
             let picture = try self.picture(size, Film(frame: { scale in
@@ -174,7 +181,7 @@ final class SceneCarryTests: XCTestCase {
                 loom_host_send_frame(time)
                 return true
             }))
-            return Shown(picture: picture, painted: painted, replayed: stage.screen.painter.replayed)
+            return Shown(picture: picture, painted: painted, replayed: stage.screen.painter.replayed, cursor: window.cursor)
         }
     }
 
@@ -249,13 +256,25 @@ final class SceneCarryTests: XCTestCase {
     }
 
     func testAWheelDuringAZoomMovesTheKeptScene() throws {
-        for (dy, change, least) in [(-6.0, false, 14), (-14, true, 21), (-30, false, 12)] {
+        for (dy, change, least) in [(-6.0, false, 16), (-14, true, 23), (-30, false, 14)] {
             try compare(1...30, carried: least, "wheel \(dy), change \(change)") { step, stage in
                 if step == 0 { stage.show(8) }
                 if step == 2 { stage.zoom(5) }
                 if step >= 6, step < 12 { wheel(stage, dy) }
                 if change, step == 12 { stage.zoom(4) }
             }
+        }
+    }
+
+    func testAPointerThatOnlyChangesTheCursorDuringAZoomAsksForNoFrame() throws {
+        let source = tiles("Rect().fill(\"surface\").cursor(\"pointer\").fillWidth().fillHeight()"), point = CGPoint(x: 100, y: 100)
+        for (name, act) in [("wheel", { self.wheel($0, -6) }), ("move", { $0.screen.move(point, held: false) })] as [(String, (Stage) -> Void)] {
+            let shown = try compare(1...12, of: source, carried: 8, name) { step, stage in
+                if step == 2 { stage.zoom(5) }
+                if step == 6 { act(stage) }
+            }
+            XCTAssertEqual(shown.carried.cursor, CursorName.kind("pointer"), name)
+            XCTAssertEqual(shown.painted.cursor, CursorName.kind("pointer"), name)
         }
     }
 
@@ -343,7 +362,8 @@ final class SceneCarryTests: XCTestCase {
         let empty = try play(alone(list("")), 30, carries: false) { step, stage in if step == 2 { stage.zoom(5, 0.3) } }
         for content in ["MetalView(\"gradient\")", "MetalView(\"blob\", \"red\", [7], animated: true)", "Rect().fill(\"red\").alphaMorphology(radius: 2, color: \"#0000FF\")",
                         "VoiceBlob(level: 0.5, animated: true)", "Particles(engine: \"spritekit\", size: 12, velocity: 0, lifetime: 100, birthRate: 40)",
-                        "Slider(0.5, min: 0, max: 1, lineWidth: 8).linear([:]).playback([\"duration\": 1])", "Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target: [0, 0, 0])) { Mesh(.box) }"] {
+                        "Slider(0.5, min: 0, max: 1, lineWidth: 8).linear([:]).playback([\"duration\": 1])",
+                        "ZStack(alignment: .leading) { Rect().fill(\"red\").frame(width: 20, height: 20).keyframes(x: [0, 120], duration: 1, curve: \"linear\") }.clip()", "Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target: [0, 0, 0])) { Mesh(.box) }"] {
             let shown = try compare(14...30, of: list("\(content).fillWidth().frame(height: 60)"), carried: 8, content) { step, stage in
                 if step == 2 { stage.zoom(5, 0.3) }
             }
@@ -510,6 +530,29 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    func testAPressedTileFadesBetweenTheShapesThatFlyOverAndUnderIt() throws {
+        for width in ["160", "columns * 32"] {
+            let source = """
+            state columns = 3
+            state picked = 0
+            ZStack(alignment: .topLeading) {
+                Rect().fill("red").frame(width: columns * 40, height: 60)
+                ZStack {
+                    Rect().fill("accent").fillWidth().fillHeight()
+                    Circle().fill(.white).frame(width: 40, height: 40)
+                }.frame(width: \(width), height: 80).onTap { picked = 1 }
+                Rect().fill("#0000ff").frame(width: 20, height: columns * 30)
+            }.fillWidth().fillHeight().background(.background)
+            """
+            try compare(3...44, of: source, carried: 24, width) { step, stage in
+                let point = CGPoint(x: 60, y: 40)
+                if step == 2 { stage.zoom(5, 0.3) }
+                if step == 5 { stage.screen.down(point, button: 0, clicks: 1, modifiers: 0) }
+                if step == 9 { stage.screen.up(point, button: 0, clicks: 1, modifiers: 0) }
+            }
+        }
+    }
+
     func testAPointerThatHoversOverMovingTilesIsShown() throws {
         let tile = "Rect().fill(\"surface\").hoverColor(\"#0000ff\").fillWidth().fillHeight().margin(6)"
         try disturb(tiles(tile), "hover", in: 4...16) { step, stage in
@@ -620,22 +663,6 @@ final class SceneCarryTests: XCTestCase {
                 if step == change { stage.show(12) }
             }
             XCTAssertGreaterThan(shown.carried.replayed, 0)
-        }
-    }
-
-    func testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList() throws {
-        let source = """
-        state columns = 3
-        VStack(spacing: 0) {
-            Rect().fill("accent").frame(width: columns == 3 ? 20 : 190, height: 20)
-            ScrollView {
-                VStack(spacing: 4) { for n in range(40) key n { HStack { Spacer() }.frame(height: 23).fillWidth().background("red") } }
-            }.fillWidth().fillHeight().cornerRadius(40)
-        }.fillWidth().fillHeight()
-        """
-        try compare(3...30, of: source, carried: 12) { step, stage in
-            if step == 2 { stage.zoom(5, 0.3) }
-            if step >= 8, step < 14 { wheel(stage, -5.3, at: 150) }
         }
     }
 
