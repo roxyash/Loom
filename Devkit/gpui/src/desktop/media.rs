@@ -643,6 +643,7 @@ impl Draw {
             window.paint_image(bounds, image, self.radii, data, 0, false)
         });
         if let Err(e) = painted {
+            OPAQUE.with_borrow_mut(|known| learn(known, &self.data, Some(false)));
             eprintln!("Loom image: {e}");
         }
     }

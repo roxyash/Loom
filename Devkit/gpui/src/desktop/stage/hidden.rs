@@ -529,6 +529,21 @@ mod tests {
     }
 
     #[test]
+    fn a_box_is_drawn_while_the_photo_over_it_finds_no_place() {
+        let _guard = exclusive();
+        let [under, photo] = PHOTO.items();
+        let mut film = Film::new(1.);
+        film.notes.is_full.set(true);
+        let alone = film.show(std::slice::from_ref(&under), false).0;
+        let items = [under, photo];
+        film.show(&items, false);
+        for _ in 0..3 {
+            assert!(film.show(&items, false) == (alone.clone(), 1));
+        }
+        reset();
+    }
+
+    #[test]
     fn a_box_is_under_a_photo_when_it_has_no_device_pixel_of_its_own() {
         let _guard = exclusive();
         let area = |[left, top, right, bottom]: [f32; 4], scale: f32| [left, top, right - left, bottom - top].map(|length| length / scale);
