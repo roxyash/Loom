@@ -886,6 +886,15 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
                 if hit(view, under, { painter.paints($0, at: $1, in: view) }) != nil { return nil }
             }
         }
+        if e.kind == .forEach, painter.showsInOrder(e), e.layoutParentKind != .fits {
+            let pinned = painter.pin(around: e)
+            let skipsRows = painter.swipes.isEmpty && painter.rowPins?.isFollowing != true
+            for child in e.children.reversed() where !(skipsRows && painter.isOutOfReach(child, of: p)) {
+                let look = painter.look(child)
+                if pinned?.moves(child) != true, look.isShown(cutting: false), let found = hit(child, look, p, match) { return found }
+            }
+            return nil
+        }
         for (child, look) in painter.shownChildren(e, backwards: true) {
             if let found = hit(child, look, p, match) { return found }
         }
@@ -2514,6 +2523,8 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         }
     }
 
+    private var hasSliders: Bool { document.memoized("hasSliders") { document.nodes.contains { $0.kind == .slider } } }
+
     @discardableResult
     func scroll(_ p: CGPoint, dx: Double, dy: Double, precise: Bool, isHeldBack: Bool = false, modifiers: UInt32 = 0) -> Bool {
         if !isHeldBack { announce(.wheel(dx: dx, dy: dy, precise: precise, momentum: false), at: p) }
@@ -2597,7 +2608,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         let offset = row.map(painter.swipes.offset)
         if swipe(p, dx: dx, dy: dy, precise: precise) { return true }
         #if !os(Android)
-        if let e = hit(p, { $0.kind == .slider && $0.style.vertical && Self.interactive($0) })?.element {
+        if hasSliders, let e = hit(p, { $0.kind == .slider && $0.style.vertical && Self.interactive($0) })?.element {
             nudge(e, by: CGFloat(precise ? dy : dy / Self.wheelLineHeight))
             if pointerChanged { hoverAfterScroll(p) }
             return true

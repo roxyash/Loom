@@ -170,6 +170,7 @@ final class Painter {
     private(set) var rested = 0
     var rows: [ObjectIdentifier: RowRecording] = [:]
     var recording: RowRecording?
+    var framePins: [ObjectIdentifier: PinnedRow?]?
     var spoils = 0
     var culls = 0
     var replayed = 0
@@ -344,6 +345,8 @@ final class Painter {
             again(1.0 / 60)
         }
         skipsContainers = reusesChildren && !holdsContent && !pinsHeaders && transitions.isEmpty && rowMoves.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
+        framePins = [:]
+        defer { framePins = nil }
         startRows()
         turnedSparks = TurnedSparks()
         mediaPlayers.inActiveWindow = glass.keyWindow()
@@ -557,6 +560,8 @@ final class Painter {
     func showsPlainly(_ e: Element) -> Bool { showsAll(e) && !raises(e) }
 
     private func leadsBelow(_ e: Element) -> Bool { !loweredPaths.isEmpty && loweredPaths[Int(e.node)] && !e.kind.isScroll && !e.isLazy }
+
+    func showsInOrder(_ e: Element) -> Bool { !raises(e) && !rowMoves.hasLifts }
 
     private func raises(_ e: Element) -> Bool { !raisingPaths.isEmpty && raisingPaths[Int(e.node)] && e.raisesChildren }
 

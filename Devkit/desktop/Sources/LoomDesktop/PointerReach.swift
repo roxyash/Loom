@@ -19,6 +19,11 @@ extension Painter {
         !swipes.isEmpty || rowPins?.isFollowing == true || !reach(of: e, look).misses(p, by: Self.reachMargin)
     }
 
+    func isOutOfReach(_ e: Element, of p: CGPoint) -> Bool {
+        guard e.kind.isTransparent, !e.touched, let look = e.renderObject as? Look else { return false }
+        return look.stamp == e.styleStamp && look.palette == type.generation && look.reach?.misses(p, by: Self.reachMargin) == true
+    }
+
     private func reach(of e: Element, _ look: Look) -> Area {
         if !e.touched, let known = look.reach { return known }
         let reach = e.isLazy ? .everywhere : e.children.reduce(Area.nowhere) { $0.joined(outerReach(of: $1)) }
