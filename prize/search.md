@@ -1,5 +1,13 @@
 # KEY search: which switch makes search-typing cheap?
 
+STATE 14:12 UTC, what comes next (steps 1 to 6 are done, thank you). Speed requests wait until the app runs on Linux and Windows (Loom #3576), so this branch is made complete now and opened then. Be right instead of fast, never open a pull request.
+A. check-search-1 against main 56fd92cd: counts of search-typing (main twice), chat-fling-live, media-grid-zoom, media-grid-fling, sticker-grid-fling; pictures of all 240 steps of search-typing, chat-fling-live and sticker-grid-fling. The 11.8 % come from the draft 279864ed, the clean version has three more guards, so its own number is needed.
+B. The time of all threads per step of search-typing, main against check-search-1, 10 plays each in turns (KEY qt found Loom / Qt = 1.11 there, how much of it is gone?).
+C. The maintainers wrote at #3581: "Taking out one guard after the other to see whether a test notices is how we would like every such change to be checked." So: the same table for every guard with the tests that are IN the branch, not only with the throwaway build.
+D. The fault under `.rotation(4)` that main has: does 650c97ce on today's main repair it? If not, the smallest document that shows it, as a test, on a branch of its own (check-turned-rows-0). A fault that a person sees can go out before the launch.
+E. Then your point 3 on check-search-2: clusters and break places are kept when only the colours of a part change. First the bound: how many of the 4.05 M per key step belong to texts whose letters are the same as before. Under 1.5 M: write it down and stop.
+F. Rebase check-search-1 on today's main (after ebdf3cb2), build, LoomDesktop suite.
+
 Branch `check-search-now` (279864ed, on main 3df91682). It has switches in the environment variable TRY, off by default:
 - calm: a running transition no longer switches off the replay of rows and the skipping of containers in the whole window
 - away: a row out of sight is not drawn because of that
