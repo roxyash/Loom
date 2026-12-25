@@ -56,7 +56,7 @@ def play(side, scene):
         n = "main" if t["id"] == d["pid"] else f"{t['name'].rstrip('0123456789').rstrip('-:')} [{t['origin']}]"
         threads[n] = threads.get(n, 0) + t["ns"] / 1e6 / FRAMES
     r = {"process": sum(whole) / FRAMES, "process95": rank(whole, .95), "process99": rank(whole, .99), "main": sum(main) / FRAMES, "main95": rank(main, .95), "main99": rank(main, .99),
-         "driver": sum(v for n, v in threads.items() if any(s in n for s in ("libvulkan_lvp", "libgallium"))), "presented": d["presented"], "wall": (k[-1][0] - k[0][0]) / 1e6 / FRAMES,
+         "driver": sum(v for n, v in threads.items() if any(s in n for s in ("libvulkan_lvp", "libgallium"))), "own": sum(whole) / FRAMES - sum(v for n, v in threads.items() if any(s in n for s in ("libvulkan_lvp", "libgallium"))), "presented": d["presented"], "wall": (k[-1][0] - k[0][0]) / 1e6 / FRAMES,
          "hwm": max(d["memory"]["before"], d["memory"]["peak"]) / 1024, "threads": {n: round(v, 3) for n, v in sorted(threads.items(), key=lambda x: -x[1])[:9]},
          "focus": f"{held}/{asked}", "load": load, "seconds": round(time.time() - began, 1), "eachMain": [round(v, 3) for v in main], "eachProcess": [round(v, 3) for v in whole]}
     if kind == "memory":
