@@ -30,7 +30,7 @@ final class SceneCarryTests: XCTestCase {
     private final class Stage {
         let root: Screen
         let screens: [Screen]
-        let photo: UInt32
+        let photo = loom_image_create()
         var size: CGSize
         var ahead = 0.0
         var screen: Screen { screens[0] }
@@ -39,7 +39,7 @@ final class SceneCarryTests: XCTestCase {
         var desk: DesktopStage?
         #endif
 
-        init(_ root: Screen, showing screens: [Screen], _ photo: UInt32, _ size: CGSize) { (self.root, self.screens, self.photo, self.size) = (root, screens, photo, size) }
+        init(_ root: Screen, showing screens: [Screen], _ size: CGSize) { (self.root, self.screens, self.size) = (root, screens, size) }
 
         func zoom(_ columns: Int, _ animation: Double = 0.15, in screen: Int = 0) { screens[screen].change(animation) { $0.set("columns", .int(columns)) } }
 
@@ -65,7 +65,7 @@ final class SceneCarryTests: XCTestCase {
         var replayed = 0
     }
 
-    private typealias Opening = (CGSize, UInt32) throws -> Stage
+    private typealias Opening = (CGSize) throws -> Stage
 
     private static var film: Film?
 
@@ -102,16 +102,15 @@ final class SceneCarryTests: XCTestCase {
     }
 
     private func alone(_ source: String) -> Opening {
-        { size, photo in
+        { size in
             let screen = try Screen(document: LoomCompiler.compile(source), title: "", size: size, state: [:])
-            return Stage(screen, showing: [screen], photo, size)
+            return Stage(screen, showing: [screen], size)
         }
     }
 
     private func play(_ open: Opening, _ steps: Int, carries: Bool, _ act: (Int, Stage) -> Void) throws -> Shown {
-        let size = CGSize(width: 240, height: 320), photo = loom_image_create()
+        let size = CGSize(width: 240, height: 320), stage = try open(size), screen = stage.root, photo = stage.photo
         defer { loom_image_close(photo) }
-        let stage = try open(size, photo), screen = stage.root
         var time = 0.0, painted = 0
         for shown in stage.screens {
             let host = shown.images.host
@@ -132,6 +131,7 @@ final class SceneCarryTests: XCTestCase {
             }, step: { step in
                 guard step < steps else { return false }
                 time = Double(step + 1) / 120 + stage.ahead
+                if step == 0 { stage.screens.forEach { $0.finishOpening() } }
                 act(step, stage)
                 if !carries { RenderWindows.current.redraw() }
                 loom_host_send_frame(time)
@@ -213,7 +213,7 @@ final class SceneCarryTests: XCTestCase {
 
     func testAWheelDuringAZoomMovesTheKeptScene() throws {
         for (dy, change) in [(-6.0, false), (-14, true), (-30, false)] {
-            try compare(1...30, carried: change ? 12 : 9, "wheel \(dy), change \(change)") { step, stage in
+            try compare(1...30, carried: change ? 22 : 14, "wheel \(dy), change \(change)") { step, stage in
                 if step == 0 { stage.show(8) }
                 if step == 2 { stage.zoom(5) }
                 if step >= 6, step < 12 { wheel(stage, dy) }
@@ -413,6 +413,18 @@ final class SceneCarryTests: XCTestCase {
         """
     }
 
+    func testRowsWithPicturesThatStandBesideAFlightAreShown() throws {
+        let row = "Image(\"photo\").contentMode(\"fill\").frame(width: 16, height: 16)\nRect().fill(\"accent\").frame(width: columns == n ? 90 : 20, height: 20)"
+        for change in [nil, 10] {
+            let shown = try compare(3...26, of: list(row), carried: 11, "change \(change ?? 0)") { step, stage in
+                if step == 0 { stage.show(8) }
+                if step == 6 { stage.zoom(5) }
+                if step == change { stage.show(12) }
+            }
+            XCTAssertGreaterThan(shown.carried.replayed, 0)
+        }
+    }
+
     func testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList() throws {
         let source = """
         state columns = -1
@@ -487,7 +499,7 @@ final class SceneCarryTests: XCTestCase {
     }
 
     private func views(_ sources: [String], _ photos: Photos? = nil) -> Opening {
-        { size, photo in
+        { size in
             prepareDesktopText()
             DesktopStage.install()
             LoomHostMotion.now = { 0 }
@@ -500,7 +512,7 @@ final class SceneCarryTests: XCTestCase {
             }
             let desk = try DesktopStage(window, title: ""), root = desk.embed()
             desk.arrange(in: size, scale: 2, time: 0)
-            let stage = Stage(root, showing: try views.map { try XCTUnwrap($0.surface as? Screen) }, photo, size)
+            let stage = Stage(root, showing: try views.map { try XCTUnwrap($0.surface as? Screen) }, size)
             (stage.views, stage.desk) = (views, desk)
             return stage
         }
