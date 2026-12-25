@@ -132,6 +132,7 @@ struct Shots {
     ticks: Vec<i32>,
     sums: std::fs::File,
     items: std::fs::File,
+    tiles: std::fs::File,
     path: String,
 }
 
@@ -469,7 +470,7 @@ pub fn ticked() {
         {
             let (list, path) = path.split_once(':').unwrap();
             let file = |end: &str| std::fs::File::create(format!("{path}.{end}")).unwrap();
-            *shots = Some(Shots { ticks: list.split(',').map(|v| v.parse().unwrap()).collect(), sums: file("sums"), items: file("items"), path: path.to_owned() });
+            *shots = Some(Shots { ticks: list.split(',').map(|v| v.parse().unwrap()).collect(), sums: file("sums"), items: file("items"), tiles: file("tiles"), path: path.to_owned() });
         }
         shots.is_some()
     });
@@ -502,6 +503,12 @@ pub fn shoot(scene: &Scene, pane: &dyn PlatformWindow) {
         let Ok(picture) = pane.render_to_image(scene) else { return };
         let sum = picture.as_bytes().iter().fold(0xcbf2_9ce4_8422_2325u64, |sum, byte| (sum ^ u64::from(*byte)).wrapping_mul(0x100_0000_01b3));
         writeln!(shots.sums, "{tick} {sum:016x} {} {} {}", scene.len(), picture.size().width.0, picture.size().height.0).unwrap();
+        for sprite in &scene.polychrome_sprites {
+            let (on, tile) = (sprite.bounds, sprite.tile);
+            let [x, y, w, h] = [on.origin.x, on.origin.y, on.size.width, on.size.height].map(|v| v.as_f32());
+            let [u, v, across, down] = [tile.bounds.origin.x, tile.bounds.origin.y, tile.bounds.size.width, tile.bounds.size.height].map(|v| v.0);
+            writeln!(shots.tiles, "{tick} {x} {y} {w} {h} {} {u} {v} {across} {down}", tile.texture_id.index).unwrap();
+        }
         if shots.ticks.contains(&tick) {
             std::fs::write(format!("{}.{tick}", shots.path), picture.as_bytes()).unwrap();
         }
