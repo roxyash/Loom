@@ -222,8 +222,15 @@ fn follow(window: &mut Window) {
 }
 
 #[cfg(feature = "capture")]
+#[inline(never)]
+fn loom_flight_mark(frame: u32) {
+    std::hint::black_box(frame);
+}
+
+#[cfg(feature = "capture")]
 fn idles() -> bool {
     let Some(tick) = TICK.get() else { return false };
+    loom_flight_mark(0);
     let time = tick();
     TICK_TIME.set(Some(time));
     let asked = PENDING.with_borrow_mut(|p| std::mem::take(&mut p.redraw));
