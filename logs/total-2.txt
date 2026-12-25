@@ -1,0 +1,4 @@
+threads 29, all 66906.2, main thread 2354.9, others 64551.3 M c3:media-grid-zoom rc 0 697 s
+threads 29, all 76426.4, main thread 2131.4, others 74295.0 M try2:media-grid-zoom:LOOM_LEAVE=round rc 0 699 s
+threads 29, all 76527.0, main thread 2243.6, others 74283.4 M c1:media-grid-zoom rc 0 728 s
+threads 29, all 77178.7, main thread 2052.7, others 75126.1 M try2:media-grid-zoom:LOOM_LEAVE=text rc 0 745 s

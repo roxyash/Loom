@@ -2,7 +2,25 @@
 
 Base: check-mix-1 = cfdb4633 (zoom with boxes on main bed25979). Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image swift:6.2.3-noble, Rust 1.100.0, lavapipe of Mesa 25.2.8-0ubuntu0.24.04.5.
 
-- 17:45 UTC: package of cfdb4633 built (Swift 1451 s and library 333 s side by side), it plays. Linked without the lld flags of package.sh, the same Swift program is in every package here. Rust library tests of cfdb4633: 872 passed, 0 failed, 13 ignored. Point 1 is being measured.
+- 18:46 UTC: building check-pixels-2 (e9105318, background) and check-pixels-3 (e6feb387, with patches), counting the main thread in six scenes.
+
+## 5. Ideas, one switch each (all threads, whole run, callgrind)
+
+| idea | all threads | to cfdb4633 | drawing and other threads without main | pictures of the zoom |
+|---|---|---|---|---|
+| cfdb4633 | 81658 | | 79441 | |
+| background only between the photos, exact strips (throwaway) | 67911 | -16.8 % | -18.1 % | |
+| background and patches, clean (c3 = f135bbc5) | 66906 | **-18.1 %** | -18.7 % | 240 of 240 equal |
+| patches alone (c1 = 7632c638) | 76527 | -6.3 % | -6.5 % | 240 of 240 equal |
+| photos cut in two where another covers a side or a corner (throwaway) | 73069 | -10.5 % | -13.2 % | **11 of 240 equal, given up** |
+
+- *Background*: 86 % of the background lie under photos. It is painted as rectangles on cells of 8 pixels, about 80 a step, that leave out what opaque photos cover: 0.23 of the window instead of 1 (`scripts/holes.py`, worked out).
+- *Patches*: the box under a photo is dropped by check-mix-1. Where the photo covers another photo that was painted before, the box is painted after all, but only there. gpui draws opaque boxes first and with depth, so the driver throws the covered pixels of the lower photo away before its shader runs. The photos themselves are handed over unchanged, so nothing about their pixels can change.
+- *Cut photos*: the driver works out the place in the texture from other corners then, and the rounding differs. Step 10: 18 pixels by 1 level, step 40: 266 pixels by up to 136 levels. So a photo must not be cut.
+- Photos that are hidden completely: 3.5 of 114 a step, too few to be worth a commit of their own.
+- Looked at and not possible from outside gpui: opaque photos without blending, no depth test, no division by alpha (see point 1), photos cut by the clip instead of the quad (gpui cuts the quad already, `clip_to_mask` in shaders.wgsl).
+
+Whether the patches still pay beside the background is being counted (check-pixels-2 without, check-pixels-3 with them).
 
 ## 1. The table: what each kind of draw costs in the zoom
 
@@ -13,7 +31,9 @@ One kind of draw left out at a time in a throwaway build (`price.patch`, `price.
 | everything, cfdb4633 | | 1.98 | 81658 | 100 % | 100 % |
 | photos | 113.8 | 0.955 | 49097 | 60.1 % | 60 % |
 | background of the scroll view | 1 | 1.000 | 15607 | 19.1 % | 7 % |
-| round boxes, letters, symbols together | 42 | 0.007 without letters | 6082 | 7.4 % | 2 % |
+| round boxes (badges of videos) | 20.3 | 0.006 | 5232 | 6.4 % | |
+| letters and symbols | 22.1 | | 4480 | 5.5 % | |
+| both together | 42 | | 6082 | 7.4 % | 2 % |
 | boxes that are still painted (photo missing) | 1.8 | 0.021 | not counted alone | | |
 | boxes under photos | 94.5 | 0 (would be 0.954) | 0, dropped by check-mix-1 | | |
 | shadows, paths | 0 | 0 | 0 | | |
@@ -25,6 +45,8 @@ One kind of draw left out at a time in a throwaway build (`price.patch`, `price.
 - How often is a pixel painted: 14 % once, 74 % twice, 11 % three times, 0.8 % more often, in the mean 1.98 times. GTK: 1.02 windows of photos over one background, about the same. **The background lies under the photos completely, 86 % of its pixels are covered by later photos.** 12 % of the pixels of the photos are covered by later photos, nearly never a whole photo (3.5 of 114).
 - 88 % of the photo pixels are stretched (the photo flies), 12 % are drawn texel for texel.
 - Photos have no radius, and are drawn with blending and a depth test. Both are fixed in the gpui pipeline "poly_sprites", nothing outside can change them. The same for the division by the alpha of a premultiplied texel, `paint_image` always asks for it.
+- Of the 6082 M of badges only about 1350 M are in the four drawing threads, by comparing the threads of the two runs. 4510 M are in the thread that prepares the draws, and there the list of functions is full of LLVM: most of it is the driver compiling the shaders for round boxes and letters once, at the start. That is not paid in the 240 steps, so the share of the badges in the steps is smaller than 7.4 %. That is why the two single numbers add up to more than the pair.
+- The thread that scales the photos is in these numbers too: 7827 M, **9.6 % of everything**, see point 4.
 
 ## 1b. First prices, by the clock (to look at, the counted table follows)
 
@@ -91,5 +113,6 @@ Both sides use the same filter: bilinear, four texels, weights of 8 bits, from a
 Counted with callgrind outside the program (45 scalings minus 5, divided by 40), `swiftc -O -wmo` and `g++ -O3`, the build folder of both is release.
 What ours does more: it fills the target with zeros through a `flatMap` over an array for each pixel (45 to 54 % of the time in a separate program), copies the whole original of 1 MB out of the mapped file before each scaling (4 to 17 %), and checks bounds and overflow for every byte. The GTK program reads the mapped file and writes into a vector.
 
-Proposal, not applied: read the mapped file in place and write into uninitialized memory. The pictures stay the same, 528 of 528 checksums. It is code of the bench and it uses unsafe buffers, so it is for the owner of the bench to decide. The number of scalings per step is the open half of this point, see below when it is counted in the program.
+Proposal, not applied: read the mapped file in place and write into uninitialized memory. The pictures stay the same, 528 of 528 checksums. It is code of the bench and it uses unsafe buffers, so it is for the owner of the bench to decide. 
+Number of scalings: 540 in the whole run of ours (calls of `resized` in the callgrind file). For the GTK program 534 from step 0 on are worked out by `scripts/gtkgrid.py`, sides 126, 148, 178, 223, 298, so 2.2 a step on both sides: the same photos in the same sizes. The difference is only how one scaling is done. In our whole run this thread takes 7827 M instructions, 9.6 % of all threads. At 4.3 times less that would be about 1800 M, so about 7 % of everything.
 
