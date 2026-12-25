@@ -1,0 +1,18 @@
+== media-grid-zoom
+times media-grid-zoom
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+main                                                 61.336 [51.802 to 65.610]    4.820 [3.778 to 5.287]    6.545 [4.367 to 7.016]    8.762 [6.314 to 11.145]          nan [nan to nan]          nan [nan to nan]  335.141 [334.758 to 346.551] 3 runs
+all2                                                 51.343 [50.973 to 55.388]    1.878 [1.872 to 2.076]    1.621 [1.577 to 1.774]    7.356 [6.839 to 9.353]          nan [nan to nan]          nan [nan to nan]  337.004 [335.301 to 339.566] 3 runs
+all2-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TICK_0   52.477 [51.652 to 58.636]    0.988 [0.923 to 1.157]    1.700 [1.587 to 2.867]    7.828 [7.411 to 8.128]          nan [nan to nan]          nan [nan to nan]  341.211 [339.781 to 342.938] 3 runs
+== media-grid-fling
+times media-grid-fling
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+main                                                 27.698 [27.435 to 29.465]    2.578 [2.485 to 2.810]    2.799 [2.714 to 2.996]    4.168 [3.850 to 4.206]          nan [nan to nan]          nan [nan to nan]  283.789 [283.645 to 289.402] 3 runs
+all2                                                 26.719 [25.002 to 28.766]    1.968 [1.856 to 2.211]    2.303 [2.302 to 2.602]    3.613 [3.221 to 4.147]          nan [nan to nan]          nan [nan to nan]  284.969 [284.766 to 285.391] 3 runs
+all2-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TICK_0   26.481 [25.185 to 26.666]    1.050 [0.938 to 1.057]    2.180 [2.107 to 2.546]    3.051 [3.013 to 4.117]          nan [nan to nan]          nan [nan to nan]  285.293 [285.148 to 285.379] 3 runs
+== search-typing
+times search-typing
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+main                                                 12.122 [10.984 to 13.023]    3.856 [3.523 to 4.343]    7.212 [6.730 to 8.213]   12.405 [10.606 to 12.579]          nan [nan to nan]          nan [nan to nan]  210.488 [210.480 to 217.398] 3 runs
+all2                                                 11.540 [10.998 to 12.146]    3.520 [3.403 to 3.893]    6.505 [6.234 to 7.337]   11.132 [10.914 to 12.023]          nan [nan to nan]          nan [nan to nan]  211.613 [211.480 to 211.688] 3 runs
+all2-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TICK_0   11.170 [10.627 to 12.522]    1.952 [1.797 to 2.131]    5.371 [5.136 to 7.157]   11.152 [9.865 to 12.555]          nan [nan to nan]          nan [nan to nan]  210.039 [209.305 to 210.098] 3 runs

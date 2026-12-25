@@ -5,8 +5,22 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
 ## TAKE THIS: `check-all-2` = ca0a8aec5fcd44ac77ac992a4ad4bb6bdb299e68
 Zoom check-proof-2, search, boxes, second thread and fling check-fling-5, one commit each, on main 5985f907. Compiled. Pictures equal to main in the three scenes with the thread off, and equal to that with the thread on: 240 of 240 everywhere. Thread on: `LOOM_APART=1 GPUI_RENDERER=cpu LOOM_APART_TICK=0`. Built and measured is ce84d264, ca0a8aec adds one test and the switch it needs.
 
-## State 19:03 UTC
-Running: peak memory.
+## Where this session stopped (nothing is running)
+- **Proven for check-all-2:** it compiles; pictures equal to main in six scenes with the thread off, and in the three scenes of the issue with it on; Rust library tests 982 passed, 0 failed; LoomDesktop suite 3935, 0 failures; main thread instructions -72.7 % zoom, -50.2 % fling, -13.4 % search (thread on -83.4, -68.7, -55.3 %).
+- **Not met:** chat-stream-burst +0.23 % (limit 0.1 %), one run each, not split by piece.
+- **Open:** the 12 conditions against GTK (KEY clock), pictures of the other three scenes with the thread on, macOS, Windows, a real graphics card, the fault of main in section 5.
+- **Next step:** KEY clock measures check-all-2 off and on against GTK 4.20.
+- **Hashes:** check-all-0 2928a67f and check-all-1 991f3a6c (older zoom check-base-2, only Rust tests ran on them, on check-all-1 the last commit only for the two repaired tests), check-all-2-no-fling 55c73515 (type checked only), check-all-2 ca0a8aec.
+
+## 11. Peak memory, ce84d264 against main 5985f907
+`tools/times.sh SCENE 3 main all2 all2:LOOM_APART=1:GPUI_RENDERER=cpu:LOOM_APART_TICK=0`, peakMegabytes of the report as tools/arena reads it, with drawing, in turns, median of 3 [smallest to largest].
+| scene | main | off | on |
+|---|---|---|---|
+| media-grid-zoom | 335.1 [334.8 to 346.6] | 337.0 [335.3 to 339.6] | 341.2 [339.8 to 342.9] |
+| media-grid-fling | 283.8 [283.6 to 289.4] | 285.0 [284.8 to 285.4] | 285.3 [285.1 to 285.4] |
+| search-typing | 210.5 [210.5 to 217.4] | 211.6 [211.5 to 211.7] | 210.0 [209.3 to 210.1] |
+
+With the thread the zoom takes about 6 MB more than main in the median, KEY thread had 36 MB more against its own thread off on 92c876b0. The times of these runs are in logs/memory.txt, three rounds only, not meant as a result.
 
 ## 10. The three other scenes, ce84d264 with the thread off, and the counts with the thread on
 `JOBS=3 tools/count.sh`, M per step, mean of 240, one run each (logs/count-second.txt); pictures as in section 6.
