@@ -20,7 +20,40 @@ Base: check-mix-1 = cfdb4633 (zoom with boxes on main bed25979). Ubuntu 24.04 x8
 - The worker alone: all threads -3.4 % (10 of 12), p99 -17 % (12 of 12). The p99 of the zoom are the steps in which many photos are scaled at once. It is code of the bench (point 4), so it was only tried here (worker/bench.patch), nothing on a branch uses it.
 - The goal of 15 to 20 % fewer drawing costs is **not reached** by the clock. What is left of the photos is one shader run for each pixel in a pipeline of gpui with blending and depth test, and nothing outside gpui changes that.
 
-- 20:05 UTC: check-pixels-5 = 24c16a58 (patches only) measured, pictures of the zoom equal in 240 of 240 steps. Still running: the other scenes, main thread counts, full Rust tests, mutations.
+### Beside it: without GPUI_RENDERER
+
+All numbers of #1384 so far force `GPUI_RENDERER=wgpu`, so that both sides use the same driver. Without a graphics card LoomDesktop does not do that by itself: gpui rejects a software Vulkan unless it is asked for (gpui_platform_linux, renderer.rs, `SoftwareAdapters::Reject`) and draws with its own processor renderer. The same program, cfdb4633, the same harness, 7 rounds, `ENVS=A=1 OUT=data/default scripts/versus.sh 7 default=mix`:
+
+| ms per step | GTK 4.20 on llvmpipe | LoomDesktop as it starts by itself | ratio |
+|---|---|---|---|
+| all threads, mean | 35.82 | 12.49 | **0.35** (7 of 7 rounds) |
+| all threads, p99 | 59.54 | 33.04 | **0.55** (7 of 7 rounds) |
+| main thread, mean | 0.85 | 10.01 | 11.7 |
+
+So for a machine without a graphics card both conditions on all threads are met in the zoom by what a user gets, but the drawing is on the main thread then. Whether this counts for the issue is for you to decide, the two sides do not use the same driver here.
+
+- 20:31 UTC: check-pixels-5 = f5da392c is final. Running: main thread counts of six scenes, full Rust tests, mutations.
+
+## 6. check-pixels-5 = f5da392c, what was checked
+
+Three commits are not needed for it: check-pixels-1 to -4 are earlier tries. It stands on check-mix-1 and has two commits.
+
+Pictures, steps of 240 equal byte for byte to cfdb4633 (`tools/pair.sh SCENE - mix mix+ c7`, c7 = 24c16a58, the commit before the last one, which only leaves the processor renderer alone):
+
+| scene | cfdb4633 again | 24c16a58 |
+|---|---|---|
+| media-grid-zoom | 240 | 240 |
+| media-grid-fling | 240 | 240 |
+| search-typing | 240 | 240 |
+| chat-fling-live | 240 | 240 |
+| sticker-grid-fling | 240 | 240 |
+| chat-stream-burst | 240 | 240 |
+| media-grid-zoom, processor renderer | 240 | 240 |
+| media-grid-fling, processor renderer | 240 | 240 |
+
+One earlier play of cfdb4633 in search-typing (logs/pairs-1.log) differed from the other plays of the same program in all 240 steps. Four plays after it were equal to each other. The cause was not found, the pictures of that play were not kept.
+
+Clock, all threads (`scripts/clock.sh`): media-grid-fling 22.44 ms, again 22.30, 24c16a58 22.39, no difference (7 rounds). Zoom with the processor renderer: 12.06 and 12.13 ms, no difference (6 rounds), so the last commit switches the patches off there.
 
 ## 5. Ideas: what the counter says and what the clock says
 

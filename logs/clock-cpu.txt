@@ -1,0 +1,2 @@
+mix:GPUI_RENDERER=cpu                          12.06 ms    +0.0 %  (+0.0 to +0.0)
+c7:GPUI_RENDERER=cpu                           12.13 ms    +0.8 %  (-3.5 to +3.2)
