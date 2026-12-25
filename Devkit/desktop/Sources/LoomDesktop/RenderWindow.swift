@@ -38,7 +38,7 @@ protocol LoomRenderWindow: AnyObject {
     func copy(_ text: String)
     func paste()
     func open(link: String)
-    func dragFiles(_ paths: [String], from screen: Screen) -> Bool
+    func dragFiles(_ paths: [String], from screen: Screen, picture: () -> (FlightPicture, CGRect)?) -> Bool
 }
 
 extension LoomRenderWindow {
@@ -76,7 +76,7 @@ enum RenderWindows {
 
         func perform<T>(_ work: () throws -> T) rethrows -> T { try work() }
         func retitle(_ title: String) {}
-        func dragFiles(_ paths: [String], from screen: Screen) -> Bool { false }
+        func dragFiles(_ paths: [String], from screen: Screen, picture: () -> (FlightPicture, CGRect)?) -> Bool { false }
     }
 
     static var all: [LoomRenderWindow] = []
