@@ -302,6 +302,28 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    func testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn() throws {
+        for (part, least) in [("", 20), ("Rect().fill(\"red\").frame(width: 20, height: 20).offset(y: -200)", 20), ("if n > 54 { Rect().fill(\"red\").fillWidth().fillHeight().blur(40) }", 4)] {
+            let source = """
+            state columns = 3
+            ScrollView {
+                LazyGrid(columns: columns, spacing: 2, cellHeight: 46) {
+                    for n in range(60) key n {
+                        ZStack(alignment: .topLeading) {
+                            Rect().fill("accent").fillWidth().fillHeight()
+                            \(part)
+                        }.fillWidth().fillHeight()
+                    }
+                }
+            }.fillWidth().fillHeight().background(.background)
+            """
+            try compare(6...30, of: source, carried: least, part) { step, stage in
+                if step == 2 { stage.zoom(5, 0.3) }
+                if step >= 6, step < 14 { wheel(stage, -40) }
+            }
+        }
+    }
+
     func testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack() throws {
         let source = """
         state columns = 5

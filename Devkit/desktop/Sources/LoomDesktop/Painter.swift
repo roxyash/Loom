@@ -2582,7 +2582,10 @@ final class Painter {
 
     func newRowsStayOutside(in e: Element) -> Bool { carry.newRows.isEmpty || !carry.isFlying(above: e) && carry.newRows.allSatisfy(contentEndsOutside) }
 
-    private func contentEndsOutside(_ e: Element) -> Bool { e.kind.isTransparent ? e.children.allSatisfy(contentEndsOutside) : endsOutside(e) }
+    private func contentEndsOutside(_ e: Element) -> Bool {
+        let look = look(e)
+        return look.skipped || look.blur == 0 && (e.kind.isTransparent || endsOutside(e)) && (look.clips || e.kind.isScroll || e.children.allSatisfy(contentEndsOutside))
+    }
 
     func repaintKeptPhotos() -> Bool { carry.repaintPhotos { !endsOutside($0) } }
 
