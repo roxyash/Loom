@@ -16,6 +16,17 @@ Ideas 3 (repaired) and 1. Package `w26v`, packed only after its sources were com
 - In a list that slides at a change, only the rows that the slide can bring in are built at once (the way of the slide, of a running one too, and a quarter more), the others a frame later. The quarter is a guess for curves that swing over, no test drives a curve that swings further.
 - 703b97b5 (idea 1) stays: with it 50 goes from 44.7 to 41.0 and 146 from 36.2 to 33.6, where idea 3 does nothing.
 - 09533aa8 (idea 2) is NOT brought over: 2339e29f and 862eee4f do a part of the same there and it does not pick. On 3dedac93 it was worth 1.0 to 2.0 M in the change steps. Not counted on this base.
+- For the aim of STATE 23:25 (the mean of the ten change frames): main 31.8, 7ffb3b47 31.0, d7c4f747 27.7, so 3.3 M less, 11 %. Nine of ten are 1.9 to 7.0 M cheaper, 194 only 0.6.
+- Other scenes, `count.sh w26:SCENE w26v:SCENE`, mean of 240 in M, pictures of d7c4f747 against main:
+
+| scene | 7ffb3b47 | d7c4f747 | pictures |
+|---|---|---|---|
+| media-grid-fling | 5.265, again 5.265 | 5.266, again 5.267 (+0.03 %) | 240 of 240 equal |
+| search-typing | 9.918 | 9.924 (+0.06 %) | 240 of 240 equal |
+| chat-fling-live | 8.217 | 8.220 (+0.04 %) | 240 of 240 equal |
+
+- What 3dedac93 cost too much in media-grid-fling (section 5) is gone on 7ffb3b47.
+- Did not run: the complete LoomDesktop and root suites (LoomCore is changed too, so both should), memory of d7c4f747, times on the clock, sticker-grid-fling and chat-stream-burst.
 - The aim of 21 M is not reached. 33.7 is what these ideas give, section 5 says why the painting is the floor.
 
 ## 7. What a painted tile costs (STATE 22:15, point 4; a list, no code)
