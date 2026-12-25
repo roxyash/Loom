@@ -20,8 +20,7 @@ final class SceneCarry {
 
     private(set) var isOpen = false
     private(set) var flies = false
-    private(set) var isLate = false
-    private var isResuming = false
+    private(set) var isResuming = false
     private var waits = false
     private var awaited: (part: UInt32, photo: UInt32)?
     private var time = 0.0
@@ -151,10 +150,10 @@ final class SceneCarry {
 
     func resuming(_ part: UInt32, _ paint: (Element, Setting) -> Void) {
         guard let piece = late.first(where: { $0.part == part }) else { return }
-        (isOpen, isResuming, isLate) = (true, true, true)
+        (isOpen, isResuming) = (true, true)
         open.append(part)
         paint(piece.element, settings[piece.setting].setting)
-        (isOpen, isResuming, isLate) = (false, false, false)
+        (isOpen, isResuming) = (false, false)
         open.removeAll(keepingCapacity: true)
     }
 }

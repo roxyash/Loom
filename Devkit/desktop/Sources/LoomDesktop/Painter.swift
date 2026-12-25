@@ -925,7 +925,7 @@ final class Painter {
             let isCarrying = carry.isOpen && (look.clips || leaf)
             defer { if isCarrying { leave(e, canvas, visible) } }
             if look.clips || leaf {
-                let area = c.t.area(bounds), isSeen = carry.isLate || area.touches(visible, within: 60)
+                let area = c.t.area(bounds), isSeen = carry.isResuming || area.touches(visible, within: 60)
                 if isCarrying { carry.enter(area, margin: 60, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty, isSeen: isSeen) }
                 if !isSeen { return postpone(e, canvas, visible) }
             }
@@ -1004,7 +1004,7 @@ final class Painter {
         }
         let blur = shown?.blur ?? look.blur
         let isBounded = (look.clips || leaf) && look.path == nil, cuts = look.clips || e.kind.isScroll, margin = 60 + 3 * blur * c.t.magnitude
-        let isSeen = !isBounded || carry.isLate || area.touches(visible, within: margin) || bend != nil && c.reaches(visible.wider(margin), bounds, bend)
+        let isSeen = !isBounded || carry.isResuming || area.touches(visible, within: margin) || bend != nil && c.reaches(visible.wider(margin), bounds, bend)
         if carry.isOpen, bend != nil || look.guarded || look.isFractional || !c.t.isEven || shown != nil && (!animations.flies(e) || c.t != canvas.t.moved(frame.origin.x.native, frame.origin.y.native)) { carry.halt() }
         let isCarrying = carry.isOpen && (shown != nil || isBounded || cuts)
         defer { if isCarrying { leave(e, canvas, visible) } }
