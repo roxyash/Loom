@@ -1010,8 +1010,17 @@ final class Animations {
     }
     func slides(_ e: Element) -> Bool { found(e)?.center.running == true }
 
-    func forget(_ e: Element) {
+    private func dropMotion(of e: Element) {
         if motions.removeValue(forKey: ObjectIdentifier(e))?.paint == paint { painted -= 1 }
+    }
+
+    func dropMotions(in e: Element) {
+        dropMotion(of: e)
+        e.children.forEach(dropMotions)
+    }
+
+    func forget(_ e: Element) {
+        dropMotion(of: e)
         left[ObjectIdentifier(e)] = nil
         e.children.forEach(forget)
     }
