@@ -159,6 +159,7 @@ pub(super) struct Carry {
     photos: Vec<LoomPhoto>,
     stops: Vec<Stop>,
     late: Vec<Late>,
+    awaited: Vec<u32>,
     lives: Vec<Live>,
     resumed: Option<usize>,
     entered: usize,
@@ -216,6 +217,7 @@ impl Carry {
         self.photos.clear();
         self.stops.clear();
         self.late.clear();
+        self.awaited.clear();
         self.lives.clear();
         self.open_parts.clear();
         self.open_cuts.clear();
@@ -603,9 +605,9 @@ pub fn carried(time: f64) -> Option<Carried> {
 
 pub fn awaits(photo: u32) -> bool {
     stage(|s| {
-        let Carry { kept, notes, late, .. } = &s.carry;
-        let is_noted = |note: &Note| matches!(note.event, Event::Postpone(Some(awaited), _) if awaited == photo);
-        kept.is_some() && (notes.iter().any(is_noted) || late.iter().any(|late| late.photo == Some(photo)))
+        let Carry { kept, notes, late, awaited, .. } = &s.carry;
+        let is_noted = |note: &Note| matches!(note.event, Event::Postpone(Some(noted), _) if noted == photo);
+        kept.is_some() && (awaited.contains(&photo) || notes.iter().any(is_noted) || late.iter().any(|late| late.photo == Some(photo)))
     })
 }
 
@@ -698,6 +700,15 @@ pub fn loom_carry_postpone(photo: u32) {
     stage(|s| {
         let clip = s.clips.last().copied().filter(|_| !s.is_layered());
         s.carry.note(s.frame.items.len(), Event::Postpone((photo > 0).then_some(photo), clip));
+    });
+}
+
+#[ffi_export]
+pub fn loom_carry_await(photo: u32) {
+    stage(|s| {
+        if !s.carry.awaited.contains(&photo) {
+            s.carry.awaited.push(photo);
+        }
     });
 }
 
@@ -1566,6 +1577,50 @@ mod tests {
             paint(0., true, true);
             assert!(moved(TICK).is_none());
         }
+        reset();
+    }
+
+    #[test]
+    fn a_photo_that_is_missing_in_a_part_in_place_is_awaited() {
+        extern "C" fn paint_photo(_: u32) {
+            let photo = PHOTO.get();
+            if media::is_there(photo) {
+                assert!(media::loom_image_paint(photo, 0., 60., 10., 60., 40., 60., 10., 60., 40., 0., 0., 0., 0., 0, 1., 1.));
+            } else {
+                loom_carry_await(photo);
+            }
+        }
+        let _guard = exclusive();
+        reset();
+        PHOTO.set(empty_photo());
+        let center = Track { from: [50., 30.], to: [160., 30.], start: Some(0.) };
+        let paint = |time: f64, carries: bool| {
+            let x = center.at(time)[0];
+            begin(rect(0., 0., 200., 200.), 2.);
+            if carries {
+                start(paint_photo);
+                enter(part(x, 40., 60.), [center, Track::still([40.; 2])], time);
+            }
+            quad(x as f32 - 20., 40.);
+            if carries {
+                loom_carry_leave();
+                let place = LoomPart { x: 60., y: 10., width: 60., height: 40., margin: f64::INFINITY, is_seen: true, is_live: true, in_place: true, ..LoomPart::default() };
+                enter(place, [Track::still([90., 30.]), Track::still([60., 40.])], time);
+            }
+            paint_photo(1);
+            if carries {
+                loom_carry_leave();
+            }
+            end()
+        };
+        paint(0., true);
+        assert_eq!(moved(0.1).unwrap().items().len(), 1);
+        assert!(awaits(PHOTO.get()));
+        show_photo(PHOTO.get(), 6, 4);
+        let carried = moved(0.2).unwrap();
+        assert_eq!(carried.items().len(), 2);
+        assert_same(&carried, &paint(0.2, false));
+        assert!(!awaits(PHOTO.get()));
         reset();
     }
 

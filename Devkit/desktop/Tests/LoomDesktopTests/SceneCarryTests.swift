@@ -911,6 +911,23 @@ final class SceneCarryTests: XCTestCase {
         XCTAssertNotEqual(shown.carried.picture, missing.picture)
     }
 
+    func testThePhotosOfAPressedTileThatArriveWhileItFadesAreShown() throws {
+        let photos = Photos(), tile = "HStack(spacing: 0) { for k in range(4) key k { Image(\"peer:\\(n + 100 * k)\").contentMode(\"fill\").fillWidth().fillHeight() } }.fillWidth().fillHeight()"
+        let source = tiles(tile).replacingOccurrences(of: "{ picked = n }", with: "{ withAnimation(0.2) { columns = 2 } }")
+        func film(isWhole: Bool) -> (Int, Stage) -> Void {
+            { step, stage in
+                let point = CGPoint(x: 120, y: 40)
+                if step == 0 { photos.deliver() }
+                if step == 2 { stage.root.down(point, button: 0, clicks: 1, modifiers: 0) }
+                if step == 5 { stage.root.up(point, button: 0, clicks: 1, modifiers: 0) }
+                if step == 7 { photos.deliver { $0 % 100 != 1 } }
+                if isWhole, step > 8, step < 16, step % 2 == 1 { photos.deliver { $0 == 1 + 50 * (step - 9) } }
+            }
+        }
+        let shown = try compare(6...34, in: views([source], photos), carried: 21, film(isWhole: true))
+        XCTAssertNotEqual(shown.carried.picture, try play(views([source], photos), 34, carries: true, film(isWhole: false)).picture)
+    }
+
     func testAChangeInAnotherViewThatComesWithPhotosIsShown() throws {
         let source = tiles("Image(\"peer:\\(n)\").contentMode(\"fill\").fillWidth().fillHeight()")
         for isFirst in [true, false] {
