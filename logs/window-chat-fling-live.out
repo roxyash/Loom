@@ -1,0 +1,7 @@
+chat-fling-live run wall+ rc 0 pictures 240, jobs 0, last: , effect lines 0
+chat-fling-live run wall rc 0 pictures 240, jobs 0, last: , effect lines 0
+chat-fling-live run wall-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_WAIT_1-LOOM_APART_STATS_1-LOOM_APART_LOST_1 rc 0 pictures 240, jobs 307, last: apart-job 307 presented 307 us 6584, effect lines 0
+== wall against wall+: 240 of 240 steps equal, 0 missing, first other -1; other by one level only in 0 steps; most pixels 0, largest channel step 0
+  step:pixels/more than one level/largest[area]
+== wall against wall-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_WAIT_1-LOOM_APART_STATS_1-LOOM_APART_LOST_1: 240 of 240 steps equal, 0 missing, first other -1; other by one level only in 0 steps; most pixels 0, largest channel step 0
+  step:pixels/more than one level/largest[area]
