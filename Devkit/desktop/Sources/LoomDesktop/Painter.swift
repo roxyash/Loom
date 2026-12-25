@@ -379,6 +379,11 @@ final class Painter {
 
     private var paintsAlone: Bool { bendCapture == .idle && blurDepth == 0 && maskOwner == nil && shaded == nil && !isCopying && !drawsGone && entering == nil }
 
+    func shows(_ isVisible: Bool) -> Bool {
+        if !isVisible { carry.rest() }
+        return isVisible
+    }
+
     private func postpone(_ e: Element, _ canvas: Canvas, _ visible: Area) {
         cull()
         if carry.isOpen, paintsAlone { carry.postpone(e, canvas, visible) }
@@ -1180,7 +1185,7 @@ final class Painter {
         let outside = shaded, visible = shades.last?.visible ?? visible
         if !shades.isEmpty {
             shadow(look, shown)?.paint(c, bounds, boxRadii(e, bounds, radii))
-            guard !visible.isEmpty else { return }
+            guard shows(!visible.isEmpty) else { return }
             shaded = e
             for shade in shades { shade.begin() }
         }
@@ -1191,6 +1196,7 @@ final class Painter {
             }
         }
         if let masks = keyframeMasks(e, shown, bounds) {
+            carry.rest()
             for mask in masks {
                 mask.draw(c, visible: visible) { clipped, region in
                     paint(e, look, shown, clipped, bounds, radii, resting: resting, region)
@@ -1884,7 +1890,7 @@ final class Painter {
     }
 
     private func particles(_ e: Element, _ c: Canvas, _ bounds: CGRect, _ particles: Particles, _ visible: Area = .everywhere) {
-        let seen = !reducesMotion && !c.t.area(bounds).shared(visible).isEmpty
+        let seen = !reducesMotion && shows(!c.t.area(bounds).shared(visible).isEmpty)
         if particles.update(e, palette, time, in: bounds.size, limit: dustLimit, active: active || glass.keyWindow(), seen: seen, turn: turn) { again(Particles.frame) }
         if particles.isSprite {
             guard seen else { return }

@@ -343,14 +343,14 @@ extension Painter {
             if name != "identity", ShaderEffect(e) == nil { Log.note("no drawing for shader \(name)") }
             return false
         }
-        guard !c.t.area(bounds).shared(visible).isEmpty else { return false }
+        guard shows(!c.t.area(bounds).shared(visible).isEmpty) else { return false }
         let batch = e.renderObject as? ShaderInstances ?? ShaderInstances()
         e.renderObject = batch
         return batch.draw(e, fields, self, c, bounds, radii)
     }
 
     func fill(_ shader: ShaderFill, _ e: Element, _ c: Canvas, _ bounds: CGRect, _ radii: Radii, in visible: Area) -> Bool {
-        guard case let .record(fields) = e.style.shader, !c.t.area(bounds).shared(visible).isEmpty else { return false }
+        guard case let .record(fields) = e.style.shader, shows(!c.t.area(bounds).shared(visible).isEmpty) else { return false }
         if let name = fields["value"]?.text, fields["instances"] ?? .null == .null, portableFills.draws(name) { return portable(name, fields, e, c, bounds, radii, in: visible) }
         let animated = shader != .gradient && !reducesMotion && fields["animated"]?.isTruthy == true, time = ShaderTime.of(e)
         let moving = time.sample(fields["clock"] ?? .null, running: animated, in: self)
@@ -372,7 +372,7 @@ extension Painter {
     }
 
     private func portable(_ name: String, _ fields: LoomRecord, _ e: Element, _ c: Canvas, _ bounds: CGRect, _ radii: Radii, in visible: Area, place: String? = nil) -> Bool {
-        guard !c.t.area(bounds).shared(visible).isEmpty else { return false }
+        guard shows(!c.t.area(bounds).shared(visible).isEmpty) else { return false }
         let animated = !reducesMotion && fields["animated"]?.isTruthy == true, time = ShaderTime.of(e)
         let moving = time.sample(fields["clock"] ?? .null, running: animated, in: self)
         let arguments = ShaderArguments(fields["args"]?.asList ?? [], palette, limit: trusted ? ShaderArguments.unlimited : Double(LoomShaderCode.maxUntrustedArgument))
