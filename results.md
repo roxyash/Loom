@@ -2,8 +2,8 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift, swift.org is blocked here), Rust 1.100.0.
 
-## State 16:47 UTC (clock of this machine)
-Building since 16:36: Release package of main 5985f907, then check-base-2 and check-base-1. The complete suite of check-base-2 is running. The counts of main 2700c9db and 226f33dd beside a build scattered too much (main against itself 0.4 % in the mean), they are thrown away and repeated without a build.
+## State 17:06 UTC (clock of this machine)
+Building since 17:06: Release package of check-base-2 3486d6c4. Main 5985f907 is built. After it the counts and pictures of 226f33dd and check-base-2 run without a build beside them. check-base-3 (check-wheel-27) is merged and compiles in debug meanwhile. A Release package of check-base-1 is left out: check-base-2 holds it, and the counts are asked for there.
 
 ## 4. check-base-2 3486d6c4 = check-base-1, check-wheel-20 dc387e29 and main 5985f907
 - **main b692297d does not build on Linux**: LayerHostSlot.swift sets `contentSlot`, which the portable LoomLayerHost does not have. The next commit, 5985f907, is one line and repairs it. So the base is 5985f907, not b692297d.
@@ -14,7 +14,7 @@ Building since 16:36: Release package of main 5985f907, then check-base-2 and ch
 - New in the 56 commits and looked at: native views that move with rows, transitions and keyframes (55de70e1, 88437cb8, 5ab79dc9, c1434d8f) and layers that play (2fce3712) ask for a redraw in every frame they move (LoomHostMotion.isRunning), so these frames are painted. Content over media (7d4298f3) spoils. Views left out of captures (25b9efc1) are in isSettled. Read, no test.
 - `lost.py b692297d HEAD bed25979 dc387e29` was read line by line, every missing line of main has its reason above or in 2b.
 - **Complete LoomDesktop suite on 3486d6c4: 3907 run, 3 skipped, 0 failed** (`suite.sh Devkit/desktop port2 3`, debug, 3 processes beside a Release build). In it all 41 SceneCarryTests, AnimationTests, RestingPaintTests and BlendReachTests. No test failed, so there is nothing to repeat on main.
-- `cargo test --lib --features capture` on 3486d6c4 is running. On check-base-1 with check-wheel-20, on 2700c9db: 907 passed, 0 failed, 18 ignored.
+- `cargo test --lib --features capture` on 3486d6c4: 933 passed, 0 failed, 18 ignored. On check-base-1 with check-wheel-20, on 2700c9db: 907 passed, 0 failed, 18 ignored.
 
 ## 3. Tests on the port, check-base-1 (debug, main 2700c9db + 226f33dd + check-wheel-15)
 - Compiles, library and tests. `cargo test --locked --lib --features capture` in Devkit/gpui: 905 passed, 0 failed, 18 ignored.
