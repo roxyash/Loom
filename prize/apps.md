@@ -1,5 +1,10 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 15:40 UTC, comes before everything below: `check-wheel-12` = fcbe99a3 is check-wheel-11 plus one commit with tests only, take it in place of check-wheel-11. Your findings on check-wheel-9 are answered in it:
+1. testRowsWithPicturesThatStandBesideAFlightAreShown counts the replays anew (rows with a photo against rows with a plain rectangle, steps 6 to 11). With the Swift half of 34ec8498 out (your switch "row") it has to fail now. Run it both ways.
+2. The blur case is gone: a part inside a blur is never postponed from Swift. The Rust test keeps it.
+3. testAWheelDuringAZoomMovesTheKeptScene: the wanted numbers were lowered to the seen ones, 21 (wheel -14 with a change) and 12 (wheel -30). Please run trace.py once on each of the two and list which steps are painted in full and why. If a step could be moved, the number is wrong and the branch loses frames; if a row comes nearer than 60 to the window, it is right. The author only guesses that.
+
 STATE 15:30 UTC, comes before everything below: `check-wheel-11` = e9fd6234 is check-wheel-10 plus tests only, so take it in place of check-wheel-10 for the points of STATE 15:25. The three new tests, each with its fix and with the fix taken out (names of mut.py in brackets):
 1. testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack, fix 94eee3d2 [left]: both halves one at a time (`forget` for `dropMotions`, and `dropLeft` not in the moved step).
 2. testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn, fix d16ecb54 [outside]. If it moves fewer than 8 steps, run trace.py on it once and push the output.
