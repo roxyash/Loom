@@ -224,7 +224,10 @@ fn follow(window: &mut Window) {
 #[cfg(feature = "capture")]
 fn idles() -> bool {
     let Some(tick) = TICK.get() else { return false };
+    super::apart::loom_flight_mark(0);
+    let began = std::time::Instant::now();
     let time = tick();
+    super::apart::ticked(time, began);
     TICK_TIME.set(Some(time));
     let asked = PENDING.with_borrow_mut(|p| std::mem::take(&mut p.redraw));
     !asked && DUE.get().is_none_or(|due| time < due)
@@ -247,6 +250,12 @@ fn advance(window: &mut Window, cx: &mut App) {
         surface::unchanged();
         settle(window, cx);
     } else {
+        if super::apart::on() {
+            super::apart::send(window, &scene, shown.bounds.size);
+            surface::painted(scene.len());
+            SHOWN.set(Some(Shown { scene, ..shown }));
+            return settle(window, cx);
+        }
         NEXT.set(Some(Shown { scene, ..shown }));
         window.refresh();
     }
@@ -571,9 +580,13 @@ impl Render for Screen {
                         SHOWN.set(Some(Shown { window: handle, bounds, scale, scene: scene.clone() }));
                         scene
                     },
-                    |_, scene, window, cx| {
+                    |bounds, scene, window, cx| {
                         panes::enter(window);
-                        scene.paint(window, cx);
+                        if super::apart::on() {
+                            super::apart::send(window, &scene, bounds.size);
+                        } else {
+                            scene.paint(window, cx);
+                        }
                         listen(window);
                         drops::listen(window);
                         drag_out::listen(window, cx);
@@ -966,6 +979,7 @@ pub fn loom_host_run(
     std::panic::catch_unwind(|| {
         let platform = gpui_platform::current_platform(false);
         text::install_platform(platform.text_system());
+        let platform: std::rc::Rc<dyn gpui::Platform> = if super::apart::mode() > 0 { std::rc::Rc::new(super::host::Host(platform)) } else { platform };
         let app = gpui::Application::with_platform(platform).with_quit_mode(gpui::QuitMode::LastWindowClosed);
         app.run(move |cx: &mut App| {
             load_fonts(cx);

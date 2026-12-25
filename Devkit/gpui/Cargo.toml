@@ -28,6 +28,8 @@ cpal = { version = "0.16", optional = true }
 raw-window-handle = { version = "0.6", optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
+gpui_renderer_wgpu = { git = "https://github.com/TelegramMessenger/gpui", rev = "e66a0f5de1dda84b5acd9c23f458ed5cfb6fdef6" }
+loom_x11_surface = { path = "x11_surface" }
 alsa = { version = "0.9.1", optional = true }
 ashpd = { version = "0.14", default-features = false, features = ["async-io", "raw_handle", "wayland"], optional = true }
 linuxvideo = { version = "0.3.5", optional = true }
