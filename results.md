@@ -16,6 +16,16 @@ By the rule set beforehand calm,away is worth building if its pictures are right
 Kinds: key f % 10 = 0; wheel f % 60 in 41 to 49 and 51; after the wheel f % 60 in 52 to 59.
 With still 29 of the 240 steps are not painted at all, in the other three runs every step is.
 
+## Step 4: pictures on 279864ed (done)
+`pair.sh search-typing - now now+ now:TRY=calm,away now:TRY=unseen,calm,away`, the same for chat-fling-live. Raw sums in shots/.
+
+| scene | no switch again | calm,away | unseen,calm,away |
+|---|---|---|---|
+| search-typing | 240 of 240 | 240 of 240 | 240 of 240 |
+| chat-fling-live | 240 of 240 | 240 of 240 | 240 of 240 |
+
+Byte for byte against the first run without a switch. **Decision: 11.8 % with the same pictures, so calm,away is built cleanly. unseen is dropped.**
+
 ## Step 2 and 3: all counts on 279864ed (done)
 `JOBS=4 count.sh now:search-typing:TRY= now:search-typing:TRY=calm now:search-typing:TRY=away now:search-typing:TRY=unseen,calm,away`, `JOBS=3 count.sh now:chat-fling-live now:chat-fling-live:TRY=calm,away now:chat-fling-live:TRY=unseen,calm,away`
 
