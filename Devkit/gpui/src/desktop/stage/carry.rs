@@ -366,7 +366,7 @@ impl Carry {
             match note.step {
                 Step::Enter(place) => {
                     let part = self.parts.len();
-                    self.enter(place, note, flying.next_if(|flight| flight.part == part));
+                    self.enter(place, note, flying.next_if(|flight| self.resumed.is_none() && flight.part == part));
                 }
                 Step::Leave => {
                     self.open_parts.pop();
