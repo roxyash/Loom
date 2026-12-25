@@ -49,6 +49,13 @@ final class SceneCarryTests: XCTestCase {
             return HostPicture(id: photo)
         }
 
+        func deliver(_ isWanted: (Int) -> Bool) {
+            let (ready, later) = (waiting.filter { isWanted($0.side) }, waiting.filter { !isWanted($0.side) })
+            (waiting, holds) = (ready, false)
+            deliver()
+            (waiting, holds) = (later, true)
+        }
+
         func deliver() {
             guard !holds else { return }
             for (photo, side, name) in waiting {
@@ -342,6 +349,32 @@ final class SceneCarryTests: XCTestCase {
                 if step == 0 { stage.zoom(5, 0) }
                 if step == 3 { stage.zoom(3, 0.3) }
                 if step >= 7, step < 14 { wheel(stage, dy) }
+            }
+        }
+    }
+
+    func testAPhotoThatIsStillAwaitedWhenAWheelBringsItsTileInIsShown() throws {
+        let source = tiles("Image(\"album:\\(n)\").contentMode(\"fill\").fillWidth().fillHeight()").replacingOccurrences(of: "state columns = 3", with: "state columns = 5")
+        let open: Opening = { size in
+            let stage = try self.alone(source)(size)
+            stage.album.holds = true
+            return stage
+        }
+        for dy in [-8.0, -14, -30] {
+            for (first, second) in [(9, 13), (12, 18), (15, 16), (20, 24)] {
+                for isOldFirst in [true, false] {
+                    let seen = try compare(first - 2...second + 4, in: open, carried: 0, "wheel \(dy), \(isOldFirst ? "old" : "new") at \(first), the other at \(second)") { step, stage in
+                        if step == 3 { stage.zoom(3, 0.3) }
+                        if step >= 7, step < 14 { wheel(stage, dy) }
+                        if step == first { stage.album.deliver { ($0 < 60) == isOldFirst } }
+                        if step == second { stage.album.deliver { ($0 < 60) != isOldFirst } }
+                    }
+                    let empty = try play(open, second + 4, carries: false) { step, stage in
+                        if step == 3 { stage.zoom(3, 0.3) }
+                        if step >= 7, step < 14 { wheel(stage, dy) }
+                    }
+                    XCTAssertNotEqual(seen.painted.picture, empty.picture)
+                }
             }
         }
     }
