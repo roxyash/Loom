@@ -12,6 +12,8 @@ Linked with the host library (Devkit/gpui, release, feature capture, no patch): 
 
 3542 run, 2 skipped, 0 failed (`scripts/suite.sh ~/r/tree-test/Devkit/desktop desk0 2`, every listed test, two processes side by side, a Release build beside them). Swift Package without PlatformServices, so HostInputTests and LinuxPortalTests are not part of it.
 
+check-cheap-1 (938e08b5), complete: 3544 run, 2 skipped, 1 failed (scripts/suite.sh, two processes, next to a Release build and two callgrind runs). The failure is FieldSpellingTests.testVisibleMarksFollowChangesOutsideTheVisibleLines, FieldSpellingTests.swift:159, `["teh", "wrold"]` is not equal to `["wrold"]`. Alone twice: passed twice. On ce0d1e34 alone twice: passed twice. Repeated with four at a time under load (scripts/flaky.sh, 40 runs each): 4 of 40 fail on check-cheap-1, 2 of 40 on ce0d1e34, so main has it as well.
+
 ## 1c. Root suite, complete, 06d98061
 
 9923 run, 6 skipped, 0 failed (`scripts/suite.sh ~/r/tree-root root0 3`, every listed test, three processes side by side, a Release build beside them).
@@ -120,3 +122,4 @@ The p99 is scatter: the bench hands over a photo one step earlier or later (its 
 - media-grid-zoom, all 240 steps, `tools/pair.sh media-grid-zoom 2,26,50,51,74,122,146,194,218,234 main main+ last`: main again equal in 240 of 240, 06d98061 equal in 240 of 240, byte for byte. 240 different pictures, 239 painted steps.
 - media-grid-fling, search-typing, chat-fling-live, chat-stream-burst, all 240 steps, `tools/pair.sh SCENE - main main+ last`: main again equal in 240 of 240, 06d98061 equal in 240 of 240, byte for byte, in each.
 - sticker-grid-fling: two series of pictures exist, main shows both. The second one is the first one step later (239 of 239 steps). 06d98061 gave the second series twice, main gave the first series three times and the second once, and 06d98061 equals that run of main in 240 of 240, byte for byte. So the difference is when the stickers begin, not how they look.
+- check-cheap-1 (938e08b5) against main, all six scenes: 240 of 240 equal in five of them in one run each. chat-fling-live: two series exist, they differ in 131 steps by small spots (145 to 357 pixels in the steps looked at), main shows both (main against main again: 109 of 240 equal). Over three rounds of runs every run of main, 06d98061 and check-cheap-1 is byte for byte one of the two.
