@@ -897,12 +897,15 @@ final class DesktopStage: LoomWindowSystem {
         LoomModalMorph.beep = { Screen.beep() }
     }
 
-    private static var embedded = LoomWeakSet<DesktopStage>()
+    private var isEmbedded = false
     fileprivate static func holding(_ view: LoomView) -> DesktopStage? { holding(view.window) }
-    private static func holding(_ window: LoomHostWindow?) -> DesktopStage? { embedded.live.first { $0.window === window } ?? RenderWindows.current.stage }
+    private static func holding(_ window: LoomHostWindow?) -> DesktopStage? {
+        if let stage = (window as? LoomViewWindow)?.system as? DesktopStage, stage.isEmbedded { return stage }
+        return RenderWindows.current.stage
+    }
 
     func embed() -> Screen {
-        Self.embedded.insert(self)
+        isEmbedded = true
         screen.arranged = { [weak self] in self?.arrange(in: $0, scale: $1, time: $2) }
         return screen
     }
