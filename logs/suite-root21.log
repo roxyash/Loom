@@ -1,0 +1,17 @@
+tests 9995 bundle .build/debug/LoomPackageTests.xctest
+part /root/r/suite/root21/n3.aa rc 0 	 Executed 700 tests, with 4 tests skipped and 0 failures (0 unexpected) in 15.925 (15.925) seconds
+part /root/r/suite/root21/n0.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 25.264 (25.264) seconds
+part /root/r/suite/root21/n1.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 26.807 (26.807) seconds
+part /root/r/suite/root21/n2.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 79.473 (79.473) seconds
+part /root/r/suite/root21/n2.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 23.185 (23.185) seconds
+part /root/r/suite/root21/n0.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 107.234 (107.234) seconds
+part /root/r/suite/root21/n1.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 129.866 (129.866) seconds
+part /root/r/suite/root21/n3.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 146.674 (146.674) seconds
+part /root/r/suite/root21/n1.ac rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 60.669 (60.669) seconds
+part /root/r/suite/root21/n0.ac rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 94.045 (94.045) seconds
+part /root/r/suite/root21/n1.ad rc 0 	 Executed 408 tests, with 0 failures (0 unexpected) in 28.521 (28.521) seconds
+part /root/r/suite/root21/n2.ac rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 177.275 (177.275) seconds
+part /root/r/suite/root21/n2.ad rc 0 	 Executed 388 tests, with 0 failures (0 unexpected) in 13.539 (13.539) seconds
+part /root/r/suite/root21/n0.ad rc 0 	 Executed 426 tests, with 0 failures (0 unexpected) in 150.485 (150.485) seconds
+part /root/r/suite/root21/n3.ac rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 253.438 (253.438) seconds
+part /root/r/suite/root21/n3.ad rc 0 	 Executed 373 tests, with 0 failures (0 unexpected) in 88.143 (88.143) seconds

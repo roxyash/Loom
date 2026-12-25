@@ -39,7 +39,7 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
 - Steps still dearer than main by more than 1 % (step, main, wheel-21): [(64, 14.7, 16.8), (98, 16.6, 17.0), (184, 8.6, 9.4)].
 - Painted outside the ten: 64 and 184, as on check-wheel-20.
 - SceneCarryTests, debug, each alone, once: no picture differs. One of them fails, testAWheelDuringAZoomMovesTheKeptScene, wheel -30: 13 moved steps, 14 are wanted, the same as KEY apps saw on check-wheel-20.
-- Suites: SUITE21
+- Suites, debug: LoomDesktop 3581 run, 2 skipped, 2 tests failed: the wheel test above and PageTests.testSelectedTextKeepsTheKeyboardFromTheSearch, that fails on main too (section 9). Root suite 9995 run, 6 skipped, 0 failed. cargo test --locked --lib --features capture: 869 passed, 0 failed, 13 ignored.
 
 ## 10. check-wheel-20 dc387e29, media-grid-zoom (20:00 UTC)
 - Library and Release compile, nothing had to be fixed, the last two commits included. The tests were not built here, KEY apps has them.

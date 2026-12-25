@@ -1,0 +1,9 @@
+tests 3581 bundle .build/debug/LoomDesktopPackageTests.xctest
+part /root/r/suite/desk21/n1.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 48.305 (48.305) seconds
+part /root/r/suite/desk21/n0.aa rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 69.117 (69.117) seconds
+part /root/r/suite/desk21/n2.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 106.795 (106.795) seconds
+part /root/r/suite/desk21/n1.ab rc 0 	 Executed 474 tests, with 0 failures (0 unexpected) in 76.15 (76.15) seconds
+part /root/r/suite/desk21/n2.ab rc 0 	 Executed 403 tests, with 0 failures (0 unexpected) in 74.871 (74.871) seconds
+part /root/r/suite/desk21/n0.ab rc 1 	 Executed 604 tests, with 4 failures (0 unexpected) in 402.584 (402.584) seconds
+      3 PageTests.testSelectedTextKeepsTheKeyboardFromTheSearch
+      1 SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene
