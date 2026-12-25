@@ -1,0 +1,18 @@
+1618 |         let mut shown = frame(&|| assert!(paint_at(id, 0.)));
+test desktop::notifications::tests::signals_carry_the_server_id ... ok
+test desktop::fprint::tests::answers_carry_the_device_and_the_fingers ... ok
+test desktop::session::tests::answers_carry_the_state_or_nothing ... ok
+test desktop::stage::carry::tests::a_kept_scene_lasts_as_long_as_it_is_told ... ok
+test desktop::stage::carry::tests::a_live_part_is_painted_alone_in_every_frame ... ok
+test desktop::stage::carry::tests::a_part_that_comes_in_is_painted ... ok
+test desktop::stage::carry::tests::a_part_that_flies_and_comes_back_is_painted_again ... ok
+test desktop::stage::carry::tests::a_carried_grid_is_the_grid_that_would_be_painted ... ok
+test desktop::stage::carry::tests::a_row_that_is_replayed_stays_in_a_carried_scene ... ok
+test desktop::stage::carry::tests::a_scene_with_layers_is_painted_again ... ok
+test desktop::stage::carry::tests::a_shape_past_the_window_comes_in_with_its_part ... ok
+test desktop::stage::carry::tests::a_shape_that_is_tied_to_its_part_is_carried ... ok
+test desktop::stage::carry::tests::a_shape_that_time_changes_in_another_way_is_painted_again ... ok
+test desktop::stage::carry::tests::a_grid_interrupted_at_any_moment_stays_where_it_would_be_painted ... ok
+test desktop::stage::carry::tests::a_part_that_comes_in_before_its_photo_waits_for_it ... ok
+test desktop::stage::carry::tests::a_photo_that_arrives_during_a_flight_is_shown ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 855 filtered out; finished in 0.37s

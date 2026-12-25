@@ -4,10 +4,15 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
 
 ## 2a. PICTURES ARE NOT EQUAL: media-grid-zoom, e45ad74f against main, 180 of 240 steps differ (14:20 UTC)
 Command: `pair.sh media-grid-zoom 26,64,140 main main+ whole`, 222 steps moved. Main against main: 240 of 240 equal, so this is not noise. The numbers of section 3 are therefore not a result for a pull request yet.
-- Different steps: 28 29 32 34 36 37, 63 to 82, 84 to 96, 98 to 120, 122 to 179. Equal again from 180 on.
+- Correction: an earlier push said the steps are equal again from 180 on. That was wrong, pair.sh prints only the first 120 of them. Every differing step with its size is in logs/diffs-zoom.txt (`scripts/raw.sh`, `scripts/diffs.py`).
 - Step 64: the photos of the row that comes in at the lower edge are there on the candidate, main still shows the placeholders (142266 pixels, up to 183 levels).
 - Step 140: same photos at the same places, drawn from a bitmap of another size, seen at the edges inside them (32189 pixels, 847 of them by more than 40 levels).
 - The raw pictures of all 240 steps are being made to sort every step into these two kinds or others.
+
+## 2b. Where the different pictures come from (14:35 UTC), being fixed on check-whole-2
+- Photos are asked for at other steps than on main (log of loom_image_create, scripts/asks.c, steps 0 to 239): main 28: 0, 29: 4, 30: 6, candidate 28: 10, and so on, 560 asks against 586. When a row that was outside comes in, `carry.isLate` makes every tile in it count as visible, also the ones still outside, so their photos are asked for and shown up to a few steps early. ae702a1a on check-whole-2 limits that to the part that is resumed.
+- Step 218 to 228: a tile at the left upper edge ends at another height than on main, so it is a place, not a photo. Cause open.
+- `cargo test --lib --features capture carry` on ecb395eb: 16 passed, 0 failed, with the new test for a part that comes in before its photo.
 
 ## 1d. Why the 17 painted steps are painted (log of a play, logs/why-zoom.txt; its tick t is step t + 1)
 | steps | cause |
