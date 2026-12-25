@@ -104,8 +104,8 @@ final class GPUIFlightTests: XCTestCase {
         let motion = try XCTUnwrap(motion())
         XCTAssertEqual(motion.paces, 2)
         XCTAssertEqual(motion.words, [2, 3])
-        for (known, expected) in zip(motion.bases, [10, 0]) { XCTAssertEqual(known, expected, accuracy: 1e-12) }
-        for (known, expected) in zip(motion.steps, [40, -5, 0, 2]) { XCTAssertEqual(known, expected, accuracy: 1e-12) }
+        for (known, expected) in zip(motion.bases, [10.0, 0]) { XCTAssertEqual(known, expected, accuracy: 1e-12) }
+        for (known, expected) in zip(motion.steps, [40.0, -5, 0, 2]) { XCTAssertEqual(known, expected, accuracy: 1e-12) }
     }
 
     func testWhatDoesNotFollowThePacesEvenlyIsRefused() {
