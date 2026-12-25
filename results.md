@@ -2,6 +2,23 @@
 
 Newest first. Machine: x86_64, 4 cores, Ubuntu 24.04, Swift 6.2.3 of the image swift:6.2.3-noble, Rust 1.100.0.
 
+## 7. check-notes-5 (6553ab36) measured, one more picture bug, fixed on check-notes-6
+Counts, `count.sh notes5:SCENE ...` (main run again for the zoom), M instructions:
+
+| scene | main mean | notes5 mean | difference | main p99 / max | notes5 p99 / max |
+|---|---|---|---|---|---|
+| media-grid-zoom | 12.680 | 8.433 | -33.5 % | 39.89 / 46.55 | 41.38 / 48.60 |
+| media-grid-fling | 17.203 (main2 17.258) | 17.285 | +0.5 % (+0.2 %) | 22.54 / 24.31 | 22.82 / 24.73 |
+| search-typing | 10.890 | 10.940 | +0.5 % | 46.65 / 52.78 | 46.88 / 52.84 |
+| chat-fling-live | 9.050 | 9.071 | +0.2 % | 30.12 / 137.43 | 30.16 / 137.41 |
+| sticker-grid-fling | 15.338 | 15.367 | +0.2 % | 29.02 / 29.77 | 29.06 / 29.82 |
+
+- Zoom: median 5.640 against 12.066, change frames 32.246 against 32.388, step after them 12.899 against 16.211. p99 +3.7 %, max +4.4 %: these two are still ABOVE main.
+- Pictures of the zoom: 179 of 240 steps moved, but only 217 of 240 equal, all steps from 217 on differ, in three runs. A real bug: a tile leaves the window during moved frames, the next change records where its square and photo were, and only then `SceneCarry.settle` cleaned up the parts that left and threw this record away with them. They jumped to the new size instead of flying there.
+- Fix on check-notes-6: parts that left at least one frame ago lose their motion before the change is recorded, as in main. New test testATileThatLeftDuringAZoomComesBackFromItsPlace fails without the fix and passes with it. Random search (tools/search.swift): 1 of 80 sequences differed without it, 0 of 200 with it.
+- Other scenes, `pair.sh SCENE - main main+ notes5`: media-grid-fling 240 of 240. search-typing: notes5 equals main 240 of 240 while main+ equals neither (0 of 240). chat-fling-live: main+ and notes5 are equal in 240 of 240, main differs from both in 131. So main itself has two versions of these scenes. sticker-grid-fling: main+ equals main in 240, notes5 only in 96: being repeated.
+- LoomDesktop suite on 6553ab36 (3532 tests of LoomDesktopTests plus the new one): 1 test fails, testATurnedPictureAndAFadeReachTheScreen again, beside running counts.
+
 ## 6. Step by step to check-notes-5 (6553ab36)
 All `count.sh`, media-grid-zoom, M instructions, the same main run for all:
 
