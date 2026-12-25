@@ -19,4 +19,10 @@ No picture differed, on neither commit. As written, 3 of 5 tests failed on both 
 ### Complete LoomDesktop suite on check-carry-2 7de3d2e9, debug, 3 processes side by side (suite.sh)
 - SceneCarryTests without the trace: 5 of 5 pass.
 - Shard 0: 1182 tests, 2 skipped, 1 test failed: DesktopStageTests.testATurnedPictureAndAFadeReachTheScreen. Alone twice: failed once, passed once, so it is random here. Main not tried yet.
-- Shard 2: 1181 tests, 0 failures. Shard 1: still running.
+- Shard 2: 1181 tests, 0 failures. Shard 1: 1182 tests, 0 failures. Together 3545 tests. The failing test waits on the real clock while other processes run.
+
+### Things that could break it (step 6), check-carry-2 1208697f, debug
+New tests in SceneCarryTests: tap, hover (moving and still pointer), content that leaves and comes back, columns that change four times, a caret, a video. All pictures equal to painted ones. Moved frames in 6 lengths together: hover 84, still pointer 113, tap 24, content 93, columns 94, video 86. The caret: 0, its blink asks for a frame through `again` and that ends the kept scene, so equal pictures prove only the fallback there. Resize, theme and interrupted flights are in the older tests. Screen reader: not tested yet, read only: carried_frame gives up when access::is_active().
+
+### cargo test --lib --features capture, Devkit/gpui, check-carry-2
+As pushed by the author the test program aborts in stage::carry::tests::a_grid_interrupted_at_any_moment_stays_where_it_would_be_painted (every time, 3 of 3). It is the test: `alone` paints a second grid and moves the part counter of the first. Fixed with a saved counter. After that 852 passed, 0 failed, 13 ignored. a_sound_is_decoded_once... passed here.
