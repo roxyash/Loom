@@ -1,2 +1,25 @@
 wall-media-grid-zoom-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1 rc 0, parts 890, 267 s, wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d
 wall-media-grid-zoom rc 0, parts 890, 281 s, wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d
+wall-sticker-grid-fling-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1 rc 0, parts 890, 207 s, wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d
+wall-sticker-grid-fling rc 0, parts 890, 258 s, wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d
+wall-media-grid-fling rc 0, parts 890, 229 s, wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d
+wall-media-grid-fling-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1 rc 0, parts 890, 195 s, wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d
+wall-search-typing-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1 rc 0, parts 890, 190 s, wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d
+wall-search-typing rc 0, parts 890, 209 s, wall 1170c5e71ba677e082b2ba5ad6f68eeab208563d
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+wall-media-grid-zoom                       12.353  11.712   19.35   39.16   45.82     238   12.45      0   0.000     2  0.345
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+wall-media-grid-zoom-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1   10.831  10.763   16.75   35.85   40.03     238   10.92      0   0.000     2  0.346
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+wall-sticker-grid-fling                     8.089   9.610   16.09   17.48   17.95     164   11.83      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+wall-sticker-grid-fling-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1    5.607   6.881   11.08   12.32   12.69     164    8.20      0   0.000    76  0.010
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+wall-media-grid-fling                       4.979   4.197    8.48    9.64   11.25     240    4.98      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+wall-media-grid-fling-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1    3.619   2.888    6.88    7.69   11.21     240    3.62      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+wall-search-typing                         10.283   7.629   34.83   50.33   52.14     240   10.28      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+wall-search-typing-LOOM_FLIGHT_7-GPUI_RENDERER_cpu-LOOM_APART_STATS_1    6.124   2.758   30.13   45.58   49.07     240    6.12      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

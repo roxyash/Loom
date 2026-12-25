@@ -2,6 +2,20 @@
 
 Runs are named: off = `wall:SCENE`, on = `wall:SCENE:LOOM_FLIGHT=7:GPUI_RENDERER=cpu`. All of commit 1170c5e7.
 
+## 3b. Pictures of the other four scenes: equal
+Same command as 3a. Off again against off and on against off: 240 of 240 steps equal, byte for byte, in every one. Jobs sent and presented: media-grid-zoom 306 of 306, sticker-grid-fling 490 of 490, media-grid-fling 314 of 314, search-typing 361 of 361. No effect item left out.
+
+## 2b. Main thread, all five scenes, M instructions per step (mean of all 240 steps)
+`count.sh wall:SCENE wall:SCENE:LOOM_FLIGHT=7:GPUI_RENDERER=cpu:LOOM_APART_STATS=1`
+
+| scene | off mean | on mean | less | off median | on median | off p99 | on p99 |
+|---|---|---|---|---|---|---|---|
+| chat-fling-live | 8.110 | 4.050 | 4.06 (3.56 without step 5) | 7.630 | 2.893 | 22.06 | 15.35 |
+| media-grid-zoom | 12.353 | 10.831 | 1.52 | 11.712 | 10.763 | 39.16 | 35.85 |
+| sticker-grid-fling | 8.089 | 5.607 | 2.48 | 9.610 | 6.881 | 17.48 | 12.32 |
+| media-grid-fling | 4.979 | 3.619 | 1.36 | 4.197 | 2.888 | 9.64 | 7.69 |
+| search-typing | 10.283 | 6.124 | 4.16 | 7.629 | 2.758 | 50.33 | 45.58 |
+
 ## 3a. Pictures, chat-fling-live: equal
 `window.sh chat-fling-live wall wall+ wall:LOOM_FLIGHT=7:GPUI_RENDERER=cpu:LOOM_APART_WAIT=1:LOOM_APART_STATS=1:LOOM_APART_LOST=1`, read from the X server. Off again against off 240 of 240 steps equal, on against off 240 of 240, byte for byte. Each run has 236 different pictures. 307 jobs sent, 307 presented, no effect item left out.
 
