@@ -105,7 +105,7 @@ final class SceneCarryTests: XCTestCase {
                 guard step < steps else { return false }
                 time = Double(step + 1) / 120
                 act(step, stage)
-                if !carries { loom_host_redraw() }
+                if !carries { RenderWindows.current.redraw() }
                 loom_host_send_frame(time)
                 return true
             }))
@@ -169,7 +169,7 @@ final class SceneCarryTests: XCTestCase {
                     if step == 2 { stage.zoom(5) }
                     if step == 9 {
                         change(stage)
-                        loom_host_redraw()
+                        RenderWindows.current.redraw()
                     }
                 }
                 let kept = try play(grid, steps, carries: true) { step, stage in
