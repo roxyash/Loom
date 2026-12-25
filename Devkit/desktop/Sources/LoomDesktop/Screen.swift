@@ -1086,7 +1086,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         let kind = cursor(at: pointer)
         if shownCursor != .some(kind), painter.carry.flies {
             shownCursor = .some(kind)
-            RenderWindows.current.show(cursor: rootScreen.pointerCursorKind)
+            RenderWindows.current.show(cursor: top.pointerCursorKind)
         }
         return shownCursor == .some(kind)
     }
