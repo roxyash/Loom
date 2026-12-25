@@ -2,6 +2,19 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (download.swift.org is blocked here), Rust 1.100.0.
 
+## 4. Counts, media-grid-zoom, main 82acdb12 against check-carry-2 7de3d2e9 (before the radius fix)
+`JOBS=3 count.sh main:media-grid-zoom main:media-grid-zoom:AGAIN=1 carry:media-grid-zoom`, then steps.py. M instructions of the main thread. 10 steps moved, a moved step costs 3.05, a painted one about 12.
+```
+main   mean 12.678  change frames 32.360  p99 39.86  max 46.53
+main+  mean 12.662  change frames 32.332  p99 39.88  max 46.51
+other  mean 12.496  change frames 31.480  p99 40.17  max 52.27
+change frames [2, 26, 50, 51, 74, 122, 146, 194, 218, 234]
+ main  [24.5, 39.9, 46.5, 20.9, 24.4, 31.9, 37.3, 31.1, 46.5, 20.7]
+ other [24.7, 40.2, 52.3, 3.8, 24.8, 32.1, 37.8, 31.3, 46.8, 21.1]
+largest single step difference main+ against main 1.433
+steps where other is dearest against main [(50, 5.74), (61, 5.11), (64, 4.7), (63, 4.56), (67, 4.53), (71, 4.51), (65, 4.44), (68, 4.18)]
+```
+
 ## 3. Pictures, media-grid-zoom, main 82acdb12 against check-carry-2 7de3d2e9
 `pair.sh media-grid-zoom - main main+ carry`: main+ equal in 240 of 240, carry equal in 240 of 240. But only 12 steps are moved (m), 227 are full because asked (a), 1 idle. So this says little about moving, and the gain will be small. Raw: shots/media-grid-zoom-7de3d2e9.txt.
 
