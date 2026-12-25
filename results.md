@@ -22,6 +22,25 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
   - Six other SceneCarryTests, only by the number of moved steps: testAChangeThatComesWithNewPhotosIsShown 3 for 8, testATapDuringAZoomIsShown 2 for 4, testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan 5 for 24, testAZoomIsKeptAgainAfterATap 5 for 24, testAZoomThatStartsWithATapInAViewIsKept 0 for 18, testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList 0 for 12.
   - PageTests.testSelectedTextKeepsTheKeyboardFromTheSearch: fails alone 3 of 3, and on main bed25979 with main's library also 3 of 3. So it is not from this branch. It passed on this machine about half an hour earlier in the suite of check-wheel-10. Cause not known.
 
+## 11. check-wheel-21 b51c5128, media-grid-zoom (20:35 UTC)
+- Library, tests and Release compile, nothing had to be fixed.
+- Pictures against main bed25979: 240 of 240 byte for byte equal, 227 moved in that run. Photos: all 560 at the same step, in the same size, with the same pixels.
+- `count.sh twentyone:media-grid-zoom main:media-grid-zoom:AGAIN=6`, nothing else running, million user instructions of the main thread:
+
+| media-grid-zoom | mean of 240 | 10 change frames | step after each | p99 (third largest) | max | moved |
+|---|---|---|---|---|---|---|
+| main bed25979 | 12.72 | 31.77 | 14.85 | 39.87 | 46.57 | 0 |
+| main, run before | 12.72 | 31.77 | 14.83 | 39.86 | 46.54 | 0 |
+| check-wheel-20 | 4.13 | 32.47 | 5.65 | 39.68 | 46.90 | 226 |
+| check-wheel-21 | 4.01 | 31.01 | 5.20 | 38.00 | 44.94 | 226 |
+
+- Against main: mean -68.5 %, change frames -2.4 %, p99 -4.7 %, max -3.5 %.
+- Change frames, main / check-wheel-20 / check-wheel-21: 2: 24.5 / 24.8 / 24.3, 26: 39.9 / 39.7 / 38.0, 50: 46.6 / 46.8 / 44.4, 74: 24.5 / 25.4 / 24.0, 98: 16.6 / 17.9 / 17.0, 122: 31.9 / 33.0 / 31.6, 146: 37.4 / 37.9 / 35.6, 170: 19.2 / 20.4 / 19.4, 194: 30.8 / 32.0 / 30.9, 218: 46.4 / 46.9 / 44.9.
+- Steps still dearer than main by more than 1 % (step, main, wheel-21): [(64, 14.7, 16.8), (98, 16.6, 17.0), (184, 8.6, 9.4)].
+- Painted outside the ten: 64 and 184, as on check-wheel-20.
+- SceneCarryTests, debug, each alone, once: no picture differs. One of them fails, testAWheelDuringAZoomMovesTheKeptScene, wheel -30: 13 moved steps, 14 are wanted, the same as KEY apps saw on check-wheel-20.
+- Suites: SUITE21
+
 ## 10. check-wheel-20 dc387e29, media-grid-zoom (20:00 UTC)
 - Library and Release compile, nothing had to be fixed, the last two commits included. The tests were not built here, KEY apps has them.
 - Pictures against main bed25979: 240 of 240 byte for byte equal, 227 moved in that run. Photos: all 560 at the same step, in the same size, with the same pixels.
