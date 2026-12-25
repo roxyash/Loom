@@ -46,6 +46,7 @@ struct Owner {
     gone: bool,
     came: bool,
     asks: bool,
+    later: Option<usize>,
 }
 
 #[derive(Clone, Copy)]
@@ -112,8 +113,28 @@ struct Ask {
     grows: bool,
 }
 
+struct Later {
+    owner: usize,
+    at: usize,
+    after: usize,
+    open: Vec<usize>,
+    cut: Vec<usize>,
+    clip: Bounds<Pixels>,
+}
+
+struct Held {
+    later: Later,
+    marks: Vec<Mark>,
+    waits: Vec<Wait>,
+    owners: usize,
+    paces: usize,
+    fades: usize,
+}
+
 #[derive(Default)]
 struct Book {
+    laters: Vec<Option<Later>>,
+    is_part: bool,
     photos: Vec<(usize, media::Photo)>,
     seen: Vec<bool>,
     before: Vec<[bool; 2]>,
@@ -139,12 +160,14 @@ struct Book {
 }
 
 type Progress = extern "C" fn(f64, *mut f64, u32) -> bool;
+type Paint = extern "C" fn(u32);
 type Asking = extern "C" fn(u32) -> u32;
 
 thread_local! {
     static BOOK: RefCell<Book> = RefCell::default();
     static PROGRESS: Cell<Option<Progress>> = const { Cell::new(None) };
     static ASK: Cell<Option<Asking>> = const { Cell::new(None) };
+    static LATE: Cell<Option<Paint>> = const { Cell::new(None) };
     static BINDS: Cell<bool> = const { Cell::new(false) };
     static TICK: Cell<i32> = const { Cell::new(-WARM) };
     static SHOTS: RefCell<Option<Shots>> = const { RefCell::new(None) };
@@ -235,6 +258,7 @@ impl Book {
         (self.waits[index].id, self.waits[index].placed) = (0, true);
         self.fades.iter_mut().filter(|item| **item >= at).for_each(|item| *item += 1);
         self.waits[index + 1..].iter_mut().for_each(|wait| wait.at += 1);
+        self.laters.iter_mut().flatten().filter(|later| later.after > after).for_each(|later| later.at += 1);
         Ok(())
     }
 
@@ -270,6 +294,7 @@ impl Book {
         self.marks[after + 1..].iter_mut().filter(|mark| mark.first > at).for_each(|mark| mark.first -= 1);
         self.fades.iter_mut().filter(|item| **item > at).for_each(|item| *item -= 1);
         self.waits[index + 1..].iter_mut().for_each(|wait| wait.at -= 1);
+        self.laters.iter_mut().flatten().filter(|later| later.after > after).for_each(|later| later.at -= 1);
         self.waits[index].placed = false;
         Ok(())
     }
@@ -288,23 +313,77 @@ impl Book {
     fn is_plain(&self) -> bool {
         let ends = self.marks.iter().skip(1).map(|mark| mark.first).chain([self.base.len() as usize]);
         let mut painted = self.marks.iter().zip(ends).filter(|(mark, end)| *end > mark.first).filter_map(|(mark, _)| mark.owner);
-        painted.all(|owner| {
-            let mut up = self.owners[owner].parent;
-            while let Some(parent) = up {
-                if self.owners[parent].style > 1 {
-                    return false;
-                }
-                up = self.owners[parent].parent;
+        painted.all(|owner| self.is_bare(owner))
+    }
+
+    fn is_bare(&self, owner: usize) -> bool {
+        let mut up = self.owners[owner].parent;
+        while let Some(parent) = up {
+            if self.owners[parent].style > 1 {
+                return false;
             }
-            self.owners[owner].style == 0
-        })
+            up = self.owners[parent].parent;
+        }
+        self.owners[owner].style == 0
+    }
+
+    fn due(&self, spots: &[Spot]) -> Vec<usize> {
+        self.owners.iter().zip(spots).filter(|(owner, spot)| spot.inside && !owner.painted).filter_map(|(owner, _)| owner.later).collect()
+    }
+
+    fn resume(&mut self, index: usize) -> Option<Held> {
+        let later = self.laters[index].take()?;
+        (self.open, self.cut, self.is_part) = (later.open.clone(), later.cut.clone(), true);
+        let (marks, waits) = (std::mem::take(&mut self.marks), std::mem::take(&mut self.waits));
+        self.note(0);
+        Some(Held { later, marks, waits, owners: self.owners.len(), paces: self.paces, fades: self.fades.len() })
+    }
+
+    fn settle(&mut self, held: Held, part: stage::Frame) -> Result<(), char> {
+        let Held { later: Later { owner, at, after, .. }, marks, waits, owners, paces, fades } = held;
+        self.is_part = false;
+        let (own_marks, own_waits) = (std::mem::replace(&mut self.marks, marks), std::mem::replace(&mut self.waits, waits));
+        if let Some(why) = self.why {
+            return Err(why);
+        }
+        if (self.paces, self.fades.len()) != (paces, fades) {
+            return Err('o');
+        }
+        if !std::iter::once(owner).chain(owners..self.owners.len()).all(|owner| self.is_bare(owner)) {
+            return Err('s');
+        }
+        let (items, count) = (self.base.splice(at, part).ok_or('u')?, own_marks.len());
+        self.owners[owner].painted = true;
+        self.marks[after + 1..].iter_mut().for_each(|mark| mark.first += items);
+        self.fades.iter_mut().filter(|item| **item >= at).for_each(|item| *item += items);
+        let next = self.waits.partition_point(|wait| wait.after <= after);
+        self.waits[next..].iter_mut().for_each(|wait| {
+            (wait.at, wait.after) = (wait.at + items, wait.after + count);
+        });
+        self.laters.iter_mut().flatten().filter(|later| later.after > after).for_each(|later| {
+            (later.at, later.after) = (later.at + items, later.after + count);
+        });
+        drop(self.marks.splice(after + 1..after + 1, own_marks.into_iter().map(|mark| Mark { first: mark.first + at, ..mark })));
+        drop(self.waits.splice(next..next, own_waits.into_iter().map(|wait| Wait { at: wait.at + at, after: wait.after + after + 1, ..wait })));
+        Ok(())
+    }
+
+    fn follow(&self, spots: &mut Vec<Spot>, progress: &[f64]) -> Result<(), char> {
+        for owner in &self.owners[spots.len()..] {
+            let spot = owner.spot(owner.parent.map_or_else(|| self.root(), |parent| spots[parent]), progress);
+            if spot.visited && owner.gone && owner.asks {
+                return Err('r');
+            }
+            spots.push(spot);
+        }
+        Ok(())
     }
 
     fn spots(&self, progress: &[f64]) -> Result<Vec<Spot>, char> {
         let mut spots: Vec<Spot> = Vec::with_capacity(self.owners.len());
         for owner in &self.owners {
             let spot = owner.spot(owner.parent.map_or_else(|| self.root(), |parent| spots[parent]), progress);
-            if spot.inside && !owner.painted {
+            if spot.inside && !owner.painted && owner.later.is_none() {
                 return Err('e');
             }
             if spot.visited && owner.gone && owner.asks {
@@ -348,7 +427,7 @@ impl Book {
         let made = made.ok_or('u')?;
         if !is_first {
             for (owner, spot) in self.owners.iter_mut().zip(spots) {
-                owner.gone |= owner.painted && !spot.visited;
+                owner.gone |= (owner.painted || owner.later.is_some()) && !spot.visited;
                 owner.came |= spot.inside;
             }
             self.seen = spots.iter().map(|spot| spot.inside).collect();
@@ -389,6 +468,7 @@ pub fn loom_flight_enter(numbers: c_slice::Ref<'_, f64>, count: u32) -> u32 {
             gone: false,
             came: false,
             asks: false,
+            later: None,
         };
         book.samples.resize_with(numbers[14] as usize, Vec::new);
         let reach = REACH.take();
@@ -396,11 +476,11 @@ pub fn loom_flight_enter(numbers: c_slice::Ref<'_, f64>, count: u32) -> u32 {
         let [left, top, ..] = owner.spot(from, &book.samples[0]).edges;
         owner.shift = [numbers[0] - left, numbers[1] - top];
         let now = owner.spot(from, &book.samples[0]);
-        let trail = match now.inside && reach == [0.; 2] && is_lazy() {
+        let trail = match is_late() || now.inside && reach == [0.; 2] && is_lazy() {
             true => Vec::new(),
             false => book.trace(&owner, now, reach),
         };
-        owner.painted = now.inside || trail.iter().any(|spot| spot.inside);
+        owner.painted = book.is_part || now.inside || trail.iter().any(|spot| spot.inside);
         owner.ahead = !now.visited;
         (owner.gone, owner.came) = (owner.ahead, now.inside);
         let answer = u32::from(owner.painted) | u32::from(now.inside) << 1;
@@ -419,6 +499,35 @@ pub fn loom_flight_await(id: u32, wish: u32, later: u32, placed: bool, numbers: 
         let after = book.marks.len().saturating_sub(1);
         book.waits.push(Wait { id, wish, later, placed, owner: book.open.last().copied(), at: count as usize, after, numbers: std::array::from_fn(|i| numbers[i]), tint });
     });
+}
+
+#[ffi_export]
+pub fn loom_flight_postpone(count: u32) {
+    let clip = stage::clip();
+    BOOK.with_borrow_mut(|book| {
+        let Some(&owner) = book.open.last().filter(|_| !book.is_part) else { return };
+        book.owners[owner].later = Some(book.laters.len());
+        book.laters.push(Some(Later { owner, at: count as usize, after: book.marks.len() - 1, open: book.open.clone(), cut: book.cut.clone(), clip }));
+    });
+}
+
+#[ffi_export]
+pub fn loom_flight_late(paint: extern "C" fn(u32)) {
+    LATE.set(Some(paint));
+}
+
+fn is_late() -> bool {
+    static IS_ON: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var_os("LOOM_FLIGHT_LATE").is_some());
+    *IS_ON
+}
+
+fn paint_late(index: usize) -> Result<(), char> {
+    let paint = LATE.get().ok_or('e')?;
+    let held = BOOK.with_borrow_mut(|book| book.resume(index)).ok_or('e')?;
+    BINDS.set(true);
+    let part = stage::part(held.later.clip, || paint(index as u32));
+    BINDS.set(false);
+    BOOK.with_borrow_mut(|book| book.settle(held, part))
 }
 
 fn is_lazy() -> bool {
@@ -612,6 +721,12 @@ pub fn bound(scene: stage::Scene) -> stage::Scene {
     }
     BOOK.with_borrow_mut(|book| {
         book.base = scene.clone();
+        if is_late() {
+            if book.why.is_none() && !book.is_plain() {
+                book.why = Some('s');
+            }
+            return scene;
+        }
         let progress = book.samples.first().cloned().unwrap_or_default();
         match book.spots(&progress).and_then(|spots| book.scene(&spots, &[], true)) {
             Ok(made) => {
@@ -629,7 +744,7 @@ pub fn bound(scene: stage::Scene) -> stage::Scene {
 }
 
 fn moves(time: f64, progress: Progress) -> Result<stage::Scene, char> {
-    let (spots, inks, coming) = BOOK.with_borrow_mut(|book| {
+    let (mut spots, now, inks, due) = BOOK.with_borrow_mut(|book| {
         if let Some(why) = book.why {
             return Err(why);
         }
@@ -649,8 +764,13 @@ fn moves(time: f64, progress: Progress) -> Result<stage::Scene, char> {
         }
         let inks = now.split_off(book.paces);
         let spots = book.spots(&now)?;
-        let coming = book.coming(&spots, &now);
-        Ok((spots, inks, coming))
+        let due = book.due(&spots);
+        Ok((spots, now, inks, due))
+    })?;
+    due.into_iter().try_for_each(paint_late)?;
+    let coming = BOOK.with_borrow(|book| -> Result<Vec<Ask>, char> {
+        book.follow(&mut spots, &now)?;
+        Ok(book.coming(&spots, &now))
     })?;
     if let Some(ask) = ASK.get() {
         for one in coming {

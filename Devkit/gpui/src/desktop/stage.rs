@@ -199,7 +199,7 @@ struct Item {
 }
 
 #[derive(Default)]
-struct Frame {
+pub(super) struct Frame {
     items: Vec<Item>,
     stops: Vec<Stop>,
     specks: usize,
@@ -339,6 +339,19 @@ pub fn expect_single_frame() {
 
 pub fn count() -> u32 {
     STAGE.with_borrow(|s| s.frame.items.len() as u32)
+}
+
+pub fn clip() -> Bounds<Pixels> {
+    stage(|s| s.clips.last().copied().unwrap_or_default())
+}
+
+pub(super) fn part(clip: Bounds<Pixels>, draw: impl FnOnce()) -> Frame {
+    let (frame, clips) = stage(|s| (take(&mut s.frame), std::mem::replace(&mut s.clips, vec![clip])));
+    draw();
+    stage(|s| {
+        s.clips = clips;
+        std::mem::replace(&mut s.frame, frame)
+    })
 }
 
 pub fn end() -> Scene {
@@ -906,14 +919,40 @@ impl Scene {
         Some(Scene { frame: Some(Rc::new(Frame { items, stops, specks: 0 })), cursor: self.cursor })
     }
 
+    fn owned(&mut self) -> Option<&mut Frame> {
+        let kept = self.frame.as_mut()?;
+        if Rc::get_mut(kept).is_none() {
+            let copied = |item: &Item| Some(Item { clip: item.clip, shape: replay::moved(&item.shape, Point::default(), |start, _| start)?, curve: item.curve });
+            let items = kept.items.iter().map(copied).collect::<Option<Vec<_>>>()?;
+            *kept = Rc::new(Frame { items, stops: kept.stops.to_vec(), specks: kept.specks });
+        }
+        Rc::get_mut(kept)
+    }
+
+    pub(super) fn splice(&mut self, at: usize, mut part: Frame) -> Option<usize> {
+        let (frame, count) = (self.owned()?, part.items.len());
+        if !part.stops.is_empty() {
+            let first = frame.stops.len() as u32;
+            for item in &mut part.items {
+                match &mut item.shape {
+                    Shape::Quad(_, _, Fill::Gradient { start, .. }, ..) => *start += first,
+                    Shape::Quad(..) | Shape::Image(_) | Shape::Text(..) => {}
+                    _ => return None,
+                }
+            }
+            frame.stops.append(&mut part.stops);
+        }
+        frame.specks += part.specks;
+        drop(frame.items.splice(at..at, part.items));
+        Some(count)
+    }
+
     pub fn insert(&mut self, at: usize, draw: media::Draw) -> bool {
-        let frame = self.frame.as_mut().and_then(Rc::get_mut);
-        frame.map(|frame| frame.items.insert(at, Item { clip: draw.bounds, shape: Shape::Image(draw), curve: CornerCurve::Circular })).is_some()
+        self.owned().map(|frame| frame.items.insert(at, Item { clip: draw.bounds, shape: Shape::Image(draw), curve: CornerCurve::Circular })).is_some()
     }
 
     pub fn remove(&mut self, at: usize) -> bool {
-        let frame = self.frame.as_mut().and_then(Rc::get_mut);
-        frame.is_some_and(|frame| {
+        self.owned().is_some_and(|frame| {
             let is_image = matches!(frame.items.get(at), Some(Item { shape: Shape::Image(_), .. }));
             if is_image {
                 frame.items.remove(at);

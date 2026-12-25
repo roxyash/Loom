@@ -24,6 +24,10 @@ private func loom_flight_fade(_ item: UInt32)
 private func loom_flight_until(_ time: Double)
 @_silgen_name("loom_flight_hold")
 private func loom_flight_hold(_ why: UInt32)
+@_silgen_name("loom_flight_postpone")
+private func loom_flight_postpone(_ count: UInt32)
+@_silgen_name("loom_flight_late")
+private func loom_flight_late(_ paint: @convention(c) (UInt32) -> Void)
 @_silgen_name("loom_flight_reach")
 private func loom_flight_reach(_ up: Double, _ down: Double)
 @_silgen_name("loom_flight_slide")
@@ -35,7 +39,12 @@ private func loom_flight_close(_ progress: @convention(c) (Double, UnsafeMutable
 
 final class Places {
     static let isOn = ProcessInfo.processInfo.environment["LOOM_FLIGHT"] == "5"
-    private static let samples = 11
+    private static let isLate = ProcessInfo.processInfo.environment["LOOM_FLIGHT_LATE"] != nil
+    private static let samples = isLate ? 1 : 11
+    private static var paints: ((Int) -> Void)?
+    var paints: ((Int) -> Void)?
+    private var postponed: [UInt32] = []
+    private var resumed: UInt32?
     private static let isEarly = ProcessInfo.processInfo.environment["LOOM_FLIGHT_EARLY"] != nil
     private static let isLazy = ProcessInfo.processInfo.environment["LOOM_FLIGHT_LAZY"] != nil
     private static var callers: Set<Int> = []
@@ -86,6 +95,7 @@ final class Places {
         let slid = Int(loom_flight_slid())
         if slid > 0, slid <= turns.count { animations.showed(turns[slid - 1].element, at: turns[slid - 1].offset) }
         if let heading, heading.turn <= slid { self.heading = nil }
+        postponed.removeAll(keepingCapacity: true)
         turns.removeAll(keepingCapacity: true)
         slopes.removeAll(keepingCapacity: true)
         for tile in early where Self.came(tile.owner) { tile.look.asked = tile.size }
@@ -115,6 +125,20 @@ final class Places {
 
     var count: UInt32 { loom_flight_count() }
 
+    var paintsLate: Bool { Self.isLate }
+
+    func postpone() {
+        guard let owner = open.last else { return }
+        postponed.append(owner)
+        loom_flight_postpone(loom_flight_count())
+    }
+
+    func resume(_ index: Int, _ draw: () -> Void) {
+        resumed = postponed[index]
+        draw()
+        resumed = nil
+    }
+
     var hasSlid: Bool { !turns.isEmpty && loom_flight_slid() > 0 }
 
     func follows(_ clock: Clock) {
@@ -124,7 +148,7 @@ final class Places {
     func slides(_ e: Element, at: Double) -> Bool {
         let id = ObjectIdentifier(e), length = Double(e.frame.height), limit = length / 2 - 60
         guard Self.slides, let slope = slopes[id], slope.element === e else { return false }
-        heading = (id, e.scrollOffset.y < slope.offset.y ? limit : 0, e.scrollOffset.y > slope.offset.y ? limit : 0, .max)
+        if !Self.isLate { heading = (id, e.scrollOffset.y < slope.offset.y ? limit : 0, e.scrollOffset.y > slope.offset.y ? limit : 0, .max) }
         guard var knob = slope.knob, let rect = Painter.scrollIndicator(e), rect.minX == knob.rect.minX, rect.size == knob.rect.size,
               e.scrollOffset.x == slope.offset.x, abs(Double(e.scrollOffset.y - slope.first.y)) <= limit else { return false }
         func top(_ offset: CGPoint) -> Double { slope.canvas.scrolled(offset, slid: .zero).ty }
@@ -164,6 +188,13 @@ final class Places {
     }
 
     func enter(_ t: Affine, _ bounds: CGRect, _ frame: CGRect, _ legs: Animations.Legs?, of element: Element? = nil, within margin: Double? = nil, cuts: Bool = false, snaps: Bool = false, lasts: Bool = false, style: Int = 0) -> Bool {
+        if let owner = resumed {
+            resumed = nil
+            isInside.append(false)
+            open.append(owner)
+            isPending = margin != nil
+            return true
+        }
         let at = t.apply(CGPoint.zero)
         let flags: Int = (cuts ? 1 : 0) + (snaps ? 2 : 0) + (lasts ? 4 : 0) + style * 8
         var numbers: [Double] = [Double(at.x), Double(at.y), Double(frame.midX), Double(frame.midY), Double(frame.midX), Double(frame.midY), -1,
@@ -262,6 +293,10 @@ final class Places {
     func hold(_ why: Unicode.Scalar) { loom_flight_hold(why.value) }
 
     func finish() {
+        if Self.isLate {
+            Self.paints = paints
+            loom_flight_late { Places.paints?(Int($0)) }
+        }
         loom_flight_ask { wish in
             let wanted = Places.wishes[Int(wish) - 1]
             wanted.look?.asked = wanted.size
