@@ -223,7 +223,7 @@ pub fn staged_at() -> f64 {
 
 fn carried_frame(window: &mut Window, cx: &mut App) -> Option<stage::Scene> {
     let time = now();
-    if ASKED.get() || PENDING.with_borrow(|p| p.redraw) || PACED.get().is_some_and(|due| time >= due) || !window.is_visible() || window.is_a11y_active() || access::is_active() {
+    if ASKED.get() || PENDING.with_borrow(|p| p.redraw) || PACED.get().into_iter().chain(LINKED.get()).any(|due| time >= due) || !window.is_visible() || window.is_a11y_active() || access::is_active() {
         return None;
     }
     let carried = stage::carry::carried(time)?;
@@ -1489,7 +1489,7 @@ pub fn arrive(photo: u32) {
 #[ffi_export]
 pub fn loom_host_drawing() {
     panes::share_requests();
-    PENDING.with_borrow_mut(|p| p.redraw = false);
+    PENDING.with_borrow_mut(|p| (p.redraw, p.arrival) = (false, false));
 }
 
 #[ffi_export]
