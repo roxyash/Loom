@@ -1,7 +1,7 @@
 # KEY gtk: LoomDesktop against GTK 4
 
 LoomDesktop: TelegramMessenger/Loom main bed2597945bfa048617b45770abc6ebe97177810, full package of Devkit/desktop/package.sh (with the x86-64-v3 library), always GPUI_RENDERER=wgpu. GTK program, exporter and frame meter: origin/native-linux-final 2de1abd5b6acb87984655c634585b33ec9d82552. Build: scripts/setup.md.
-## 15:45 UTC Report: main and the candidates against GTK 4.20
+## 15:32 UTC Report: main and the candidates against GTK 4.20
 
 **No scene meets all conditions, neither with main nor with its candidate.** Peak memory is met everywhere, the p99 of the main thread in the fling and the search. Mean and median of the main thread are not met in any scene.
 
@@ -155,7 +155,7 @@ Ratios of processor time per step, median of the ratios of one round, 5 rounds i
 
 Command: scripts/candidates.sh, then `scripts/table.py data/candidates cpu ...` and `scripts/more.py data/candidates loom candidate gtk-4.20`. Raw: data/candidates/cpu-*.jsonl.
 
-## 14:40 UTC First answer: main bed25979 against GTK 4.20 and 4.14
+## 14:36 UTC First answer: main bed25979 against GTK 4.20 and 4.14
 
 Loom / GTK, median of the ratios of one round (least to greatest). 5 rounds in turns, pinned to cores 2 and 3, nothing else running, both sides on llvmpipe of Mesa 25.2.8 (GPUI_RENDERER=wgpu for LoomDesktop). "Met" = at or below GTK 4.20.
 
