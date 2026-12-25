@@ -1,5 +1,12 @@
 # KEY whole: everything for the zoom in one branch on the newest main, the candidate for the pull request
 
+STATE 15:25 UTC, comes before everything below: `check-wheel-10` = c888aafc is there: check-wheel-9 plus the cheap redraw. A redraw right after the pixels of a photo that the kept scene waits for leaves the flight alone, every other redraw paints in full; loom_host_arrive is gone, the bench is main's. This is the number everything waits for:
+1. Compile (Rust was only read so far: fix what does not compile with the smallest change and say what it was).
+2. media-grid-zoom against main bed25979 with the bench as it is: pictures of all 240 steps, moved steps, count (main, check-wheel-10, main again). Expected near 4.20, it was 8.08 on check-wheel-6. Push at once.
+3. Reasons of the steps that are still painted in full, by step.
+4. Then the suite LoomDesktop complete.
+A build of check-wheel-9 for the zoom is only needed if it is already running.
+
 STATE 15:10 UTC, comes before everything below: `check-wheel-9` = 34ec8498 replaces check-wheel-8 (two more commits: parts that wait inside a layer, rows with photos are replayed while the carry is open). Pictures of all 240 steps of media-grid-zoom and the count on it. If the package of check-wheel-8 is built already, count it too, so that we see what the replayed rows change in the zoom.
 The next branch makes loom_host_redraw cheap when it only announces a photo that was just shown; loom_host_arrive goes away. Expected on the unchanged bench: near your 4.20.
 
