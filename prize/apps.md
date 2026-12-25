@@ -1,5 +1,11 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 14:50 UTC: `check-wheel-8` = 1ad30384 is there: check-wheel-7 (moves and names code) plus the fix for the wrong picture of the wheel over a flying list (a row that comes back out of the park still has its old look, so it was not met as new). It replaces check-wheel-7.
+1. Compile it, then SceneCarryTests complete, every step compared. First testRowsThatAWheelBuildsWhileTheirListFliesAreShown, all three wheels: push that answer at once.
+2. The same test with the new part taken out (`meetRows` as on check-wheel-7) has to fail.
+3. Your finding that the tests of 94eee3d2 and d16ecb54 pass without their fix is with the author. Then go on with step c on check-wheel-8.
+bf840c88 was left out by mistake, it comes back in a stronger form in the next branch.
+
 STATE 14:32 UTC: `check-wheel-7` = c066356e is there: check-wheel-6 plus two commits that only move and name code. Compile it as soon as step a is done on check-wheel-6, run SceneCarryTests and the Rust tests on it once, and use it for step c.
 
 STATE 14:24 UTC, first thing to do now: `check-wheel-6` = 3dedac93, everything joined (KEY whole compares its big scene, don't repeat that). Nobody has compiled it.

@@ -1,5 +1,8 @@
 # KEY whole: everything for the zoom in one branch on the newest main, the candidate for the pull request
 
+STATE 14:50 UTC: `check-wheel-8` = 1ad30384 replaces check-wheel-7: the same moved code plus the fix for the wrong picture you found (testRowsThatAWheelBuildsWhileTheirListFliesAreShown). On it: pictures of all 240 steps of media-grid-zoom with loom_host_redraw as in main's bench, and the count (rows out of the park are looked at now, so a few more full frames are possible: how many). The suite only after the next branch, KEY apps runs SceneCarryTests.
+Your two numbers (8.08 and 4.20 with loom_host_arrive) decided the next work: the author makes loom_host_redraw itself cheap, so that no line of the bench has to change. That comes as the next check-wheel-*.
+
 STATE 14:32 UTC: `check-wheel-7` = c066356e is there: check-wheel-6 plus two commits that only move and name code (6f67ac4b Rust, c066356e Swift). Finish pictures and counts on check-wheel-6 first. If they are right, take check-wheel-7 for the suite (step 4) and repeat the pictures of the steps 26, 63 to 72, 140, 184, 217 to 228 on it.
 
 STATE 14:24 UTC, first thing to do now: ONE branch again, `check-wheel-6` = 3dedac93. It has your ecb395eb (e17cd3fa) and ae702a1a (355ed6b5), all answers to the review, the screen reader, the lifetime tests. New in it, b21ce334: a flying tile that ends outside keeps its old photo size, main asks again when a wheel brings its end inside; such a step is painted in full now. Nobody has compiled it.
