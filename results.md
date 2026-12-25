@@ -2,6 +2,22 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, swift:6.2.3-noble (docker), Rust 1.100.0. Numbers are user instructions of the main thread under callgrind, M = million, mean over all 240 steps unless said otherwise. No times.
 
+## 4b. check-fling-2, one idea per commit
+
+Each line is the state of the branch at that commit, counted as in 4a (`tools/go.sh NAME COMMIT`). Pictures: 240 of 240 equal, byte for byte, for each line.
+
+| commit | what | mean 240 | median | p95 | p99 | max |
+|---|---|---|---|---|---|---|
+| bed25979 | main | 5.325 | 4.352 | 9.05 | 10.89 | 14.18 |
+| aee05de3 | the unchanged rows are one stretch | 4.206 | 2.889 | 9.00 | 9.68 | 14.66 |
+| b9d61aa2 | entries changed in place | 4.049 | 2.694 | 8.98 | 9.71 | 14.78 |
+| c6153fdf | rows with two pictures stay in it, pointer skips loops of rows it misses | 3.664 | 2.197 | 8.88 | 10.12 | 14.30 |
+| 3158397e | rectangle under an opaque photo not drawn, a new state of the document is no reason to ask the host for pictures | 3.439 | 2.082 | 8.27 | 9.95 | 14.07 |
+
+By kind at 3158397e: rest 4.256 to 2.143, rest with selection 4.813 to 2.735, scroll 7.720 to 6.305, scroll with selection 9.294 to 8.462, landing 6.616 to 5.277.
+
+What a scroll step still paints alone (step 52, `why.py`): 74 rows, 3.4. A tile is painted about five times before it may be moved: outside the window but within 60 points, cut by the edge, inside for the first time, when its photo arrives, once more because the arrival postponed its recording.
+
 ## 4a. First experiment: check-fling-1 aee05de3
 
 A new `RowBand` keeps, for a loop of rows, which rows were painted in the last frame and where. A frame that finds them unchanged replays all of them with one `loom_replay`, moved by the scroll offset. Painted alone, as on main: rows that come within 60 points of the window, rows cut by the edge when they were recorded, rows with a path when the list moves (a path can't be moved, Rust refuses it), the row of the pinned header, rows that changed. Everything around the list is painted as on main.

@@ -1,0 +1,4 @@
+media-grid-fling run fling2 rc 0 120 s, fling2 b9d61aa2fddf38b5e1725b31d3d5cc24bd58659b
+main: 240 of 240 steps, 30 before them, 240 different pictures, size ['1800', '1360']
+== fling2 against main: equal in 240 of 240, others []
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
