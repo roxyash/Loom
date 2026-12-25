@@ -293,7 +293,20 @@ impl Part {
 
 impl Carry {
     pub(super) fn begin(&mut self) {
-        (self.is_open, self.kept) = (false, None);
+        (self.calls, self.is_open, self.kept, self.photo) = (None, false, None, None);
+        self.now.clear();
+        self.ends.clear();
+        self.notes.clear();
+        self.flights.clear();
+        self.cuts.clear();
+        self.marks.clear();
+        self.asides.clear();
+        self.photos.clear();
+        self.stops.clear();
+        self.late.clear();
+        self.lives.clear();
+        self.open_parts.clear();
+        self.open_cuts.clear();
         self.sent.clear();
     }
 
@@ -308,21 +321,13 @@ impl Carry {
     fn open(&mut self, view: Bounds<Pixels>, calls: Calls, start: f64) {
         (self.calls, self.view, self.start, self.until) = (Some(calls), view, start, f64::INFINITY);
         (self.is_open, self.is_placed, self.slides, self.lasts) = (true, false, false, false);
-        self.now.clear();
-        self.ends.clear();
-        self.notes.clear();
-        self.flights.clear();
         self.parts.clear();
-        self.cuts.clear();
-        self.marks.clear();
-        self.asides.clear();
-        self.photo = None;
-        self.photos.clear();
-        self.stops.clear();
-        self.late.clear();
-        self.lives.clear();
-        self.open_parts.clear();
-        self.open_cuts.clear();
+    }
+
+    fn finish(&mut self) -> bool {
+        self.parts.clear();
+        self.slides = false;
+        take(&mut self.lasts)
     }
 
     fn root(&self) -> Spot {
@@ -382,6 +387,8 @@ impl Carry {
         if take(&mut self.is_open) {
             self.kept = frame.cloned();
             self.lasts = self.kept.is_some();
+        } else if self.calls.is_none() && self.notes.capacity() > 0 {
+            *self = Self::default();
         }
     }
 
@@ -757,8 +764,8 @@ pub fn loom_carry_slides() -> bool {
 }
 
 #[ffi_export]
-pub fn loom_carry_lasts() -> bool {
-    stage(|s| s.carry.lasts)
+pub fn loom_carry_finish() -> bool {
+    stage(|s| s.carry.finish())
 }
 
 #[ffi_export]
@@ -1383,7 +1390,7 @@ mod tests {
         assert_eq!(carried.items().len(), 4);
         assert_same(&carried, &painted);
         frame(0.15, Some(recorded), true);
-        assert!(moved(0.2).is_none() && !loom_carry_lasts());
+        assert!(moved(0.2).is_none() && !loom_carry_finish());
         reset();
     }
 
@@ -1405,10 +1412,27 @@ mod tests {
             end();
         };
         paint(false);
-        assert!(loom_carry_lasts());
+        assert!(stage(|s| s.carry.lasts));
         assert!(moved(0.19).is_some() && moved(0.2).is_none());
         paint(true);
-        assert!(!loom_carry_lasts());
+        assert!(!loom_carry_finish());
+        reset();
+    }
+
+    #[test]
+    fn nothing_of_a_flight_is_held_after_it_landed() {
+        let _guard = exclusive();
+        reset();
+        let mut grid = Grid { photos: vec![hosted_photo(6, 4)], ..Grid::new(60, 3, 0.) };
+        grid.zoom(4, 2.);
+        grid.paint(2.);
+        assert!(moved(2. + TICK).is_some());
+        assert!(stage(|s| !s.carry.asides.is_empty() && !s.carry.photos.is_empty()));
+        Grid { carries: false, ..grid }.paint(2. + LASTS);
+        assert!(stage(|s| {
+            let Carry { kept, sent, asides, photos, late, lives, notes, parts, .. } = &s.carry;
+            kept.is_none() && [sent.capacity(), asides.capacity(), photos.capacity(), late.capacity(), lives.capacity(), notes.capacity(), parts.capacity()] == [0; 7]
+        }));
         reset();
     }
 }
