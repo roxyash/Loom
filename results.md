@@ -1,8 +1,8 @@
 # proof: results, newest first
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift, swift.org is blocked here), Rust 1.100.0.
-Tested: check-base-4 7f906ed7, against main 5985f907.
+Tested: check-base-4 7f906ed7 and check-base-5 b9c2e0cc (one number in a test differs), against main 5985f907.
 
 ## 1. Compile
-- **check-base-4 7f906ed7 does not compile, the tests of LoomDesktop: SceneCarryTests.swift:927, `missing argument for parameter #6 in call`** (and `cannot convert value of type '(Int, Stage) -> Void' to expected argument type 'String'`). testThePhotosOfAPressedTileThatArriveWhileItFadesAreShown of 7f906ed7 hands its film over as an argument, not as a closure behind the call, so the name of the case has to be there. Smallest fix, one word: branch **check-proof-1**, everything below runs on it. The sources of the library and of LoomDesktop compile without a fix.
+- **check-base-4 7f906ed7 does not compile, the tests of LoomDesktop: SceneCarryTests.swift:927, `missing argument for parameter #6 in call`** (and `cannot convert value of type '(Int, Stage) -> Void' to expected argument type 'String'`). testThePhotosOfAPressedTileThatArriveWhileItFadesAreShown of 7f906ed7 hands its film over as an argument, not as a closure behind the call, so the name of the case has to be there. Smallest fix, one word: branches **check-proof-1** (on check-base-4) and **check-proof-2** (the same commit on check-base-5 b9c2e0cc, which has the same error). Everything below runs with it. The sources of the library and of LoomDesktop compile without a fix.
 - building the tests again since 17:39 UTC, `cargo test` is running
