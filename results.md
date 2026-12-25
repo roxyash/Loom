@@ -2,6 +2,24 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0. Glibc 2.39.
 
+## 2a. PICTURES ARE NOT EQUAL: media-grid-zoom, e45ad74f against main, 180 of 240 steps differ (14:20 UTC)
+Command: `pair.sh media-grid-zoom 26,64,140 main main+ whole`, 222 steps moved. Main against main: 240 of 240 equal, so this is not noise. The numbers of section 3 are therefore not a result for a pull request yet.
+- Different steps: 28 29 32 34 36 37, 63 to 82, 84 to 96, 98 to 120, 122 to 179. Equal again from 180 on.
+- Step 64: the photos of the row that comes in at the lower edge are there on the candidate, main still shows the placeholders (142266 pixels, up to 183 levels).
+- Step 140: same photos at the same places, drawn from a bitmap of another size, seen at the edges inside them (32189 pixels, 847 of them by more than 40 levels).
+- The raw pictures of all 240 steps are being made to sort every step into these two kinds or others.
+
+## 1d. Why the 17 painted steps are painted (log of a play, logs/why-zoom.txt; its tick t is step t + 1)
+| steps | cause |
+|---|---|
+| 2 26 50 74 98 122 146 170 194 218 | the column count changes, by design |
+| 61 | first wheel step, Screen.hover asks for a frame because the pointer is new there |
+| 77 128 139 220 | a part that was outside comes in, its photo is not there yet, `Carry::postpone` calls that unknown because the part is not the newest one, and the scene is lost |
+| 140 | follows from 139: no scene is kept, so the photos that arrive are not awaited and ask for a full frame |
+| 184 | a tile left the window and comes back while it flies (`follow: returns`), by design |
+
+Answer to 6: photos that arrive make 1 full step (140), 17.0 M instructions, and only because of the loss at 139. Photos that are missing make 4 full steps, 12.8, 15.9, 16.3 and 18.9 M. A fix for these five is written on check-whole-2 and is being tested.
+
 ## 3. First answer: media-grid-zoom, candidate check-wheel-2 e45ad74f against main bed25979 (14:05 UTC)
 Command: `count.sh main:media-grid-zoom`, `count.sh whole:media-grid-zoom main:media-grid-zoom:AGAIN=1`. Million user instructions of the main thread, callgrind, x86_64. Raw: frames/*.json.
 

@@ -1,0 +1,99 @@
+ipmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmpmmmmmmmmmmmmpmmpmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmpmmmmmmmmmmppmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmpmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmpmmmmmmmmmmmmmmmmmmmm Counter({'m': 222, 'p': 17, 'i': 1})
+step 1
+   in: redraw << specialized Screen.loomRuntimeNeedsFlush(_:) < LoomRuntime.set(slot:_:) < closure #1 in Bench.set(_:_:animation:) < Screen.change(_:_:) < Bench.set(_:_:animation:) < closure #4 in variable initialization expression of static Scenario.media
+   in: refused: asked true redraw false paced false invisible false access false
+step 25
+   in: redraw << specialized Screen.loomRuntimeNeedsFlush(_:) < LoomRuntime.set(slot:_:) < closure #1 in Bench.set(_:_:animation:) < Screen.change(_:_:) < Bench.set(_:_:animation:) < closure #4 in variable initialization expression of static Scenario.media
+   in: refused: asked true redraw false paced false invisible false access false
+step 49
+   in: redraw << specialized Screen.loomRuntimeNeedsFlush(_:) < LoomRuntime.set(slot:_:) < closure #1 in Bench.set(_:_:animation:) < Screen.change(_:_:) < Bench.set(_:_:animation:) < closure #4 in variable initialization expression of static Scenario.media
+   in: refused: asked true redraw false paced false invisible false access false
+step 60
+   in: redraw << Screen.hover(_:leavingAt:cause:redraws:) < Screen.hoverAfterScroll(_:redraws:) < Screen.scroll(_:dx:dy:precise:isHeldBack:modifiers:) < Bench.wheel(_:dx:phase:at:) < SceneStage.wheel(_:dx:phase:at:) in conformance Bench < closure #4 in variable initialization expression of static Scenario.media
+   in: refused: asked true redraw false paced false invisible false access false
+step 73
+   before: again 0.9666666666666667 at LoomDesktop/Painter.swift:2529
+   in: redraw << specialized Screen.loomRuntimeNeedsFlush(_:) < LoomRuntime.set(slot:_:) < closure #1 in Bench.set(_:_:animation:) < Screen.change(_:_:) < Bench.set(_:_:animation:) < closure #4 in variable initialization expression of static Scenario.media
+   in: refused: asked true redraw false paced false invisible false access false
+step 76
+   before: redraw-arrival << closure #1 in closure #2 in BenchPictures.photo(_:width:) <  _dispatch_call_block_and_release < _dispatch_main_queue_callback_4CF.cold.5 < _dispatch_main_queue_callback_4CF < __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__ < __CFRunLoopRun x9
+   before: again 0.9416666666666667 at LoomDesktop/Painter.swift:2529
+   in: redraw-arrival << closure #1 in closure #2 in BenchPictures.photo(_:width:) <  _dispatch_call_block_and_release < _dispatch_main_queue_callback_4CF.cold.5 < _dispatch_main_queue_callback_4CF < __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__ < __CFRunLoopRun x9
+   in: carried: kept true calls true until-over false flying 2
+   in: late part 133
+   in: late part 134
+   in: wait 318 at LoomDesktop/Painter.swift:2336
+   in: lose << <stage::Stage>::settle < <std::thread::local::LocalKey<core::cell::RefCell<stage::Stage>>>::with::<<std::thread::local::LocalKey<core::cell::RefCell<stage::Stage>>>::with_borrow_mut<stage::carry::carried::{closure#7}, ()>::{closure#0}, ()> < stage::carry::carried < window::carried_frame < window::advance < <gpui::app::Ap
+   in: late part 140
+   in: carried none
+step 97
+   before: again 0.7666666666666666 at LoomDesktop/Painter.swift:2529
+   in: redraw << specialized Screen.loomRuntimeNeedsFlush(_:) < LoomRuntime.set(slot:_:) < closure #1 in Bench.set(_:_:animation:) < Screen.change(_:_:) < Bench.set(_:_:animation:) < closure #4 in variable initialization expression of static Scenario.media
+   in: refused: asked true redraw false paced false invisible false access false
+step 121
+   before: again 0.5666666666666667 at LoomDesktop/Painter.swift:2529
+   in: redraw << specialized Screen.loomRuntimeNeedsFlush(_:) < LoomRuntime.set(slot:_:) < closure #1 in Bench.set(_:_:animation:) < Screen.change(_:_:) < Bench.set(_:_:animation:) < closure #4 in variable initialization expression of static Scenario.media
+   in: refused: asked true redraw false paced false invisible false access false
+step 127
+   before: redraw-arrival << closure #1 in closure #2 in BenchPictures.photo(_:width:) <  _dispatch_call_block_and_release < _dispatch_main_queue_callback_4CF.cold.5 < _dispatch_main_queue_callback_4CF < __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__ < __CFRunLoopRun x8
+   before: again 0.5166666666666666 at LoomDesktop/Painter.swift:2529
+   in: carried: kept true calls true until-over false flying 2
+   in: late part 90
+   in: late part 91
+   in: wait 470 at LoomDesktop/Painter.swift:2336
+   in: lose << <stage::Stage>::settle < <std::thread::local::LocalKey<core::cell::RefCell<stage::Stage>>>::with::<<std::thread::local::LocalKey<core::cell::RefCell<stage::Stage>>>::with_borrow_mut<stage::carry::carried::{closure#7}, ()>::{closure#0}, ()> < stage::carry::carried < window::carried_frame < window::advance < <gpui::app::Ap
+   in: late part 94
+   in: carried none
+step 138
+   before: again 0.42500000000000004 at LoomDesktop/Painter.swift:2529
+   in: carried: kept true calls true until-over false flying 2
+   in: late part 50
+   in: wait 502 at LoomDesktop/Painter.swift:2336
+   in: late part 52
+   in: wait 503 at LoomDesktop/Painter.swift:2336
+   in: late part 54
+   in: wait 504 at LoomDesktop/Painter.swift:2336
+   in: late part 59
+   in: wait 505 at LoomDesktop/Painter.swift:2336
+   in: late part 523
+   in: late part 524
+   in: wait 506 at LoomDesktop/Painter.swift:2336
+   in: lose << <stage::Stage>::settle < <std::thread::local::LocalKey<core::cell::RefCell<stage::Stage>>>::with::<<std::thread::local::LocalKey<core::cell::RefCell<stage::Stage>>>::with_borrow_mut<stage::carry::carried::{closure#7}, ()>::{closure#0}, ()> < stage::carry::carried < window::carried_frame < window::advance < <gpui::app::Ap
+   in: late part 526
+   in: carried none
+step 139
+   before: lose << <stage::Stage>::settle < <std::thread::local::LocalKey<core::cell::RefCell<stage::Stage>>>::with::<<std::thread::local::LocalKey<core::cell::RefCell<stage::Stage>>>::with_borrow_mut<stage::carry::carried::{closure#7}, ()>::{closure#0}, ()> < stage::carry::carried < window::carried_frame < window::advance < <gpui::app::Ap
+   before: again 0.4166666666666665 at LoomDesktop/Painter.swift:2529
+   in: redraw << closure #1 in closure #2 in BenchPictures.photo(_:width:) <  _dispatch_call_block_and_release < _dispatch_main_queue_callback_4CF.cold.5 < _dispatch_main_queue_callback_4CF < __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__ < __CFRunLoopRun x4
+   in: redraw-arrival << closure #1 in closure #2 in BenchPictures.photo(_:width:) <  _dispatch_call_block_and_release < _dispatch_main_queue_callback_4CF.cold.5 < _dispatch_main_queue_callback_4CF < __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__ < __CFRunLoopRun x12
+   in: refused: asked true redraw false paced false invisible false access false
+step 145
+   before: again 0.3666666666666667 at LoomDesktop/Painter.swift:2529
+   in: redraw << specialized Screen.loomRuntimeNeedsFlush(_:) < LoomRuntime.set(slot:_:) < closure #1 in Bench.set(_:_:animation:) < Screen.change(_:_:) < Bench.set(_:_:animation:) < closure #4 in variable initialization expression of static Scenario.media
+   in: refused: asked true redraw false paced false invisible false access false
+step 169
+   before: again 0.16666666666666652 at LoomDesktop/Painter.swift:2529
+   in: redraw << specialized Screen.loomRuntimeNeedsFlush(_:) < LoomRuntime.set(slot:_:) < closure #1 in Bench.set(_:_:animation:) < Screen.change(_:_:) < Bench.set(_:_:animation:) < closure #4 in variable initialization expression of static Scenario.media
+   in: refused: asked true redraw false paced false invisible false access false
+step 183
+   before: again 0.9916666666666667 at LoomDesktop/Painter.swift:2529
+   in: carried: kept true calls true until-over false flying 2
+   in: follow: returns true snaps false
+   in: carried none
+step 193
+   before: again 0.9666666666666666 at LoomDesktop/Painter.swift:2529
+   in: redraw << specialized Screen.loomRuntimeNeedsFlush(_:) < LoomRuntime.set(slot:_:) < closure #1 in Bench.set(_:_:animation:) < Screen.change(_:_:) < Bench.set(_:_:animation:) < closure #4 in variable initialization expression of static Scenario.media
+   in: refused: asked true redraw false paced false invisible false access false
+step 217
+   before: again 0.7666666666666668 at LoomDesktop/Painter.swift:2529
+   in: redraw << specialized Screen.loomRuntimeNeedsFlush(_:) < LoomRuntime.set(slot:_:) < closure #1 in Bench.set(_:_:animation:) < Screen.change(_:_:) < Bench.set(_:_:animation:) < closure #4 in variable initialization expression of static Scenario.media
+   in: refused: asked true redraw false paced false invisible false access false
+step 219
+   before: again 0.7499999999999998 at LoomDesktop/Painter.swift:2529
+   in: carried: kept true calls true until-over false flying 2
+   in: late part 634
+   in: late part 635
+   in: wait 546 at LoomDesktop/Painter.swift:2336
+   in: lose << <stage::Stage>::settle < <std::thread::local::LocalKey<core::cell::RefCell<stage::Stage>>>::with::<<std::thread::local::LocalKey<core::cell::RefCell<stage::Stage>>>::with_borrow_mut<stage::carry::carried::{closure#7}, ()>::{closure#0}, ()> < stage::carry::carried < window::carried_frame < window::advance < <gpui::app::Ap
+   in: late part 637
+   in: carried none
