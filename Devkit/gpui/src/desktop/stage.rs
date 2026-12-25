@@ -587,6 +587,7 @@ impl Stage {
         let zooms = !self.is_single && before.get(now.len() - 1) != Some(&scale);
         if zooms && !loom_glass_supported() && self.is_layered() {
             self.replay.lose();
+            self.carry.lose();
         }
         zooms
     }
