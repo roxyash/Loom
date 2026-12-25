@@ -1,11 +1,15 @@
 #[cfg(target_os = "linux")]
 mod linux;
+#[cfg(target_os = "windows")]
+mod windows;
 
 use gpui::{DevicePixels, DrawOutcome, GpuSpecs, Pixels, PlatformAtlas, Scene, Size};
 use std::{rc::Rc, sync::Arc};
 
 #[cfg(target_os = "linux")]
 pub use linux::open;
+#[cfg(target_os = "windows")]
+pub use self::windows::open;
 
 pub trait Easel {
     fn draw(&self, scene: &Scene) -> DrawOutcome;
@@ -32,7 +36,7 @@ pub struct Place {
     pub open: Open,
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "windows")))]
 pub fn open(_: &gpui::Window, _: Size<DevicePixels>, _: Repaint) -> Option<Place> {
     None
 }

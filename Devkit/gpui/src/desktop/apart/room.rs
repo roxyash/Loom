@@ -1,5 +1,5 @@
 use super::{Slot, backstage::Backstage, slot::Work, system::{Easel, Open}};
-use crate::desktop::{glass, stage};
+use crate::desktop::stage;
 use gpui::{
     App, AppContext, Application, Bounds, Context, DrawOutcome, IntoElement, ParentElement, Pixels, PlatformTextSystem, Point, Render,
     RequestFrameOptions, Scene, Size, Styled, Window, WindowBounds, WindowOptions, canvas, div,
@@ -86,8 +86,7 @@ pub fn run(slot: &Slot, open: Open, size: Size<Pixels>, scale: f32, fonts: Arc<d
     let app = Application::with_platform(Rc::new(platform)).run_embedded(|_| {});
     let screen = Screen::default();
     let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(Bounds::new(Point::default(), size))), focus: false, ..WindowOptions::default() };
-    let window = app.open_window(options, |_, cx| cx.new(|_| screen.clone()))?;
-    app.update(|cx| window.update(cx, |_, window, _| glass::prepare(window)))?;
+    app.open_window(options, |_, cx| cx.new(|_| screen.clone()))?;
     turns.run();
     opened(stand.easel.draws_effects());
     let mut is_owed = false;
