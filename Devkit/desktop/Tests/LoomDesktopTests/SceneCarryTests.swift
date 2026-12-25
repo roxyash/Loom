@@ -384,6 +384,16 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    func testRowsWithATransitionThatAWheelBuildsDuringAZoomEnterInTheSameStep() throws {
+        for modifier in ["", ".transition(\"opacity\")"] {
+            let source = tiles("Text(\"\\(n)\").font(size: 9)").replacingOccurrences(of: ".onTap { picked = n }", with: modifier)
+            try compare(6...30, of: source, carried: 0, modifier) { step, stage in
+                if step == 2 { stage.zoom(5, 0.3) }
+                if step >= 6, step < 14 { wheel(stage, -40) }
+            }
+        }
+    }
+
     func testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn() throws {
         func list(_ content: String) -> String {
             """
