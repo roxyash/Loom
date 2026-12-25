@@ -166,3 +166,6 @@ pub fn paint(scene: &stage::Scene, size: Size<Pixels>, window: &mut Window, cx: 
         scene.paint(window, cx);
     }
 }
+
+#[cfg(test)]
+mod tests;
