@@ -58,6 +58,8 @@ final class SceneCarry {
     private(set) var keptPhotos: [Element] = []
     var newRows: [Element] = []
     var restingWake: Double?
+    private(set) var number = 0
+    private(set) var recalled = 0
 
     func finish(at time: Double) {
         dropLeft()
@@ -85,6 +87,8 @@ final class SceneCarry {
 
     func begin(at time: Double, starts: Bool, if isPlain: Bool) {
         let isAsked = isPlain && (starts || flies || reopens)
+        recalled = starts && isPlain && loom_carry_recall() ? number : 0
+        number += 1
         isOpen = isAsked && loom_carry_begin({ time in
             RenderWindows.current.screen?.passes(at: time) ?? false
         }, { curve, elapsed in
@@ -146,6 +150,14 @@ final class SceneCarry {
             if center.curve > 0 || size.curve > 0 { loom_carry_fly(piece.part, center, size) }
         }
         handed = flying.count
+    }
+
+    var recalls: Bool { recalled > 0 && isOpen && !isLate }
+
+    func seat(_ look: Look) { if let part = open.last { look.seat = (number, part) } }
+
+    func find(_ look: Look, at area: Area) -> Int32 {
+        loom_carry_find(look.seat.part, LoomPart(x: area.left, y: area.top, width: area.width, height: area.height, margin: 0, cuts: false, snaps: false, is_seen: true, is_live: false))
     }
 
     func follows(_ isFlight: @autoclosure () -> Bool) -> Bool {

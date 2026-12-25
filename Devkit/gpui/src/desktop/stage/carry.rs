@@ -1,3 +1,4 @@
+pub mod again;
 mod late;
 mod shapes;
 
@@ -90,6 +91,7 @@ struct Spot {
     inside: bool,
 }
 
+#[derive(Clone, Copy)]
 struct Part {
     parent: Option<usize>,
     place: LoomPart,
@@ -172,6 +174,8 @@ pub(super) struct Carry {
     spots: Vec<Spot>,
     clips: Vec<Bounds<Pixels>>,
     sent: Vec<Rc<Frame>>,
+    old: Option<Box<again::Old>>,
+    found: Vec<(Shape, super::CornerCurve, Option<LoomPhoto>)>,
 }
 
 #[derive(Default)]
@@ -201,6 +205,7 @@ impl Part {
 
 impl Carry {
     pub(super) fn begin(&mut self) {
+        self.set_old();
         (self.calls, self.is_open, self.kept, self.photo) = (None, false, None, None);
         self.now.clear();
         self.ends.clear();
@@ -234,6 +239,7 @@ impl Carry {
     }
 
     fn finish(&mut self) -> bool {
+        self.set_old_parts();
         self.parts.clear();
         self.slides = false;
         take(&mut self.lasts)
@@ -300,6 +306,7 @@ impl Carry {
     }
 
     pub(super) fn close(&mut self, frame: Option<&Rc<Frame>>) {
+        self.old = None;
         if take(&mut self.is_open) {
             self.kept = frame.cloned();
             self.lasts = self.kept.is_some();
