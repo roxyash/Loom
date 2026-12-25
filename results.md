@@ -2,6 +2,9 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0. Glibc 2.39.
 
+## 0. State 13:50 UTC
+The candidate is now check-wheel-2 e45ad74f (work-notes, state 13:30). 1a and 1b below were made on the older base 598f665a before that was read. My four commits from there (9df0182c, 004de201, 0d85ec45, 20dc934d) were NOT pushed to check-whole-1, which had moved on in the meantime. Library, tests and Release of e45ad74f are being built incrementally, main bed25979 Release too.
+
 ## 1b. Why too few steps moved in SceneCarryTests, fixes on check-whole-1 (13:43 UTC)
 Read from a throwaway log (scripts/why.py) in the debug tests. Once a frame could not be kept, `flies` is false and nothing tries again before the next change, so ONE refusal costs the rest of the flight.
 - Replayed rows with pictures: RowReplay.replay called `carry.halt()` for each row that has a picture. Fixed in 9df0182c: such a row rests in the kept scene, its pictures are kept alive in each moved step, a picture that changed ends the scene, a pending one waits. New test testReplayedRowsWithPicturesRestBesideAFlight. The theme case passes with it.
