@@ -3,7 +3,12 @@
 Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
 ## check-wheel-21 b51c5128
-**Compiles: host library, all Swift sources and all tests, debug. No fix needed.** Tests and the app window are running.
+- **Compiles: host library, all Swift sources and all tests, debug. No fix needed.**
+- SceneCarryTests, every step, each in its own process: **no picture differs.** 37 of 38 pass, the one that fails is the known 13 of 14 with wheel -30.
+- **Moved steps against check-wheel-20: the same in all 88 cases that count them.**
+- AnimationTests: 121 run, 0 failed, testAKeptLookIsTheOneOfThatFrameInEveryKindOfMotion alone too.
+- `cargo test --lib --locked --features capture`: 869 passed, 0 failed, 13 ignored.
+- The app window, the counts and the complete suite are running.
 
 ## check-wheel-20 dc387e29
 - **Compiles: host library, all Swift sources and all tests, debug. No fix needed.**

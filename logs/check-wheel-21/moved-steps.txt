@@ -1,0 +1,88 @@
+C moved 34 of 48, wanted 24: 
+C moved 16 of 30, wanted 13: 
+C moved 16 of 30, wanted 13: 
+C moved 16 of 26, wanted 14: 3 to 5
+C moved 16 of 26, wanted 14: 5 to 3
+C moved 16 of 26, wanted 14: 4 to 2
+C moved 14 of 26, wanted 8: change first true
+C moved 14 of 26, wanted 8: change first false
+C moved 14 of 26, wanted 8: another photo
+C moved 14 of 26, wanted 8: no photo
+C moved 14 of 26, wanted 8: a tile
+C moved 14 of 26, wanted 4: theme
+C moved 12 of 30, wanted 10: 
+C moved 18 of 26, wanted 10: turn 16, picks false
+C moved 12 of 26, wanted 10: turn 16, picks true
+C moved 24 of 32, wanted 10: turn 22, picks false
+C moved 18 of 32, wanted 10: turn 22, picks true
+C moved 16 of 26, wanted 13: 
+C moved 14 of 32, wanted 8: MetalView("gradient")
+C moved 14 of 32, wanted 8: MetalView("blob", "red", [7], animated: true)
+C moved 14 of 32, wanted 8: Rect().fill("red").alphaMorphology(radius: 2, color: "#0000F
+C moved 14 of 32, wanted 8: VoiceBlob(level: 0.5, animated: true)
+C moved 14 of 32, wanted 8: Particles(engine: "spritekit", size: 12, velocity: 0, lifeti
+C moved 14 of 32, wanted 8: Slider(0.5, min: 0, max: 1, lineWidth: 8).linear([:]).playba
+C moved 14 of 32, wanted 8: ZStack(alignment: .leading) { Rect().fill("red").frame(width
+C moved 14 of 32, wanted 8: Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target
+C moved 12 of 18, wanted 4: hover
+C moved 12 of 18, wanted 4: still pointer
+C moved 8 of 14, wanted 8: wheel
+C moved 8 of 14, wanted 8: move
+C moved 28 of 46, wanted 24: 160
+C moved 28 of 46, wanted 24: columns * 32
+C moved 11 of 32, wanted 4: tap
+C moved 11 of 32, wanted 4: tap
+C moved 14 of 26, wanted 4: theme
+C moved 3 of 26, wanted 3: size
+C moved 16 of 22, wanted 13: 3 to 5
+C moved 16 of 22, wanted 13: 5 to 3
+C moved 8 of 32, wanted 4: video
+C moved 12 of 30, wanted 10: hidden
+C moved 12 of 30, wanted 10: removed
+C moved 5 of 26, wanted 3: let go
+C moved 5 of 30, wanted 3: replaced, flies false
+C moved 19 of 30, wanted 10: replaced, flies true
+C moved 14 of 30, wanted 0: 
+C moved 31 of 38, wanted 16: wheel -8.0
+C moved 31 of 38, wanted 16: wheel -14.0
+C moved 30 of 38, wanted 16: wheel -30.0
+C moved 16 of 32, wanted 16: wheel -6.0, change false
+C moved 23 of 32, wanted 23: wheel -14.0, change true
+C moved 13 of 32, wanted 14: wheel -30.0, change false
+C moved 28 of 46, wanted 24: pressed
+C moved 26 of 46, wanted 22: blended
+C moved 16 of 34, wanted 13: [0]
+C moved 16 of 34, wanted 13: [1]
+C moved 21 of 34, wanted 13: [0, 1]
+C moved 16 of 26, wanted 13: 3 to 5
+C moved 16 of 26, wanted 13: 5 to 3
+C moved 19 of 40, wanted 0: seed 1
+C moved 25 of 40, wanted 0: seed 2
+C moved 13 of 40, wanted 0: seed 3
+C moved 0 of 40, wanted 0: seed 4
+C moved 23 of 40, wanted 0: seed 5
+C moved 9 of 40, wanted 0: seed 6
+C moved 0 of 40, wanted 0: seed 7
+C moved 0 of 40, wanted 0: seed 8
+C moved 28 of 46, wanted 24: 
+C moved 22 of 36, wanted 18: 
+C moved 26 of 46, wanted 20: 
+C moved 31 of 38, wanted 20: 3 to 5
+C moved 31 of 38, wanted 20: 5 to 3
+C moved 31 of 38, wanted 20: 2 to 5
+C moved 16 of 28, wanted 10: 
+C moved 0 of 9, wanted 0: 
+C moved 16 of 30, wanted 12: 
+C moved 0 of 9, wanted 0: 
+C moved 0 of 30, wanted 0: 
+C moved 0 of 9, wanted 0: 
+C moved 0 of 30, wanted 0: 
+C moved 13 of 26, wanted 6: wheel -12.0
+C moved 13 of 26, wanted 6: wheel -15.0
+C moved 12 of 26, wanted 6: wheel -18.0
+C moved 16 of 28, wanted 11: change 0
+C moved 14 of 28, wanted 11: change 10
+C moved 14 of 20, wanted 12: 
+C moved 12 of 32, wanted 4: content
+C moved 20 of 32, wanted 4: columns
+C moved 14 of 42, wanted 6: 
