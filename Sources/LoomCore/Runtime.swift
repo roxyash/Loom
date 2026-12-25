@@ -69,6 +69,7 @@ final class ScrollState {
         didSet { if openedAhead == nil { plannedRows = nil } }
     }
     var plannedRows: (rows: Range<Int>, count: Int)?
+    var builtColumns: Int?
     var estimatedHeaderHeight: CGFloat = 0
     var offsetsValid: Bool = false
     var offsetsPlaced: Bool = false
