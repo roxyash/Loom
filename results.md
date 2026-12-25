@@ -2,6 +2,17 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, swift:6.2.3-noble (docker), Rust 1.100.0. Numbers are user instructions of the main thread under callgrind, M = million, mean over all 240 steps unless said otherwise. No times.
 
+## 3. Lower bound, written down before building
+
+Per step, means of section 2. The scroll view with its rows is about 0.93 of the painter in a resting step (2.235 of 2.387 in step 20).
+
+- 174 steps without a wheel: painter about 2.58, of it list about 2.4. If the list is only moved: 90 to 100 rows, about 300 items, one stretch, 0.05 to 0.15. Saves about 2.3 in each of them, 1.67 in the mean of 240.
+- 66 steps with a wheel or landing: painter about 4.1. 190 points per step are a little more than one row of tiles (178), so 10 to 20 tiles must be painted new in every step. At about 40 K each 0.4 to 0.8. Saves about 2.2 in each, 0.6 in the mean.
+- Not touched by it: tick 0.38, layout 0.23, Window::draw 0.79, renderer 0.66, glass bar and the rest of the painter 0.15 to 0.3.
+- Sum: 5.33 - 2.27 = about 3.1, 43 % less. That is more than the 25 % asked for, and not yet the half (2.66). The next parts are the hit tests of a wheel step (0.9 in 60 steps, 0.22 in the mean) and the walk in the layout.
+
+Way chosen: not `carry-finished-scene`. That one moves parts along a curve to a later time and stops for replayed rows that have pictures. In this scene nothing flies, the list is only shifted or stands still, while the bar in front of it must be painted new each step. So the list alone is kept as one stretch of the last frame (`loom_replay` already moves items) and the rest of the frame is painted as today.
+
 ## 2. What a step is made of (main bed25979)
 
 `KEEP=all JOBS=4 tools/count.sh main:media-grid-fling ...`, then `split.py`, `marks.py`.
