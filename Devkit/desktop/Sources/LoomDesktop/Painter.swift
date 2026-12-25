@@ -531,7 +531,7 @@ final class Painter {
 
     private func leadsBelow(_ e: Element) -> Bool { !loweredPaths.isEmpty && loweredPaths[Int(e.node)] && !e.kind.isScroll && !e.isLazy }
 
-    private func showsInOrder(_ e: Element) -> Bool { !raises(e) && !rowMoves.hasLifts }
+    func showsInOrder(_ e: Element) -> Bool { !raises(e) && !rowMoves.hasLifts }
 
     private func raises(_ e: Element) -> Bool { !raisingPaths.isEmpty && raisingPaths[Int(e.node)] && e.raisesChildren }
 

@@ -890,6 +890,14 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
                 if hit(view, under, { painter.paints($0, at: $1, in: view) }) != nil { return nil }
             }
         }
+        if e.kind == .forEach, painter.showsInOrder(e), e.layoutParentKind != .fits {
+            let pinned = painter.pin(around: e)
+            for child in e.children.reversed() where !painter.isOutOfReach(child, of: p) {
+                let look = painter.look(child)
+                if pinned?.moves(child) != true, look.isShown(cutting: false), let found = hit(child, look, p, match) { return found }
+            }
+            return nil
+        }
         for (child, look) in painter.shownChildren(e, backwards: true) {
             if let found = hit(child, look, p, match) { return found }
         }
