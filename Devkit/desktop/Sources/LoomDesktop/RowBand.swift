@@ -20,6 +20,7 @@ final class RowBand {
         var end: UInt32 = 0
         var picture: UInt32 = 0
         var stamp: UInt32 = 0
+        var others: [RowRecording.Picture] = []
         var area = Area.nowhere
         var x = 0.0
         var y = 0.0
@@ -124,12 +125,12 @@ extension Painter {
             } else {
                 guard row.fits, row.setting != nil, row.number == number, !row.pictures.contains(where: \.next) else { return }
                 let pictures = row.pictures.filter { $0.id != 0 }
-                guard pictures.count < 2 else { return }
                 entry.state = .whole
                 (entry.start, entry.end, entry.isCut, entry.stays) = (row.record.start, row.record.end, row.isCut, row.stays)
                 (entry.x, entry.y, entry.until) = (Double(row.origin.x), Double(row.origin.y), turn + RowRecording.longest - row.age)
                 entry.keeps = !row.notes.isEmpty || !row.blocks.isEmpty || !row.changes.isEmpty
                 (entry.picture, entry.stamp) = pictures.first.map { ($0.id, $0.stamp) } ?? (0, 0)
+                if pictures.count > 1 { entry.others = Array(pictures.dropFirst()) }
                 entry.pictures = row.pictures.filter { $0.hosted != nil }
             }
             entry.row = row
@@ -150,7 +151,8 @@ extension Painter {
 
         func holdsPictures(_ index: Int) -> Bool {
             if hasNews, !entries[index].pictures.allSatisfy(isAnsweredAsBefore) { return false }
-            return entries[index].picture == 0 || loom_image_keep(entries[index].picture) == entries[index].stamp
+            guard entries[index].picture == 0 || loom_image_keep(entries[index].picture) == entries[index].stamp else { return false }
+            return entries[index].others.allSatisfy { loom_image_keep($0.id) == $0.stamp }
         }
 
         for index in entries.indices {
@@ -162,7 +164,7 @@ extension Painter {
             if !isStill { entries[index].area = entries[index].area.moved(x, y) }
             let isHeld = holds(index)
             if isHeld, !entries[index].area.touches(visible, within: 60) {
-                if entries[index].state == .whole { (entries[index].state, entries[index].pictures) = (.away, []) }
+                if entries[index].state == .whole { (entries[index].state, entries[index].pictures, entries[index].others) = (.away, [], []) }
                 shown += 1
                 continue
             }
