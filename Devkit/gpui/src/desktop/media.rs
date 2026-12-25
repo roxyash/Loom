@@ -1025,7 +1025,7 @@ pub fn loom_image_paint(
     opacity: f32,
     grows: f32,
 ) -> bool {
-    let photo = Photo { id, time, tint, grows };
+    let photo = Photo { id, content: loom_image_stamp(id), time, tint, grows };
     let Some(data) = photo.drawn(iw, ih) else {
         stage::carry::loom_carry_halt();
         return false;
@@ -1037,6 +1037,7 @@ pub fn loom_image_paint(
 #[derive(Clone, Copy)]
 pub struct Photo {
     id: u32,
+    content: u32,
     time: f64,
     tint: u32,
     grows: f32,
@@ -1048,11 +1049,11 @@ impl Photo {
     }
 
     pub fn drawn(&self, width: f32, height: f32) -> Option<Arc<RenderImage>> {
-        let Self { id, time, tint, grows } = *self;
+        let Self { id, content, time, tint, grows } = *self;
         let shown = [width, height].map(|side| side * stage::scale());
         STORE.with_borrow_mut(|s| {
             let index = id.wrapping_sub(1);
-            let media = s.items.get_mut(index as usize)?;
+            let media = s.items.get_mut(index as usize).filter(|media| media.content == content)?;
             if media.handle == 0 && media.pixels.is_none() {
                 media.expects = [0, 1].map(|axis| media.expects[axis].max(shown[axis] * grows));
                 return None;

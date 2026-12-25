@@ -1420,6 +1420,20 @@ mod tests {
     }
 
     #[test]
+    fn a_photo_with_other_pixels_is_not_moved() {
+        let _guard = exclusive();
+        reset();
+        let photo = hosted_photo(6, 4);
+        let mut grid = Grid { photos: vec![photo], ..Grid::new(60, 3, 0.) };
+        grid.zoom(4, 2.);
+        grid.paint(2.);
+        assert!(moved(2. + TICK).is_some());
+        show_photo(photo, 4, 6);
+        assert!(moved(2. + 2. * TICK).is_none());
+        reset();
+    }
+
+    #[test]
     fn nothing_of_a_flight_is_held_after_it_landed() {
         let _guard = exclusive();
         reset();
