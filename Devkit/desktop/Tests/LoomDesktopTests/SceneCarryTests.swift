@@ -255,7 +255,7 @@ final class SceneCarryTests: XCTestCase {
     }
 
     func testAWheelDuringAZoomMovesTheKeptScene() throws {
-        for (dy, change, least) in [(-6.0, false, 16), (-14, true, 23), (-30, false, 14)] {
+        for (dy, change, least) in [(-6.0, false, 16), (-14, true, 23), (-30, false, 13)] {
             try compare(1...30, carried: least, "wheel \(dy), change \(change)") { step, stage in
                 if step == 0 { stage.show(8) }
                 if step == 2 { stage.zoom(5) }
@@ -337,8 +337,8 @@ final class SceneCarryTests: XCTestCase {
 
     func testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside() throws {
         let source = tiles("Image(\"album:\\(n)\").contentMode(\"fill\").fillWidth().fillHeight()")
-        for dy in [-8.0, -14, -30] {
-            try compare(1...36, of: source, carried: 16, "wheel \(dy)") { step, stage in
+        for (dy, least) in [(-8.0, 31), (-14, 31), (-30, 30)] {
+            try compare(1...36, of: source, carried: least, "wheel \(dy)") { step, stage in
                 if step == 0 { stage.zoom(5, 0) }
                 if step == 3 { stage.zoom(3, 0.3) }
                 if step >= 7, step < 14 { wheel(stage, dy) }
@@ -549,6 +549,47 @@ final class SceneCarryTests: XCTestCase {
                 if step == 5 { stage.screen.down(point, button: 0, clicks: 1, modifiers: 0) }
                 if step == 9 { stage.screen.up(point, button: 0, clicks: 1, modifiers: 0) }
             }
+        }
+    }
+
+    func testATextOfAnotherSizeInAPressedTileIsShown() throws {
+        let source = """
+        state columns = 3
+        state picked = 0
+        ZStack(alignment: .topLeading) {
+            Rect().fill("red").frame(width: columns * 40, height: 60)
+            ZStack {
+                Rect().fill("accent").fillWidth().fillHeight()
+                Text("Loom").font(size: 17).color(.white).scale(1.32)
+            }.frame(width: 160, height: 80).onTap { picked = 1 }
+        }.fillWidth().fillHeight().background(.background)
+        """
+        try compare(12...46, of: source, carried: 6) { step, stage in
+            let point = CGPoint(x: 60, y: 40)
+            if step == 2 { stage.zoom(5, 0.5) }
+            if step == 5 { stage.screen.down(point, button: 0, clicks: 1, modifiers: 0) }
+            if step == 9 { stage.screen.up(point, button: 0, clicks: 1, modifiers: 0) }
+        }
+    }
+
+    func testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack() throws {
+        let source = """
+        state columns = 3
+        state picked = 0
+        ZStack(alignment: .topLeading) {
+            ZStack(alignment: .topLeading) {
+                Rect().fill("accent").fillWidth().fillHeight()
+                ZStack(alignment: .topLeading) { Rect().fill(.white).frame(width: columns * 30, height: 40) }
+                    .frame(width: 160, height: 60).clip().margin(top: (columns - 3) * 250)
+            }.frame(width: 160, height: 80).onTap { picked = 1 }
+        }.fillWidth().fillHeight().background(.background)
+        """
+        try compare(44...49, of: source, carried: 24) { step, stage in
+            let point = CGPoint(x: 60, y: 70)
+            if step == 2 { stage.zoom(5, 0.5) }
+            if step == 5 { stage.screen.down(point, button: 0, clicks: 1, modifiers: 0) }
+            if step == 9 { stage.screen.up(point, button: 0, clicks: 1, modifiers: 0) }
+            if step == 45 { stage.zoom(4, 0) }
         }
     }
 

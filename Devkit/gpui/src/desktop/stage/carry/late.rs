@@ -1,7 +1,7 @@
 use super::{Aside, Carried, Carry, Late, Live, Part, Spot, is_kept};
 use crate::desktop::stage::{Frame, Item, Shape, Stage, Stop, replay, stage};
 use gpui::{Bounds, Pixels};
-use std::{iter::successors, mem::{replace, take}};
+use std::mem::{replace, take};
 
 pub(super) struct Outer {
     asides: Vec<Aside>,
@@ -62,15 +62,13 @@ impl Carry {
         while let Some(own) = cut.map(|cut| &self.cuts[cut]).filter(|cut| cut.part == Some(part)) {
             cut = own.outer;
         }
-        let clip = successors(cut, |&cut| self.cuts[cut].outer).fold(self.view, |clip, cut| clip.intersect(&self.cuts[cut].whole));
-        let is_alone = self.late.iter().all(|late| late.part != part) && self.parts.iter().all(|other| other.parent != Some(part));
-        let (repainted, old) = (self.parts.len(), self.parts.get_mut(part).filter(|part| is_alone && !part.place.is_live)?);
+        let (repainted, old) = (self.parts.len(), self.parts.get_mut(part).filter(|part| !part.place.is_live)?);
         let fresh = Part { spot: Spot { inside: false, ..old.spot }, ..*old };
         old.place.is_live = true;
         self.parts.push(fresh);
         self.entered = self.parts.len();
         let at = self.late.partition_point(|late| (late.first, late.seat) <= (first, seat));
-        self.late.insert(at, Late { part: repainted, photo: None, first, seat, cut, clip: Some(clip) });
+        self.late.insert(at, Late { part: repainted, photo: None, first, seat, cut, clip: Some(self.view) });
         Some(repainted)
     }
 }

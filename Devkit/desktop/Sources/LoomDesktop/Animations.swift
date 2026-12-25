@@ -899,8 +899,6 @@ final class Animations {
 
     func clock(_ e: Element, at time: Double) -> Double { local(e, time - lag) }
 
-    var isRepeating: Bool { lag != 0 || tail != 0 }
-
     func painting(at moment: Double, _ body: () -> Void) {
         let outer = time
         time = moment

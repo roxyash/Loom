@@ -1439,7 +1439,7 @@ mod tests {
         }
         let _guard = exclusive();
         reset();
-        let photo = hosted_photo(6, 4);
+        let photos = [(6, 4), (4, 6), (5, 5)].map(|(width, height)| hosted_photo(width, height));
         let center = Track { from: [50., 30.], to: [160., 30.], start: Some(0.) };
         let paint = |time: f64, carries: bool, is_inside: bool| {
             let fly = || {
@@ -1474,7 +1474,9 @@ mod tests {
                 leave();
             }
             fly();
-            assert!(media::loom_image_paint(photo, 0., x, 10., 40., 40., x, 10., 40., 40., 0., 0., 0., 0., 0, 1., 1.));
+            for photo in photos {
+                assert!(media::loom_image_paint(photo, 0., x, 10., 40., 40., x, 10., 40., 40., 0., 0., 0., 0., 0, 1., 1.));
+            }
             leave();
             end()
         };
@@ -1488,6 +1490,9 @@ mod tests {
         let groups = |scene: &Scene| -> Vec<_> {
             scene.items().iter().filter_map(|item| if let Shape::Group(group, area) = item.shape { Some((group, area)) } else { None }).collect()
         };
+        let pictures = |scene: &Scene| -> Vec<_> {
+            scene.items().iter().filter_map(|item| if let Shape::Image(draw) = &item.shape { Some(draw.data.id.0) } else { None }).collect()
+        };
         for keeps_groups in [true, false] {
             set_window_effects(keeps_groups);
             paint(0., true, false);
@@ -1496,9 +1501,46 @@ mod tests {
                 let (carried, painted) = (moved(time).unwrap(), alone(time));
                 assert_same(&carried, &painted);
                 assert_eq!(groups(&carried), groups(&painted));
+                assert_eq!(pictures(&carried), pictures(&painted));
             }
             paint(0., true, true);
             assert!(moved(TICK).is_none());
+        }
+        reset();
+    }
+
+    #[test]
+    fn a_shape_in_place_that_cannot_be_moved_ends_the_kept_scene() {
+        thread_local! {
+            static SHOWN: Cell<u32> = const { Cell::new(0) };
+        }
+        extern "C" fn paint_shape(_: u32) {
+            match SHOWN.get() {
+                0 => quad(60., 60.),
+                1 => loom_text_paint(7, 0, 62., 30., 1.5, 1., false, 0),
+                _ => loom_specks((&[LoomSpeck { x: 70., y: 20., w: 4., h: 4., color: 0xff0000ff }][..]).into()),
+            }
+        }
+        let center = Track { from: [50., 30.], to: [160., 30.], start: Some(0.) };
+        for (painted, shown, is_carried) in [(0, 0, true), (1, 1, false), (0, 2, false)] {
+            reset();
+            SHOWN.set(painted);
+            for _ in 0..2 {
+                begin(rect(0., 0., 200., 200.), 2.);
+                loom_quad(0., 0., 200., 200., 0., 0., 0., 0., 0x101010ff, 0., 0);
+                start(paint_shape);
+                let x = center.at(0.)[0];
+                enter(part(x, 40., 60.), [center, Track::still([40.; 2])], 0.);
+                quad(x as f32 - 20., 40.);
+                loom_carry_leave();
+                let place = LoomPart { x: 60., y: 10., width: 60., height: 40., margin: f64::INFINITY, is_seen: true, is_live: true, in_place: true, ..LoomPart::default() };
+                enter(place, [Track::still([90., 30.]), Track::still([60., 40.])], 0.);
+                paint_shape(1);
+                loom_carry_leave();
+                end();
+            }
+            SHOWN.set(shown);
+            assert_eq!(moved(TICK).is_some(), is_carried, "{painted} {shown}");
         }
         reset();
     }
