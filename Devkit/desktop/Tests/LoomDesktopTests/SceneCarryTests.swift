@@ -193,7 +193,10 @@ final class SceneCarryTests: XCTestCase {
                 album.deliver()
                 act(step, stage)
                 loom_host_send_frame(time)
-                if stage.click != nil { loom_host_send_mouse(2, 100, 100, false, 1) }
+                if stage.click != nil {
+                    loom_host_send_mouse(2, 100, 100, false, 1)
+                    if carries { loom_host_send_frame(time) }
+                }
                 return true
             }))
             return Shown(picture: picture, painted: painted, replayed: stage.screen.painter.replayed, cursor: window.cursor)
@@ -862,7 +865,7 @@ final class SceneCarryTests: XCTestCase {
 
     func testAZoomThatAClickStartsBetweenTwoFramesMovesFromItsSecondFrameOn() throws {
         for (name, open) in [("alone", alone(grid)), ("in a page", page(grid)), ("in a view", views([grid])), ("beside a view", views([grid, grid]))] {
-            try compare(3...8, in: open, carried: 5, name) { step, stage in
+            try compare(3...8, in: open, carried: 6, name) { step, stage in
                 if step == 0 { stage.show(8) }
                 if step == 2 { stage.click = { stage.zoom(5) } }
             }
