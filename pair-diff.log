@@ -1,0 +1,25 @@
+chat-fling-live run latermain rc 0 105 s, latermain b4c0e82a8edabb19be01aea634c589d331e9cedb
+chat-fling-live run later rc 0 105 s, later f5e11a70ecd6dbf9cea8d36c4f8944c9c2bef289
+chat-fling-live run later+ rc 0 105 s, later f5e11a70ecd6dbf9cea8d36c4f8944c9c2bef289
+latermain: 240 of 240 steps, 30 before them, 236 different pictures, size ['960', '1360']
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+== later against latermain: equal in 109 of 240, others [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175]
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+  step 1 f: 145 pixels differ, largest channel step 255, inside [358, 137, 451, 155]
+  step 30 f: 351 pixels differ, largest channel step 255, inside [261, 304, 450, 1215]
+  step 66 f: 178 pixels differ, largest channel step 255, inside [261, 1279, 371, 1297]
+  step 67 f: 0 pixels differ, largest channel step 0, inside None
+  step 122 f: 176 pixels differ, largest channel step 255, inside [260, 1204, 369, 1222]
+  step 150 f: 307 pixels differ, largest channel step 255, inside [260, 304, 450, 1224]
+  step 175 f: 358 pixels differ, largest channel step 255, inside [260, 304, 451, 1224]
+== later+ against latermain: equal in 109 of 240, others [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175]
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+  step 1 f: 145 pixels differ, largest channel step 255, inside [358, 137, 451, 155]
+  step 30 f: 351 pixels differ, largest channel step 255, inside [261, 304, 450, 1215]
+  step 66 f: 178 pixels differ, largest channel step 255, inside [261, 1279, 371, 1297]
+  step 67 f: 0 pixels differ, largest channel step 0, inside None
+  step 122 f: 176 pixels differ, largest channel step 255, inside [260, 1204, 369, 1222]
+  step 150 f: 307 pixels differ, largest channel step 255, inside [260, 304, 450, 1224]
+  step 175 f: 358 pixels differ, largest channel step 255, inside [260, 304, 451, 1224]
