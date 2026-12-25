@@ -1,5 +1,11 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 17:25 UTC, comes before everything below: `check-wheel-16` = 06ad1ba8 answers your two wrong pictures, take it in place of check-wheel-15 for everything that has not begun. Cause: what came into the window during a flight started its own clock at the first frame of the flight, not at the step in which it was painted. Places come from the first frame, clocks from the step now.
+1. testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn complete, first with the fix, then without it (`paintLate` leaves both times alone): VoiceBlob, Slider and the new content (keyframes of a child) have to differ without it. Push that answer at once.
+2. Your open check, two painted runs of VoiceBlob and of Slider against each other: if they differ, say so, then only the new content proves the fix.
+3. SceneCarryTests complete, then the rest of STATE 16:40 and 16:25.
+Scene3D (0 of 8 moved, right picture) and 07759990 are with the author. Thank you for the table, five fixes are proven by it.
+
 STATE 16:40 UTC, comes before everything below: `check-wheel-15` = ffe6a0de is check-wheel-14 plus two commits with tests only, take it in place of check-wheel-14 for all points of STATE 16:25.
 1. dc0b3fcf: "photo" is also the name of a symbol, so "no photo" drew a symbol that has to be painted anew in every size. The test uses "photo:0" now and wants 8 moved steps again.
 2. ffe6a0de: the painted run loses the kept scene before every step (`loom_carry_halt()`) instead of asking for a redraw. So the painted run is stricter than before: run all of SceneCarryTests, a picture that differs now is a real finding, push it at once with test, step and place.
