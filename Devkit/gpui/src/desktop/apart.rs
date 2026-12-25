@@ -11,10 +11,12 @@ pub use times::ticked;
 
 use super::{stage, text};
 use gpui::{App, DrawOutcome, Pixels, Platform, PlatformTextSystem, Size, Window, WindowId};
+use safer_ffi::prelude::*;
 use std::{
     cell::{Cell, RefCell},
     collections::HashMap,
     env,
+    ffi::OsString,
     rc::Rc,
     sync::{Arc, LazyLock, mpsc},
     thread::{self, JoinHandle},
@@ -32,12 +34,16 @@ struct Settings {
     tick: Option<Duration>,
 }
 
+fn setting(name: &str) -> Option<OsString> {
+    if cfg!(feature = "capture") { env::var_os(name) } else { None }
+}
+
 fn is_set(name: &str) -> bool {
-    env::var_os(name).is_some_and(|value| value != "0")
+    setting(name).is_some_and(|value| value != "0")
 }
 
 static SETTINGS: LazyLock<Settings> = LazyLock::new(|| {
-    let tick = env::var("LOOM_APART_TICK").ok().and_then(|tick| tick.parse().ok());
+    let tick = setting("LOOM_APART_TICK").and_then(|tick| tick.to_str()?.parse().ok());
     Settings { is_wanted: is_set("LOOM_APART"), waits: is_set("LOOM_APART_WAIT"), tick: tick.map(Duration::from_millis) }
 });
 
@@ -106,7 +112,18 @@ impl Drop for Link {
 }
 
 thread_local! {
+    static IS_ASKED: Cell<bool> = const { Cell::new(false) };
     static LINKS: RefCell<HashMap<WindowId, Option<Link>>> = RefCell::default();
+}
+
+#[ffi_export]
+pub fn loom_host_use_render_thread() -> bool {
+    IS_ASKED.set(true);
+    system::HAS_STEP
+}
+
+fn is_wanted() -> bool {
+    system::HAS_STEP && (IS_ASKED.get() || SETTINGS.is_wanted)
 }
 
 fn id(window: &Window) -> WindowId {
@@ -164,12 +181,12 @@ pub fn platform(platform: Rc<dyn Platform>) -> Rc<dyn Platform> {
     let is_timed = times::are_wanted();
     #[cfg(not(feature = "capture"))]
     let is_timed = false;
-    if SETTINGS.is_wanted || is_timed { Rc::new(host::Host(platform)) } else { platform }
+    if is_wanted() || is_timed { Rc::new(host::Host(platform)) } else { platform }
 }
 
 pub fn begin(size: Size<Pixels>, window: &Window) {
     let id = id(window);
-    if !SETTINGS.is_wanted || LINKS.with_borrow(|links| links.contains_key(&id)) {
+    if !is_wanted() || LINKS.with_borrow(|links| links.contains_key(&id)) {
         return;
     }
     let scale = window.scale_factor();

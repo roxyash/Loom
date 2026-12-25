@@ -11,6 +11,8 @@ pub use linux::open;
 #[cfg(target_os = "windows")]
 pub use self::windows::open;
 
+pub const HAS_STEP: bool = cfg!(any(target_os = "linux", target_os = "windows"));
+
 pub trait Easel {
     fn draw(&self, scene: &Scene) -> DrawOutcome;
     fn fit(&self, size: Size<DevicePixels>);

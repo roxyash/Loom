@@ -42,7 +42,7 @@ extension DesktopStage {
 }
 
 public final class LoomHostProgram {
-    public static let arguments: Set<String> = ["--size", "--min-size", "--place", "--scale", "--verbose", "--glass", "--shot", "--element", "--tree", "--click", "--tap", "--menu", "--hover", "--scroll", "--type", "--key",
+    public static let arguments: Set<String> = ["--size", "--min-size", "--place", "--scale", "--verbose", "--glass", "--render-thread", "--shot", "--element", "--tree", "--click", "--tap", "--menu", "--hover", "--scroll", "--type", "--key",
                                                 "--key-down", "--key-up", "--preedit", "--commit", "--drag", "--drop", "--select", "--swipe", "--pinch", "--wait", "--mouse-down", "--mouse-drag", "--mouse-up"]
     public let size: CGSize
     private let options: Options

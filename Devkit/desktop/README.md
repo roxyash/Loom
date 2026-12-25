@@ -68,6 +68,14 @@ A host calls `Desktop.openWindow(screen)`. Work that changes a screen of another
 
 `emit("fullScreen", true)` and `emit("fullScreen", false)` turn full screen on and off for the window of the document, and `emit("fullScreen")` toggles it. It needs `app` trust. A host calls `window.setFullScreen(_:)` on an open window, or opens it with a `fullScreen` place. A host on macOS can pass `buttons:` to `LoomHostProgram.run`: the document then covers the title bar, the buttons of the window stand at that point, and a press on the background moves the window. `--min-size WxH` limits the first window, and `--place file.json` opens it where it was and keeps its place in the file when LoomDesktop ends. `demo/fullscreen.loom` shows both.
 
+## Render thread
+
+`--render-thread` paints the windows on a second thread. The main thread runs the screen and hands over the picture of a frame as a list of what to draw, and the thread builds GPUI's scene from it, draws and shows it. Without the option the main thread does all of that. A host passes the option to `LoomHostProgram`.
+
+The thread paints a surface of its own above the one of the window: a subsurface on Wayland, a child window on X11 and Windows. It takes no input. When it can't be made, the main thread paints the window and stderr says so. On macOS the option does nothing, because the Mac app draws its documents with LoomUI. In a build with `--shot`, `LOOM_APART=1` is the same as the option.
+
+`linux_surface` in `Devkit/gpui` holds the two calls that need the raw pointers of the window. With a private X server, `GPUI_TEST_ISOLATED_DISPLAY=$DISPLAY cargo test --features capture apart::system -- --ignored` in `Devkit/gpui` puts a child window over another one.
+
 ## Dragging selected text
 
 A press on selected text in a text field and a pull of 3 points takes the text along, by the rules of LoomUI's editor on the Mac. A caret shows the place, and Escape cancels. Within its field the text moves as one undo step, and Ctrl (Option on macOS) copies it instead. Another field always gets a copy. A field scrolls while the text is held at its edge.

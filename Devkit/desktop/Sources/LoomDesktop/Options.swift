@@ -56,7 +56,7 @@ struct Options {
                        [--shot out.png] [--element id] [--tree out.json] [--click x,y] [--tap id] [--menu x,y] [--hover x,y] [--scroll x,y,dx,dy] [--type text] [--key name]
                        [--key-down name] [--key-up name]
                        [--preedit text[@start,end]] [--commit text] [--drag x,y,path[,path]] [--drop x,y,path[,path]]
-                       [--select x,y,x,y,clicks] [--swipe x,y,dx] [--pinch x,y,scale] [--wait seconds] [--glass gpui|flat]
+                       [--select x,y,x,y,clicks] [--swipe x,y,dx] [--pinch x,y,scale] [--wait seconds] [--glass gpui|flat] [--render-thread]
                        [--mouse-down x,y] [--mouse-drag x,y] [--mouse-up x,y]
                        [--bench scenario --json out.json] [--frames 240]
 
@@ -122,6 +122,7 @@ struct Options {
     var bench: String?
     var spell: String?
     var glass: GlassBackend?
+    var usesRenderThread = false
     var report: URL?
     var frames = 240
     var background: String?
@@ -186,6 +187,11 @@ struct Options {
             if argument == "--fixture" {
                 seenOptions.append(argument)
                 isFixture = true
+                continue
+            }
+            if argument == "--render-thread" {
+                seenOptions.append(argument)
+                usesRenderThread = true
                 continue
             }
             if argument == "--check" {

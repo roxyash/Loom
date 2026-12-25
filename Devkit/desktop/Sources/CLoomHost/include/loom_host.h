@@ -379,6 +379,7 @@ bool loom_host_run(const char *_Nonnull title, float width, float height,
                    void (*_Nonnull mouse)(uint32_t kind, float x, float y, uint32_t button, uint32_t clicks, uint32_t modifiers),
                    void (*_Nonnull scroll)(float x, float y, float dx, float dy, bool precise),
                    void (*_Nonnull key)(uint32_t kind, uint32_t code, uint32_t modifiers));
+bool loom_host_use_render_thread(void);
 void loom_host_identify(const char *_Nonnull id);
 void loom_host_title(const char *_Nonnull text);
 void loom_host_on_window(void (*_Nonnull shown)(uint32_t id), void (*_Nonnull closed)(uint32_t id));

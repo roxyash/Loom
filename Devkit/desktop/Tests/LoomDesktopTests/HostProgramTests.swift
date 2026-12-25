@@ -26,6 +26,12 @@ final class HostProgramTests: XCTestCase {
         XCTAssertThrowsError(try LoomHostProgram(["--bench", "chat"], size: CGSize(width: 1, height: 1)))
     }
 
+    func testTheRenderThreadIsUsedOnlyWhenAskedFor() throws {
+        XCTAssertFalse(try Options(["--verbose"], opensScreen: false).usesRenderThread)
+        XCTAssertTrue(try Options(["--render-thread"], opensScreen: false).usesRenderThread)
+        XCTAssertTrue(LoomHostProgram.arguments.contains("--render-thread"))
+    }
+
     func testWorkFromAnotherThreadReachesTheMainQueueWhileWaiting() {
         let pause = Desktop.pause
         defer { Desktop.pause = pause }

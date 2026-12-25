@@ -375,3 +375,11 @@ fn main_begins_a_frame_only_when_the_last_one_was_taken() {
     forget();
     surface::recycle();
 }
+
+#[test]
+fn the_thread_is_used_only_after_the_host_asks_for_it() {
+    assert!(!IS_ASKED.get());
+    assert_eq!(loom_host_use_render_thread(), system::HAS_STEP);
+    assert_eq!(is_wanted(), system::HAS_STEP);
+    IS_ASKED.set(false);
+}

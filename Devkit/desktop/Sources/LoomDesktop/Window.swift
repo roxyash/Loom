@@ -77,6 +77,7 @@ enum Desktop {
             let title = screen.title
             main.start(at: options.place.flatMap(WindowPlace.init(contentsOf:)), minimumSize: options.minimumSize)
             defer { keepPlace(in: options.place) }
+            if options.usesRenderThread, !loom_host_use_render_thread() { Log.warn("--render-thread does nothing on this system") }
             return running {
                 #if os(Windows)
                 defer { loom_host_hold_main_queue(true) }
