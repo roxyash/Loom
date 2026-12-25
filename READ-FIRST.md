@@ -1,3 +1,3 @@
-# Read before you go on (21:30 UTC)
+# Read first
 
-Run `git fetch origin work-notes` and read `git show origin/work-notes:prize/ready.md` again: "STATE 21:30 UTC" comes first now (the search is counted, the dust in chat-fling-live is explained).
+New orders, STATE 00:15 UTC on top of `git show origin/work-notes:prize/ready.md` (git fetch origin work-notes first).
