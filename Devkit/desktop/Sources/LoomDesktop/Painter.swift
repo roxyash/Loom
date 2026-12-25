@@ -165,6 +165,8 @@ final class Painter {
     private var hidesDividers = false
     private var isSteady = false
     private var isCalm = false
+    private var isMoving = false
+    private var leavesLast = false
     private var isSettled = true
     private var skipsContainers = false
     private var replays = false
@@ -349,11 +351,9 @@ final class Painter {
         transitions.begin(root, size: size, scale: scale, at: time, rests: isFixture, order: { self.ordered($0) })
         prepareExternalGlassPresses(in: root)
         replays = reusesRows && isCalm && swells.isEmpty && externalGlassPresses.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil && flights == nil
-        if !transitions.isEmpty {
-            isCalm = false
-            again(1.0 / 60)
-        }
-        skipsContainers = reusesChildren && !holdsContent && !pinsHeaders && transitions.isEmpty && rowMoves.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
+        (isMoving, leavesLast) = (!transitions.isEmpty, transitions.leavesLast)
+        if isMoving { again(1.0 / 60) }
+        skipsContainers = reusesChildren && !holdsContent && !pinsHeaders && rowMoves.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
         let outer = carry.owner
         if carry === ownCarry {
             carry.begin(at: time, starts: animations.startsFlights || startsInside, if: carries)
@@ -894,7 +894,7 @@ final class Painter {
     }
 
     private func drawOnce(_ e: Element, _ canvas: Canvas, _ visible: Area) {
-        if skipsContainers, showsPlainly(e), !mayHoldCut(e) {
+        if skipsContainers, showsPlainly(e), !mayHoldCut(e), !leavesLast || transitions.leaving(lastIn: e).isEmpty {
             listed += 1
             let isListed = isListing
             var parent = e, isInLoop = false
@@ -916,7 +916,7 @@ final class Painter {
         }
         chains(in: e, canvas)
         defer { confetti?(e, canvas) }
-        if isCalm, showsPlainly(e), !mayHoldCut(e) {
+        if isCalm, showsPlainly(e), !mayHoldCut(e), !leavesLast || transitions.leaving(lastIn: e).isEmpty {
             for child in e.children {
                 let look = look(child)
                 if !look.skipped { draw(child, look, canvas, visible) }
@@ -1056,7 +1056,7 @@ final class Painter {
     }
 
     private func isAtRest(_ e: Element, _ look: Look, _ canvas: Canvas) -> Bool {
-        isCalm && look.isPlain && !canvas.isShifted && look.children == nil && !isGuarded && !e.rightToLeft && canvas.t.isEven && animations.leaves(e)
+        isCalm && look.isPlain && !canvas.isShifted && look.children == nil && !isGuarded && !e.rightToLeft && canvas.t.isEven && animations.leaves(e) && (!isMoving || transitions.pose(e) == nil)
     }
 
     private func drawAtRest(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area) {
