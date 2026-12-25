@@ -39,6 +39,17 @@ struct ShownChildren: Sequence, IteratorProtocol {
     }
 }
 
+enum Trial {
+    private static let names = Set((ProcessInfo.processInfo.environment["TRY"] ?? "").split(separator: ",").map(String.init))
+    static let away = names.contains("away")
+    static let calm = names.contains("calm")
+    static let bare = names.contains("norows")
+    static let blank = names.contains("nopaint")
+    static let clean = names.contains("nodust")
+    static let spoiled = names.contains("spoil")
+    static let scripted = names.contains("clock")
+}
+
 final class Painter {
     let type: Typesetter
     let images: Images
@@ -53,7 +64,7 @@ final class Painter {
     var time = 0.0 {
         didSet {
             active = isActive()
-            dustClock.move(to: time, runs: active)
+            dustClock.move(to: time, runs: active || Trial.scripted)
         }
     }
     var isActive: () -> Bool = { RenderWindows.current.isActive }
@@ -320,10 +331,10 @@ final class Painter {
         prepareExternalGlassPresses(in: root)
         replays = reusesRows && isCalm && swells.isEmpty && externalGlassPresses.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil && flights == nil
         if !transitions.isEmpty {
-            isCalm = false
+            if !Trial.calm { isCalm = false }
             again(1.0 / 60)
         }
-        skipsContainers = reusesChildren && !holdsContent && !usesBlend && !pinsHeaders && transitions.isEmpty && rowMoves.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
+        skipsContainers = reusesChildren && !holdsContent && !usesBlend && !pinsHeaders && (transitions.isEmpty || Trial.calm) && rowMoves.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
         startRows()
         turnedSparks = TurnedSparks()
         mediaPlayers.inActiveWindow = glass.keyWindow()
@@ -335,7 +346,7 @@ final class Painter {
         let look = look(root)
         liftedCanvas = nil
         (held, lifted, heldClips, front) = ([], [], [], holdsContent ? (root, canvas) : nil)
-        if !look.hidden { draw(root, look, canvas, canvas.t.area(bounds)) }
+        if !look.hidden, !Trial.blank { draw(root, look, canvas, canvas.t.area(bounds)) }
         if let reorder, let liftedCanvas { lift(reorder, liftedCanvas) }
         if !effectClocks.isEmpty { effectClocks = effectClocks.filter { $0.value.isNeeded } }
         let oldest = oldestTurn
@@ -702,7 +713,7 @@ final class Painter {
     }
 
     private func drawOnce(_ e: Element, _ canvas: Canvas, _ visible: Area) {
-        if skipsContainers, showsPlainly(e) {
+        if skipsContainers, showsPlainly(e), transitions.leaving(lastIn: e).isEmpty {
             listed += 1
             let isListed = isListing
             var parent = e, isInLoop = false
@@ -724,7 +735,7 @@ final class Painter {
         }
         chains(in: e, canvas)
         defer { confetti?(e, canvas) }
-        if isCalm, !usesBlend, showsPlainly(e) {
+        if isCalm, !usesBlend, showsPlainly(e), transitions.leaving(lastIn: e).isEmpty {
             for child in e.children {
                 let look = look(child)
                 if !look.skipped { draw(child, look, canvas, visible) }
@@ -830,6 +841,7 @@ final class Painter {
         }
         if !raised { drawLeaving(transitions.leaving(before: e), of: e.layoutParent, canvas, visible) }
         isListing = false
+        if Trial.bare, isListed, e.hasChildren { return }
         guard isListed, e.hasChildren, takesRows, canvas.t.isEven, let row = row(e) else { return drawAfresh(e, look, canvas, visible, raised: raised) }
         if isAway(row, on: canvas, visible) { return }
         guard row.fits, let setting = setting(of: e, on: canvas) else { return drawAfresh(e, look, canvas, visible) }
@@ -867,7 +879,7 @@ final class Painter {
         if !concealed.isEmpty, concealed.contains(where: { $0.element === e }) { return }
         if !rowMoves.isEmpty, carried(e, canvas, { drawAfresh(e, look, $0, visible, raised: raised) }) { return }
         var canvas = look.isFractional && !canvas.isShifted ? shaken(e, canvas).anchored(above: e) : shaken(e, canvas), c = canvas
-        if isCalm, look.isPlain, !canvas.isShifted, look.children == nil, !isGuarded, swells.isEmpty, externalGlassPresses.isEmpty, !e.rightToLeft, canvas.t.isEven, animations.leaves(e) {
+        if isCalm, look.isPlain, !canvas.isShifted, look.children == nil, !isGuarded, swells.isEmpty, externalGlassPresses.isEmpty, !e.rightToLeft, canvas.t.isEven, animations.leaves(e), transitions.isEmpty || transitions.pose(e) == nil && !animations.matchesViews {
             let frame = e.layerFrame, leaf = !e.hasChildren
             c.t = canvas.t.moved(frame.origin.x.native, frame.origin.y.native)
             if look.isFrameOnly { return leaf ? () : drawChildren(e, c, visible) }
@@ -1991,7 +2003,9 @@ final class Painter {
     private func dust(_ e: Element, _ c: Canvas, _ placed: Typesetter.Placed) {
         let hidden = placed.content.marks.filter { $0.spoiler && $0.shown < 1 }
         guard let shown = hidden.first?.shown else { return }
+        if Trial.clean { return }
         spoil()
+        if Trial.spoiled { return }
         let rects = hidden.flatMap { placed.rects($0.start..<$0.end, for: .spoiler) }
         Dust(rects, on: c, in: window).paint(c, palette.ink(foreground(e), "text").faded(1 - shown), time: dustClock.now)
         if shown > 0 { again(1.0 / 60) } else if active { again(Dust.frame) }

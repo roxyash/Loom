@@ -121,7 +121,7 @@ extension Painter {
         guard !area.touches(visible, within: 60) else { return false }
         row.isUsed = true
         let isFar = !area.touches(visible, within: 400)
-        return row.animated.allSatisfy { !transitions.changes($0) && (stands($0) || isFar && cycles($0)) }
+        return row.animated.allSatisfy { (Trial.away || !transitions.changes($0)) && (stands($0) || isFar && cycles($0)) }
     }
 
     func replay(_ row: RowRecording, _ setting: RowRecording.Setting, at origin: CGPoint, on c: Canvas, _ visible: Area) -> Bool {
