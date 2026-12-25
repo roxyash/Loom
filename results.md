@@ -4,7 +4,10 @@ Branch `check-cheap-2` = 2b57fd69 on main e1558cb1. Ubuntu 24.04 x86_64, 4 cores
 
 ## 0. check-cheap-4 = f203fbb9 on main 08f25ffb
 
-Being built. The conflict in Look.swift was also resolved here on its own, before check-cheap-4 was seen: `git diff` between those five commits (`on-08f25ffb/` 0001 to 0005) and f203fbb9 is empty. 0006 and 0007 are the two commits of check-cheap-3 on the same base. `scripts/unsafe-diff.sh 08f25ffb` for all seven: exit 0. Everything below is on e1558cb1.
+- Compiles and links in debug with all tests of `Devkit/desktop`, no compiler error, no warning in Animations, BoxLook, Look, Painter and AnimationTests. Host library: Devkit/gpui of f203fbb9, release, feature capture (`scripts/next.sh`).
+
+The conflict
+ in Look.swift was also resolved here on its own, before check-cheap-4 was seen: `git diff` between those five commits (`on-08f25ffb/` 0001 to 0005) and f203fbb9 is empty. 0006 and 0007 are the two commits of check-cheap-3 on the same base. `scripts/unsafe-diff.sh 08f25ffb` for all seven: exit 0. Everything below is on e1558cb1.
 
 ## 1. Compile
 
@@ -17,6 +20,10 @@ Being built. The conflict in Look.swift was also resolved here on its own, befor
 ## 2a. Suite Devkit/desktop, complete, 2b57fd69
 
 3643 run, 3 skipped, 0 failed (`scripts/suite.sh ~/r/tree-test/Devkit/desktop desk 2`, every listed test, two processes side by side; debug builds ran beside them). testATurnedPictureAndAFadeReachTheScreen passed as well. Swift Package without PlatformServices, so HostInputTests and LinuxPortalTests are not part of it.
+
+## 2b. Root suite, complete, 2b57fd69
+
+10090 run, 6 skipped, 0 failed (`scripts/rootsuite.sh`: every listed test, three processes side by side, builds beside them). Not repeated on f203fbb9.
 
 ## 3. removeLayerAnimations (`lands`) and the short way, compared with main
 

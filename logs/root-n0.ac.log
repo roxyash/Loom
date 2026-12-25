@@ -1,0 +1,1708 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:03:38.916
+Test Suite 'PortableParagraphTests' started at 2026-12-25 14:03:38.921
+Test Case 'PortableParagraphTests.testAQuoteKeepsItsBlockItsInkAndItsEmoji' started at 2026-12-25 14:03:38.921
+Test Case 'PortableParagraphTests.testAQuoteKeepsItsBlockItsInkAndItsEmoji' passed (0.011 seconds)
+Test Case 'PortableParagraphTests.testARequestIsLaidOutWithItsLinksEmojiAndLimit' started at 2026-12-25 14:03:38.933
+Test Case 'PortableParagraphTests.testARequestIsLaidOutWithItsLinksEmojiAndLimit' passed (0.017 seconds)
+Test Case 'PortableParagraphTests.testDecorationsAreSeenAndTheStrikeIsTakenOut' started at 2026-12-25 14:03:38.949
+Test Case 'PortableParagraphTests.testDecorationsAreSeenAndTheStrikeIsTakenOut' passed (0.0 seconds)
+Test Case 'PortableParagraphTests.testHostsMeasureTextThroughTheBackend' started at 2026-12-25 14:03:38.950
+Test Case 'PortableParagraphTests.testHostsMeasureTextThroughTheBackend' passed (0.001 seconds)
+Test Suite 'PortableParagraphTests' passed at 2026-12-25 14:03:38.950
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.029 (0.029) seconds
+Test Suite 'PortablePictureTests' started at 2026-12-25 14:03:38.950
+Test Case 'PortablePictureTests.testAdjustsPremultipliedBGRAInPaddedRows' started at 2026-12-25 14:03:38.950
+Test Case 'PortablePictureTests.testAdjustsPremultipliedBGRAInPaddedRows' passed (0.001 seconds)
+Test Case 'PortablePictureTests.testBackgroundsFollowTheWallpaper' started at 2026-12-25 14:03:38.951
+Test Case 'PortablePictureTests.testBackgroundsFollowTheWallpaper' passed (0.033 seconds)
+Test Case 'PortablePictureTests.testInvalidBuffersAreRejectedWithoutOverflow' started at 2026-12-25 14:03:38.984
+Test Case 'PortablePictureTests.testInvalidBuffersAreRejectedWithoutOverflow' passed (0.006 seconds)
+Test Case 'PortablePictureTests.testPackedAdjustmentAndPaddedImageUseTheSameRowOrder' started at 2026-12-25 14:03:38.990
+Test Case 'PortablePictureTests.testPackedAdjustmentAndPaddedImageUseTheSameRowOrder' passed (0.0 seconds)
+Test Case 'PortablePictureTests.testPicturesAreDrawnFromTheBottomLeftAndReadFromTheTop' started at 2026-12-25 14:03:38.990
+Test Case 'PortablePictureTests.testPicturesAreDrawnFromTheBottomLeftAndReadFromTheTop' passed (0.0 seconds)
+Test Case 'PortablePictureTests.testTintsKeepTheShape' started at 2026-12-25 14:03:38.990
+Test Case 'PortablePictureTests.testTintsKeepTheShape' passed (0.003 seconds)
+Test Suite 'PortablePictureTests' passed at 2026-12-25 14:03:38.993
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.043 (0.043) seconds
+Test Suite 'PortablePresentationHostTests' started at 2026-12-25 14:03:38.993
+Test Case 'PortablePresentationHostTests.testAHostInsideItsViewKeepsItsHostedViewsOverTheForegroundOfTheDocument' started at 2026-12-25 14:03:38.993
+Test Case 'PortablePresentationHostTests.testAHostInsideItsViewKeepsItsHostedViewsOverTheForegroundOfTheDocument' passed (0.02 seconds)
+Test Case 'PortablePresentationHostTests.testAHostThatFollowsItsElementMovesWithTheLayoutAndAnimatesOnlyAnAnimatedFlush' started at 2026-12-25 14:03:39.013
+Test Case 'PortablePresentationHostTests.testAHostThatFollowsItsElementMovesWithTheLayoutAndAnimatesOnlyAnAnimatedFlush' passed (0.008 seconds)
+Test Case 'PortablePresentationHostTests.testAMovedHostedViewKeepsTheFocusAndItsWindow' started at 2026-12-25 14:03:39.021
+Test Case 'PortablePresentationHostTests.testAMovedHostedViewKeepsTheFocusAndItsWindow' passed (0.008 seconds)
+Test Case 'PortablePresentationHostTests.testAPlayerPlaysWhereItsHostIsShown' started at 2026-12-25 14:03:39.029
+Test Case 'PortablePresentationHostTests.testAPlayerPlaysWhereItsHostIsShown' passed (0.001 seconds)
+Test Case 'PortablePresentationHostTests.testAReleasedHostGivesItsHostedViewsBack' started at 2026-12-25 14:03:39.031
+Test Case 'PortablePresentationHostTests.testAReleasedHostGivesItsHostedViewsBack' passed (0.007 seconds)
+Test Case 'PortablePresentationHostTests.testARowThatIsRecycledIsNoLongerPresented' started at 2026-12-25 14:03:39.037
+Test Case 'PortablePresentationHostTests.testARowThatIsRecycledIsNoLongerPresented' passed (0.003 seconds)
+Test Case 'PortablePresentationHostTests.testAScrolledRowStaysInItsHostWhileItsOldPlaceScrollsAway' started at 2026-12-25 14:03:39.040
+Test Case 'PortablePresentationHostTests.testAScrolledRowStaysInItsHostWhileItsOldPlaceScrollsAway' passed (0.009 seconds)
+Test Case 'PortablePresentationHostTests.testAnElementInsideAPresentedOneStaysWithIt' started at 2026-12-25 14:03:39.049
+Test Case 'PortablePresentationHostTests.testAnElementInsideAPresentedOneStaysWithIt' passed (0.008 seconds)
+Test Case 'PortablePresentationHostTests.testClicksReachTheForegroundThroughTheHostThenTheHostedViewsAndThenWhatIsBelow' started at 2026-12-25 14:03:39.057
+Test Case 'PortablePresentationHostTests.testClicksReachTheForegroundThroughTheHostThenTheHostedViewsAndThenWhatIsBelow' passed (0.003 seconds)
+Test Case 'PortablePresentationHostTests.testHostedViewsStandInPaintOrderInTheHostAndAForeignOneKeepsItsPlace' started at 2026-12-25 14:03:39.060
+Test Case 'PortablePresentationHostTests.testHostedViewsStandInPaintOrderInTheHostAndAForeignOneKeepsItsPlace' passed (0.005 seconds)
+Test Case 'PortablePresentationHostTests.testReplacedRoutesMoveTheHostedViewsFromHostToHostAndSeveralHostsWorkAtOnce' started at 2026-12-25 14:03:39.065
+Test Case 'PortablePresentationHostTests.testReplacedRoutesMoveTheHostedViewsFromHostToHostAndSeveralHostsWorkAtOnce' passed (0.004 seconds)
+Test Case 'PortablePresentationHostTests.testTheOpacityAndTheClipsAroundThePresentedElementStayBehind' started at 2026-12-25 14:03:39.069
+Test Case 'PortablePresentationHostTests.testTheOpacityAndTheClipsAroundThePresentedElementStayBehind' passed (0.004 seconds)
+Test Case 'PortablePresentationHostTests.testThePresentedElementKeepsItsPlaceAndItsHostedViewMovesToTheHostAndBack' started at 2026-12-25 14:03:39.073
+Test Case 'PortablePresentationHostTests.testThePresentedElementKeepsItsPlaceAndItsHostedViewMovesToTheHostAndBack' passed (0.008 seconds)
+Test Case 'PortablePresentationHostTests.testTheUnprojectedFrameFollowsTheLayoutWhileTheHostStays' started at 2026-12-25 14:03:39.081
+Test Case 'PortablePresentationHostTests.testTheUnprojectedFrameFollowsTheLayoutWhileTheHostStays' passed (0.003 seconds)
+Test Suite 'PortablePresentationHostTests' passed at 2026-12-25 14:03:39.084
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.09 (0.09) seconds
+Test Suite 'PortableScrollMembersTests' started at 2026-12-25 14:03:39.084
+Test Case 'PortableScrollMembersTests.testARowOfALongListIsRenderedUntilItLeaves' started at 2026-12-25 14:03:39.084
+Test Case 'PortableScrollMembersTests.testARowOfALongListIsRenderedUntilItLeaves' passed (0.009 seconds)
+Test Case 'PortableScrollMembersTests.testAWheelDoesNotTurnPastTheFirstPageOrWithoutPages' started at 2026-12-25 14:03:39.093
+Test Case 'PortableScrollMembersTests.testAWheelDoesNotTurnPastTheFirstPageOrWithoutPages' passed (0.003 seconds)
+Test Case 'PortableScrollMembersTests.testAWheelTurnsThePage' started at 2026-12-25 14:03:39.096
+Test Case 'PortableScrollMembersTests.testAWheelTurnsThePage' passed (0.006 seconds)
+Test Case 'PortableScrollMembersTests.testAnUnfinishedTurnRestsWhenTheViewLeaves' started at 2026-12-25 14:03:39.103
+Test Case 'PortableScrollMembersTests.testAnUnfinishedTurnRestsWhenTheViewLeaves' passed (0.001 seconds)
+Test Case 'PortableScrollMembersTests.testOnlyTheShownPageIsRenderedAndHoldsTheSwipeBack' started at 2026-12-25 14:03:39.104
+Test Case 'PortableScrollMembersTests.testOnlyTheShownPageIsRenderedAndHoldsTheSwipeBack' passed (0.005 seconds)
+Test Case 'PortableScrollMembersTests.testPlayersStartDuringASlowScrollOnly' started at 2026-12-25 14:03:39.109
+Test Case 'PortableScrollMembersTests.testPlayersStartDuringASlowScrollOnly' passed (0.603 seconds)
+Test Case 'PortableScrollMembersTests.testPlayersWaitForAFastScrollToEnd' started at 2026-12-25 14:03:39.712
+Test Case 'PortableScrollMembersTests.testPlayersWaitForAFastScrollToEnd' passed (0.602 seconds)
+Test Case 'PortableScrollMembersTests.testTheFirstPressOnlyWakesTheWindowWhenTheHostSaysSo' started at 2026-12-25 14:03:40.314
+Test Case 'PortableScrollMembersTests.testTheFirstPressOnlyWakesTheWindowWhenTheHostSaysSo' passed (0.012 seconds)
+Test Case 'PortableScrollMembersTests.testTheMarginSetsHowManyRowsAreBuiltAhead' started at 2026-12-25 14:03:40.325
+Test Case 'PortableScrollMembersTests.testTheMarginSetsHowManyRowsAreBuiltAhead' passed (0.025 seconds)
+Test Suite 'PortableScrollMembersTests' passed at 2026-12-25 14:03:40.350
+	 Executed 9 tests, with 0 failures (0 unexpected) in 1.266 (1.266) seconds
+Test Suite 'PortableTextEditorTests' started at 2026-12-25 14:03:40.350
+Test Case 'PortableTextEditorTests.testABlinkMovesOnlyTheCaret' started at 2026-12-25 14:03:40.350
+Test Case 'PortableTextEditorTests.testABlinkMovesOnlyTheCaret' passed (0.013 seconds)
+Test Case 'PortableTextEditorTests.testACompositionIsUnderlinedCancelledAndCommitted' started at 2026-12-25 14:03:40.363
+Test Case 'PortableTextEditorTests.testACompositionIsUnderlinedCancelledAndCommitted' passed (0.013 seconds)
+Test Case 'PortableTextEditorTests.testADragFromOutsideIsLeftToTheOthers' started at 2026-12-25 14:03:40.377
+Test Case 'PortableTextEditorTests.testADragFromOutsideIsLeftToTheOthers' passed (0.004 seconds)
+Test Case 'PortableTextEditorTests.testAHandlerOfTheWindowComesBeforeTheEditor' started at 2026-12-25 14:03:40.381
+Test Case 'PortableTextEditorTests.testAHandlerOfTheWindowComesBeforeTheEditor' passed (0.004 seconds)
+Test Case 'PortableTextEditorTests.testAPressSelectsAndKeepsTheDragOutsideTheView' started at 2026-12-25 14:03:40.385
+Test Case 'PortableTextEditorTests.testAPressSelectsAndKeepsTheDragOutsideTheView' passed (0.012 seconds)
+Test Case 'PortableTextEditorTests.testAScrolledEditorShowsTheLinesInSight' started at 2026-12-25 14:03:40.397
+Test Case 'PortableTextEditorTests.testAScrolledEditorShowsTheLinesInSight' passed (0.048 seconds)
+Test Case 'PortableTextEditorTests.testAViewSpeaksWithTheLabelOfItsEditor' started at 2026-12-25 14:03:40.445
+Test Case 'PortableTextEditorTests.testAViewSpeaksWithTheLabelOfItsEditor' passed (0.001 seconds)
+Test Case 'PortableTextEditorTests.testAnAppMeasuresAndFindsTextInTheEditor' started at 2026-12-25 14:03:40.446
+Test Case 'PortableTextEditorTests.testAnAppMeasuresAndFindsTextInTheEditor' passed (0.011 seconds)
+Test Case 'PortableTextEditorTests.testAnAppThatChangesTheTextItselfKeepsItsUndoSteps' started at 2026-12-25 14:03:40.457
+Test Case 'PortableTextEditorTests.testAnAppThatChangesTheTextItselfKeepsItsUndoSteps' passed (0.008 seconds)
+Test Case 'PortableTextEditorTests.testAnAttachmentKeepsItsPlaceAndIsCopiedAsText' started at 2026-12-25 14:03:40.465
+Test Case 'PortableTextEditorTests.testAnAttachmentKeepsItsPlaceAndIsCopiedAsText' passed (0.008 seconds)
+Test Case 'PortableTextEditorTests.testCopyCutPasteAndUndo' started at 2026-12-25 14:03:40.473
+Test Case 'PortableTextEditorTests.testCopyCutPasteAndUndo' passed (0.004 seconds)
+Test Case 'PortableTextEditorTests.testEveryParagraphIsDrawnWithItsOwnText' started at 2026-12-25 14:03:40.477
+Test Case 'PortableTextEditorTests.testEveryParagraphIsDrawnWithItsOwnText' passed (0.014 seconds)
+Test Case 'PortableTextEditorTests.testKeysReachTheFocusedEditor' started at 2026-12-25 14:03:40.491
+Test Case 'PortableTextEditorTests.testKeysReachTheFocusedEditor' passed (0.003 seconds)
+Test Case 'PortableTextEditorTests.testKeysTakeOneWordOfATextWithoutSpaces' started at 2026-12-25 14:03:40.494
+Test Case 'PortableTextEditorTests.testKeysTakeOneWordOfATextWithoutSpaces' passed (0.011 seconds)
+Test Case 'PortableTextEditorTests.testPressesReachTheEditorInsideASlot' started at 2026-12-25 14:03:40.505
+Test Case 'PortableTextEditorTests.testPressesReachTheEditorInsideASlot' passed (0.003 seconds)
+Test Case 'PortableTextEditorTests.testSelectedTextIsDraggedToAnotherPlace' started at 2026-12-25 14:03:40.509
+Test Case 'PortableTextEditorTests.testSelectedTextIsDraggedToAnotherPlace' passed (0.004 seconds)
+Test Case 'PortableTextEditorTests.testTheCaretOfAnEmptyLineStandsWhereItsFirstLetterAppears' started at 2026-12-25 14:03:40.513
+Test Case 'PortableTextEditorTests.testTheCaretOfAnEmptyLineStandsWhereItsFirstLetterAppears' passed (0.008 seconds)
+Test Case 'PortableTextEditorTests.testThePasteCommandInsertsTheTextOfTheHost' started at 2026-12-25 14:03:40.521
+Test Case 'PortableTextEditorTests.testThePasteCommandInsertsTheTextOfTheHost' passed (0.002 seconds)
+Test Case 'PortableTextEditorTests.testTheViewShowsTextSelectionAndCaret' started at 2026-12-25 14:03:40.524
+Test Case 'PortableTextEditorTests.testTheViewShowsTextSelectionAndCaret' passed (0.002 seconds)
+Test Suite 'PortableTextEditorTests' passed at 2026-12-25 14:03:40.526
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.175 (0.175) seconds
+Test Suite 'PortableTextTests' started at 2026-12-25 14:03:40.526
+Test Case 'PortableTextTests.testAlignsLinesInsideTheWidestOne' started at 2026-12-25 14:03:40.526
+Test Case 'PortableTextTests.testAlignsLinesInsideTheWidestOne' passed (0.0 seconds)
+Test Case 'PortableTextTests.testEstimatedShaperCoversEveryUnitAndKnowsDirections' started at 2026-12-25 14:03:40.526
+Test Case 'PortableTextTests.testEstimatedShaperCoversEveryUnitAndKnowsDirections' passed (0.0 seconds)
+Test Case 'PortableTextTests.testHardBreaksKeepEveryCharacter' started at 2026-12-25 14:03:40.527
+Test Case 'PortableTextTests.testHardBreaksKeepEveryCharacter' passed (0.0 seconds)
+Test Case 'PortableTextTests.testInkAsksTheHostForPixels' started at 2026-12-25 14:03:40.527
+Test Case 'PortableTextTests.testInkAsksTheHostForPixels' passed (0.001 seconds)
+Test Case 'PortableTextTests.testInkLaysOutADocumentAndReportsItsParts' started at 2026-12-25 14:03:40.527
+Test Case 'PortableTextTests.testInkLaysOutADocumentAndReportsItsParts' passed (0.001 seconds)
+Test Case 'PortableTextTests.testLabelKeepsRunsColorsAndSpacers' started at 2026-12-25 14:03:40.528
+Test Case 'PortableTextTests.testLabelKeepsRunsColorsAndSpacers' passed (0.0 seconds)
+Test Case 'PortableTextTests.testLabelLayoutReusesAnEqualRequest' started at 2026-12-25 14:03:40.528
+Test Case 'PortableTextTests.testLabelLayoutReusesAnEqualRequest' passed (0.0 seconds)
+Test Case 'PortableTextTests.testLineLimitAndSingleLineTruncate' started at 2026-12-25 14:03:40.529
+Test Case 'PortableTextTests.testLineLimitAndSingleLineTruncate' passed (0.0 seconds)
+Test Case 'PortableTextTests.testMarkdownLabelMarksBoldAndLinks' started at 2026-12-25 14:03:40.529
+Test Case 'PortableTextTests.testMarkdownLabelMarksBoldAndLinks' passed (0.001 seconds)
+Test Case 'PortableTextTests.testRejectsEmptyTextAndUnusableWidths' started at 2026-12-25 14:03:40.530
+Test Case 'PortableTextTests.testRejectsEmptyTextAndUnusableWidths' passed (0.0 seconds)
+Test Case 'PortableTextTests.testWrapsAtWordsAndStacksBaselines' started at 2026-12-25 14:03:40.530
+Test Case 'PortableTextTests.testWrapsAtWordsAndStacksBaselines' passed (0.0 seconds)
+Test Suite 'PortableTextTests' passed at 2026-12-25 14:03:40.530
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'PortableThemeImagesTests' started at 2026-12-25 14:03:40.530
+Test Case 'PortableThemeImagesTests.testAPictureDrawnForALookupIsNotDrawnAgainAfterTheNextPrefetch' started at 2026-12-25 14:03:40.530
+Test Case 'PortableThemeImagesTests.testAPictureDrawnForALookupIsNotDrawnAgainAfterTheNextPrefetch' passed (0.003 seconds)
+Test Case 'PortableThemeImagesTests.testConstantImageNamesAreUniqueInDocumentOrder' started at 2026-12-25 14:03:40.533
+Test Case 'PortableThemeImagesTests.testConstantImageNamesAreUniqueInDocumentOrder' passed (0.001 seconds)
+Test Case 'PortableThemeImagesTests.testPrefetchReusesPortablePixelsAndCachesAMissingImage' started at 2026-12-25 14:03:40.534
+Test Case 'PortableThemeImagesTests.testPrefetchReusesPortablePixelsAndCachesAMissingImage' passed (0.0 seconds)
+Test Suite 'PortableThemeImagesTests' passed at 2026-12-25 14:03:40.534
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'PortableViewPictureTests' started at 2026-12-25 14:03:40.534
+Test Case 'PortableViewPictureTests.testADocumentInALayerIsInThePictureUnlessItIsProtected' started at 2026-12-25 14:03:40.534
+Test Case 'PortableViewPictureTests.testADocumentInALayerIsInThePictureUnlessItIsProtected' passed (0.016 seconds)
+Test Case 'PortableViewPictureTests.testADocumentIsUpdatedBeforeItIsPictured' started at 2026-12-25 14:03:40.550
+Test Case 'PortableViewPictureTests.testADocumentIsUpdatedBeforeItIsPictured' passed (0.008 seconds)
+Test Case 'PortableViewPictureTests.testAFadeDoesNotPaintAMaskedLayerAgain' started at 2026-12-25 14:03:40.558
+Test Case 'PortableViewPictureTests.testAFadeDoesNotPaintAMaskedLayerAgain' passed (0.034 seconds)
+Test Case 'PortableViewPictureTests.testAFadeEndsWhenItsViewLeavesTheWindow' started at 2026-12-25 14:03:40.592
+Test Case 'PortableViewPictureTests.testAFadeEndsWhenItsViewLeavesTheWindow' passed (0.0 seconds)
+Test Case 'PortableViewPictureTests.testAFadeEndsWithAllTheOtherAnimations' started at 2026-12-25 14:03:40.592
+Test Case 'PortableViewPictureTests.testAFadeEndsWithAllTheOtherAnimations' passed (0.0 seconds)
+Test Case 'PortableViewPictureTests.testAFadeStartsAgainWithTheNextPicture' started at 2026-12-25 14:03:40.592
+Test Case 'PortableViewPictureTests.testAFadeStartsAgainWithTheNextPicture' passed (0.0 seconds)
+Test Case 'PortableViewPictureTests.testAHiddenOrTurnedViewInARegionIsPicturedAsItIsShown' started at 2026-12-25 14:03:40.593
+Test Case 'PortableViewPictureTests.testAHiddenOrTurnedViewInARegionIsPicturedAsItIsShown' passed (0.008 seconds)
+Test Case 'PortableViewPictureTests.testAHostedViewIsAsFaintInThePictureAsTheElementsAroundIt' started at 2026-12-25 14:03:40.601
+Test Case 'PortableViewPictureTests.testAHostedViewIsAsFaintInThePictureAsTheElementsAroundIt' passed (0.017 seconds)
+Test Case 'PortableViewPictureTests.testAHostedViewOfAListIsCutToTheListInThePicture' started at 2026-12-25 14:03:40.618
+Test Case 'PortableViewPictureTests.testAHostedViewOfAListIsCutToTheListInThePicture' passed (0.011 seconds)
+Test Case 'PortableViewPictureTests.testALayerIsAsFaintInThePictureAsItsView' started at 2026-12-25 14:03:40.629
+Test Case 'PortableViewPictureTests.testALayerIsAsFaintInThePictureAsItsView' passed (0.01 seconds)
+Test Case 'PortableViewPictureTests.testALayerIsPicturedAtThePlaceItsKeyframesHaveReached' started at 2026-12-25 14:03:40.639
+Test Case 'PortableViewPictureTests.testALayerIsPicturedAtThePlaceItsKeyframesHaveReached' passed (0.026 seconds)
+Test Case 'PortableViewPictureTests.testALayerThatIsConcealedForAFlightIsNotInThePicture' started at 2026-12-25 14:03:40.665
+Test Case 'PortableViewPictureTests.testALayerThatIsConcealedForAFlightIsNotInThePicture' passed (0.003 seconds)
+Test Case 'PortableViewPictureTests.testAMagnifiedViewIsPicturedAtItsSize' started at 2026-12-25 14:03:40.668
+Test Case 'PortableViewPictureTests.testAMagnifiedViewIsPicturedAtItsSize' passed (0.009 seconds)
+Test Case 'PortableViewPictureTests.testANewPictureFadesInForAFifthOfASecond' started at 2026-12-25 14:03:40.677
+Test Case 'PortableViewPictureTests.testANewPictureFadesInForAFifthOfASecond' passed (0.0 seconds)
+Test Case 'PortableViewPictureTests.testAProtectedElementKeepsItsViewAndItsLayerOutOfThePicture' started at 2026-12-25 14:03:40.678
+Test Case 'PortableViewPictureTests.testAProtectedElementKeepsItsViewAndItsLayerOutOfThePicture' passed (0.112 seconds)
+Test Case 'PortableViewPictureTests.testAProtectedImageIsNotInThePicture' started at 2026-12-25 14:03:40.789
+Test Case 'PortableViewPictureTests.testAProtectedImageIsNotInThePicture' passed (0.048 seconds)
+Test Case 'PortableViewPictureTests.testAProtectedLayerIsLeftOutWhereverItSits' started at 2026-12-25 14:03:40.837
+Test Case 'PortableViewPictureTests.testAProtectedLayerIsLeftOutWhereverItSits' passed (0.072 seconds)
+Test Case 'PortableViewPictureTests.testAProtectedLayerIsNotInThePictureItsParentFadesFrom' started at 2026-12-25 14:03:40.909
+Test Case 'PortableViewPictureTests.testAProtectedLayerIsNotInThePictureItsParentFadesFrom' passed (0.017 seconds)
+Test Case 'PortableViewPictureTests.testAProtectedLayerStaysOnTheScreenAndThePictureDoesNotTakeItFromThere' started at 2026-12-25 14:03:40.926
+Test Case 'PortableViewPictureTests.testAProtectedLayerStaysOnTheScreenAndThePictureDoesNotTakeItFromThere' passed (0.019 seconds)
+Test Case 'PortableViewPictureTests.testAProtectedVideoLayerIsNotInThePicture' started at 2026-12-25 14:03:40.945
+Test Case 'PortableViewPictureTests.testAProtectedVideoLayerIsNotInThePicture' passed (0.024 seconds)
+Test Case 'PortableViewPictureTests.testAProtectedVideoOfAWindowOverlayStaysOutBeforeAndAfterItsHandOff' started at 2026-12-25 14:03:40.969
+Test Case 'PortableViewPictureTests.testAProtectedVideoOfAWindowOverlayStaysOutBeforeAndAfterItsHandOff' passed (0.042 seconds)
+Test Case 'PortableViewPictureTests.testAProtectedViewThatItsElementHasReleasedStaysOut' started at 2026-12-25 14:03:41.012
+Test Case 'PortableViewPictureTests.testAProtectedViewThatItsElementHasReleasedStaysOut' passed (0.013 seconds)
+Test Case 'PortableViewPictureTests.testATurnAsksForAFrameAndReportsThePlace' started at 2026-12-25 14:03:41.025
+Test Case 'PortableViewPictureTests.testATurnAsksForAFrameAndReportsThePlace' passed (0.004 seconds)
+Test Case 'PortableViewPictureTests.testATurnMovesPointsAroundItsCenterAndBack' started at 2026-12-25 14:03:41.029
+Test Case 'PortableViewPictureTests.testATurnMovesPointsAroundItsCenterAndBack' passed (0.0 seconds)
+Test Case 'PortableViewPictureTests.testATurnedChildDoesNotTurnTheNextOne' started at 2026-12-25 14:03:41.029
+Test Case 'PortableViewPictureTests.testATurnedChildDoesNotTurnTheNextOne' passed (0.008 seconds)
+Test Case 'PortableViewPictureTests.testATurnedDocumentIsHitWhereItIsShown' started at 2026-12-25 14:03:41.037
+Test Case 'PortableViewPictureTests.testATurnedDocumentIsHitWhereItIsShown' passed (0.001 seconds)
+Test Case 'PortableViewPictureTests.testATurnedViewIsHitWhereItIsShown' started at 2026-12-25 14:03:41.038
+Test Case 'PortableViewPictureTests.testATurnedViewIsHitWhereItIsShown' passed (0.0 seconds)
+Test Case 'PortableViewPictureTests.testATurnedViewKnowsWhichPartOfItIsVisible' started at 2026-12-25 14:03:41.038
+Test Case 'PortableViewPictureTests.testATurnedViewKnowsWhichPartOfItIsVisible' passed (0.001 seconds)
+Test Case 'PortableViewPictureTests.testATurnedViewOfAListIsHitAndSeenOnlyInsideTheList' started at 2026-12-25 14:03:41.039
+Test Case 'PortableViewPictureTests.testATurnedViewOfAListIsHitAndSeenOnlyInsideTheList' passed (0.0 seconds)
+Test Case 'PortableViewPictureTests.testAViewInATurnedDocumentIsFoundAtItsOwnPoint' started at 2026-12-25 14:03:41.039
+Test Case 'PortableViewPictureTests.testAViewInATurnedDocumentIsFoundAtItsOwnPoint' passed (0.001 seconds)
+Test Case 'PortableViewPictureTests.testAViewThatLeavesWhileItsPictureFadesInEndsTheMotion' started at 2026-12-25 14:03:41.040
+Test Case 'PortableViewPictureTests.testAViewThatLeavesWhileItsPictureFadesInEndsTheMotion' passed (0.0 seconds)
+Test Case 'PortableViewPictureTests.testAViewWithOnlyAMaskHasNoPictureOfItsOwn' started at 2026-12-25 14:03:41.040
+Test Case 'PortableViewPictureTests.testAViewWithOnlyAMaskHasNoPictureOfItsOwn' passed (0.001 seconds)
+Test Case 'PortableViewPictureTests.testAccessibilityFindsATurnedViewWhereItIsShown' started at 2026-12-25 14:03:41.041
+Test Case 'PortableViewPictureTests.testAccessibilityFindsATurnedViewWhereItIsShown' passed (0.001 seconds)
+Test Case 'PortableViewPictureTests.testAnAnchorWithoutAWindowOrWithoutASizeGivesNoPicture' started at 2026-12-25 14:03:41.041
+Test Case 'PortableViewPictureTests.testAnAnchorWithoutAWindowOrWithoutASizeGivesNoPicture' passed (0.0 seconds)
+Test Case 'PortableViewPictureTests.testAnElementThatIsAboutToBeProtectedIsNotPictured' started at 2026-12-25 14:03:41.042
+Test Case 'PortableViewPictureTests.testAnElementThatIsAboutToBeProtectedIsNotPictured' passed (0.002 seconds)
+Test Case 'PortableViewPictureTests.testAnInteractionViewMadeWithoutASnapshotGivesNoneUnlessARegionIsAsked' started at 2026-12-25 14:03:41.043
+Test Case 'PortableViewPictureTests.testAnInteractionViewMadeWithoutASnapshotGivesNoneUnlessARegionIsAsked' passed (0.014 seconds)
+Test Case 'PortableViewPictureTests.testLayersOfEveryKindAreInThePictureAsOnTheScreen' started at 2026-12-25 14:03:41.057
+Test Case 'PortableViewPictureTests.testLayersOfEveryKindAreInThePictureAsOnTheScreen' passed (0.056 seconds)
+Test Case 'PortableViewPictureTests.testTheEdgeOfAListIsTakenFromThePlaceOfItsParent' started at 2026-12-25 14:03:41.113
+Test Case 'PortableViewPictureTests.testTheEdgeOfAListIsTakenFromThePlaceOfItsParent' passed (0.002 seconds)
+Test Case 'PortableViewPictureTests.testThePictureHasTheOpacityTheTintAndTheOrderOfTheScreen' started at 2026-12-25 14:03:41.115
+Test Case 'PortableViewPictureTests.testThePictureHasTheOpacityTheTintAndTheOrderOfTheScreen' passed (0.04 seconds)
+Test Case 'PortableViewPictureTests.testThePictureHasTheScaleOfItsWindowAndALimit' started at 2026-12-25 14:03:41.154
+Test Case 'PortableViewPictureTests.testThePictureHasTheScaleOfItsWindowAndALimit' passed (0.007 seconds)
+Test Case 'PortableViewPictureTests.testThePictureIsCutAsOnTheScreen' started at 2026-12-25 14:03:41.161
+Test Case 'PortableViewPictureTests.testThePictureIsCutAsOnTheScreen' passed (0.004 seconds)
+Test Case 'PortableViewPictureTests.testThePictureOfAViewKeepsItsTint' started at 2026-12-25 14:03:41.165
+Test Case 'PortableViewPictureTests.testThePictureOfAViewKeepsItsTint' passed (0.004 seconds)
+Test Case 'PortableViewPictureTests.testTheSnapshotOfAHiddenElementIsTakenWhereTheElementIs' started at 2026-12-25 14:03:41.169
+Test Case 'PortableViewPictureTests.testTheSnapshotOfAHiddenElementIsTakenWhereTheElementIs' passed (0.002 seconds)
+Test Case 'PortableViewPictureTests.testTheSnapshotOfAHiddenElementShowsItAndLeavesItHidden' started at 2026-12-25 14:03:41.171
+Test Case 'PortableViewPictureTests.testTheSnapshotOfAHiddenElementShowsItAndLeavesItHidden' passed (0.014 seconds)
+Test Case 'PortableViewPictureTests.testTheSnapshotOfARegionHasTheDocumentAndTheViewsOnIt' started at 2026-12-25 14:03:41.185
+Test Case 'PortableViewPictureTests.testTheSnapshotOfARegionHasTheDocumentAndTheViewsOnIt' passed (0.012 seconds)
+Test Case 'PortableViewPictureTests.testTheSnapshotOfAViewHasItsPicture' started at 2026-12-25 14:03:41.197
+Test Case 'PortableViewPictureTests.testTheSnapshotOfAViewHasItsPicture' passed (0.001 seconds)
+Test Case 'PortableViewPictureTests.testWhatTheHostPaintsByHandIsInThePictureOfTheDocument' started at 2026-12-25 14:03:41.198
+Test Case 'PortableViewPictureTests.testWhatTheHostPaintsByHandIsInThePictureOfTheDocument' passed (0.041 seconds)
+Test Suite 'PortableViewPictureTests' passed at 2026-12-25 14:03:41.238
+	 Executed 47 tests, with 0 failures (0 unexpected) in 0.704 (0.704) seconds
+Test Suite 'PortableViewScaleTests' started at 2026-12-25 14:03:41.238
+Test Case 'PortableViewScaleTests.testAPressedHostScalesWithTheSpringOfTheMacAndComesBack' started at 2026-12-25 14:03:41.238
+Test Case 'PortableViewScaleTests.testAPressedHostScalesWithTheSpringOfTheMacAndComesBack' passed (0.007 seconds)
+Test Case 'PortableViewScaleTests.testAViewPlaysMirroredScaleTracksAroundItsMiddle' started at 2026-12-25 14:03:41.245
+Test Case 'PortableViewScaleTests.testAViewPlaysMirroredScaleTracksAroundItsMiddle' passed (0.0 seconds)
+Test Suite 'PortableViewScaleTests' passed at 2026-12-25 14:03:41.245
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'PresentationHostPlanTests' started at 2026-12-25 14:03:41.245
+Test Case 'PresentationHostPlanTests.testHitTestFramesAndLifecycles' started at 2026-12-25 14:03:41.245
+Test Case 'PresentationHostPlanTests.testHitTestFramesAndLifecycles' passed (0.0 seconds)
+Test Suite 'PresentationHostPlanTests' passed at 2026-12-25 14:03:41.246
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ProfileMembersTests' started at 2026-12-25 14:03:41.246
+Test Case 'ProfileMembersTests.testARegionOfAHostKeepsItsViewItsRectAndItsHooks' started at 2026-12-25 14:03:41.246
+Test Case 'ProfileMembersTests.testARegionOfAHostKeepsItsViewItsRectAndItsHooks' passed (0.0 seconds)
+Test Case 'ProfileMembersTests.testAViewBecomesLayerBackedWhenItWantsALayer' started at 2026-12-25 14:03:41.246
+Test Case 'ProfileMembersTests.testAViewBecomesLayerBackedWhenItWantsALayer' passed (0.003 seconds)
+Test Case 'ProfileMembersTests.testAViewKeepsTheRoleItWasGiven' started at 2026-12-25 14:03:41.249
+Test Case 'ProfileMembersTests.testAViewKeepsTheRoleItWasGiven' passed (0.0 seconds)
+Test Case 'ProfileMembersTests.testAllFourCornersAreMaskedUntilTheLayerSaysOtherwise' started at 2026-12-25 14:03:41.249
+Test Case 'ProfileMembersTests.testAllFourCornersAreMaskedUntilTheLayerSaysOtherwise' passed (0.004 seconds)
+Test Case 'ProfileMembersTests.testAnInteractionViewMadeWithoutASnapshotShowsNone' started at 2026-12-25 14:03:41.253
+Test Case 'ProfileMembersTests.testAnInteractionViewMadeWithoutASnapshotShowsNone' passed (0.001 seconds)
+Test Case 'ProfileMembersTests.testAnInteractionViewShowsThePictureOfItsElement' started at 2026-12-25 14:03:41.254
+Test Case 'ProfileMembersTests.testAnInteractionViewShowsThePictureOfItsElement' passed (0.001 seconds)
+Test Suite 'ProfileMembersTests' passed at 2026-12-25 14:03:41.255
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+Test Suite 'ProgressTracksTests' started at 2026-12-25 14:03:41.255
+Test Case 'ProgressTracksTests.testOneTurnIsAFullCircle' started at 2026-12-25 14:03:41.255
+Test Case 'ProgressTracksTests.testOneTurnIsAFullCircle' passed (0.006 seconds)
+Test Case 'ProgressTracksTests.testTheEndlessArcGrowsAndThenShrinksFromItsStart' started at 2026-12-25 14:03:41.261
+Test Case 'ProgressTracksTests.testTheEndlessArcGrowsAndThenShrinksFromItsStart' passed (0.0 seconds)
+Test Case 'ProgressTracksTests.testTheRingTurnsAgainWhenItsLayerLostTheAnimation' started at 2026-12-25 14:03:41.261
+Test Case 'ProgressTracksTests.testTheRingTurnsAgainWhenItsLayerLostTheAnimation' passed (0.0 seconds)
+Test Case 'ProgressTracksTests.testTheRingTurnsOnceUntilItStops' started at 2026-12-25 14:03:41.262
+Test Case 'ProgressTracksTests.testTheRingTurnsOnceUntilItStops' passed (0.0 seconds)
+Test Suite 'ProgressTracksTests' passed at 2026-12-25 14:03:41.262
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'RaisedPlacementGeometryTests' started at 2026-12-25 14:03:41.262
+Test Case 'RaisedPlacementGeometryTests.testAClipOutsideTheAreaLeavesNothing' started at 2026-12-25 14:03:41.262
+Test Case 'RaisedPlacementGeometryTests.testAClipOutsideTheAreaLeavesNothing' passed (0.001 seconds)
+Test Case 'RaisedPlacementGeometryTests.testAPagerIsNotAViewport' started at 2026-12-25 14:03:41.263
+Test Case 'RaisedPlacementGeometryTests.testAPagerIsNotAViewport' passed (0.006 seconds)
+Test Case 'RaisedPlacementGeometryTests.testContentInAScrollStopsAtItsFirstClip' started at 2026-12-25 14:03:41.269
+Test Case 'RaisedPlacementGeometryTests.testContentInAScrollStopsAtItsFirstClip' passed (0.001 seconds)
+Test Case 'RaisedPlacementGeometryTests.testContentOutsideEveryClipCoversTheWholeArea' started at 2026-12-25 14:03:41.270
+Test Case 'RaisedPlacementGeometryTests.testContentOutsideEveryClipCoversTheWholeArea' passed (0.001 seconds)
+Test Case 'RaisedPlacementGeometryTests.testHorizontalScrollersMaskOnlyWhatTheyCut' started at 2026-12-25 14:03:41.270
+Test Case 'RaisedPlacementGeometryTests.testHorizontalScrollersMaskOnlyWhatTheyCut' passed (0.001 seconds)
+Test Case 'RaisedPlacementGeometryTests.testTheNearestClipIsCutToTheAreaAndLimitsTheRadius' started at 2026-12-25 14:03:41.271
+Test Case 'RaisedPlacementGeometryTests.testTheNearestClipIsCutToTheAreaAndLimitsTheRadius' passed (0.001 seconds)
+Test Case 'RaisedPlacementGeometryTests.testTheSearchForAClipEndsAtTheScroll' started at 2026-12-25 14:03:41.272
+Test Case 'RaisedPlacementGeometryTests.testTheSearchForAClipEndsAtTheScroll' passed (0.001 seconds)
+Test Suite 'RaisedPlacementGeometryTests' passed at 2026-12-25 14:03:41.273
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+Test Suite 'RaisedPlaneTests' started at 2026-12-25 14:03:41.273
+Test Case 'RaisedPlaneTests.testAPressPassesAHiddenOrAbandonedPlane' started at 2026-12-25 14:03:41.273
+Test Case 'RaisedPlaneTests.testAPressPassesAHiddenOrAbandonedPlane' passed (0.004 seconds)
+Test Case 'RaisedPlaneTests.testEachPlaneTakesAPressInItsOwnWay' started at 2026-12-25 14:03:41.277
+Test Case 'RaisedPlaneTests.testEachPlaneTakesAPressInItsOwnWay' passed (0.0 seconds)
+Test Case 'RaisedPlaneTests.testOnlyThePlaneBelowIsSilentAndFillsItsHost' started at 2026-12-25 14:03:41.277
+Test Case 'RaisedPlaneTests.testOnlyThePlaneBelowIsSilentAndFillsItsHost' passed (0.0 seconds)
+Test Suite 'RaisedPlaneTests' passed at 2026-12-25 14:03:41.277
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'RasterSpaceRegistryTests' started at 2026-12-25 14:03:41.277
+Test Case 'RasterSpaceRegistryTests.testCanonicalRegistryDeduplicatesByIdentityAndEqualityWithCapacity' started at 2026-12-25 14:03:41.277
+Test Case 'RasterSpaceRegistryTests.testCanonicalRegistryDeduplicatesByIdentityAndEqualityWithCapacity' passed (0.0 seconds)
+Test Case 'RasterSpaceRegistryTests.testRasterSpacePlanBudgetDepthAndChromaticComponents' started at 2026-12-25 14:03:41.278
+Test Case 'RasterSpaceRegistryTests.testRasterSpacePlanBudgetDepthAndChromaticComponents' passed (0.0 seconds)
+Test Suite 'RasterSpaceRegistryTests' passed at 2026-12-25 14:03:41.278
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ReorderLiftMathTests' started at 2026-12-25 14:03:41.278
+Test Case 'ReorderLiftMathTests.testDisplacementAndShiftedOrigin' started at 2026-12-25 14:03:41.278
+Test Case 'ReorderLiftMathTests.testDisplacementAndShiftedOrigin' passed (0.0 seconds)
+Test Case 'ReorderLiftMathTests.testNonReorderableControlsMatchInteractiveInputs' started at 2026-12-25 14:03:41.278
+Test Case 'ReorderLiftMathTests.testNonReorderableControlsMatchInteractiveInputs' passed (0.0 seconds)
+Test Case 'ReorderLiftMathTests.testSlideCurveSelectsStripWhenHolding' started at 2026-12-25 14:03:41.278
+Test Case 'ReorderLiftMathTests.testSlideCurveSelectsStripWhenHolding' passed (0.0 seconds)
+Test Case 'ReorderLiftMathTests.testUnionSlotRectReturnsNilForEmptyAndCoversAllFrames' started at 2026-12-25 14:03:41.278
+Test Case 'ReorderLiftMathTests.testUnionSlotRectReturnsNilForEmptyAndCoversAllFrames' passed (0.0 seconds)
+Test Suite 'ReorderLiftMathTests' passed at 2026-12-25 14:03:41.278
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ReorderLiftShapeTests' started at 2026-12-25 14:03:41.278
+Test Case 'ReorderLiftShapeTests.testOnlyARowAtTheEdgeOfItsCardTakesTheCardCorners' started at 2026-12-25 14:03:41.278
+Test Case 'ReorderLiftShapeTests.testOnlyARowAtTheEdgeOfItsCardTakesTheCardCorners' passed (0.0 seconds)
+Test Suite 'ReorderLiftShapeTests' passed at 2026-12-25 14:03:41.278
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'RevealAlignmentTests' started at 2026-12-25 14:03:41.278
+Test Case 'RevealAlignmentTests.testALongScrollStartsOneViewportAwayFromItsTarget' started at 2026-12-25 14:03:41.278
+Test Case 'RevealAlignmentTests.testALongScrollStartsOneViewportAwayFromItsTarget' passed (0.005 seconds)
+Test Case 'RevealAlignmentTests.testARowStopsAtTheEdgeItComesFromWithRoomForItsNeighbour' started at 2026-12-25 14:03:41.284
+Test Case 'RevealAlignmentTests.testARowStopsAtTheEdgeItComesFromWithRoomForItsNeighbour' passed (0.002 seconds)
+Test Case 'RevealAlignmentTests.testARowTallerThanItsScrollViewIsNotChasedForever' started at 2026-12-25 14:03:41.285
+Test Case 'RevealAlignmentTests.testARowTallerThanItsScrollViewIsNotChasedForever' passed (0.004 seconds)
+Test Case 'RevealAlignmentTests.testARowUnderTheBottomInsetIsOutOfSight' started at 2026-12-25 14:03:41.289
+Test Case 'RevealAlignmentTests.testARowUnderTheBottomInsetIsOutOfSight' passed (0.004 seconds)
+Test Case 'RevealAlignmentTests.testAScrollEndsWithTheContentAndMovesNothingAtItsTarget' started at 2026-12-25 14:03:41.293
+Test Case 'RevealAlignmentTests.testAScrollEndsWithTheContentAndMovesNothingAtItsTarget' passed (0.016 seconds)
+Test Case 'RevealAlignmentTests.testAnimationStartNearAndFarClamping' started at 2026-12-25 14:03:41.309
+Test Case 'RevealAlignmentTests.testAnimationStartNearAndFarClamping' passed (0.0 seconds)
+Test Case 'RevealAlignmentTests.testEveryRowIsInSightAfterOneScroll' started at 2026-12-25 14:03:41.309
+Test Case 'RevealAlignmentTests.testEveryRowIsInSightAfterOneScroll' passed (0.022 seconds)
+Test Case 'RevealAlignmentTests.testOnlyARowOutOfSightNeedsAScroll' started at 2026-12-25 14:03:41.331
+Test Case 'RevealAlignmentTests.testOnlyARowOutOfSightNeedsAScroll' passed (0.01 seconds)
+Test Case 'RevealAlignmentTests.testPendingRevealTakeCompletionIsSingleShot' started at 2026-12-25 14:03:41.341
+Test Case 'RevealAlignmentTests.testPendingRevealTakeCompletionIsSingleShot' passed (0.0 seconds)
+Test Case 'RevealAlignmentTests.testTargetOffsetTopAndBottomEdges' started at 2026-12-25 14:03:41.341
+Test Case 'RevealAlignmentTests.testTargetOffsetTopAndBottomEdges' passed (0.0 seconds)
+Test Suite 'RevealAlignmentTests' passed at 2026-12-25 14:03:41.341
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.063 (0.063) seconds
+Test Suite 'RevealGeometryTests' started at 2026-12-25 14:03:41.341
+Test Case 'RevealGeometryTests.testCenteredOffsetClampsAndCentersRows' started at 2026-12-25 14:03:41.341
+Test Case 'RevealGeometryTests.testCenteredOffsetClampsAndCentersRows' passed (0.0 seconds)
+Test Case 'RevealGeometryTests.testCenteredOffsetReturnsNilWhenContentFitsViewport' started at 2026-12-25 14:03:41.342
+Test Case 'RevealGeometryTests.testCenteredOffsetReturnsNilWhenContentFitsViewport' passed (0.0 seconds)
+Test Case 'RevealGeometryTests.testFarRevealCurveOvershootsAndClampsEndpoints' started at 2026-12-25 14:03:41.342
+Test Case 'RevealGeometryTests.testFarRevealCurveOvershootsAndClampsEndpoints' passed (0.0 seconds)
+Test Suite 'RevealGeometryTests' passed at 2026-12-25 14:03:41.342
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'RowMotionPlanTests' started at 2026-12-25 14:03:41.342
+Test Case 'RowMotionPlanTests.testAKeepMarginTheHostSetsDuringAMotionIsKept' started at 2026-12-25 14:03:41.342
+Test Case 'RowMotionPlanTests.testAKeepMarginTheHostSetsDuringAMotionIsKept' passed (0.0 seconds)
+Test Case 'RowMotionPlanTests.testAMarginRaisedAgainWhileARestoreWaitsStillComesDown' started at 2026-12-25 14:03:41.342
+Test Case 'RowMotionPlanTests.testAMarginRaisedAgainWhileARestoreWaitsStillComesDown' passed (0.0 seconds)
+Test Case 'RowMotionPlanTests.testAPolicyWithoutADocumentOrWithShortTablesDoesNothing' started at 2026-12-25 14:03:41.342
+Test Case 'RowMotionPlanTests.testAPolicyWithoutADocumentOrWithShortTablesDoesNothing' passed (0.003 seconds)
+Test Case 'RowMotionPlanTests.testARowStartsFromItsOldFrameOrItsOffset' started at 2026-12-25 14:03:41.345
+Test Case 'RowMotionPlanTests.testARowStartsFromItsOldFrameOrItsOffset' passed (0.0 seconds)
+Test Case 'RowMotionPlanTests.testCurveNamesOfDocumentsAreNamesCoreAnimationKnows' started at 2026-12-25 14:03:41.345
+Test Case 'RowMotionPlanTests.testCurveNamesOfDocumentsAreNamesCoreAnimationKnows' passed (0.004 seconds)
+Test Case 'RowMotionPlanTests.testEveryFactOfARowPicksItsOwnDirective' started at 2026-12-25 14:03:41.349
+Test Case 'RowMotionPlanTests.testEveryFactOfARowPicksItsOwnDirective' passed (0.001 seconds)
+Test Case 'RowMotionPlanTests.testMergingKeepsTheFirstAnchorAndTheLastOffset' started at 2026-12-25 14:03:41.351
+Test Case 'RowMotionPlanTests.testMergingKeepsTheFirstAnchorAndTheLastOffset' passed (0.059 seconds)
+Test Case 'RowMotionPlanTests.testTheKeepMarginIsRaisedOnceAndRestoredByTheLastMotion' started at 2026-12-25 14:03:41.410
+Test Case 'RowMotionPlanTests.testTheKeepMarginIsRaisedOnceAndRestoredByTheLastMotion' passed (0.0 seconds)
+Test Suite 'RowMotionPlanTests' passed at 2026-12-25 14:03:41.410
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.068 (0.068) seconds
+Test Suite 'RowMotionRuntimePlanTests' started at 2026-12-25 14:03:41.410
+Test Case 'RowMotionRuntimePlanTests.testKeysAndGuards' started at 2026-12-25 14:03:41.410
+Test Case 'RowMotionRuntimePlanTests.testKeysAndGuards' passed (0.003 seconds)
+Test Suite 'RowMotionRuntimePlanTests' passed at 2026-12-25 14:03:41.413
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'RowMotionSnapshotTests' started at 2026-12-25 14:03:41.413
+Test Case 'RowMotionSnapshotTests.testAListWithoutPlacedRowsOrAShownScrollViewIsLeftOut' started at 2026-12-25 14:03:41.413
+Test Case 'RowMotionSnapshotTests.testAListWithoutPlacedRowsOrAShownScrollViewIsLeftOut' passed (0.01 seconds)
+Test Case 'RowMotionSnapshotTests.testANewRowOrARowWithoutAKeyHasNoElementFromBefore' started at 2026-12-25 14:03:41.423
+Test Case 'RowMotionSnapshotTests.testANewRowOrARowWithoutAKeyHasNoElementFromBefore' passed (0.002 seconds)
+Test Case 'RowMotionSnapshotTests.testAResizedAnchorHandsOutItsElementFromBeforeByKey' started at 2026-12-25 14:03:41.425
+Test Case 'RowMotionSnapshotTests.testAResizedAnchorHandsOutItsElementFromBeforeByKey' passed (0.004 seconds)
+Test Case 'RowMotionSnapshotTests.testOnlyAListWithAsManyRowsAsBeforeMovesInBlocks' started at 2026-12-25 14:03:41.429
+Test Case 'RowMotionSnapshotTests.testOnlyAListWithAsManyRowsAsBeforeMovesInBlocks' passed (0.012 seconds)
+Test Case 'RowMotionSnapshotTests.testRowsMoveFromThePlacesTheyHadBeforeTheLayout' started at 2026-12-25 14:03:41.441
+Test Case 'RowMotionSnapshotTests.testRowsMoveFromThePlacesTheyHadBeforeTheLayout' passed (0.072 seconds)
+Test Suite 'RowMotionSnapshotTests' passed at 2026-12-25 14:03:41.513
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.1 (0.1) seconds
+Test Suite 'SampledPartsTests' started at 2026-12-25 14:03:41.513
+Test Case 'SampledPartsTests.testATimelineWithoutValuesOrPicturesIsLeftAlone' started at 2026-12-25 14:03:41.513
+Test Case 'SampledPartsTests.testATimelineWithoutValuesOrPicturesIsLeftAlone' passed (0.0 seconds)
+Test Case 'SampledPartsTests.testATrackStartsAfterItsDelayWithinTheLimits' started at 2026-12-25 14:03:41.514
+Test Case 'SampledPartsTests.testATrackStartsAfterItsDelayWithinTheLimits' passed (0.0 seconds)
+Test Case 'SampledPartsTests.testCopiesNeedPicturesAndAVerticalTrackOfTheSameLength' started at 2026-12-25 14:03:41.514
+Test Case 'SampledPartsTests.testCopiesNeedPicturesAndAVerticalTrackOfTheSameLength' passed (0.0 seconds)
+Test Case 'SampledPartsTests.testEveryTextIsDrawnOnceAndEqualTextsShareThePicture' started at 2026-12-25 14:03:41.514
+Test Case 'SampledPartsTests.testEveryTextIsDrawnOnceAndEqualTextsShareThePicture' passed (0.0 seconds)
+Test Case 'SampledPartsTests.testOnlyASingleRunTakesTheClockAbove' started at 2026-12-25 14:03:41.515
+Test Case 'SampledPartsTests.testOnlyASingleRunTakesTheClockAbove' passed (0.0 seconds)
+Test Case 'SampledPartsTests.testTheRestKeepsWhatIsNotSampled' started at 2026-12-25 14:03:41.515
+Test Case 'SampledPartsTests.testTheRestKeepsWhatIsNotSampled' passed (0.0 seconds)
+Test Suite 'SampledPartsTests' passed at 2026-12-25 14:03:41.515
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SampledTrackTests' started at 2026-12-25 14:03:41.515
+Test Case 'SampledTrackTests.testCopiesTakeTheirOwnOffsetsFadesAndFrames' started at 2026-12-25 14:03:41.515
+Test Case 'SampledTrackTests.testCopiesTakeTheirOwnOffsetsFadesAndFrames' passed (0.0 seconds)
+Test Case 'SampledTrackTests.testFramesFollowTheirKeysAndNullClearsTheContents' started at 2026-12-25 14:03:41.515
+Test Case 'SampledTrackTests.testFramesFollowTheirKeysAndNullClearsTheContents' passed (0.002 seconds)
+Test Case 'SampledTrackTests.testWritesOnlyChangedValuesAndFinishesAtTheEnd' started at 2026-12-25 14:03:41.517
+Test Case 'SampledTrackTests.testWritesOnlyChangedValuesAndFinishesAtTheEnd' passed (0.0 seconds)
+Test Suite 'SampledTrackTests' passed at 2026-12-25 14:03:41.517
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ScopedImageBookTests' started at 2026-12-25 14:03:41.517
+Test Case 'ScopedImageBookTests.testANewPictureReplacesTheOldOneUnderItsKey' started at 2026-12-25 14:03:41.517
+Test Case 'ScopedImageBookTests.testANewPictureReplacesTheOldOneUnderItsKey' passed (0.0 seconds)
+Test Case 'ScopedImageBookTests.testAPictureThatNobodyShowsLeavesBeforeOlderOnes' started at 2026-12-25 14:03:41.518
+Test Case 'ScopedImageBookTests.testAPictureThatNobodyShowsLeavesBeforeOlderOnes' passed (0.0 seconds)
+Test Case 'ScopedImageBookTests.testAnImageIsUniqueOnlyWhileTheBookAloneHoldsIt' started at 2026-12-25 14:03:41.518
+Test Case 'ScopedImageBookTests.testAnImageIsUniqueOnlyWhileTheBookAloneHoldsIt' passed (0.0 seconds)
+Test Case 'ScopedImageBookTests.testClosingAScopeKeepsWhatAnotherOneShows' started at 2026-12-25 14:03:41.518
+Test Case 'ScopedImageBookTests.testClosingAScopeKeepsWhatAnotherOneShows' passed (0.0 seconds)
+Test Case 'ScopedImageBookTests.testIdleAndPurgedPicturesExpire' started at 2026-12-25 14:03:41.518
+Test Case 'ScopedImageBookTests.testIdleAndPurgedPicturesExpire' passed (0.0 seconds)
+Test Case 'ScopedImageBookTests.testOnePictureUnderTwoKeysIsShared' started at 2026-12-25 14:03:41.518
+Test Case 'ScopedImageBookTests.testOnePictureUnderTwoKeysIsShared' passed (0.0 seconds)
+Test Case 'ScopedImageBookTests.testOnlyTheSameGenerationIsRejected' started at 2026-12-25 14:03:41.518
+Test Case 'ScopedImageBookTests.testOnlyTheSameGenerationIsRejected' passed (0.0 seconds)
+Test Case 'ScopedImageBookTests.testParkedPicturesHaveTheirOwnLimit' started at 2026-12-25 14:03:41.518
+Test Case 'ScopedImageBookTests.testParkedPicturesHaveTheirOwnLimit' passed (0.0 seconds)
+Test Case 'ScopedImageBookTests.testParkingMovesTheCostAndRestoringBringsItBack' started at 2026-12-25 14:03:41.519
+Test Case 'ScopedImageBookTests.testParkingMovesTheCostAndRestoringBringsItBack' passed (0.003 seconds)
+Test Case 'ScopedImageBookTests.testRemovingAllStartsOver' started at 2026-12-25 14:03:41.521
+Test Case 'ScopedImageBookTests.testRemovingAllStartsOver' passed (0.0 seconds)
+Test Case 'ScopedImageBookTests.testShowingAPictureAgainSavesItFromTheGracePeriod' started at 2026-12-25 14:03:41.521
+Test Case 'ScopedImageBookTests.testShowingAPictureAgainSavesItFromTheGracePeriod' passed (0.0 seconds)
+Test Case 'ScopedImageBookTests.testTheNextSweepComesWithTheEarliestDeadline' started at 2026-12-25 14:03:41.521
+Test Case 'ScopedImageBookTests.testTheNextSweepComesWithTheEarliestDeadline' passed (0.0 seconds)
+Test Case 'ScopedImageBookTests.testTheOldestLeaveFirstUntilTheLimitsHold' started at 2026-12-25 14:03:41.521
+Test Case 'ScopedImageBookTests.testTheOldestLeaveFirstUntilTheLimitsHold' passed (0.0 seconds)
+Test Suite 'ScopedImageBookTests' passed at 2026-12-25 14:03:41.522
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'ScrollGlidePlanTests' started at 2026-12-25 14:03:41.522
+Test Case 'ScrollGlidePlanTests.testABouncingEdgeOvershootsAndReturns' started at 2026-12-25 14:03:41.522
+Test Case 'ScrollGlidePlanTests.testABouncingEdgeOvershootsAndReturns' passed (0.0 seconds)
+Test Case 'ScrollGlidePlanTests.testAGlideMovesOneWayAndRests' started at 2026-12-25 14:03:41.522
+Test Case 'ScrollGlidePlanTests.testAGlideMovesOneWayAndRests' passed (0.0 seconds)
+Test Case 'ScrollGlidePlanTests.testAPageStepLeavesASliverOfTheOldPageAndFollowsTheAxis' started at 2026-12-25 14:03:41.522
+Test Case 'ScrollGlidePlanTests.testAPageStepLeavesASliverOfTheOldPageAndFollowsTheAxis' passed (0.0 seconds)
+Test Case 'ScrollGlidePlanTests.testAStiffEdgeStopsTheGlide' started at 2026-12-25 14:03:41.522
+Test Case 'ScrollGlidePlanTests.testAStiffEdgeStopsTheGlide' passed (0.0 seconds)
+Test Case 'ScrollGlidePlanTests.testATrackingBlendFadesLinearly' started at 2026-12-25 14:03:41.522
+Test Case 'ScrollGlidePlanTests.testATrackingBlendFadesLinearly' passed (0.091 seconds)
+Test Case 'ScrollGlidePlanTests.testSampledKeysReplayThePlan' started at 2026-12-25 14:03:41.613
+Test Case 'ScrollGlidePlanTests.testSampledKeysReplayThePlan' passed (0.001 seconds)
+Test Case 'ScrollGlidePlanTests.testWheelDistanceUsesLinesForACoarseWheel' started at 2026-12-25 14:03:41.614
+Test Case 'ScrollGlidePlanTests.testWheelDistanceUsesLinesForACoarseWheel' passed (0.0 seconds)
+Test Suite 'ScrollGlidePlanTests' passed at 2026-12-25 14:03:41.614
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.093 (0.093) seconds
+Test Suite 'ScrollIndicatorStyleTests' started at 2026-12-25 14:03:41.614
+Test Case 'ScrollIndicatorStyleTests.testSkinGapsRespectBothScrollerAndChromeInsets' started at 2026-12-25 14:03:41.614
+Test Case 'ScrollIndicatorStyleTests.testSkinGapsRespectBothScrollerAndChromeInsets' passed (0.0 seconds)
+Test Case 'ScrollIndicatorStyleTests.testStyleIsSharedByTheUIAndCore' started at 2026-12-25 14:03:41.614
+Test Case 'ScrollIndicatorStyleTests.testStyleIsSharedByTheUIAndCore' passed (0.0 seconds)
+Test Case 'ScrollIndicatorStyleTests.testTheSkinChoosesTheKnobWidthRadiusAndInset' started at 2026-12-25 14:03:41.614
+Test Case 'ScrollIndicatorStyleTests.testTheSkinChoosesTheKnobWidthRadiusAndInset' passed (0.003 seconds)
+Test Case 'ScrollIndicatorStyleTests.testTheSkinControlsTheSharedFadeWithDefaultsWhenUnset' started at 2026-12-25 14:03:41.617
+Test Case 'ScrollIndicatorStyleTests.testTheSkinControlsTheSharedFadeWithDefaultsWhenUnset' passed (0.0 seconds)
+Test Suite 'ScrollIndicatorStyleTests' passed at 2026-12-25 14:03:41.617
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'ScrollMomentumModelTests' started at 2026-12-25 14:03:41.617
+Test Case 'ScrollMomentumModelTests.testAtOrAfterDurationShowsDestinationOrigin' started at 2026-12-25 14:03:41.617
+Test Case 'ScrollMomentumModelTests.testAtOrAfterDurationShowsDestinationOrigin' passed (0.229 seconds)
+Test Case 'ScrollMomentumModelTests.testDocumentWithinBoundsEpsilonUsesClipBounds' started at 2026-12-25 14:03:41.847
+Test Case 'ScrollMomentumModelTests.testDocumentWithinBoundsEpsilonUsesClipBounds' passed (0.002 seconds)
+Test Case 'ScrollMomentumModelTests.testDurationAndDestinationMatchAppKit' started at 2026-12-25 14:03:41.849
+ScrollMomentumModel max relative duration error 0.0
+Test Case 'ScrollMomentumModelTests.testDurationAndDestinationMatchAppKit' passed (0.137 seconds)
+Test Case 'ScrollMomentumModelTests.testEdgeTimesMatchAppKit' started at 2026-12-25 14:03:41.986
+ScrollMomentumModel max relative edge speed error 2.071618285518735e-14
+Test Case 'ScrollMomentumModelTests.testEdgeTimesMatchAppKit' passed (0.105 seconds)
+Test Case 'ScrollMomentumModelTests.testFarEdgeTeleportIsReproduced' started at 2026-12-25 14:03:42.091
+Test Case 'ScrollMomentumModelTests.testFarEdgeTeleportIsReproduced' passed (0.0 seconds)
+Test Case 'ScrollMomentumModelTests.testFixtureCoversEveryFamily' started at 2026-12-25 14:03:42.091
+Test Case 'ScrollMomentumModelTests.testFixtureCoversEveryFamily' passed (0.097 seconds)
+Test Case 'ScrollMomentumModelTests.testPositionAtOneOver120MatchesAppKit' started at 2026-12-25 14:03:42.188
+ScrollMomentumModel max position error at k/120 0.0
+Test Case 'ScrollMomentumModelTests.testPositionAtOneOver120MatchesAppKit' passed (0.141 seconds)
+Test Case 'ScrollMomentumModelTests.testPositionMatchesAppKitAtEverySample' started at 2026-12-25 14:03:42.329
+ScrollMomentumModel max position error 0.0 over 37884 samples
+Test Case 'ScrollMomentumModelTests.testPositionMatchesAppKitAtEverySample' passed (0.228 seconds)
+Test Case 'ScrollMomentumModelTests.testRestingModelStopsImmediately' started at 2026-12-25 14:03:42.557
+Test Case 'ScrollMomentumModelTests.testRestingModelStopsImmediately' passed (0.001 seconds)
+Test Case 'ScrollMomentumModelTests.testRubberBandingRunsMatchAppKit' started at 2026-12-25 14:03:42.558
+Test Case 'ScrollMomentumModelTests.testRubberBandingRunsMatchAppKit' passed (0.267 seconds)
+Test Case 'ScrollMomentumModelTests.testSnapDistanceDecidesTheSignOfZero' started at 2026-12-25 14:03:42.825
+Test Case 'ScrollMomentumModelTests.testSnapDistanceDecidesTheSignOfZero' passed (0.004 seconds)
+Test Case 'ScrollMomentumModelTests.testSpeedAndVelocityMatchAppKit' started at 2026-12-25 14:03:42.829
+ScrollMomentumModel max relative speed error 2.1950173322877825e-14 vector 2.1950173322877825e-14
+Test Case 'ScrollMomentumModelTests.testSpeedAndVelocityMatchAppKit' passed (0.242 seconds)
+Test Case 'ScrollMomentumModelTests.testTwoSecondCapRaisesVelocityWhenRoundingAddsAPoint' started at 2026-12-25 14:03:43.072
+Test Case 'ScrollMomentumModelTests.testTwoSecondCapRaisesVelocityWhenRoundingAddsAPoint' passed (0.002 seconds)
+Test Case 'ScrollMomentumModelTests.testTwoSecondCapRefitsTheCurve' started at 2026-12-25 14:03:43.073
+Test Case 'ScrollMomentumModelTests.testTwoSecondCapRefitsTheCurve' passed (0.0 seconds)
+Test Case 'ScrollMomentumModelTests.testZeroHeightClipMatchesAppKit' started at 2026-12-25 14:03:43.073
+Test Case 'ScrollMomentumModelTests.testZeroHeightClipMatchesAppKit' passed (0.0 seconds)
+Test Suite 'ScrollMomentumModelTests' passed at 2026-12-25 14:03:43.073
+	 Executed 15 tests, with 0 failures (0 unexpected) in 1.456 (1.456) seconds
+Test Suite 'SearchChromeStateTests' started at 2026-12-25 14:03:43.073
+Test Case 'SearchChromeStateTests.testChromePublishesChangedFactsOnly' started at 2026-12-25 14:03:43.073
+Test Case 'SearchChromeStateTests.testChromePublishesChangedFactsOnly' passed (0.004 seconds)
+Test Case 'SearchChromeStateTests.testPolicyActionsAndTextPresentation' started at 2026-12-25 14:03:43.077
+Test Case 'SearchChromeStateTests.testPolicyActionsAndTextPresentation' passed (0.004 seconds)
+Test Suite 'SearchChromeStateTests' passed at 2026-12-25 14:03:43.081
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'SearchPlaceholderRasterPlanTests' started at 2026-12-25 14:03:43.081
+Test Case 'SearchPlaceholderRasterPlanTests.testEmptyLineKeepsPaddingAtBackingScale' started at 2026-12-25 14:03:43.081
+Test Case 'SearchPlaceholderRasterPlanTests.testEmptyLineKeepsPaddingAtBackingScale' passed (0.0 seconds)
+Test Case 'SearchPlaceholderRasterPlanTests.testFractionalFontMetricsKeepPaddingAndLiftAfterRounding' started at 2026-12-25 14:03:43.082
+Test Case 'SearchPlaceholderRasterPlanTests.testFractionalFontMetricsKeepPaddingAndLiftAfterRounding' passed (0.0 seconds)
+Test Case 'SearchPlaceholderRasterPlanTests.testUnusablePixelDimensionsHaveNoRaster' started at 2026-12-25 14:03:43.082
+Test Case 'SearchPlaceholderRasterPlanTests.testUnusablePixelDimensionsHaveNoRaster' passed (0.0 seconds)
+Test Suite 'SearchPlaceholderRasterPlanTests' passed at 2026-12-25 14:03:43.082
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'SecondaryPressTests' started at 2026-12-25 14:03:43.082
+Test Case 'SecondaryPressTests.testABusyElementKeepsItsMenuClosed' started at 2026-12-25 14:03:43.082
+Test Case 'SecondaryPressTests.testABusyElementKeepsItsMenuClosed' passed (0.001 seconds)
+Test Case 'SecondaryPressTests.testAPlainHostPassesTheSecondaryPressOn' started at 2026-12-25 14:03:43.083
+Test Case 'SecondaryPressTests.testAPlainHostPassesTheSecondaryPressOn' passed (0.0 seconds)
+Test Case 'SecondaryPressTests.testAViewThatLeavesSpeakingToItsSubviewsHidesItsElements' started at 2026-12-25 14:03:43.083
+Test Case 'SecondaryPressTests.testAViewThatLeavesSpeakingToItsSubviewsHidesItsElements' passed (0.001 seconds)
+Test Case 'SecondaryPressTests.testTheHostAnswersBeforeTheDocument' started at 2026-12-25 14:03:43.084
+Test Case 'SecondaryPressTests.testTheHostAnswersBeforeTheDocument' passed (0.006 seconds)
+Test Case 'SecondaryPressTests.testTheMenuOfTheElementUnderThePressOpens' started at 2026-12-25 14:03:43.090
+Test Case 'SecondaryPressTests.testTheMenuOfTheElementUnderThePressOpens' passed (0.002 seconds)
+Test Suite 'SecondaryPressTests' passed at 2026-12-25 14:03:43.092
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.01 (0.01) seconds
+Test Suite 'SectionStackTests' started at 2026-12-25 14:03:43.092
+Test Case 'SectionStackTests.testSectionsKeepSelectionByIdentity' started at 2026-12-25 14:03:43.092
+Test Case 'SectionStackTests.testSectionsKeepSelectionByIdentity' passed (0.0 seconds)
+Test Case 'SectionStackTests.testSelectionFollowsAReplacementUntilTheStackIsEmptied' started at 2026-12-25 14:03:43.092
+Test Case 'SectionStackTests.testSelectionFollowsAReplacementUntilTheStackIsEmptied' passed (0.0 seconds)
+Test Suite 'SectionStackTests' passed at 2026-12-25 14:03:43.092
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'SectionsPlanTests' started at 2026-12-25 14:03:43.092
+Test Case 'SectionsPlanTests.testPageCountAndVisibility' started at 2026-12-25 14:03:43.092
+Test Case 'SectionsPlanTests.testPageCountAndVisibility' passed (0.0 seconds)
+Test Suite 'SectionsPlanTests' passed at 2026-12-25 14:03:43.092
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'SegmentedControlInputTests' started at 2026-12-25 14:03:43.092
+Test Case 'SegmentedControlInputTests.testAReplayedClockSetsTheTimingOfTheLens' started at 2026-12-25 14:03:43.092
+Test Case 'SegmentedControlInputTests.testAReplayedClockSetsTheTimingOfTheLens' passed (0.0 seconds)
+Test Case 'SegmentedControlInputTests.testATapSelectsAndTheValueThatFollowsMovesNothing' started at 2026-12-25 14:03:43.092
+Test Case 'SegmentedControlInputTests.testATapSelectsAndTheValueThatFollowsMovesNothing' passed (0.0 seconds)
+Test Case 'SegmentedControlInputTests.testAValueDoesNotMoveAPressedControl' started at 2026-12-25 14:03:43.093
+Test Case 'SegmentedControlInputTests.testAValueDoesNotMoveAPressedControl' passed (0.0 seconds)
+Test Case 'SegmentedControlInputTests.testAnAnimatedSelectionSettles' started at 2026-12-25 14:03:43.093
+Test Case 'SegmentedControlInputTests.testAnAnimatedSelectionSettles' passed (0.0 seconds)
+Test Case 'SegmentedControlInputTests.testAnUnchangedFrameIsDrawnOnce' started at 2026-12-25 14:03:43.093
+Test Case 'SegmentedControlInputTests.testAnUnchangedFrameIsDrawnOnce' passed (0.0 seconds)
+Test Case 'SegmentedControlInputTests.testAtMostTwoFramesWaitForTheGPU' started at 2026-12-25 14:03:43.093
+Test Case 'SegmentedControlInputTests.testAtMostTwoFramesWaitForTheGPU' passed (0.0 seconds)
+Test Case 'SegmentedControlInputTests.testNewLabelsAreMeasuredAndKeepTheSelection' started at 2026-12-25 14:03:43.093
+Test Case 'SegmentedControlInputTests.testNewLabelsAreMeasuredAndKeepTheSelection' passed (0.0 seconds)
+Test Case 'SegmentedControlInputTests.testPointsAreMeasuredFromTheCentredControl' started at 2026-12-25 14:03:43.093
+Test Case 'SegmentedControlInputTests.testPointsAreMeasuredFromTheCentredControl' passed (0.0 seconds)
+Test Case 'SegmentedControlInputTests.testWithoutAReplayASelectionStartsWithAFrameOfTheScreen' started at 2026-12-25 14:03:43.093
+Test Case 'SegmentedControlInputTests.testWithoutAReplayASelectionStartsWithAFrameOfTheScreen' passed (0.0 seconds)
+Test Case 'SegmentedControlInputTests.testWithoutAReplayTheScreenTellsTheTime' started at 2026-12-25 14:03:43.093
+Test Case 'SegmentedControlInputTests.testWithoutAReplayTheScreenTellsTheTime' passed (0.004 seconds)
+Test Suite 'SegmentedControlInputTests' passed at 2026-12-25 14:03:43.097
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'SegmentsArrangementTests' started at 2026-12-25 14:03:43.097
+Test Case 'SegmentsArrangementTests.testANarrowControlClipsAndRevealsTheSelectionFirst' started at 2026-12-25 14:03:43.097
+Test Case 'SegmentsArrangementTests.testANarrowControlClipsAndRevealsTheSelectionFirst' passed (0.004 seconds)
+Test Case 'SegmentsArrangementTests.testAPillThatAppearsDoesNotSlideIn' started at 2026-12-25 14:03:43.101
+Test Case 'SegmentsArrangementTests.testAPillThatAppearsDoesNotSlideIn' passed (0.0 seconds)
+Test Case 'SegmentsArrangementTests.testAWideControlNeitherClipsNorRoundsItsViewport' started at 2026-12-25 14:03:43.101
+Test Case 'SegmentsArrangementTests.testAWideControlNeitherClipsNorRoundsItsViewport' passed (0.0 seconds)
+Test Case 'SegmentsArrangementTests.testLabelsSitInTheirSlotsAndLaterOnesAreLeftOut' started at 2026-12-25 14:03:43.102
+Test Case 'SegmentsArrangementTests.testLabelsSitInTheirSlotsAndLaterOnesAreLeftOut' passed (0.0 seconds)
+Test Case 'SegmentsArrangementTests.testTextAndIconsSwapSidesRightToLeft' started at 2026-12-25 14:03:43.102
+Test Case 'SegmentsArrangementTests.testTextAndIconsSwapSidesRightToLeft' passed (0.0 seconds)
+Test Case 'SegmentsArrangementTests.testThePillNeedsASelectionAndSlots' started at 2026-12-25 14:03:43.102
+Test Case 'SegmentsArrangementTests.testThePillNeedsASelectionAndSlots' passed (0.0 seconds)
+Test Suite 'SegmentsArrangementTests' passed at 2026-12-25 14:03:43.102
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'SelectionLensPlanTests' started at 2026-12-25 14:03:43.102
+Test Case 'SelectionLensPlanTests.testLateReleaseCancelsTheTravel' started at 2026-12-25 14:03:43.102
+Test Case 'SelectionLensPlanTests.testLateReleaseCancelsTheTravel' passed (0.0 seconds)
+Test Case 'SelectionLensPlanTests.testLensFrameGrowsWhenLiftedAndSkipsEmptySelections' started at 2026-12-25 14:03:43.102
+Test Case 'SelectionLensPlanTests.testLensFrameGrowsWhenLiftedAndSkipsEmptySelections' passed (0.0 seconds)
+Test Case 'SelectionLensPlanTests.testLiftGrowsInPlaceBeforeItTravels' started at 2026-12-25 14:03:43.102
+Test Case 'SelectionLensPlanTests.testLiftGrowsInPlaceBeforeItTravels' passed (0.0 seconds)
+Test Case 'SelectionLensPlanTests.testLiftInPlaceDoesNotTravel' started at 2026-12-25 14:03:43.102
+Test Case 'SelectionLensPlanTests.testLiftInPlaceDoesNotTravel' passed (0.0 seconds)
+Test Case 'SelectionLensPlanTests.testMetalFollowsTheLiftAtOnce' started at 2026-12-25 14:03:43.102
+Test Case 'SelectionLensPlanTests.testMetalFollowsTheLiftAtOnce' passed (0.0 seconds)
+Test Case 'SelectionLensPlanTests.testPressingAgainCancelsTheDrop' started at 2026-12-25 14:03:43.102
+Test Case 'SelectionLensPlanTests.testPressingAgainCancelsTheDrop' passed (0.0 seconds)
+Test Case 'SelectionLensPlanTests.testQuickReleaseWaitsForTheShortestLift' started at 2026-12-25 14:03:43.102
+Test Case 'SelectionLensPlanTests.testQuickReleaseWaitsForTheShortestLift' passed (0.0 seconds)
+Test Case 'SelectionLensPlanTests.testReleaseDuringTravelKeepsBothTimers' started at 2026-12-25 14:03:43.102
+Test Case 'SelectionLensPlanTests.testReleaseDuringTravelKeepsBothTimers' passed (0.0 seconds)
+Test Case 'SelectionLensPlanTests.testSettlingForgetsTheRestingPlace' started at 2026-12-25 14:03:43.102
+Test Case 'SelectionLensPlanTests.testSettlingForgetsTheRestingPlace' passed (0.0 seconds)
+Test Case 'SelectionLensPlanTests.testTheLensIsNotLookedUpWhenTheStyleForbidsIt' started at 2026-12-25 14:03:43.102
+Test Case 'SelectionLensPlanTests.testTheLensIsNotLookedUpWhenTheStyleForbidsIt' passed (0.0 seconds)
+Test Case 'SelectionLensPlanTests.testTheLensModeReportsOnlyRealChanges' started at 2026-12-25 14:03:43.102
+Test Case 'SelectionLensPlanTests.testTheLensModeReportsOnlyRealChanges' passed (0.0 seconds)
+Test Suite 'SelectionLensPlanTests' passed at 2026-12-25 14:03:43.103
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ShaderClockTests' started at 2026-12-25 14:03:43.103
+Test Case 'ShaderClockTests.testAnchorLinearAndTimedProgress' started at 2026-12-25 14:03:43.103
+Test Case 'ShaderClockTests.testAnchorLinearAndTimedProgress' passed (0.0 seconds)
+Test Case 'ShaderClockTests.testClockStateAdvancesAndClampsLargeStep' started at 2026-12-25 14:03:43.103
+Test Case 'ShaderClockTests.testClockStateAdvancesAndClampsLargeStep' passed (0.0 seconds)
+Test Case 'ShaderClockTests.testNamedClockSamplesOnePhasePerFrameAndFreezesAcrossSkippedFrames' started at 2026-12-25 14:03:43.103
+Test Case 'ShaderClockTests.testNamedClockSamplesOnePhasePerFrameAndFreezesAcrossSkippedFrames' passed (0.0 seconds)
+Test Case 'ShaderClockTests.testRateClampingAndBoostDecay' started at 2026-12-25 14:03:43.103
+Test Case 'ShaderClockTests.testRateClampingAndBoostDecay' passed (0.002 seconds)
+Test Suite 'ShaderClockTests' passed at 2026-12-25 14:03:43.105
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ShaderInstanceMotionTests' started at 2026-12-25 14:03:43.105
+Test Case 'ShaderInstanceMotionTests.testKeyedSpringsAreReaimedWithoutJumps' started at 2026-12-25 14:03:43.105
+Test Case 'ShaderInstanceMotionTests.testKeyedSpringsAreReaimedWithoutJumps' passed (0.0 seconds)
+Test Case 'ShaderInstanceMotionTests.testShaderInstanceParsingClampsPortableValues' started at 2026-12-25 14:03:43.105
+Test Case 'ShaderInstanceMotionTests.testShaderInstanceParsingClampsPortableValues' passed (0.004 seconds)
+Test Case 'ShaderInstanceMotionTests.testTrailsAreExpandedAndBoundedWithoutAHost' started at 2026-12-25 14:03:43.109
+Test Case 'ShaderInstanceMotionTests.testTrailsAreExpandedAndBoundedWithoutAHost' passed (0.0 seconds)
+Test Suite 'ShaderInstanceMotionTests' passed at 2026-12-25 14:03:43.110
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'SideMotionTests' started at 2026-12-25 14:03:43.110
+Test Case 'SideMotionTests.testAContainerPushesFromTheSideOfTheReadingDirection' started at 2026-12-25 14:03:43.110
+Test Case 'SideMotionTests.testAContainerPushesFromTheSideOfTheReadingDirection' passed (0.0 seconds)
+Test Case 'SideMotionTests.testAContainerSwapsInTheTimeOfItsView' started at 2026-12-25 14:03:43.110
+Test Case 'SideMotionTests.testAContainerSwapsInTheTimeOfItsView' passed (0.0 seconds)
+Test Case 'SideMotionTests.testASideWithADurationLeavesTheCurveOfItsView' started at 2026-12-25 14:03:43.110
+Test Case 'SideMotionTests.testASideWithADurationLeavesTheCurveOfItsView' passed (0.003 seconds)
+Test Case 'SideMotionTests.testASideWithoutADurationMovesLikeItsView' started at 2026-12-25 14:03:43.113
+Test Case 'SideMotionTests.testASideWithoutADurationMovesLikeItsView' passed (0.004 seconds)
+Test Case 'SideMotionTests.testSoftSidesTakeTheirOwnTime' started at 2026-12-25 14:03:43.117
+Test Case 'SideMotionTests.testSoftSidesTakeTheirOwnTime' passed (0.0 seconds)
+Test Case 'SideMotionTests.testTheCurveOfTheSideComesFirst' started at 2026-12-25 14:03:43.117
+Test Case 'SideMotionTests.testTheCurveOfTheSideComesFirst' passed (0.0 seconds)
+Test Suite 'SideMotionTests' passed at 2026-12-25 14:03:43.118
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'SinkOrderTests' started at 2026-12-25 14:03:43.118
+Test Case 'SinkOrderTests.testALayerAlreadyBelowItsSiblingsStays' started at 2026-12-25 14:03:43.118
+Test Case 'SinkOrderTests.testALayerAlreadyBelowItsSiblingsStays' passed (0.0 seconds)
+Test Case 'SinkOrderTests.testARetiringLayerSinksBelowTheLowestLiveSibling' started at 2026-12-25 14:03:43.118
+Test Case 'SinkOrderTests.testARetiringLayerSinksBelowTheLowestLiveSibling' passed (0.0 seconds)
+Test Case 'SinkOrderTests.testLayersWithoutAnOwnerDoNotCount' started at 2026-12-25 14:03:43.118
+Test Case 'SinkOrderTests.testLayersWithoutAnOwnerDoNotCount' passed (0.003 seconds)
+Test Case 'SinkOrderTests.testThePrefixStopsBeforeTheLastSeparator' started at 2026-12-25 14:03:43.121
+Test Case 'SinkOrderTests.testThePrefixStopsBeforeTheLastSeparator' passed (0.0 seconds)
+Test Suite 'SinkOrderTests' passed at 2026-12-25 14:03:43.121
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'SoftwarePassesTests' started at 2026-12-25 14:03:43.121
+Test Case 'SoftwarePassesTests.testBitmapRejectsInvalidDimensionsAndRowStrides' started at 2026-12-25 14:03:43.121
+Test Case 'SoftwarePassesTests.testBitmapRejectsInvalidDimensionsAndRowStrides' passed (0.0 seconds)
+Test Case 'SoftwarePassesTests.testConvolutionMatchesAPlainSumOnEverySize' started at 2026-12-25 14:03:43.121
+Test Case 'SoftwarePassesTests.testConvolutionMatchesAPlainSumOnEverySize' passed (0.056 seconds)
+Test Case 'SoftwarePassesTests.testConvolutionUsesTransparentOrExtendedEdges' started at 2026-12-25 14:03:43.178
+Test Case 'SoftwarePassesTests.testConvolutionUsesTransparentOrExtendedEdges' passed (0.0 seconds)
+Test Case 'SoftwarePassesTests.testDownscaleFactorStopsAtSigmaLimitOrSmallestDimension' started at 2026-12-25 14:03:43.178
+Test Case 'SoftwarePassesTests.testDownscaleFactorStopsAtSigmaLimitOrSmallestDimension' passed (0.0 seconds)
+Test Case 'SoftwarePassesTests.testLinearLightBlursPremultipliedColorWithoutChangingAlpha' started at 2026-12-25 14:03:43.178
+Test Case 'SoftwarePassesTests.testLinearLightBlursPremultipliedColorWithoutChangingAlpha' passed (0.0 seconds)
+Test Case 'SoftwarePassesTests.testRGBAConversionIgnoresPaddingAndRejectsTruncatedRows' started at 2026-12-25 14:03:43.178
+Test Case 'SoftwarePassesTests.testRGBAConversionIgnoresPaddingAndRejectsTruncatedRows' passed (0.0 seconds)
+Test Case 'SoftwarePassesTests.testWithinExtendsPixelsEvenWithoutBlur' started at 2026-12-25 14:03:43.178
+Test Case 'SoftwarePassesTests.testWithinExtendsPixelsEvenWithoutBlur' passed (0.003 seconds)
+Test Suite 'SoftwarePassesTests' passed at 2026-12-25 14:03:43.181
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.06 (0.06) seconds
+Test Suite 'SoftwarePictureRowTests' started at 2026-12-25 14:03:43.181
+Test Case 'SoftwarePictureRowTests.testAPictureAtItsOwnSizeKeepsItsPixels' started at 2026-12-25 14:03:43.181
+Test Case 'SoftwarePictureRowTests.testAPictureAtItsOwnSizeKeepsItsPixels' passed (0.0 seconds)
+Test Case 'SoftwarePictureRowTests.testASmallerPictureIsCopiedToItsPlace' started at 2026-12-25 14:03:43.181
+Test Case 'SoftwarePictureRowTests.testASmallerPictureIsCopiedToItsPlace' passed (0.045 seconds)
+Test Case 'SoftwarePictureRowTests.testATurnedPictureReadsBetweenItsPixels' started at 2026-12-25 14:03:43.227
+Test Case 'SoftwarePictureRowTests.testATurnedPictureReadsBetweenItsPixels' passed (0.007 seconds)
+Test Case 'SoftwarePictureRowTests.testEveryPixelIsMixedByItsBlend' started at 2026-12-25 14:03:43.234
+Test Case 'SoftwarePictureRowTests.testEveryPixelIsMixedByItsBlend' passed (0.015 seconds)
+Test Case 'SoftwarePictureRowTests.testLevelsRoundLikeTheStandardLibrary' started at 2026-12-25 14:03:43.249
+Test Case 'SoftwarePictureRowTests.testLevelsRoundLikeTheStandardLibrary' passed (0.072 seconds)
+Test Case 'SoftwarePictureRowTests.testRowsOfAGradientHoldTheColorOfEveryPixel' started at 2026-12-25 14:03:43.321
+Test Case 'SoftwarePictureRowTests.testRowsOfAGradientHoldTheColorOfEveryPixel' passed (0.001 seconds)
+Test Case 'SoftwarePictureRowTests.testRowsOfARectShareTheEdges' started at 2026-12-25 14:03:43.322
+Test Case 'SoftwarePictureRowTests.testRowsOfARectShareTheEdges' passed (0.0 seconds)
+Test Case 'SoftwarePictureRowTests.testRowsOfAnEllipseCountTheSamplesOfEveryPixel' started at 2026-12-25 14:03:43.322
+Test Case 'SoftwarePictureRowTests.testRowsOfAnEllipseCountTheSamplesOfEveryPixel' passed (0.001 seconds)
+Test Case 'SoftwarePictureRowTests.testSameSizePictureStillFiltersAndReflects' started at 2026-12-25 14:03:43.323
+Test Case 'SoftwarePictureRowTests.testSameSizePictureStillFiltersAndReflects' passed (0.0 seconds)
+Test Case 'SoftwarePictureRowTests.testScaledPicturesAreTheWeightedSumsOfTheirPixels' started at 2026-12-25 14:03:43.323
+Test Case 'SoftwarePictureRowTests.testScaledPicturesAreTheWeightedSumsOfTheirPixels' passed (0.122 seconds)
+Test Case 'SoftwarePictureRowTests.testTranslatedPictureReadsPaddedRowsAndLimitsColorToAlpha' started at 2026-12-25 14:03:43.445
+Test Case 'SoftwarePictureRowTests.testTranslatedPictureReadsPaddedRowsAndLimitsColorToAlpha' passed (0.004 seconds)
+Test Case 'SoftwarePictureRowTests.testTurnedAndReflectedShapesMatchTheSampleGrid' started at 2026-12-25 14:03:43.450
+Test Case 'SoftwarePictureRowTests.testTurnedAndReflectedShapesMatchTheSampleGrid' passed (0.412 seconds)
+Test Suite 'SoftwarePictureRowTests' passed at 2026-12-25 14:03:43.861
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.68 (0.68) seconds
+Test Suite 'SpanShaperTests' started at 2026-12-25 14:03:43.861
+Test Case 'SpanShaperTests.testLinksAndEmojiAreCollectedWithTheirRanges' started at 2026-12-25 14:03:43.861
+Test Case 'SpanShaperTests.testLinksAndEmojiAreCollectedWithTheirRanges' passed (0.0 seconds)
+Test Case 'SpanShaperTests.testPlainTextKeepsItsStringAndBaseFont' started at 2026-12-25 14:03:43.862
+Test Case 'SpanShaperTests.testPlainTextKeepsItsStringAndBaseFont' passed (0.0 seconds)
+Test Case 'SpanShaperTests.testStrikeIsWrittenOnlyWithoutNativeFaces' started at 2026-12-25 14:03:43.862
+Test Case 'SpanShaperTests.testStrikeIsWrittenOnlyWithoutNativeFaces' passed (0.0 seconds)
+Test Case 'SpanShaperTests.testUnsupportedRunsAreRejectedWithoutNativeFaces' started at 2026-12-25 14:03:43.862
+Test Case 'SpanShaperTests.testUnsupportedRunsAreRejectedWithoutNativeFaces' passed (0.0 seconds)
+Test Suite 'SpanShaperTests' passed at 2026-12-25 14:03:43.862
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SpinnerFramesTests' started at 2026-12-25 14:03:43.862
+Test Case 'SpinnerFramesTests.testACycleShowsEveryFrameForOneStep' started at 2026-12-25 14:03:43.862
+Test Case 'SpinnerFramesTests.testACycleShowsEveryFrameForOneStep' passed (0.0 seconds)
+Test Case 'SpinnerFramesTests.testAFailedFrameKeepsNothing' started at 2026-12-25 14:03:43.862
+Test Case 'SpinnerFramesTests.testAFailedFrameKeepsNothing' passed (0.0 seconds)
+Test Case 'SpinnerFramesTests.testARunningSpinnerRestartsOnlyForANewLook' started at 2026-12-25 14:03:43.862
+Test Case 'SpinnerFramesTests.testARunningSpinnerRestartsOnlyForANewLook' passed (0.0 seconds)
+Test Case 'SpinnerFramesTests.testASearchFieldPrefersThemeImagesAndTintsTheMagnifier' started at 2026-12-25 14:03:43.862
+Test Case 'SpinnerFramesTests.testASearchFieldPrefersThemeImagesAndTintsTheMagnifier' passed (0.0 seconds)
+Test Case 'SpinnerFramesTests.testASpinnerKeepsItsPhaseWhileItsElementIsKnown' started at 2026-12-25 14:03:43.862
+Test Case 'SpinnerFramesTests.testASpinnerKeepsItsPhaseWhileItsElementIsKnown' passed (0.0 seconds)
+Test Case 'SpinnerFramesTests.testFinsFadeBehindTheBrightestOneButNeverVanish' started at 2026-12-25 14:03:43.863
+Test Case 'SpinnerFramesTests.testFinsFadeBehindTheBrightestOneButNeverVanish' passed (0.0 seconds)
+Test Case 'SpinnerFramesTests.testFramesAreDrawnOncePerKeyInPhaseOrder' started at 2026-12-25 14:03:43.863
+Test Case 'SpinnerFramesTests.testFramesAreDrawnOncePerKeyInPhaseOrder' passed (0.0 seconds)
+Test Case 'SpinnerFramesTests.testSearchImagesAreMeasuredInPoints' started at 2026-12-25 14:03:43.863
+Test Case 'SpinnerFramesTests.testSearchImagesAreMeasuredInPoints' passed (0.0 seconds)
+Test Case 'SpinnerFramesTests.testTheSeventeenthKeyEmptiesTheCache' started at 2026-12-25 14:03:43.863
+Test Case 'SpinnerFramesTests.testTheSeventeenthKeyEmptiesTheCache' passed (0.0 seconds)
+Test Suite 'SpinnerFramesTests' passed at 2026-12-25 14:03:43.863
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SplitMotionTests' started at 2026-12-25 14:03:43.863
+Test Case 'SplitMotionTests.testCurveFollowsItsControlPoints' started at 2026-12-25 14:03:43.863
+Test Case 'SplitMotionTests.testCurveFollowsItsControlPoints' passed (0.0 seconds)
+Test Case 'SplitMotionTests.testTweenRunsFromTheStartValueAndCompletesOnce' started at 2026-12-25 14:03:43.863
+Test Case 'SplitMotionTests.testTweenRunsFromTheStartValueAndCompletesOnce' passed (0.006 seconds)
+Test Suite 'SplitMotionTests' passed at 2026-12-25 14:03:43.869
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'SplitTrailingChangeTests' started at 2026-12-25 14:03:43.869
+Test Case 'SplitTrailingChangeTests.testAHidingPaneReturnsOrMakesRoom' started at 2026-12-25 14:03:43.869
+Test Case 'SplitTrailingChangeTests.testAHidingPaneReturnsOrMakesRoom' passed (0.004 seconds)
+Test Case 'SplitTrailingChangeTests.testAnotherPaneReplacesTheCurrentOne' started at 2026-12-25 14:03:43.873
+Test Case 'SplitTrailingChangeTests.testAnotherPaneReplacesTheCurrentOne' passed (0.0 seconds)
+Test Case 'SplitTrailingChangeTests.testClosingBehindACoveredOwnerSuspendsAndTellsThePaneOnce' started at 2026-12-25 14:03:43.873
+Test Case 'SplitTrailingChangeTests.testClosingBehindACoveredOwnerSuspendsAndTellsThePaneOnce' passed (0.0 seconds)
+Test Case 'SplitTrailingChangeTests.testClosingNothingIsIgnoredAndARunningReplacementQueues' started at 2026-12-25 14:03:43.873
+Test Case 'SplitTrailingChangeTests.testClosingNothingIsIgnoredAndARunningReplacementQueues' passed (0.0 seconds)
+Test Suite 'SplitTrailingChangeTests' passed at 2026-12-25 14:03:43.874
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'StepSliderGeometryTests' started at 2026-12-25 14:03:43.874
+Test Case 'StepSliderGeometryTests.testCrowdedStepsKeepTheTrackWithoutMarks' started at 2026-12-25 14:03:43.874
+Test Case 'StepSliderGeometryTests.testCrowdedStepsKeepTheTrackWithoutMarks' passed (0.0 seconds)
+Test Case 'StepSliderGeometryTests.testMarkersInsetTheLine' started at 2026-12-25 14:03:43.874
+Test Case 'StepSliderGeometryTests.testMarkersInsetTheLine' passed (0.0 seconds)
+Test Case 'StepSliderGeometryTests.testStepsAreReadFromTextAndRecords' started at 2026-12-25 14:03:43.874
+Test Case 'StepSliderGeometryTests.testStepsAreReadFromTextAndRecords' passed (0.0 seconds)
+Test Case 'StepSliderGeometryTests.testStepsStayOnPixels' started at 2026-12-25 14:03:43.874
+Test Case 'StepSliderGeometryTests.testStepsStayOnPixels' passed (0.002 seconds)
+Test Case 'StepSliderGeometryTests.testTheThumbAndThePressAreaFollowTheLine' started at 2026-12-25 14:03:43.876
+Test Case 'StepSliderGeometryTests.testTheThumbAndThePressAreaFollowTheLine' passed (0.0 seconds)
+Test Case 'StepSliderGeometryTests.testTitlesStayInsideTheTrackAndMakeRoomForImages' started at 2026-12-25 14:03:43.876
+Test Case 'StepSliderGeometryTests.testTitlesStayInsideTheTrackAndMakeRoomForImages' passed (0.0 seconds)
+Test Case 'StepSliderGeometryTests.testUnevenPaddingEndsTheLineAndTheTitlesAtTheTrack' started at 2026-12-25 14:03:43.876
+Test Case 'StepSliderGeometryTests.testUnevenPaddingEndsTheLineAndTheTitlesAtTheTrack' passed (0.0 seconds)
+Test Suite 'StepSliderGeometryTests' passed at 2026-12-25 14:03:43.876
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'StripWheelRouteTests' started at 2026-12-25 14:03:43.876
+Test Case 'StripWheelRouteTests.testAGestureStaysWithTheStripThatItsFirstMovingEventChose' started at 2026-12-25 14:03:43.876
+Test Case 'StripWheelRouteTests.testAGestureStaysWithTheStripThatItsFirstMovingEventChose' passed (0.001 seconds)
+Test Case 'StripWheelRouteTests.testAGestureThatStartedBesideAStripNeverReachesIt' started at 2026-12-25 14:03:43.878
+Test Case 'StripWheelRouteTests.testAGestureThatStartedBesideAStripNeverReachesIt' passed (0.001 seconds)
+Test Case 'StripWheelRouteTests.testAPassingStripStartsAtItsRightEdgeInARightToLeftLayout' started at 2026-12-25 14:03:43.879
+Test Case 'StripWheelRouteTests.testAPassingStripStartsAtItsRightEdgeInARightToLeftLayout' passed (0.003 seconds)
+Test Case 'StripWheelRouteTests.testAPassingStripTakesAPlainWheelOnlyUntilItsEnd' started at 2026-12-25 14:03:43.882
+Test Case 'StripWheelRouteTests.testAPassingStripTakesAPlainWheelOnlyUntilItsEnd' passed (0.002 seconds)
+Test Case 'StripWheelRouteTests.testAPlainStripTakesTheWholeGestureAtOnce' started at 2026-12-25 14:03:43.884
+Test Case 'StripWheelRouteTests.testAPlainStripTakesTheWholeGestureAtOnce' passed (0.006 seconds)
+Test Case 'StripWheelRouteTests.testAPlainWheelMovesAStripTowardsItsEndInBothDirections' started at 2026-12-25 14:03:43.890
+Test Case 'StripWheelRouteTests.testAPlainWheelMovesAStripTowardsItsEndInBothDirections' passed (0.007 seconds)
+Test Case 'StripWheelRouteTests.testAStripThatIsGoneOrFitsItsAreaIsLeftAlone' started at 2026-12-25 14:03:43.897
+Test Case 'StripWheelRouteTests.testAStripThatIsGoneOrFitsItsAreaIsLeftAlone' passed (0.005 seconds)
+Test Case 'StripWheelRouteTests.testATouchThatRestsStartsOverAndABeginContinuesIt' started at 2026-12-25 14:03:43.902
+Test Case 'StripWheelRouteTests.testATouchThatRestsStartsOverAndABeginContinuesIt' passed (0.002 seconds)
+Test Case 'StripWheelRouteTests.testAVerticalGestureGivesTheHeldEventsBackInOrder' started at 2026-12-25 14:03:43.904
+Test Case 'StripWheelRouteTests.testAVerticalGestureGivesTheHeldEventsBackInOrder' passed (0.005 seconds)
+Test Case 'StripWheelRouteTests.testAWheelWithoutPhasesIsDecidedEventByEvent' started at 2026-12-25 14:03:43.909
+Test Case 'StripWheelRouteTests.testAWheelWithoutPhasesIsDecidedEventByEvent' passed (0.002 seconds)
+Test Suite 'StripWheelRouteTests' passed at 2026-12-25 14:03:43.911
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.034 (0.034) seconds
+Test Suite 'StrokeTrimTests' started at 2026-12-25 14:03:43.911
+Test Case 'StrokeTrimTests.testANumberIsTheEndOfTheStroke' started at 2026-12-25 14:03:43.911
+Test Case 'StrokeTrimTests.testANumberIsTheEndOfTheStroke' passed (0.0 seconds)
+Test Case 'StrokeTrimTests.testARecordNamesBothEnds' started at 2026-12-25 14:03:43.911
+Test Case 'StrokeTrimTests.testARecordNamesBothEnds' passed (0.0 seconds)
+Test Case 'StrokeTrimTests.testBothEndsStayOnTheStroke' started at 2026-12-25 14:03:43.911
+Test Case 'StrokeTrimTests.testBothEndsStayOnTheStroke' passed (0.0 seconds)
+Test Case 'StrokeTrimTests.testTheStrokeModifierIsRead' started at 2026-12-25 14:03:43.911
+Test Case 'StrokeTrimTests.testTheStrokeModifierIsRead' passed (0.006 seconds)
+Test Suite 'StrokeTrimTests' passed at 2026-12-25 14:03:43.918
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'SurfaceRingTests' started at 2026-12-25 14:03:43.918
+Test Case 'SurfaceRingTests.testAnotherColorSpaceNeedsNewSurfaces' started at 2026-12-25 14:03:43.918
+Test Case 'SurfaceRingTests.testAnotherColorSpaceNeedsNewSurfaces' passed (0.004 seconds)
+Test Case 'SurfaceRingTests.testAnotherSizeMayKeepTheTurn' started at 2026-12-25 14:03:43.921
+Test Case 'SurfaceRingTests.testAnotherSizeMayKeepTheTurn' passed (0.0 seconds)
+Test Case 'SurfaceRingTests.testAnotherSizeStartsOverWithNewSurfaces' started at 2026-12-25 14:03:43.921
+Test Case 'SurfaceRingTests.testAnotherSizeStartsOverWithNewSurfaces' passed (0.0 seconds)
+Test Case 'SurfaceRingTests.testClearedRingMakesNewSurfaces' started at 2026-12-25 14:03:43.921
+Test Case 'SurfaceRingTests.testClearedRingMakesNewSurfaces' passed (0.0 seconds)
+Test Case 'SurfaceRingTests.testFailedSurfaceIsTriedAgain' started at 2026-12-25 14:03:43.922
+Test Case 'SurfaceRingTests.testFailedSurfaceIsTriedAgain' passed (0.0 seconds)
+Test Case 'SurfaceRingTests.testRejectedFrameGivesItsTurnBack' started at 2026-12-25 14:03:43.922
+Test Case 'SurfaceRingTests.testRejectedFrameGivesItsTurnBack' passed (0.0 seconds)
+Test Case 'SurfaceRingTests.testSurfaceWaitsUntilItIsUsed' started at 2026-12-25 14:03:43.922
+Test Case 'SurfaceRingTests.testSurfaceWaitsUntilItIsUsed' passed (0.0 seconds)
+Test Case 'SurfaceRingTests.testThreeSurfacesTakeTurns' started at 2026-12-25 14:03:43.922
+Test Case 'SurfaceRingTests.testThreeSurfacesTakeTurns' passed (0.0 seconds)
+Test Suite 'SurfaceRingTests' passed at 2026-12-25 14:03:43.922
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'SwipePressTests' started at 2026-12-25 14:03:43.922
+Test Case 'SwipePressTests.testADragHighlightsOnlyOverThePressedButton' started at 2026-12-25 14:03:43.922
+Test Case 'SwipePressTests.testADragHighlightsOnlyOverThePressedButton' passed (0.0 seconds)
+Test Case 'SwipePressTests.testAPressBesideTheButtonsClosesTheRowAndIsTakenOnlyInsideIt' started at 2026-12-25 14:03:43.922
+Test Case 'SwipePressTests.testAPressBesideTheButtonsClosesTheRowAndIsTakenOnlyInsideIt' passed (0.0 seconds)
+Test Case 'SwipePressTests.testAPressIsIgnoredWithoutARowOrDuringASwipe' started at 2026-12-25 14:03:43.922
+Test Case 'SwipePressTests.testAPressIsIgnoredWithoutARowOrDuringASwipe' passed (0.0 seconds)
+Test Case 'SwipePressTests.testAPressOnAButtonHighlightsIt' started at 2026-12-25 14:03:43.922
+Test Case 'SwipePressTests.testAPressOnAButtonHighlightsIt' passed (0.0 seconds)
+Test Case 'SwipePressTests.testAReleaseDeliversOnlyOverThePressedButton' started at 2026-12-25 14:03:43.922
+Test Case 'SwipePressTests.testAReleaseDeliversOnlyOverThePressedButton' passed (0.0 seconds)
+Test Suite 'SwipePressTests' passed at 2026-12-25 14:03:43.922
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'SwipeWheelTests' started at 2026-12-25 14:03:43.922
+Test Case 'SwipeWheelTests.testACancelledSwipeIgnoresTheLastDelta' started at 2026-12-25 14:03:43.922
+Test Case 'SwipeWheelTests.testACancelledSwipeIgnoresTheLastDelta' passed (0.0 seconds)
+Test Case 'SwipeWheelTests.testAHeldEventIsReleasedOnce' started at 2026-12-25 14:03:43.922
+Test Case 'SwipeWheelTests.testAHeldEventIsReleasedOnce' passed (0.0 seconds)
+Test Case 'SwipeWheelTests.testAHorizontalOnlyHostSkipsTheFirstChangeAndKeepsTheEnd' started at 2026-12-25 14:03:43.922
+Test Case 'SwipeWheelTests.testAHorizontalOnlyHostSkipsTheFirstChangeAndKeepsTheEnd' passed (0.0 seconds)
+Test Case 'SwipeWheelTests.testANewStrokeClosesTheTrackedRowAndLooksOnlyWhenItMayStart' started at 2026-12-25 14:03:43.922
+Test Case 'SwipeWheelTests.testANewStrokeClosesTheTrackedRowAndLooksOnlyWhenItMayStart' passed (0.0 seconds)
+Test Case 'SwipeWheelTests.testARowThatDoesNotBeginPassesTheStrokeOn' started at 2026-12-25 14:03:43.923
+Test Case 'SwipeWheelTests.testARowThatDoesNotBeginPassesTheStrokeOn' passed (0.0 seconds)
+Test Case 'SwipeWheelTests.testAStrokeStartsTheRowUnderThePointerAndFollowsIt' started at 2026-12-25 14:03:43.923
+Test Case 'SwipeWheelTests.testAStrokeStartsTheRowUnderThePointerAndFollowsIt' passed (0.0 seconds)
+Test Case 'SwipeWheelTests.testAStrokeWithoutMotionIsHeldUntilItMoves' started at 2026-12-25 14:03:43.923
+Test Case 'SwipeWheelTests.testAStrokeWithoutMotionIsHeldUntilItMoves' passed (0.0 seconds)
+Test Case 'SwipeWheelTests.testATrackedSwipeAddsUpAndSwallowsItsMomentum' started at 2026-12-25 14:03:43.923
+Test Case 'SwipeWheelTests.testATrackedSwipeAddsUpAndSwallowsItsMomentum' passed (0.002 seconds)
+Test Case 'SwipeWheelTests.testAVerticalStrokeWithoutACandidateClosesAnOpenRow' started at 2026-12-25 14:03:43.925
+Test Case 'SwipeWheelTests.testAVerticalStrokeWithoutACandidateClosesAnOpenRow' passed (0.004 seconds)
+Test Case 'SwipeWheelTests.testAnEndPassesOnWhenTheStartMustBeHorizontal' started at 2026-12-25 14:03:43.929
+Test Case 'SwipeWheelTests.testAnEndPassesOnWhenTheStartMustBeHorizontal' passed (0.0 seconds)
+Test Case 'SwipeWheelTests.testDirectionNeedsAMostlyHorizontalMove' started at 2026-12-25 14:03:43.929
+Test Case 'SwipeWheelTests.testDirectionNeedsAMostlyHorizontalMove' passed (0.0 seconds)
+Test Case 'SwipeWheelTests.testMayBeginIsTakenOverARowUnlessTheStartMustBeHorizontal' started at 2026-12-25 14:03:43.929
+Test Case 'SwipeWheelTests.testMayBeginIsTakenOverARowUnlessTheStartMustBeHorizontal' passed (0.0 seconds)
+Test Case 'SwipeWheelTests.testMomentumIsLeftToTheWheelState' started at 2026-12-25 14:03:43.930
+Test Case 'SwipeWheelTests.testMomentumIsLeftToTheWheelState' passed (0.0 seconds)
+Test Case 'SwipeWheelTests.testOnlyTheStartOfAStrokeIsHeld' started at 2026-12-25 14:03:43.930
+Test Case 'SwipeWheelTests.testOnlyTheStartOfAStrokeIsHeld' passed (0.0 seconds)
+Test Case 'SwipeWheelTests.testTheDirectionIsAskedInReadingOrderAndNotForTheOpenRow' started at 2026-12-25 14:03:43.930
+Test Case 'SwipeWheelTests.testTheDirectionIsAskedInReadingOrderAndNotForTheOpenRow' passed (0.0 seconds)
+Test Case 'SwipeWheelTests.testTheWheelDirectionFollowsTheScrollSetting' started at 2026-12-25 14:03:43.930
+Test Case 'SwipeWheelTests.testTheWheelDirectionFollowsTheScrollSetting' passed (0.0 seconds)
+Test Suite 'SwipeWheelTests' passed at 2026-12-25 14:03:43.930
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'SymbolSizesTests' started at 2026-12-25 14:03:43.930
+Test Case 'SymbolSizesTests.testSymbolSizesAreMeasuredOnceForEachNameSizeAndWeight' started at 2026-12-25 14:03:43.930
+Test Case 'SymbolSizesTests.testSymbolSizesAreMeasuredOnceForEachNameSizeAndWeight' passed (0.0 seconds)
+Test Case 'SymbolSizesTests.testSymbolSizesSkipEmptyMeasurementsAndStartOverAtTheLimit' started at 2026-12-25 14:03:43.930
+Test Case 'SymbolSizesTests.testSymbolSizesSkipEmptyMeasurementsAndStartOverAtTheLimit' passed (0.0 seconds)
+Test Suite 'SymbolSizesTests' passed at 2026-12-25 14:03:43.930
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'TabGroupLayoutTests' started at 2026-12-25 14:03:43.930
+Test Case 'TabGroupLayoutTests.testADraggedLensStopsAtTheEdgeOfTheGroup' started at 2026-12-25 14:03:43.930
+Test Case 'TabGroupLayoutTests.testADraggedLensStopsAtTheEdgeOfTheGroup' passed (0.0 seconds)
+Test Case 'TabGroupLayoutTests.testCaughtTabStaysWhereItWasUntilItReorders' started at 2026-12-25 14:03:43.930
+Test Case 'TabGroupLayoutTests.testCaughtTabStaysWhereItWasUntilItReorders' passed (0.031 seconds)
+Test Case 'TabGroupLayoutTests.testFramesFloorToPixelsAndMirror' started at 2026-12-25 14:03:43.962
+Test Case 'TabGroupLayoutTests.testFramesFloorToPixelsAndMirror' passed (0.0 seconds)
+Test Case 'TabGroupLayoutTests.testHeldDragReordersPastTheMiddleWithSlack' started at 2026-12-25 14:03:43.962
+Test Case 'TabGroupLayoutTests.testHeldDragReordersPastTheMiddleWithSlack' passed (0.0 seconds)
+Test Case 'TabGroupLayoutTests.testPositionsClampAtTheEnds' started at 2026-12-25 14:03:43.962
+Test Case 'TabGroupLayoutTests.testPositionsClampAtTheEnds' passed (0.0 seconds)
+Test Case 'TabGroupLayoutTests.testQuickDragMovesTheSelection' started at 2026-12-25 14:03:43.962
+Test Case 'TabGroupLayoutTests.testQuickDragMovesTheSelection' passed (0.0 seconds)
+Test Case 'TabGroupLayoutTests.testReorderOpensASlotAndFollowsTheSelection' started at 2026-12-25 14:03:43.962
+Test Case 'TabGroupLayoutTests.testReorderOpensASlotAndFollowsTheSelection' passed (0.0 seconds)
+Test Suite 'TabGroupLayoutTests' passed at 2026-12-25 14:03:43.962
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.032 (0.032) seconds
+Test Suite 'TabGroupSettingsTests' started at 2026-12-25 14:03:43.962
+Test Case 'TabGroupSettingsTests.testADragIsTimedByTheEventThatMovesIt' started at 2026-12-25 14:03:43.962
+Test Case 'TabGroupSettingsTests.testADragIsTimedByTheEventThatMovesIt' passed (0.0 seconds)
+Test Case 'TabGroupSettingsTests.testTheClockIsTheUptimeThatStampsEvents' started at 2026-12-25 14:03:43.963
+Test Case 'TabGroupSettingsTests.testTheClockIsTheUptimeThatStampsEvents' passed (0.0 seconds)
+Test Case 'TabGroupSettingsTests.testTheLensAndTheMotionFollowTheSystemUntilTheAppAnswers' started at 2026-12-25 14:03:43.963
+Test Case 'TabGroupSettingsTests.testTheLensAndTheMotionFollowTheSystemUntilTheAppAnswers' passed (0.0 seconds)
+Test Suite 'TabGroupSettingsTests' passed at 2026-12-25 14:03:43.963
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'TextFieldRulesTests' started at 2026-12-25 14:03:43.963
+Test Case 'TextFieldRulesTests.testAChangeWithoutANoticeIsKept' started at 2026-12-25 14:03:43.963
+Test Case 'TextFieldRulesTests.testAChangeWithoutANoticeIsKept' passed (0.0 seconds)
+Test Case 'TextFieldRulesTests.testAComposedAccentLeavesTheLetterBeforeIt' started at 2026-12-25 14:03:43.963
+Test Case 'TextFieldRulesTests.testAComposedAccentLeavesTheLetterBeforeIt' passed (0.001 seconds)
+Test Case 'TextFieldRulesTests.testACompositionThatWasNotAnnouncedStartsFromTheTextWithoutIt' started at 2026-12-25 14:03:43.964
+Test Case 'TextFieldRulesTests.testACompositionThatWasNotAnnouncedStartsFromTheTextWithoutIt' passed (0.0 seconds)
+Test Case 'TextFieldRulesTests.testAnInsertionRightAfterItsDeletionKeepsTheSelectedText' started at 2026-12-25 14:03:43.964
+Test Case 'TextFieldRulesTests.testAnInsertionRightAfterItsDeletionKeepsTheSelectedText' passed (0.0 seconds)
+Test Case 'TextFieldRulesTests.testComposedTextIsJudgedWhenTheCompositionEnds' started at 2026-12-25 14:03:43.964
+Test Case 'TextFieldRulesTests.testComposedTextIsJudgedWhenTheCompositionEnds' passed (0.0 seconds)
+Test Case 'TextFieldRulesTests.testRangesCountUTF16' started at 2026-12-25 14:03:43.964
+Test Case 'TextFieldRulesTests.testRangesCountUTF16' passed (0.0 seconds)
+Test Case 'TextFieldRulesTests.testTextThatDoesNotFitIsReplacedByWhatWasThere' started at 2026-12-25 14:03:43.964
+Test Case 'TextFieldRulesTests.testTextThatDoesNotFitIsReplacedByWhatWasThere' passed (0.0 seconds)
+Test Case 'TextFieldRulesTests.testTheLineCountStaysBetweenOneAndTheLimit' started at 2026-12-25 14:03:43.964
+Test Case 'TextFieldRulesTests.testTheLineCountStaysBetweenOneAndTheLimit' passed (0.0 seconds)
+Test Suite 'TextFieldRulesTests' passed at 2026-12-25 14:03:43.964
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'TextFindPathTests' started at 2026-12-25 14:03:43.964
+Test Case 'TextFindPathTests.testAListWithoutAVerticalScrollCannotMove' started at 2026-12-25 14:03:43.964
+Test Case 'TextFindPathTests.testAListWithoutAVerticalScrollCannotMove' passed (0.005 seconds)
+Test Case 'TextFindPathTests.testAPathInAProjectedRowLeadsToTheSameElementOnTheScreen' started at 2026-12-25 14:03:43.969
+Test Case 'TextFindPathTests.testAPathInAProjectedRowLeadsToTheSameElementOnTheScreen' passed (0.012 seconds)
+Test Case 'TextFindPathTests.testAPathNeedsTheRowItStartsIn' started at 2026-12-25 14:03:43.981
+Test Case 'TextFindPathTests.testAPathNeedsTheRowItStartsIn' passed (0.001 seconds)
+Test Case 'TextFindPathTests.testEveryStripAroundAResultMovesItToTheMiddle' started at 2026-12-25 14:03:43.982
+Test Case 'TextFindPathTests.testEveryStripAroundAResultMovesItToTheMiddle' passed (0.007 seconds)
+Test Case 'TextFindPathTests.testTheRowMovesToTheMiddleOfTheListItIsIn' started at 2026-12-25 14:03:43.989
+Test Case 'TextFindPathTests.testTheRowMovesToTheMiddleOfTheListItIsIn' passed (0.006 seconds)
+Test Suite 'TextFindPathTests' passed at 2026-12-25 14:03:43.995
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.031 (0.031) seconds
+Test Suite 'TextFindProjectionTests' started at 2026-12-25 14:03:43.995
+Test Case 'TextFindProjectionTests.testDatesAndNumbersFollowTheScreen' started at 2026-12-25 14:03:43.995
+Test Case 'TextFindProjectionTests.testDatesAndNumbersFollowTheScreen' passed (0.006 seconds)
+Test Case 'TextFindProjectionTests.testFunctionsOfTheAppAnswerOnlyThroughTheSearch' started at 2026-12-25 14:03:44.001
+Test Case 'TextFindProjectionTests.testFunctionsOfTheAppAnswerOnlyThroughTheSearch' passed (0.004 seconds)
+Test Case 'TextFindProjectionTests.testPictureSizesAreNotAskedFor' started at 2026-12-25 14:03:44.005
+Test Case 'TextFindProjectionTests.testPictureSizesAreNotAskedFor' passed (0.0 seconds)
+Test Case 'TextFindProjectionTests.testRowsAreReadWithTheWordsOfTheSearch' started at 2026-12-25 14:03:44.005
+Test Case 'TextFindProjectionTests.testRowsAreReadWithTheWordsOfTheSearch' passed (0.001 seconds)
+Test Case 'TextFindProjectionTests.testTranslationsKeepTheirArguments' started at 2026-12-25 14:03:44.007
+Test Case 'TextFindProjectionTests.testTranslationsKeepTheirArguments' passed (0.0 seconds)
+Test Case 'TextFindProjectionTests.testWordsTheSearchDoesNotKnowMakeTheRowUnsupported' started at 2026-12-25 14:03:44.007
+Test Case 'TextFindProjectionTests.testWordsTheSearchDoesNotKnowMakeTheRowUnsupported' passed (0.002 seconds)
+Test Suite 'TextFindProjectionTests' passed at 2026-12-25 14:03:44.009
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.014 (0.014) seconds
+Test Suite 'TextFindScopeTests' started at 2026-12-25 14:03:44.009
+Test Case 'TextFindScopeTests.testAListInsideAChangedPictureCannotBeSearched' started at 2026-12-25 14:03:44.009
+Test Case 'TextFindScopeTests.testAListInsideAChangedPictureCannotBeSearched' passed (0.02 seconds)
+Test Case 'TextFindScopeTests.testAListWithRowResourcesCannotBeSearched' started at 2026-12-25 14:03:44.029
+Test Case 'TextFindScopeTests.testAListWithRowResourcesCannotBeSearched' passed (0.001 seconds)
+Test Case 'TextFindScopeTests.testASearchEndsWhenAnotherAlternativeIsShown' started at 2026-12-25 14:03:44.030
+Test Case 'TextFindScopeTests.testASearchEndsWhenAnotherAlternativeIsShown' passed (0.004 seconds)
+Test Case 'TextFindScopeTests.testASearchEndsWithItsList' started at 2026-12-25 14:03:44.034
+Test Case 'TextFindScopeTests.testASearchEndsWithItsList' passed (0.007 seconds)
+Test Case 'TextFindScopeTests.testASearchHoldsAgainWhenTheChangeIsUndone' started at 2026-12-25 14:03:44.041
+Test Case 'TextFindScopeTests.testASearchHoldsAgainWhenTheChangeIsUndone' passed (0.005 seconds)
+Test Case 'TextFindScopeTests.testASearchHoldsUntilSomethingItsRowsDependOnChanges' started at 2026-12-25 14:03:44.046
+Test Case 'TextFindScopeTests.testASearchHoldsUntilSomethingItsRowsDependOnChanges' passed (0.015 seconds)
+Test Case 'TextFindScopeTests.testAVisibleLongListCanBeSearched' started at 2026-12-25 14:03:44.061
+Test Case 'TextFindScopeTests.testAVisibleLongListCanBeSearched' passed (0.008 seconds)
+Test Case 'TextFindScopeTests.testOtherListsCannotBeSearched' started at 2026-12-25 14:03:44.069
+Test Case 'TextFindScopeTests.testOtherListsCannotBeSearched' passed (0.008 seconds)
+Test Case 'TextFindScopeTests.testTheWidthOfARowLeavesOutThePaddingOfTheList' started at 2026-12-25 14:03:44.077
+Test Case 'TextFindScopeTests.testTheWidthOfARowLeavesOutThePaddingOfTheList' passed (0.001 seconds)
+Test Suite 'TextFindScopeTests' passed at 2026-12-25 14:03:44.078
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.069 (0.069) seconds
+Test Suite 'TextMorphPlanTests' started at 2026-12-25 14:03:44.078
+Test Case 'TextMorphPlanTests.testAGlyphThatLooksDifferentCrossfadesWithItsOldPicture' started at 2026-12-25 14:03:44.078
+Test Case 'TextMorphPlanTests.testAGlyphThatLooksDifferentCrossfadesWithItsOldPicture' passed (0.003 seconds)
+Test Case 'TextMorphPlanTests.testAKeptGlyphMovesByItsInkAndTheRestFade' started at 2026-12-25 14:03:44.081
+Test Case 'TextMorphPlanTests.testAKeptGlyphMovesByItsInkAndTheRestFade' passed (0.004 seconds)
+Test Case 'TextMorphPlanTests.testAWordThatWrapsMovesFromItsOldLine' started at 2026-12-25 14:03:44.085
+Test Case 'TextMorphPlanTests.testAWordThatWrapsMovesFromItsOldLine' passed (0.001 seconds)
+Test Case 'TextMorphPlanTests.testAnInsertedLineMovesTheLinesBelowIt' started at 2026-12-25 14:03:44.086
+Test Case 'TextMorphPlanTests.testAnInsertedLineMovesTheLinesBelowIt' passed (0.0 seconds)
+Test Case 'TextMorphPlanTests.testBandsCoverThePictureAndStayBounded' started at 2026-12-25 14:03:44.086
+Test Case 'TextMorphPlanTests.testBandsCoverThePictureAndStayBounded' passed (0.015 seconds)
+Test Case 'TextMorphPlanTests.testBandsStartOneAfterAnotherAndEndTogetherWithTheLastOne' started at 2026-12-25 14:03:44.101
+Test Case 'TextMorphPlanTests.testBandsStartOneAfterAnotherAndEndTogetherWithTheLastOne' passed (0.004 seconds)
+Test Case 'TextMorphPlanTests.testDelaysCountFromTheFirstEditedLine' started at 2026-12-25 14:03:44.105
+Test Case 'TextMorphPlanTests.testDelaysCountFromTheFirstEditedLine' passed (0.004 seconds)
+Test Case 'TextMorphPlanTests.testFillsAreClippedToTheChangedPlaces' started at 2026-12-25 14:03:44.109
+Test Case 'TextMorphPlanTests.testFillsAreClippedToTheChangedPlaces' passed (0.0 seconds)
+Test Case 'TextMorphPlanTests.testOnlyTheEditedLineIsRedrawn' started at 2026-12-25 14:03:44.109
+Test Case 'TextMorphPlanTests.testOnlyTheEditedLineIsRedrawn' passed (0.0 seconds)
+Test Case 'TextMorphPlanTests.testRightToLeftLinesAreRedrawnWhole' started at 2026-12-25 14:03:44.110
+Test Case 'TextMorphPlanTests.testRightToLeftLinesAreRedrawnWhole' passed (0.0 seconds)
+Test Case 'TextMorphPlanTests.testTimingFollowsTheCurveWithinItsLimits' started at 2026-12-25 14:03:44.110
+Test Case 'TextMorphPlanTests.testTimingFollowsTheCurveWithinItsLimits' passed (0.003 seconds)
+Test Case 'TextMorphPlanTests.testWithoutAWindowEveryLineIsReplaced' started at 2026-12-25 14:03:44.113
+Test Case 'TextMorphPlanTests.testWithoutAWindowEveryLineIsReplaced' passed (0.0 seconds)
+Test Suite 'TextMorphPlanTests' passed at 2026-12-25 14:03:44.114
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.035 (0.035) seconds
+Test Suite 'TexturePixelsTests' started at 2026-12-25 14:03:44.114
+Test Case 'TexturePixelsTests.testBufferSizeChecksPositiveBoundsAndOverflow' started at 2026-12-25 14:03:44.114
+Test Case 'TexturePixelsTests.testBufferSizeChecksPositiveBoundsAndOverflow' passed (0.0 seconds)
+Test Case 'TexturePixelsTests.testFlipRowsVerticallyEvenHeightAndSingleRow' started at 2026-12-25 14:03:44.114
+Test Case 'TexturePixelsTests.testFlipRowsVerticallyEvenHeightAndSingleRow' passed (0.0 seconds)
+Test Case 'TexturePixelsTests.testFlipRowsVerticallySwapsRowsAndPreservesPadding' started at 2026-12-25 14:03:44.114
+Test Case 'TexturePixelsTests.testFlipRowsVerticallySwapsRowsAndPreservesPadding' passed (0.0 seconds)
+Test Suite 'TexturePixelsTests' passed at 2026-12-25 14:03:44.114
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'TexturePoolModelTests' started at 2026-12-25 14:03:44.114
+Test Case 'TexturePoolModelTests.testAFailedOrRejectedTextureCostsNothing' started at 2026-12-25 14:03:44.114
+Test Case 'TexturePoolModelTests.testAFailedOrRejectedTextureCostsNothing' passed (0.0 seconds)
+Test Case 'TexturePoolModelTests.testDrainKeepsTheBytesOfTexturesInUse' started at 2026-12-25 14:03:44.114
+Test Case 'TexturePoolModelTests.testDrainKeepsTheBytesOfTexturesInUse' passed (0.0 seconds)
+Test Case 'TexturePoolModelTests.testOnlyTheSameSizeIsReused' started at 2026-12-25 14:03:44.114
+Test Case 'TexturePoolModelTests.testOnlyTheSameSizeIsReused' passed (0.0 seconds)
+Test Case 'TexturePoolModelTests.testTheIdleLimitDropsTheOldestTextures' started at 2026-12-25 14:03:44.114
+Test Case 'TexturePoolModelTests.testTheIdleLimitDropsTheOldestTextures' passed (0.0 seconds)
+Test Case 'TexturePoolModelTests.testTheOldestIdleTexturesMakeRoomForANewSize' started at 2026-12-25 14:03:44.114
+Test Case 'TexturePoolModelTests.testTheOldestIdleTexturesMakeRoomForANewSize' passed (0.0 seconds)
+Test Suite 'TexturePoolModelTests' passed at 2026-12-25 14:03:44.114
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ThemeIdentityTests' started at 2026-12-25 14:03:44.114
+Test Case 'ThemeIdentityTests.testEveryInputChangesTheIdentity' started at 2026-12-25 14:03:44.114
+Test Case 'ThemeIdentityTests.testEveryInputChangesTheIdentity' passed (0.0 seconds)
+Test Case 'ThemeIdentityTests.testFontSizesCompareSizeWeightAndNames' started at 2026-12-25 14:03:44.114
+Test Case 'ThemeIdentityTests.testFontSizesCompareSizeWeightAndNames' passed (0.0 seconds)
+Test Case 'ThemeIdentityTests.testTheIdentityDoesNotDependOnTheOrderOfColorsAndFonts' started at 2026-12-25 14:03:44.115
+Test Case 'ThemeIdentityTests.testTheIdentityDoesNotDependOnTheOrderOfColorsAndFonts' passed (0.0 seconds)
+Test Case 'ThemeIdentityTests.testThemesWithTheSameIdentityStillDifferByScaleSymbolsIconsAndSegments' started at 2026-12-25 14:03:44.115
+Test Case 'ThemeIdentityTests.testThemesWithTheSameIdentityStillDifferByScaleSymbolsIconsAndSegments' passed (0.0 seconds)
+Test Suite 'ThemeIdentityTests' passed at 2026-12-25 14:03:44.115
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ThemeScheduleTests' started at 2026-12-25 14:03:44.115
+Test Case 'ThemeScheduleTests.testABurstOfHiddenThemesTakesOneTurnAndAppliesTheLastOne' started at 2026-12-25 14:03:44.115
+Test Case 'ThemeScheduleTests.testABurstOfHiddenThemesTakesOneTurnAndAppliesTheLastOne' passed (0.0 seconds)
+Test Case 'ThemeScheduleTests.testAHiddenThemeIsNotLeftBehindByAnAppearanceChange' started at 2026-12-25 14:03:44.115
+Test Case 'ThemeScheduleTests.testAHiddenThemeIsNotLeftBehindByAnAppearanceChange' passed (0.0 seconds)
+Test Case 'ThemeScheduleTests.testAPresentationUpdateForcesItsLastTheme' started at 2026-12-25 14:03:44.115
+Test Case 'ThemeScheduleTests.testAPresentationUpdateForcesItsLastTheme' passed (0.0 seconds)
+Test Case 'ThemeScheduleTests.testAPresentationUpdateRendersUnlessItsThemeDoes' started at 2026-12-25 14:03:44.115
+Test Case 'ThemeScheduleTests.testAPresentationUpdateRendersUnlessItsThemeDoes' passed (0.002 seconds)
+Test Case 'ThemeScheduleTests.testAThemeAppliedAtOnceReplacesTheWaitingOneAndKeepsItsForce' started at 2026-12-25 14:03:44.117
+Test Case 'ThemeScheduleTests.testAThemeAppliedAtOnceReplacesTheWaitingOneAndKeepsItsForce' passed (0.0 seconds)
+Test Case 'ThemeScheduleTests.testAThemeOnScreenIsAppliedAtOnce' started at 2026-12-25 14:03:44.117
+Test Case 'ThemeScheduleTests.testAThemeOnScreenIsAppliedAtOnce' passed (0.0 seconds)
+Test Case 'ThemeScheduleTests.testAThemeTakenEarlyLeavesItsTurnToTheNextOne' started at 2026-12-25 14:03:44.117
+Test Case 'ThemeScheduleTests.testAThemeTakenEarlyLeavesItsTurnToTheNextOne' passed (0.0 seconds)
+Test Case 'ThemeScheduleTests.testOnlyUnforcedThemesWaitForTheEndOfAnAppearanceChange' started at 2026-12-25 14:03:44.118
+Test Case 'ThemeScheduleTests.testOnlyUnforcedThemesWaitForTheEndOfAnAppearanceChange' passed (0.0 seconds)
+Test Case 'ThemeScheduleTests.testTheViewIsAskedOnlyWhenItsAnswerCounts' started at 2026-12-25 14:03:44.118
+Test Case 'ThemeScheduleTests.testTheViewIsAskedOnlyWhenItsAnswerCounts' passed (0.0 seconds)
+Test Case 'ThemeScheduleTests.testThemesOfAViewOffScreenWaitForTheNextTurn' started at 2026-12-25 14:03:44.118
+Test Case 'ThemeScheduleTests.testThemesOfAViewOffScreenWaitForTheNextTurn' passed (0.0 seconds)
+Test Case 'ThemeScheduleTests.testThemesSetDuringAnAppearanceChangeWaitForItsEndOnce' started at 2026-12-25 14:03:44.118
+Test Case 'ThemeScheduleTests.testThemesSetDuringAnAppearanceChangeWaitForItsEndOnce' passed (0.0 seconds)
+Test Suite 'ThemeScheduleTests' passed at 2026-12-25 14:03:44.118
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'TokenFlowTests' started at 2026-12-25 14:03:44.118
+Test Case 'TokenFlowTests.testAnEmptyFieldKeepsOneRowForTheEditorAndItsPlaceholder' started at 2026-12-25 14:03:44.118
+Test Case 'TokenFlowTests.testAnEmptyFieldKeepsOneRowForTheEditorAndItsPlaceholder' passed (0.0 seconds)
+Test Case 'TokenFlowTests.testMeasuringTheHeightStopsAtTheLimitWithoutChangingTheResult' started at 2026-12-25 14:03:44.118
+Test Case 'TokenFlowTests.testMeasuringTheHeightStopsAtTheLimitWithoutChangingTheResult' passed (0.115 seconds)
+Test Case 'TokenFlowTests.testTheEditorIsClippedOnlyWhileItIsPartlyScrolledOut' started at 2026-12-25 14:03:44.233
+Test Case 'TokenFlowTests.testTheEditorIsClippedOnlyWhileItIsPartlyScrolledOut' passed (0.0 seconds)
+Test Case 'TokenFlowTests.testTheEditorNeedsAThirdOfANarrowFieldAndEightyPointsOfAWideOne' started at 2026-12-25 14:03:44.234
+Test Case 'TokenFlowTests.testTheEditorNeedsAThirdOfANarrowFieldAndEightyPointsOfAWideOne' passed (0.0 seconds)
+Test Case 'TokenFlowTests.testTheScrollKnobReachesBothEnds' started at 2026-12-25 14:03:44.234
+Test Case 'TokenFlowTests.testTheScrollKnobReachesBothEnds' passed (0.0 seconds)
+Test Case 'TokenFlowTests.testTheTitleAndTheClearButtonAreCenteredInTheToken' started at 2026-12-25 14:03:44.234
+Test Case 'TokenFlowTests.testTheTitleAndTheClearButtonAreCenteredInTheToken' passed (0.0 seconds)
+Test Case 'TokenFlowTests.testTokensWrapWhenTheNextTokenOrTheEditorDoesNotFit' started at 2026-12-25 14:03:44.234
+Test Case 'TokenFlowTests.testTokensWrapWhenTheNextTokenOrTheEditorDoesNotFit' passed (0.0 seconds)
+Test Suite 'TokenFlowTests' passed at 2026-12-25 14:03:44.234
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.116 (0.116) seconds
+Test Suite 'TokenPointerTests' started at 2026-12-25 14:03:44.234
+Test Case 'TokenPointerTests.testAClickRemovesOnlyWhenItStartsAndEndsOnTheClearButton' started at 2026-12-25 14:03:44.234
+Test Case 'TokenPointerTests.testAClickRemovesOnlyWhenItStartsAndEndsOnTheClearButton' passed (0.0 seconds)
+Test Case 'TokenPointerTests.testAClickThatLeavesItsTokenDoesNothing' started at 2026-12-25 14:03:44.234
+Test Case 'TokenPointerTests.testAClickThatLeavesItsTokenDoesNothing' passed (0.0 seconds)
+Test Case 'TokenPointerTests.testADisabledFieldAndACancelledPressIgnoreTheRelease' started at 2026-12-25 14:03:44.234
+Test Case 'TokenPointerTests.testADisabledFieldAndACancelledPressIgnoreTheRelease' passed (0.0 seconds)
+Test Case 'TokenPointerTests.testAFieldThatFitsDoesNotScrollAndHasNoKnob' started at 2026-12-25 14:03:44.234
+Test Case 'TokenPointerTests.testAFieldThatFitsDoesNotScrollAndHasNoKnob' passed (0.0 seconds)
+Test Case 'TokenPointerTests.testAHitNamesTheTokenAndItsClearButton' started at 2026-12-25 14:03:44.234
+Test Case 'TokenPointerTests.testAHitNamesTheTokenAndItsClearButton' passed (0.0 seconds)
+Test Case 'TokenPointerTests.testAPressBesideTheTokensFocusesOnThePlaceholderOnly' started at 2026-12-25 14:03:44.234
+Test Case 'TokenPointerTests.testAPressBesideTheTokensFocusesOnThePlaceholderOnly' passed (0.0 seconds)
+Test Case 'TokenPointerTests.testAWheelNotchMovesTenPointsAndATrackpadItsOwnDistance' started at 2026-12-25 14:03:44.234
+Test Case 'TokenPointerTests.testAWheelNotchMovesTenPointsAndATrackpadItsOwnDistance' passed (0.0 seconds)
+Test Case 'TokenPointerTests.testRectsFollowTheFieldAndTheOffset' started at 2026-12-25 14:03:44.234
+Test Case 'TokenPointerTests.testRectsFollowTheFieldAndTheOffset' passed (0.0 seconds)
+Test Case 'TokenPointerTests.testTheOffsetStaysInsideTheTokens' started at 2026-12-25 14:03:44.234
+Test Case 'TokenPointerTests.testTheOffsetStaysInsideTheTokens' passed (0.0 seconds)
+Test Case 'TokenPointerTests.testTheTopmostOfTwoTokensThatCrossWhileTheyMoveIsHit' started at 2026-12-25 14:03:44.234
+Test Case 'TokenPointerTests.testTheTopmostOfTwoTokensThatCrossWhileTheyMoveIsHit' passed (0.0 seconds)
+Test Suite 'TokenPointerTests' passed at 2026-12-25 14:03:44.234
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'TooltipSyncPlanTests' started at 2026-12-25 14:03:44.234
+Test Case 'TooltipSyncPlanTests.testDebounceAndVisibilityRules' started at 2026-12-25 14:03:44.234
+Test Case 'TooltipSyncPlanTests.testDebounceAndVisibilityRules' passed (0.0 seconds)
+Test Suite 'TooltipSyncPlanTests' passed at 2026-12-25 14:03:44.234
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'TypesetterRunTests' started at 2026-12-25 14:03:44.234
+Test Case 'TypesetterRunTests.testRunPreservesSpacingAndTokenFlag' started at 2026-12-25 14:03:44.234
+Test Case 'TypesetterRunTests.testRunPreservesSpacingAndTokenFlag' passed (0.0 seconds)
+Test Case 'TypesetterRunTests.testZeroWidthBreakKeepsAWholeCharacter' started at 2026-12-25 14:03:44.234
+Test Case 'TypesetterRunTests.testZeroWidthBreakKeepsAWholeCharacter' passed (0.0 seconds)
+Test Suite 'TypesetterRunTests' passed at 2026-12-25 14:03:44.234
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'UpdatePlanTests' started at 2026-12-25 14:03:44.234
+Test Case 'UpdatePlanTests.testALaterUpdateJoinsTheHeldOne' started at 2026-12-25 14:03:44.234
+Test Case 'UpdatePlanTests.testALaterUpdateJoinsTheHeldOne' passed (0.001 seconds)
+Test Case 'UpdatePlanTests.testANewTextRepaintsATextAlone' started at 2026-12-25 14:03:44.236
+Test Case 'UpdatePlanTests.testANewTextRepaintsATextAlone' passed (0.006 seconds)
+Test Case 'UpdatePlanTests.testAnUpdateIsEmptyOnlyWithoutAnyWork' started at 2026-12-25 14:03:44.241
+Test Case 'UpdatePlanTests.testAnUpdateIsEmptyOnlyWithoutAnyWork' passed (0.0 seconds)
+Test Case 'UpdatePlanTests.testAnUpdateWithoutACurveSlidesOnEaseOut' started at 2026-12-25 14:03:44.241
+Test Case 'UpdatePlanTests.testAnUpdateWithoutACurveSlidesOnEaseOut' passed (0.0 seconds)
+Test Case 'UpdatePlanTests.testAnyReasonLaysOut' started at 2026-12-25 14:03:44.241
+Test Case 'UpdatePlanTests.testAnyReasonLaysOut' passed (0.0 seconds)
+Test Case 'UpdatePlanTests.testOnlyAMotionSkipsTheTree' started at 2026-12-25 14:03:44.241
+Test Case 'UpdatePlanTests.testOnlyAMotionSkipsTheTree' passed (0.0 seconds)
+Test Case 'UpdatePlanTests.testRemovedRowsAndNewChildrenAreStructural' started at 2026-12-25 14:03:44.241
+Test Case 'UpdatePlanTests.testRemovedRowsAndNewChildrenAreStructural' passed (0.001 seconds)
+Test Case 'UpdatePlanTests.testTheAskedDurationWinsThenTheOneOfTheUpdate' started at 2026-12-25 14:03:44.243
+Test Case 'UpdatePlanTests.testTheAskedDurationWinsThenTheOneOfTheUpdate' passed (0.0 seconds)
+Test Case 'UpdatePlanTests.testTheReasonsKeepTheirOrder' started at 2026-12-25 14:03:44.243
+Test Case 'UpdatePlanTests.testTheReasonsKeepTheirOrder' passed (0.0 seconds)
+Test Suite 'UpdatePlanTests' passed at 2026-12-25 14:03:44.243
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'VariableBlurPlanTests' started at 2026-12-25 14:03:44.243
+Test Case 'VariableBlurPlanTests.testSizingClampingAndMaterialFlags' started at 2026-12-25 14:03:44.243
+Test Case 'VariableBlurPlanTests.testSizingClampingAndMaterialFlags' passed (0.0 seconds)
+Test Suite 'VariableBlurPlanTests' passed at 2026-12-25 14:03:44.243
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'VectorFitTests' started at 2026-12-25 14:03:44.243
+Test Case 'VectorFitTests.testADrawingIsShownWholeAtEachOfTheNinePlaces' started at 2026-12-25 14:03:44.243
+Test Case 'VectorFitTests.testADrawingIsShownWholeAtEachOfTheNinePlaces' passed (0.0 seconds)
+Test Case 'VectorFitTests.testADrawingWithoutAnAspectRatioIsStretched' started at 2026-12-25 14:03:44.243
+Test Case 'VectorFitTests.testADrawingWithoutAnAspectRatioIsStretched' passed (0.0 seconds)
+Test Case 'VectorFitTests.testASlicedDrawingFillsItsFrameAndHangsOver' started at 2026-12-25 14:03:44.243
+Test Case 'VectorFitTests.testASlicedDrawingFillsItsFrameAndHangsOver' passed (0.0 seconds)
+Test Suite 'VectorFitTests' passed at 2026-12-25 14:03:44.243
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'VectorGradientSpreadTests' started at 2026-12-25 14:03:44.243
+Test Case 'VectorGradientSpreadTests.testAGradientTooShortToCountItsPeriodsStillGetsOne' started at 2026-12-25 14:03:44.243
+Test Case 'VectorGradientSpreadTests.testAGradientTooShortToCountItsPeriodsStillGetsOne' passed (0.0 seconds)
+Test Case 'VectorGradientSpreadTests.testAGradientWithoutLengthDrawsNothing' started at 2026-12-25 14:03:44.243
+Test Case 'VectorGradientSpreadTests.testAGradientWithoutLengthDrawsNothing' passed (0.0 seconds)
+Test Case 'VectorGradientSpreadTests.testAReflectedGradientTurnsAroundInEveryOddPeriod' started at 2026-12-25 14:03:44.243
+Test Case 'VectorGradientSpreadTests.testAReflectedGradientTurnsAroundInEveryOddPeriod' passed (0.0 seconds)
+Test Case 'VectorGradientSpreadTests.testARepeatedGradientStartsAgainInEveryPeriodAndHoldsItsEdgeStops' started at 2026-12-25 14:03:44.243
+Test Case 'VectorGradientSpreadTests.testARepeatedGradientStartsAgainInEveryPeriodAndHoldsItsEdgeStops' passed (0.0 seconds)
+Test Case 'VectorGradientSpreadTests.testAnAreaPastTheLastPeriodStillGetsOne' started at 2026-12-25 14:03:44.243
+Test Case 'VectorGradientSpreadTests.testAnAreaPastTheLastPeriodStillGetsOne' passed (0.0 seconds)
+Test Case 'VectorGradientSpreadTests.testRingsStartAtTheCenterAndReachTheFarthestCorner' started at 2026-12-25 14:03:44.244
+Test Case 'VectorGradientSpreadTests.testRingsStartAtTheCenterAndReachTheFarthestCorner' passed (0.0 seconds)
+Test Case 'VectorGradientSpreadTests.testTheLineReachesEveryCornerOfTheArea' started at 2026-12-25 14:03:44.244
+Test Case 'VectorGradientSpreadTests.testTheLineReachesEveryCornerOfTheArea' passed (0.0 seconds)
+Test Case 'VectorGradientSpreadTests.testVeryShortGradientsStopAfter256PeriodsOnEachSide' started at 2026-12-25 14:03:44.244
+Test Case 'VectorGradientSpreadTests.testVeryShortGradientsStopAfter256PeriodsOnEachSide' passed (0.0 seconds)
+Test Suite 'VectorGradientSpreadTests' passed at 2026-12-25 14:03:44.244
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'VideoFrameCacheTests' started at 2026-12-25 14:03:44.244
+Test Case 'VideoFrameCacheTests.testAnAbsentLayerReleasesItsBufferAndImagesWithoutRetainingTheLayer' started at 2026-12-25 14:03:44.244
+Test Case 'VideoFrameCacheTests.testAnAbsentLayerReleasesItsBufferAndImagesWithoutRetainingTheLayer' passed (0.0 seconds)
+Test Case 'VideoFrameCacheTests.testAnUnchangedBufferNeedsOnlyOneConversion' started at 2026-12-25 14:03:44.244
+Test Case 'VideoFrameCacheTests.testAnUnchangedBufferNeedsOnlyOneConversion' passed (0.0 seconds)
+Test Case 'VideoFrameCacheTests.testFailureKeepsTheLastFrameAndRetriesTheNewBuffer' started at 2026-12-25 14:03:44.244
+Test Case 'VideoFrameCacheTests.testFailureKeepsTheLastFrameAndRetriesTheNewBuffer' passed (0.0 seconds)
+Test Case 'VideoFrameCacheTests.testOnlyLayersPresentInThePreviousFrameCanSupplyAFallback' started at 2026-12-25 14:03:44.244
+Test Case 'VideoFrameCacheTests.testOnlyLayersPresentInThePreviousFrameCanSupplyAFallback' passed (0.0 seconds)
+Test Case 'VideoFrameCacheTests.testRepeatedRequestsInOnePassKeepTheLatestImageAndLastDrawnImage' started at 2026-12-25 14:03:44.244
+Test Case 'VideoFrameCacheTests.testRepeatedRequestsInOnePassKeepTheLatestImageAndLastDrawnImage' passed (0.0 seconds)
+Test Suite 'VideoFrameCacheTests' passed at 2026-12-25 14:03:44.244
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ViewInspectionTests' started at 2026-12-25 14:03:44.244
+Test Case 'ViewInspectionTests.testATapFollowsTheRulesOfTheMac' started at 2026-12-25 14:03:44.244
+Test Case 'ViewInspectionTests.testATapFollowsTheRulesOfTheMac' passed (0.309 seconds)
+Test Case 'ViewInspectionTests.testATapReportsItsPoint' started at 2026-12-25 14:03:44.553
+Test Case 'ViewInspectionTests.testATapReportsItsPoint' passed (0.001 seconds)
+Test Case 'ViewInspectionTests.testFindingsUseTheViewsOwnAreaUnlessOneIsGiven' started at 2026-12-25 14:03:44.555
+Test Case 'ViewInspectionTests.testFindingsUseTheViewsOwnAreaUnlessOneIsGiven' passed (0.039 seconds)
+Test Case 'ViewInspectionTests.testMovedScaledAndTurnedViewsAreInspectedAndTappedWhereTheyAreDrawn' started at 2026-12-25 14:03:44.593
+Test Case 'ViewInspectionTests.testMovedScaledAndTurnedViewsAreInspectedAndTappedWhereTheyAreDrawn' passed (0.009 seconds)
+Test Case 'ViewInspectionTests.testRowsCarryPlaceStateAndColor' started at 2026-12-25 14:03:44.602
+Test Case 'ViewInspectionTests.testRowsCarryPlaceStateAndColor' passed (0.023 seconds)
+Test Case 'ViewInspectionTests.testTappableQueriesPassOverWhatIsHiddenOrSecret' started at 2026-12-25 14:03:44.625
+Test Case 'ViewInspectionTests.testTappableQueriesPassOverWhatIsHiddenOrSecret' passed (0.01 seconds)
+Test Case 'ViewInspectionTests.testTypingReachesVisibleEnabledFields' started at 2026-12-25 14:03:44.635
+Test Case 'ViewInspectionTests.testTypingReachesVisibleEnabledFields' passed (0.024 seconds)
+Test Suite 'ViewInspectionTests' passed at 2026-12-25 14:03:44.659
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.415 (0.415) seconds
+Test Suite 'ViewResizeTests' started at 2026-12-25 14:03:44.659
+Test Case 'ViewResizeTests.testADocumentLearnsTheSizeOfItsViewInWholePoints' started at 2026-12-25 14:03:44.659
+Test Case 'ViewResizeTests.testADocumentLearnsTheSizeOfItsViewInWholePoints' passed (0.006 seconds)
+Test Case 'ViewResizeTests.testAKeptLayoutKeepsTextWidthsExceptAfterALiveResize' started at 2026-12-25 14:03:44.665
+Test Case 'ViewResizeTests.testAKeptLayoutKeepsTextWidthsExceptAfterALiveResize' passed (0.0 seconds)
+Test Case 'ViewResizeTests.testALiveResizeForgetsTextWidthsOnceWhenItEnds' started at 2026-12-25 14:03:44.665
+Test Case 'ViewResizeTests.testALiveResizeForgetsTextWidthsOnceWhenItEnds' passed (0.0 seconds)
+Test Case 'ViewResizeTests.testALiveResizeThatKeepsTheWidthForgetsNothing' started at 2026-12-25 14:03:44.665
+Test Case 'ViewResizeTests.testALiveResizeThatKeepsTheWidthForgetsNothing' passed (0.0 seconds)
+Test Case 'ViewResizeTests.testANewSizeForcesTheUpdateUnlessADrawnViewKeepsItsLayout' started at 2026-12-25 14:03:44.665
+Test Case 'ViewResizeTests.testANewSizeForcesTheUpdateUnlessADrawnViewKeepsItsLayout' passed (0.0 seconds)
+Test Case 'ViewResizeTests.testASizeThatTheHostAlreadyDrewIsNotDrawnAgain' started at 2026-12-25 14:03:44.665
+Test Case 'ViewResizeTests.testASizeThatTheHostAlreadyDrewIsNotDrawnAgain' passed (0.0 seconds)
+Test Case 'ViewResizeTests.testAWidthFromBeforeTheBeginningDoesNotCount' started at 2026-12-25 14:03:44.666
+Test Case 'ViewResizeTests.testAWidthFromBeforeTheBeginningDoesNotCount' passed (0.0 seconds)
+Test Case 'ViewResizeTests.testAnotherWindowEndsWhatIsLeftOfALiveResize' started at 2026-12-25 14:03:44.666
+Test Case 'ViewResizeTests.testAnotherWindowEndsWhatIsLeftOfALiveResize' passed (0.0 seconds)
+Test Case 'ViewResizeTests.testOnlyTheWallpaperIsPaintedAgainAndOnlyItsParentsAreVisited' started at 2026-12-25 14:03:44.666
+Test Case 'ViewResizeTests.testOnlyTheWallpaperIsPaintedAgainAndOnlyItsParentsAreVisited' passed (0.001 seconds)
+Test Case 'ViewResizeTests.testOutsideALiveResizeEveryNewWidthForgetsTheOldOnesAtOnce' started at 2026-12-25 14:03:44.666
+Test Case 'ViewResizeTests.testOutsideALiveResizeEveryNewWidthForgetsTheOldOnesAtOnce' passed (0.0 seconds)
+Test Case 'ViewResizeTests.testRowsAreLaidOutALittleFartherThanTheyAreDrawn' started at 2026-12-25 14:03:44.666
+Test Case 'ViewResizeTests.testRowsAreLaidOutALittleFartherThanTheyAreDrawn' passed (0.0 seconds)
+Test Case 'ViewResizeTests.testRowsWaitOnlyWhileNoVerticalScrollViewAroundAListMoves' started at 2026-12-25 14:03:44.666
+Test Case 'ViewResizeTests.testRowsWaitOnlyWhileNoVerticalScrollViewAroundAListMoves' passed (0.002 seconds)
+Test Case 'ViewResizeTests.testTheEndLaysOutRowsThatWaitedAndOtherwiseOnlyCatchesUp' started at 2026-12-25 14:03:44.668
+Test Case 'ViewResizeTests.testTheEndLaysOutRowsThatWaitedAndOtherwiseOnlyCatchesUp' passed (0.0 seconds)
+Test Suite 'ViewResizeTests' passed at 2026-12-25 14:03:44.668
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+Test Suite 'VoiceBlobCyclesTests' started at 2026-12-25 14:03:44.668
+Test Case 'VoiceBlobCyclesTests.testACycleRunsThroughEvenStepsToItsLastShape' started at 2026-12-25 14:03:44.668
+Test Case 'VoiceBlobCyclesTests.testACycleRunsThroughEvenStepsToItsLastShape' passed (0.0 seconds)
+Test Case 'VoiceBlobCyclesTests.testARestartOrAStopEndsTheRunningCycle' started at 2026-12-25 14:03:44.668
+Test Case 'VoiceBlobCyclesTests.testARestartOrAStopEndsTheRunningCycle' passed (0.0 seconds)
+Test Case 'VoiceBlobCyclesTests.testCirclesHiddenWavesAndEmptyBoundsDoNotMorph' started at 2026-12-25 14:03:44.668
+Test Case 'VoiceBlobCyclesTests.testCirclesHiddenWavesAndEmptyBoundsDoNotMorph' passed (0.0 seconds)
+Test Case 'VoiceBlobCyclesTests.testTheNextCycleStartsWhereAndWhenTheLastOneEnds' started at 2026-12-25 14:03:44.668
+Test Case 'VoiceBlobCyclesTests.testTheNextCycleStartsWhereAndWhenTheLastOneEnds' passed (0.0 seconds)
+Test Suite 'VoiceBlobCyclesTests' passed at 2026-12-25 14:03:44.668
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'VoiceBlobPlaybackTests' started at 2026-12-25 14:03:44.668
+Test Case 'VoiceBlobPlaybackTests.testALargerMoveUsesMoreSegmentsAndASmallOneIsNotAnimated' started at 2026-12-25 14:03:44.668
+Test Case 'VoiceBlobPlaybackTests.testALargerMoveUsesMoreSegmentsAndASmallOneIsNotAnimated' passed (0.0 seconds)
+Test Case 'VoiceBlobPlaybackTests.testALevelHeardBeforeTheFirstFrameWaitsForIt' started at 2026-12-25 14:03:44.669
+Test Case 'VoiceBlobPlaybackTests.testALevelHeardBeforeTheFirstFrameWaitsForIt' passed (0.0 seconds)
+Test Case 'VoiceBlobPlaybackTests.testANewLevelStartsFromTheOneOnScreen' started at 2026-12-25 14:03:44.669
+Test Case 'VoiceBlobPlaybackTests.testANewLevelStartsFromTheOneOnScreen' passed (0.005 seconds)
+Test Case 'VoiceBlobPlaybackTests.testStoppingBeforeTheFirstFrameShowsNothingNew' started at 2026-12-25 14:03:44.673
+Test Case 'VoiceBlobPlaybackTests.testStoppingBeforeTheFirstFrameShowsNothingNew' passed (0.0 seconds)
+Test Case 'VoiceBlobPlaybackTests.testTheLevelTrackFollowsTheDecayWithoutAVisibleError' started at 2026-12-25 14:03:44.673
+Test Case 'VoiceBlobPlaybackTests.testTheLevelTrackFollowsTheDecayWithoutAVisibleError' passed (0.0 seconds)
+Test Suite 'VoiceBlobPlaybackTests' passed at 2026-12-25 14:03:44.674
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'WallpaperDrawingTests' started at 2026-12-25 14:03:44.674
+Test Case 'WallpaperDrawingTests.testADarkPatternCutsTheColorsOutOfBlack' started at 2026-12-25 14:03:44.674
+Test Case 'WallpaperDrawingTests.testADarkPatternCutsTheColorsOutOfBlack' passed (0.0 seconds)
+Test Case 'WallpaperDrawingTests.testAGradientRunsUpwardsUnlessItIsAMesh' started at 2026-12-25 14:03:44.674
+Test Case 'WallpaperDrawingTests.testAGradientRunsUpwardsUnlessItIsAMesh' passed (0.0 seconds)
+Test Case 'WallpaperDrawingTests.testAPatternLiesOverItsColors' started at 2026-12-25 14:03:44.674
+Test Case 'WallpaperDrawingTests.testAPatternLiesOverItsColors' passed (0.0 seconds)
+Test Case 'WallpaperDrawingTests.testAPictureKeepsItsShape' started at 2026-12-25 14:03:44.674
+Test Case 'WallpaperDrawingTests.testAPictureKeepsItsShape' passed (0.0 seconds)
+Test Case 'WallpaperDrawingTests.testAPictureWithoutColorsFillsTheBackground' started at 2026-12-25 14:03:44.674
+Test Case 'WallpaperDrawingTests.testAPictureWithoutColorsFillsTheBackground' passed (0.0 seconds)
+Test Case 'WallpaperDrawingTests.testTheIntensityOfAPatternIsItsOpacity' started at 2026-12-25 14:03:44.674
+Test Case 'WallpaperDrawingTests.testTheIntensityOfAPatternIsItsOpacity' passed (0.0 seconds)
+Test Suite 'WallpaperDrawingTests' passed at 2026-12-25 14:03:44.674
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'WindowActivityTests' started at 2026-12-25 14:03:44.674
+Test Case 'WindowActivityTests.testGlassFollowsWindowChangesAndOnlyKeyAndMainNotifications' started at 2026-12-25 14:03:44.674
+Test Case 'WindowActivityTests.testGlassFollowsWindowChangesAndOnlyKeyAndMainNotifications' passed (0.0 seconds)
+Test Case 'WindowActivityTests.testMovingDetachingAndReleasingTheObserverStopOldDeliveries' started at 2026-12-25 14:03:44.674
+Test Case 'WindowActivityTests.testMovingDetachingAndReleasingTheObserverStopOldDeliveries' passed (0.0 seconds)
+Test Case 'WindowActivityTests.testWindowChangesStayLocalAndApplicationChangesReachEveryViewOnce' started at 2026-12-25 14:03:44.675
+Test Case 'WindowActivityTests.testWindowChangesStayLocalAndApplicationChangesReachEveryViewOnce' passed (0.0 seconds)
+Test Suite 'WindowActivityTests' passed at 2026-12-25 14:03:44.675
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'WindowFrameLinksTests' started at 2026-12-25 14:03:44.675
+Test Case 'WindowFrameLinksTests.testAClockThatStartedBeforeItsWindowHadFramesTakesThem' started at 2026-12-25 14:03:44.675
+Test Case 'WindowFrameLinksTests.testAClockThatStartedBeforeItsWindowHadFramesTakesThem' passed (0.087 seconds)
+Test Case 'WindowFrameLinksTests.testALimitedLinkAddsUpToASecondHereAndKeepsItsNominalDurationOnTheMac' started at 2026-12-25 14:03:44.762
+Test Case 'WindowFrameLinksTests.testALimitedLinkAddsUpToASecondHereAndKeepsItsNominalDurationOnTheMac' passed (0.002 seconds)
+Test Case 'WindowFrameLinksTests.testALinkFollowsAScreenThatIsFasterThanItsRate' started at 2026-12-25 14:03:44.763
+Test Case 'WindowFrameLinksTests.testALinkFollowsAScreenThatIsFasterThanItsRate' passed (0.058 seconds)
+Test Case 'WindowFrameLinksTests.testALinkStepsOnceInEveryFrameOfItsWindow' started at 2026-12-25 14:03:44.821
+Test Case 'WindowFrameLinksTests.testALinkStepsOnceInEveryFrameOfItsWindow' passed (0.0 seconds)
+Test Case 'WindowFrameLinksTests.testALinkThatStartsBesideASlowOneBeginsWithOneStep' started at 2026-12-25 14:03:44.822
+Test Case 'WindowFrameLinksTests.testALinkThatStartsBesideASlowOneBeginsWithOneStep' passed (0.004 seconds)
+Test Case 'WindowFrameLinksTests.testAScreenWithoutAKnownRateStepsTheLinksInEveryFrame' started at 2026-12-25 14:03:44.826
+Test Case 'WindowFrameLinksTests.testAScreenWithoutAKnownRateStepsTheLinksInEveryFrame' passed (0.001 seconds)
+Test Case 'WindowFrameLinksTests.testASlowLinkAsksForTheFrameItNeeds' started at 2026-12-25 14:03:44.826
+Test Case 'WindowFrameLinksTests.testASlowLinkAsksForTheFrameItNeeds' passed (0.001 seconds)
+Test Case 'WindowFrameLinksTests.testAThirtyStepLinkDrawsThirtyFrames' started at 2026-12-25 14:03:44.827
+Test Case 'WindowFrameLinksTests.testAThirtyStepLinkDrawsThirtyFrames' passed (0.001 seconds)
+Test Case 'WindowFrameLinksTests.testATweenEndsInAWindowThatGetsNoFrames' started at 2026-12-25 14:03:44.827
+Test Case 'WindowFrameLinksTests.testATweenEndsInAWindowThatGetsNoFrames' passed (0.36 seconds)
+Test Case 'WindowFrameLinksTests.testAViewTakesTheFramesOfItsWindow' started at 2026-12-25 14:03:45.188
+Test Case 'WindowFrameLinksTests.testAViewTakesTheFramesOfItsWindow' passed (0.001 seconds)
+Test Case 'WindowFrameLinksTests.testAWindowIsAskedForNoFramesWithoutARunningLink' started at 2026-12-25 14:03:45.189
+Test Case 'WindowFrameLinksTests.testAWindowIsAskedForNoFramesWithoutARunningLink' passed (0.0 seconds)
+Test Case 'WindowFrameLinksTests.testAnEarlyFrameStepsASixtyStepLink' started at 2026-12-25 14:03:45.189
+Test Case 'WindowFrameLinksTests.testAnEarlyFrameStepsASixtyStepLink' passed (0.001 seconds)
+Test Case 'WindowFrameLinksTests.testAnUnknownRateOnTheEdgeOfTheRuleKeepsTheTime' started at 2026-12-25 14:03:45.190
+Test Case 'WindowFrameLinksTests.testAnUnknownRateOnTheEdgeOfTheRuleKeepsTheTime' passed (0.011 seconds)
+Test Case 'WindowFrameLinksTests.testEveryLimitGetsTheStepsOfTheRuleSharedWithTheMac' started at 2026-12-25 14:03:45.201
+Test Case 'WindowFrameLinksTests.testEveryLimitGetsTheStepsOfTheRuleSharedWithTheMac' passed (0.398 seconds)
+Test Case 'WindowFrameLinksTests.testExtraFramesStepAFullRateLinkInOrder' started at 2026-12-25 14:03:45.599
+Test Case 'WindowFrameLinksTests.testExtraFramesStepAFullRateLinkInOrder' passed (0.001 seconds)
+Test Case 'WindowFrameLinksTests.testFramesThatComeUnevenlyLoseNoStep' started at 2026-12-25 14:03:45.601
+Test Case 'WindowFrameLinksTests.testFramesThatComeUnevenlyLoseNoStep' passed (0.005 seconds)
+Test Case 'WindowFrameLinksTests.testLinksFollowAChangeOfTheRefreshRate' started at 2026-12-25 14:03:45.606
+Test Case 'WindowFrameLinksTests.testLinksFollowAChangeOfTheRefreshRate' passed (0.008 seconds)
+Test Case 'WindowFrameLinksTests.testLinksFollowTheRateOfTheScreen' started at 2026-12-25 14:03:45.614
+Test Case 'WindowFrameLinksTests.testLinksFollowTheRateOfTheScreen' passed (0.002 seconds)
+Test Case 'WindowFrameLinksTests.testLinksMoveToTheWindowInFront' started at 2026-12-25 14:03:45.615
+Test Case 'WindowFrameLinksTests.testLinksMoveToTheWindowInFront' passed (0.0 seconds)
+Test Case 'WindowFrameLinksTests.testTheFrameClockAndTheScreenFramesGiveTheSameSteps' started at 2026-12-25 14:03:45.616
+Test Case 'WindowFrameLinksTests.testTheFrameClockAndTheScreenFramesGiveTheSameSteps' passed (0.037 seconds)
+Test Case 'WindowFrameLinksTests.testTheHostIsToldWhenTheLastLinkEnds' started at 2026-12-25 14:03:45.653
+Test Case 'WindowFrameLinksTests.testTheHostIsToldWhenTheLastLinkEnds' passed (0.0 seconds)
+Test Case 'WindowFrameLinksTests.testTheTimeOfAClockIsTheTimeThatPassedWithoutFrames' started at 2026-12-25 14:03:45.653
+Test Case 'WindowFrameLinksTests.testTheTimeOfAClockIsTheTimeThatPassedWithoutFrames' passed (0.007 seconds)
+Test Case 'WindowFrameLinksTests.testTheTimeOfALinkNeverGoesBack' started at 2026-12-25 14:03:45.660
+Test Case 'WindowFrameLinksTests.testTheTimeOfALinkNeverGoesBack' passed (0.043 seconds)
+Test Case 'WindowFrameLinksTests.testTheTimeOfTheStepsIsTheTimeThatPassed' started at 2026-12-25 14:03:45.704
+Test Case 'WindowFrameLinksTests.testTheTimeOfTheStepsIsTheTimeThatPassed' passed (0.039 seconds)
+Test Case 'WindowFrameLinksTests.testTheTimerEndsWhenAWindowComes' started at 2026-12-25 14:03:45.743
+Test Case 'WindowFrameLinksTests.testTheTimerEndsWhenAWindowComes' passed (0.09 seconds)
+Test Suite 'WindowFrameLinksTests' passed at 2026-12-25 14:03:45.833
+	 Executed 25 tests, with 0 failures (0 unexpected) in 1.158 (1.158) seconds
+Test Suite 'WindowScaleStateTests' started at 2026-12-25 14:03:45.833
+Test Case 'WindowScaleStateTests.testAChangeStartsOnceAndReturnsTheOldScale' started at 2026-12-25 14:03:45.833
+Test Case 'WindowScaleStateTests.testAChangeStartsOnceAndReturnsTheOldScale' passed (0.0 seconds)
+Test Case 'WindowScaleStateTests.testAResizeMeasuresFromTheLastViewport' started at 2026-12-25 14:03:45.834
+Test Case 'WindowScaleStateTests.testAResizeMeasuresFromTheLastViewport' passed (0.0 seconds)
+Test Case 'WindowScaleStateTests.testAnotherPassIsNeededWhenLayoutResizesTheRoot' started at 2026-12-25 14:03:45.834
+Test Case 'WindowScaleStateTests.testAnotherPassIsNeededWhenLayoutResizesTheRoot' passed (0.0 seconds)
+Test Case 'WindowScaleStateTests.testTheMinimumIsSetOnlyWhenItChanges' started at 2026-12-25 14:03:45.834
+Test Case 'WindowScaleStateTests.testTheMinimumIsSetOnlyWhenItChanges' passed (0.0 seconds)
+Test Suite 'WindowScaleStateTests' passed at 2026-12-25 14:03:45.834
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ActionInterningTests' started at 2026-12-25 14:03:45.834
+Test Case 'ActionInterningTests.testInternsTheFirstMatchingActionAcrossAsyncContinuations' started at 2026-12-25 14:03:45.834
+Test Case 'ActionInterningTests.testInternsTheFirstMatchingActionAcrossAsyncContinuations' passed (0.017 seconds)
+Test Suite 'ActionInterningTests' passed at 2026-12-25 14:03:45.851
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.017 (0.017) seconds
+Test Suite 'AffineInverseScaleTests' started at 2026-12-25 14:03:45.851
+Test Case 'AffineInverseScaleTests.testFiniteInverseTranslationWithOverflowingNumerators' started at 2026-12-25 14:03:45.851
+Test Case 'AffineInverseScaleTests.testFiniteInverseTranslationWithOverflowingNumerators' passed (0.0 seconds)
+Test Case 'AffineInverseScaleTests.testRoundTripWithLargeAndSmallDeterminants' started at 2026-12-25 14:03:45.851
+Test Case 'AffineInverseScaleTests.testRoundTripWithLargeAndSmallDeterminants' passed (0.0 seconds)
+Test Case 'AffineInverseScaleTests.testSingularMatrixStillReturnsItself' started at 2026-12-25 14:03:45.851
+Test Case 'AffineInverseScaleTests.testSingularMatrixStillReturnsItself' passed (0.0 seconds)
+Test Case 'AffineInverseScaleTests.testUnrepresentableInverseTranslationKeepsItsInfinity' started at 2026-12-25 14:03:45.851
+Test Case 'AffineInverseScaleTests.testUnrepresentableInverseTranslationKeepsItsInfinity' passed (0.0 seconds)
+Test Suite 'AffineInverseScaleTests' passed at 2026-12-25 14:03:45.851
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'AnchorTransformTests' started at 2026-12-25 14:03:45.851
+Test Case 'AnchorTransformTests.testCorner' started at 2026-12-25 14:03:45.851
+Test Case 'AnchorTransformTests.testCorner' passed (0.0 seconds)
+Test Case 'AnchorTransformTests.testExternalAnchor' started at 2026-12-25 14:03:45.851
+Test Case 'AnchorTransformTests.testExternalAnchor' passed (0.0 seconds)
+Test Case 'AnchorTransformTests.testOffsetCenter' started at 2026-12-25 14:03:45.851
+Test Case 'AnchorTransformTests.testOffsetCenter' passed (0.0 seconds)
+Test Suite 'AnchorTransformTests' passed at 2026-12-25 14:03:45.851
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'AnimationTimelineDeliveryTests' started at 2026-12-25 14:03:45.851
+Test Case 'AnimationTimelineDeliveryTests.testConsumedObserverTransactionReleasesCapturesBeforeNextRender' started at 2026-12-25 14:03:45.851
+Test Case 'AnimationTimelineDeliveryTests.testConsumedObserverTransactionReleasesCapturesBeforeNextRender' passed (0.0 seconds)
+Test Case 'AnimationTimelineDeliveryTests.testInvalidAndUnchangedFollowUpsDoNotNestCallbacks' started at 2026-12-25 14:03:45.851
+Test Case 'AnimationTimelineDeliveryTests.testInvalidAndUnchangedFollowUpsDoNotNestCallbacks' passed (0.078 seconds)
+Test Case 'AnimationTimelineDeliveryTests.testRemovalDetachesDuringBindingButDoesNotCallBackIntoRenderer' started at 2026-12-25 14:03:45.929
+Test Case 'AnimationTimelineDeliveryTests.testRemovalDetachesDuringBindingButDoesNotCallBackIntoRenderer' passed (0.0 seconds)
+Test Case 'AnimationTimelineDeliveryTests.testRemovalDuringCompletionRejectsEarlierQueuedWriteBeforeCancellation' started at 2026-12-25 14:03:45.930
+Test Case 'AnimationTimelineDeliveryTests.testRemovalDuringCompletionRejectsEarlierQueuedWriteBeforeCancellation' passed (0.0 seconds)
+Test Case 'AnimationTimelineDeliveryTests.testRendererAndCompletionSubmissionsWaitForEverySiblingCompletion' started at 2026-12-25 14:03:45.930
+Test Case 'AnimationTimelineDeliveryTests.testRendererAndCompletionSubmissionsWaitForEverySiblingCompletion' passed (0.0 seconds)
+Test Case 'AnimationTimelineDeliveryTests.testRetargetCancellationCannotAdvanceThroughReplacementCompletionGroup' started at 2026-12-25 14:03:45.930
+Test Case 'AnimationTimelineDeliveryTests.testRetargetCancellationCannotAdvanceThroughReplacementCompletionGroup' passed (0.0 seconds)
+Test Suite 'AnimationTimelineDeliveryTests' passed at 2026-12-25 14:03:45.930
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.079 (0.079) seconds
+Test Suite 'AnimationTimelineInterpolationTests' started at 2026-12-25 14:03:45.930
+Test Case 'AnimationTimelineInterpolationTests.testBasicTrackInterpolatesOppositeFiniteExtremes' started at 2026-12-25 14:03:45.930
+Test Case 'AnimationTimelineInterpolationTests.testBasicTrackInterpolatesOppositeFiniteExtremes' passed (0.0 seconds)
+Test Case 'AnimationTimelineInterpolationTests.testBezierMapsElapsedTimeBeforeSelectingKeyframeSegment' started at 2026-12-25 14:03:45.930
+Test Case 'AnimationTimelineInterpolationTests.testBezierMapsElapsedTimeBeforeSelectingKeyframeSegment' passed (0.0 seconds)
+Test Case 'AnimationTimelineInterpolationTests.testInvalidSpringParametersDoNotCancelActiveMotion' started at 2026-12-25 14:03:45.930
+Test Case 'AnimationTimelineInterpolationTests.testInvalidSpringParametersDoNotCancelActiveMotion' passed (0.0 seconds)
+Test Case 'AnimationTimelineInterpolationTests.testInvalidWritesLeaveRunningAnimationIntact' started at 2026-12-25 14:03:45.930
+Test Case 'AnimationTimelineInterpolationTests.testInvalidWritesLeaveRunningAnimationIntact' passed (0.0 seconds)
+Test Case 'AnimationTimelineInterpolationTests.testKeyframesReturnToStartingValueThroughUnequalSegments' started at 2026-12-25 14:03:45.930
+Test Case 'AnimationTimelineInterpolationTests.testKeyframesReturnToStartingValueThroughUnequalSegments' passed (0.0 seconds)
+Test Case 'AnimationTimelineInterpolationTests.testOpacityClampsModelAndPresentedKeyframes' started at 2026-12-25 14:03:45.930
+Test Case 'AnimationTimelineInterpolationTests.testOpacityClampsModelAndPresentedKeyframes' passed (0.0 seconds)
+Test Case 'AnimationTimelineInterpolationTests.testSpringFirstPeakOvershootsPositionAndClampsOpacity' started at 2026-12-25 14:03:45.930
+Test Case 'AnimationTimelineInterpolationTests.testSpringFirstPeakOvershootsPositionAndClampsOpacity' passed (0.0 seconds)
+Test Suite 'AnimationTimelineInterpolationTests' passed at 2026-12-25 14:03:45.931
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'AnimationTimelineLifecycleTests' started at 2026-12-25 14:03:45.931
+Test Case 'AnimationTimelineLifecycleTests.testCompletionCanStartAnotherAnimationAtTheSameTime' started at 2026-12-25 14:03:45.931
+Test Case 'AnimationTimelineLifecycleTests.testCompletionCanStartAnotherAnimationAtTheSameTime' passed (0.0 seconds)
+Test Case 'AnimationTimelineLifecycleTests.testForeignTimelineCannotWriteOrRemoveLayer' started at 2026-12-25 14:03:45.931
+Test Case 'AnimationTimelineLifecycleTests.testForeignTimelineCannotWriteOrRemoveLayer' passed (0.0 seconds)
+Test Case 'AnimationTimelineLifecycleTests.testImmediateReplacementCancelsRunningAnimationOnce' started at 2026-12-25 14:03:45.931
+Test Case 'AnimationTimelineLifecycleTests.testImmediateReplacementCancelsRunningAnimationOnce' passed (0.0 seconds)
+Test Case 'AnimationTimelineLifecycleTests.testRemovedLayerRejectsStaleWritesAfterRecreation' started at 2026-12-25 14:03:45.931
+Test Case 'AnimationTimelineLifecycleTests.testRemovedLayerRejectsStaleWritesAfterRecreation' passed (0.0 seconds)
+Test Case 'AnimationTimelineLifecycleTests.testRendererSubmissionsDrainInOrderAcrossNestedBatches' started at 2026-12-25 14:03:45.931
+Test Case 'AnimationTimelineLifecycleTests.testRendererSubmissionsDrainInOrderAcrossNestedBatches' passed (0.0 seconds)
+Test Suite 'AnimationTimelineLifecycleTests' passed at 2026-12-25 14:03:45.931
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'AnimationTimelineSearchTests' started at 2026-12-25 14:03:45.931
+Test Case 'AnimationTimelineSearchTests.testSpringCanOvershootAndReturnToEarlierSegments' started at 2026-12-25 14:03:45.931
+Test Case 'AnimationTimelineSearchTests.testSpringCanOvershootAndReturnToEarlierSegments' passed (0.0 seconds)
+Test Case 'AnimationTimelineSearchTests.testUnevenKeysAndBothImplicitEndpoints' started at 2026-12-25 14:03:45.931
+Test Case 'AnimationTimelineSearchTests.testUnevenKeysAndBothImplicitEndpoints' passed (0.0 seconds)
+Test Suite 'AnimationTimelineSearchTests' passed at 2026-12-25 14:03:45.932
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'AssignmentTargetTests' started at 2026-12-25 14:03:45.932
+Test Case 'AssignmentTargetTests.testActionCallsTakeATrailingComma' started at 2026-12-25 14:03:45.932
+Test Case 'AssignmentTargetTests.testActionCallsTakeATrailingComma' passed (0.005 seconds)
+Test Case 'AssignmentTargetTests.testActionWordsStillRunAsActions' started at 2026-12-25 14:03:45.937
+Test Case 'AssignmentTargetTests.testActionWordsStillRunAsActions' passed (0.001 seconds)
+Test Case 'AssignmentTargetTests.testAwaitedValuesPreserveDirectAndNullIndexedFieldTargets' started at 2026-12-25 14:03:45.938
+Test Case 'AssignmentTargetTests.testAwaitedValuesPreserveDirectAndNullIndexedFieldTargets' passed (0.011 seconds)
+Test Case 'AssignmentTargetTests.testChangesToALetOrParameterThatShadowsASlotDoNotWriteTheSlot' started at 2026-12-25 14:03:45.949
+Test Case 'AssignmentTargetTests.testChangesToALetOrParameterThatShadowsASlotDoNotWriteTheSlot' passed (0.008 seconds)
+Test Case 'AssignmentTargetTests.testChangesToALoopValueCatchErrorOrFunctionParameterDoNotWriteTheSlot' started at 2026-12-25 14:03:45.957
+Test Case 'AssignmentTargetTests.testChangesToALoopValueCatchErrorOrFunctionParameterDoNotWriteTheSlot' passed (0.01 seconds)
+Test Case 'AssignmentTargetTests.testCompoundAndMutationCallsOnIndexedAndFieldTargets' started at 2026-12-25 14:03:45.967
+Test Case 'AssignmentTargetTests.testCompoundAndMutationCallsOnIndexedAndFieldTargets' passed (0.007 seconds)
+Test Case 'AssignmentTargetTests.testCompoundAssignmentToLetReportsLetError' started at 2026-12-25 14:03:45.974
+Test Case 'AssignmentTargetTests.testCompoundAssignmentToLetReportsLetError' passed (0.001 seconds)
+Test Case 'AssignmentTargetTests.testExistingTargetsKeepTheirOperations' started at 2026-12-25 14:03:45.974
+Test Case 'AssignmentTargetTests.testExistingTargetsKeepTheirOperations' passed (0.006 seconds)
+Test Case 'AssignmentTargetTests.testFieldOfARecordKeyChangesThatEntry' started at 2026-12-25 14:03:45.980
+Test Case 'AssignmentTargetTests.testFieldOfARecordKeyChangesThatEntry' passed (0.001 seconds)
+Test Case 'AssignmentTargetTests.testIndexedTargetsWorkInsideActionFuncsAtEveryTrust' started at 2026-12-25 14:03:45.981
+Test Case 'AssignmentTargetTests.testIndexedTargetsWorkInsideActionFuncsAtEveryTrust' passed (0.009 seconds)
+Test Case 'AssignmentTargetTests.testNullIndexDoesNotWriteToTheRootRecord' started at 2026-12-25 14:03:45.990
+Test Case 'AssignmentTargetTests.testNullIndexDoesNotWriteToTheRootRecord' passed (0.001 seconds)
+Test Case 'AssignmentTargetTests.testNullIndexReadsAndWritesTheEmptyRecordKey' started at 2026-12-25 14:03:45.991
+Test Case 'AssignmentTargetTests.testNullIndexReadsAndWritesTheEmptyRecordKey' passed (0.006 seconds)
+Test Case 'AssignmentTargetTests.testOwnFunctionsNamedLikeHelpersDoNotChangeSpreadOrRemove' started at 2026-12-25 14:03:45.997
+Test Case 'AssignmentTargetTests.testOwnFunctionsNamedLikeHelpersDoNotChangeSpreadOrRemove' passed (0.002 seconds)
+Test Case 'AssignmentTargetTests.testRemoveAcceptsVariableNamedAt' started at 2026-12-25 14:03:45.999
+Test Case 'AssignmentTargetTests.testRemoveAcceptsVariableNamedAt' passed (0.001 seconds)
+Test Case 'AssignmentTargetTests.testRemoveAt' started at 2026-12-25 14:03:45.999
+Test Case 'AssignmentTargetTests.testRemoveAt' passed (0.001 seconds)
+Test Case 'AssignmentTargetTests.testStateOperationsOnAVarShadowingStateAreRejected' started at 2026-12-25 14:03:46.000
+Test Case 'AssignmentTargetTests.testStateOperationsOnAVarShadowingStateAreRejected' passed (0.009 seconds)
+Test Case 'AssignmentTargetTests.testSwipeDragValuesCanBeStoredInSlotsOfTheSameName' started at 2026-12-25 14:03:46.009
+Test Case 'AssignmentTargetTests.testSwipeDragValuesCanBeStoredInSlotsOfTheSameName' passed (0.007 seconds)
+Test Case 'AssignmentTargetTests.testSyntaxErrorInActionFuncBodyNamesTheTargetGrammar' started at 2026-12-25 14:03:46.016
+Test Case 'AssignmentTargetTests.testSyntaxErrorInActionFuncBodyNamesTheTargetGrammar' passed (0.001 seconds)
+Test Case 'AssignmentTargetTests.testTargetsDeeperThanOneIndexAndOneFieldNameTheGrammar' started at 2026-12-25 14:03:46.017
+Test Case 'AssignmentTargetTests.testTargetsDeeperThanOneIndexAndOneFieldNameTheGrammar' passed (0.001 seconds)
+Test Case 'AssignmentTargetTests.testVariablesNamedLikeActionWordsCanBeChanged' started at 2026-12-25 14:03:46.017
+Test Case 'AssignmentTargetTests.testVariablesNamedLikeActionWordsCanBeChanged' passed (0.001 seconds)
+Test Suite 'AssignmentTargetTests' passed at 2026-12-25 14:03:46.018
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.086 (0.086) seconds
+Test Suite 'AsyncCompilerTests' started at 2026-12-25 14:03:46.018
+Test Case 'AsyncCompilerTests.testActionFunctionsAndPureFunctionsCoexist' started at 2026-12-25 14:03:46.018
+Test Case 'AsyncCompilerTests.testActionFunctionsAndPureFunctionsCoexist' passed (0.007 seconds)
+Test Case 'AsyncCompilerTests.testAnAwaitedRightOperandKeepsTheTypeOfTheWholeExpression' started at 2026-12-25 14:03:46.025
+Test Case 'AsyncCompilerTests.testAnAwaitedRightOperandKeepsTheTypeOfTheWholeExpression' passed (0.02 seconds)
+Test Case 'AsyncCompilerTests.testArgumentsBeforeAnAwaitAreCheckedLikeOtherArguments' started at 2026-12-25 14:03:46.045
+Test Case 'AsyncCompilerTests.testArgumentsBeforeAnAwaitAreCheckedLikeOtherArguments' passed (0.016 seconds)
+Test Case 'AsyncCompilerTests.testAwaitInsideIfForAndNestedBlocks' started at 2026-12-25 14:03:46.061
+Test Case 'AsyncCompilerTests.testAwaitInsideIfForAndNestedBlocks' passed (0.001 seconds)
+Test Case 'AsyncCompilerTests.testAwaitedMutationKeepsRecordContext' started at 2026-12-25 14:03:46.063
+Test Case 'AsyncCompilerTests.testAwaitedMutationKeepsRecordContext' passed (0.006 seconds)
+Test Case 'AsyncCompilerTests.testAwaitedMutationUsesBoundStateType' started at 2026-12-25 14:03:46.069
+Test Case 'AsyncCompilerTests.testAwaitedMutationUsesBoundStateType' passed (0.002 seconds)
+Test Case 'AsyncCompilerTests.testBasicAwaitAndTimeoutCodegenAndRoundTrip' started at 2026-12-25 14:03:46.071
+Test Case 'AsyncCompilerTests.testBasicAwaitAndTimeoutCodegenAndRoundTrip' passed (0.006 seconds)
+Test Case 'AsyncCompilerTests.testBinaryDecoderRejectsMalformedV7Payloads' started at 2026-12-25 14:03:46.077
+Test Case 'AsyncCompilerTests.testBinaryDecoderRejectsMalformedV7Payloads' passed (0.001 seconds)
+Test Case 'AsyncCompilerTests.testCompileErrorsForAwaitOutsideActions' started at 2026-12-25 14:03:46.078
+Test Case 'AsyncCompilerTests.testCompileErrorsForAwaitOutsideActions' passed (0.002 seconds)
+Test Case 'AsyncCompilerTests.testCompileErrorsForMisuseOfAsyncFunctionsAndModifiers' started at 2026-12-25 14:03:46.080
+Test Case 'AsyncCompilerTests.testCompileErrorsForMisuseOfAsyncFunctionsAndModifiers' passed (0.003 seconds)
+Test Case 'AsyncCompilerTests.testDocumentCachesAsyncFlagAcrossActionEditsAndDecode' started at 2026-12-25 14:03:46.083
+Test Case 'AsyncCompilerTests.testDocumentCachesAsyncFlagAcrossActionEditsAndDecode' passed (0.006 seconds)
+Test Case 'AsyncCompilerTests.testDualKindOverloadsCoexist' started at 2026-12-25 14:03:46.089
+Test Case 'AsyncCompilerTests.testDualKindOverloadsCoexist' passed (0.001 seconds)
+Test Case 'AsyncCompilerTests.testFieldAssignmentsUseTheTypeOfTheRecordTheyChange' started at 2026-12-25 14:03:46.090
+Test Case 'AsyncCompilerTests.testFieldAssignmentsUseTheTypeOfTheRecordTheyChange' passed (0.008 seconds)
+Test Case 'AsyncCompilerTests.testFlatAwaitSequenceHonorsGeneratedActionBudget' started at 2026-12-25 14:03:46.099
+Test Case 'AsyncCompilerTests.testFlatAwaitSequenceHonorsGeneratedActionBudget' passed (0.539 seconds)
+Test Case 'AsyncCompilerTests.testLocalsPreservedAcrossAwaitsUseSetLocalNotBind' started at 2026-12-25 14:03:46.637
+Test Case 'AsyncCompilerTests.testLocalsPreservedAcrossAwaitsUseSetLocalNotBind' passed (0.004 seconds)
+Test Case 'AsyncCompilerTests.testSequentialHelpersDoNotConsumeNestingDepth' started at 2026-12-25 14:03:46.641
+Test Case 'AsyncCompilerTests.testSequentialHelpersDoNotConsumeNestingDepth' passed (0.008 seconds)
+Test Case 'AsyncCompilerTests.testShortCircuitAwaitLowersToBranches' started at 2026-12-25 14:03:46.649
+Test Case 'AsyncCompilerTests.testShortCircuitAwaitLowersToBranches' passed (0.002 seconds)
+Test Case 'AsyncCompilerTests.testSyncDocumentKeepsFormatVersionFour' started at 2026-12-25 14:03:46.651
+Test Case 'AsyncCompilerTests.testSyncDocumentKeepsFormatVersionFour' passed (0.001 seconds)
+Test Case 'AsyncCompilerTests.testTerminalHelperParameterInitializationRequiresV7' started at 2026-12-25 14:03:46.651
+Test Case 'AsyncCompilerTests.testTerminalHelperParameterInitializationRequiresV7' passed (0.001 seconds)
+Test Case 'AsyncCompilerTests.testTryCatchAndNestedTryCatch' started at 2026-12-25 14:03:46.652
+Test Case 'AsyncCompilerTests.testTryCatchAndNestedTryCatch' passed (0.001 seconds)
+Test Case 'AsyncCompilerTests.testTypedStateAssignmentWithAwait' started at 2026-12-25 14:03:46.653
+Test Case 'AsyncCompilerTests.testTypedStateAssignmentWithAwait' passed (0.004 seconds)
+Test Case 'AsyncCompilerTests.testTypedStateChecksLocalAfterAwait' started at 2026-12-25 14:03:46.657
+Test Case 'AsyncCompilerTests.testTypedStateChecksLocalAfterAwait' passed (0.001 seconds)
+Test Case 'AsyncCompilerTests.testTypedStateMutationsAfterAwait' started at 2026-12-25 14:03:46.658
+Test Case 'AsyncCompilerTests.testTypedStateMutationsAfterAwait' passed (0.009 seconds)
+Test Case 'AsyncCompilerTests.testUnnamedCatchAndWithAnimationAndExclusive' started at 2026-12-25 14:03:46.667
+Test Case 'AsyncCompilerTests.testUnnamedCatchAndWithAnimationAndExclusive' passed (0.002 seconds)
+Test Suite 'AsyncCompilerTests' passed at 2026-12-25 14:03:46.669
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.65 (0.65) seconds
+Test Suite 'AsyncRuntimeTests' started at 2026-12-25 14:03:46.669
+Test Case 'AsyncRuntimeTests.testAnimatedSetOfTheSameValueDoesNotAnimateALaterFlush' started at 2026-12-25 14:03:46.669
+Test Case 'AsyncRuntimeTests.testAnimatedSetOfTheSameValueDoesNotAnimateALaterFlush' passed (0.001 seconds)
+Test Case 'AsyncRuntimeTests.testAsyncFuncHelpersAndShortCircuitOperators' started at 2026-12-25 14:03:46.669
+Test Case 'AsyncRuntimeTests.testAsyncFuncHelpersAndShortCircuitOperators' passed (0.013 seconds)
+Test Case 'AsyncRuntimeTests.testAwaitInsideIfElseAndNestedForLoops' started at 2026-12-25 14:03:46.682
+Test Case 'AsyncRuntimeTests.testAwaitInsideIfElseAndNestedForLoops' passed (0.007 seconds)
+Test Case 'AsyncRuntimeTests.testAwaitedChangesOfAFieldListKeepChangesMadeWhileWaiting' started at 2026-12-25 14:03:46.689
+Test Case 'AsyncRuntimeTests.testAwaitedChangesOfAFieldListKeepChangesMadeWhileWaiting' passed (0.063 seconds)
+Test Case 'AsyncRuntimeTests.testAwaitedCompoundChangesKeepChangesMadeWhileWaiting' started at 2026-12-25 14:03:46.752
+Test Case 'AsyncRuntimeTests.testAwaitedCompoundChangesKeepChangesMadeWhileWaiting' passed (0.035 seconds)
+Test Case 'AsyncRuntimeTests.testAwaitedIndexRunsOnce' started at 2026-12-25 14:03:46.787
+Test Case 'AsyncRuntimeTests.testAwaitedIndexRunsOnce' passed (0.043 seconds)
+Test Case 'AsyncRuntimeTests.testAwaitedLibraryCallsUseTheImportsOfTheirOwnModule' started at 2026-12-25 14:03:46.830
+Test Case 'AsyncRuntimeTests.testAwaitedLibraryCallsUseTheImportsOfTheirOwnModule' passed (0.002 seconds)
+Test Case 'AsyncRuntimeTests.testBackgroundQueueReplyResumesOnMainThread' started at 2026-12-25 14:03:46.832
+Test Case 'AsyncRuntimeTests.testBackgroundQueueReplyResumesOnMainThread' passed (0.021 seconds)
+Test Case 'AsyncRuntimeTests.testBasicSequentialAwaitAndLocalsPreserved' started at 2026-12-25 14:03:46.853
+Test Case 'AsyncRuntimeTests.testBasicSequentialAwaitAndLocalsPreserved' passed (0.025 seconds)
+Test Case 'AsyncRuntimeTests.testCancellationOnCloseAndReplacementDropsLateReplies' started at 2026-12-25 14:03:46.878
+Test Case 'AsyncRuntimeTests.testCancellationOnCloseAndReplacementDropsLateReplies' passed (0.103 seconds)
+Test Case 'AsyncRuntimeTests.testCancellingSuspendedAwaitsPreservesRunningExclusiveHandler' started at 2026-12-25 14:03:46.981
+Test Case 'AsyncRuntimeTests.testCancellingSuspendedAwaitsPreservesRunningExclusiveHandler' passed (0.004 seconds)
+Test Case 'AsyncRuntimeTests.testDecodedUserContinuationStopsAt255Locals' started at 2026-12-25 14:03:46.986
+Test Case 'AsyncRuntimeTests.testDecodedUserContinuationStopsAt255Locals' passed (0.017 seconds)
+Test Case 'AsyncRuntimeTests.testDoubleReplyIsIgnored' started at 2026-12-25 14:03:47.003
+Test Case 'AsyncRuntimeTests.testDoubleReplyIsIgnored' passed (0.102 seconds)
+Test Case 'AsyncRuntimeTests.testExclusiveActionOfAScrolledAwayRowDoesNotBlockTheRowThatReplacesIt' started at 2026-12-25 14:03:47.105
+Test Case 'AsyncRuntimeTests.testExclusiveActionOfAScrolledAwayRowDoesNotBlockTheRowThatReplacesIt' passed (0.004 seconds)
+Test Case 'AsyncRuntimeTests.testExclusiveBranchLocalsLeaveOuterSlotsIntact' started at 2026-12-25 14:03:47.109
+Test Case 'AsyncRuntimeTests.testExclusiveBranchLocalsLeaveOuterSlotsIntact' passed (0.001 seconds)
+Test Case 'AsyncRuntimeTests.testExclusiveReentrancyGuardAndReleaseOnAllExitPaths' started at 2026-12-25 14:03:47.110
+Test Case 'AsyncRuntimeTests.testExclusiveReentrancyGuardAndReleaseOnAllExitPaths' passed (0.123 seconds)
+Test Case 'AsyncRuntimeTests.testHostInvokesAsyncFunctionsByNameUnderTheCallersTrust' started at 2026-12-25 14:03:47.234
+Test Case 'AsyncRuntimeTests.testHostInvokesAsyncFunctionsByNameUnderTheCallersTrust' passed (0.0 seconds)
+Test Case 'AsyncRuntimeTests.testNoRuntimeLeakWithPendingAwaitsAndHeldCalls' started at 2026-12-25 14:03:47.234
+Test Case 'AsyncRuntimeTests.testNoRuntimeLeakWithPendingAwaitsAndHeldCalls' passed (0.055 seconds)
+Test Case 'AsyncRuntimeTests.testOperandsBeforeAwaitObserveEarlierState' started at 2026-12-25 14:03:47.289
+Test Case 'AsyncRuntimeTests.testOperandsBeforeAwaitObserveEarlierState' passed (0.021 seconds)
+Test Case 'AsyncRuntimeTests.testOrderingOfMultipleAwaitsPreservedOnMainThread' started at 2026-12-25 14:03:47.310
+Test Case 'AsyncRuntimeTests.testOrderingOfMultipleAwaitsPreservedOnMainThread' passed (0.011 seconds)
+Test Case 'AsyncRuntimeTests.testPlainFunctionsOfLetsAndReturnsMayAwait' started at 2026-12-25 14:03:47.321
+Test Case 'AsyncRuntimeTests.testPlainFunctionsOfLetsAndReturnsMayAwait' passed (0.008 seconds)
+Test Case 'AsyncRuntimeTests.testResumedActionRecordsHandledAndForwardedEvents' started at 2026-12-25 14:03:47.329
+Test Case 'AsyncRuntimeTests.testResumedActionRecordsHandledAndForwardedEvents' passed (0.009 seconds)
+Test Case 'AsyncRuntimeTests.testStateReadsAfterAwaitSeeCurrentState' started at 2026-12-25 14:03:47.338
+Test Case 'AsyncRuntimeTests.testStateReadsAfterAwaitSeeCurrentState' passed (0.012 seconds)
+Test Case 'AsyncRuntimeTests.testTimeSleepCompletesAndCancels' started at 2026-12-25 14:03:47.350
+Test Case 'AsyncRuntimeTests.testTimeSleepCompletesAndCancels' passed (0.061 seconds)
+Test Case 'AsyncRuntimeTests.testTimeoutsPerCallDefaultAndNonPositive' started at 2026-12-25 14:03:47.411
+Test Case 'AsyncRuntimeTests.testTimeoutsPerCallDefaultAndNonPositive' passed (0.142 seconds)
+Test Case 'AsyncRuntimeTests.testTimerBodiesCanCallActionFunctionsAndLoop' started at 2026-12-25 14:03:47.553
+Test Case 'AsyncRuntimeTests.testTimerBodiesCanCallActionFunctionsAndLoop' passed (0.004 seconds)
+Test Case 'AsyncRuntimeTests.testTimerBodyLocalsAfterLoopsAndActionCalls' started at 2026-12-25 14:03:47.557
+Test Case 'AsyncRuntimeTests.testTimerBodyLocalsAfterLoopsAndActionCalls' passed (0.008 seconds)
+Test Case 'AsyncRuntimeTests.testTimerCancellationInvalidatesTicksBeforeCallingClock' started at 2026-12-25 14:03:47.565
+Test Case 'AsyncRuntimeTests.testTimerCancellationInvalidatesTicksBeforeCallingClock' passed (0.008 seconds)
+Test Case 'AsyncRuntimeTests.testTimerHandlesCanShadowTheirDelayAndKey' started at 2026-12-25 14:03:47.573
+Test Case 'AsyncRuntimeTests.testTimerHandlesCanShadowTheirDelayAndKey' passed (0.001 seconds)
+Test Case 'AsyncRuntimeTests.testTimersInsideAsyncAndExclusiveHandlers' started at 2026-12-25 14:03:47.574
+Test Case 'AsyncRuntimeTests.testTimersInsideAsyncAndExclusiveHandlers' passed (0.015 seconds)
+Test Case 'AsyncRuntimeTests.testTryCatchNestedAndUncaughtAbort' started at 2026-12-25 14:03:47.589
+Test Case 'AsyncRuntimeTests.testTryCatchNestedAndUncaughtAbort' passed (0.108 seconds)
+Test Case 'AsyncRuntimeTests.testTypedLocalsAroundAwaitInModuleComponentUseModuleTypes' started at 2026-12-25 14:03:47.697
+Test Case 'AsyncRuntimeTests.testTypedLocalsAroundAwaitInModuleComponentUseModuleTypes' passed (0.007 seconds)
+Test Case 'AsyncRuntimeTests.testUserAndUntrustedLimitsEnforced' started at 2026-12-25 14:03:47.704
+Test Case 'AsyncRuntimeTests.testUserAndUntrustedLimitsEnforced' passed (0.006 seconds)
+Test Case 'AsyncRuntimeTests.testWaivedTimeoutWaitsAtAppTrustOnly' started at 2026-12-25 14:03:47.710
+Test Case 'AsyncRuntimeTests.testWaivedTimeoutWaitsAtAppTrustOnly' passed (0.459 seconds)
+Test Case 'AsyncRuntimeTests.testWithAnimationPreservedAcrossAwaitResume' started at 2026-12-25 14:03:48.170
+Test Case 'AsyncRuntimeTests.testWithAnimationPreservedAcrossAwaitResume' passed (0.012 seconds)
+Test Suite 'AsyncRuntimeTests' passed at 2026-12-25 14:03:48.181
+	 Executed 35 tests, with 0 failures (0 unexpected) in 1.512 (1.512) seconds
+Test Suite 'AudioPlacementTests' started at 2026-12-25 14:03:48.181
+Test Case 'AudioPlacementTests.testHorizontalOffsetPansAndDistanceAttenuates' started at 2026-12-25 14:03:48.181
+Test Case 'AudioPlacementTests.testHorizontalOffsetPansAndDistanceAttenuates' passed (0.0 seconds)
+Test Case 'AudioPlacementTests.testPanStopsAtTheSidesAndVolumeAtTheRange' started at 2026-12-25 14:03:48.182
+Test Case 'AudioPlacementTests.testPanStopsAtTheSidesAndVolumeAtTheRange' passed (0.0 seconds)
+Test Case 'AudioPlacementTests.testPanTurnsAroundTheListener' started at 2026-12-25 14:03:48.182
+Test Case 'AudioPlacementTests.testPanTurnsAroundTheListener' passed (0.0 seconds)
+Test Case 'AudioPlacementTests.testRolloffBendsTheCurveAndIgnoresZeroOrLess' started at 2026-12-25 14:03:48.182
+Test Case 'AudioPlacementTests.testRolloffBendsTheCurveAndIgnoresZeroOrLess' passed (0.0 seconds)
+Test Case 'AudioPlacementTests.testSoundWithoutAPositionOrARangeKeepsItsPanAndFullVolume' started at 2026-12-25 14:03:48.182
+Test Case 'AudioPlacementTests.testSoundWithoutAPositionOrARangeKeepsItsPanAndFullVolume' passed (0.0 seconds)
+Test Case 'AudioPlacementTests.testUnknownPositionStaysNaN' started at 2026-12-25 14:03:48.182
+Test Case 'AudioPlacementTests.testUnknownPositionStaysNaN' passed (0.0 seconds)
+Test Suite 'AudioPlacementTests' passed at 2026-12-25 14:03:48.182
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'AwaitGroupCancellationTests' started at 2026-12-25 14:03:48.182
+Test Case 'AwaitGroupCancellationTests.testCancellingInsideFirstHostCallStopsLaterGroupBranches' started at 2026-12-25 14:03:48.182
+Test Case 'AwaitGroupCancellationTests.testCancellingInsideFirstHostCallStopsLaterGroupBranches' passed (0.004 seconds)
+Test Suite 'AwaitGroupCancellationTests' passed at 2026-12-25 14:03:48.186
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'ChartAxisLayoutTests' started at 2026-12-25 14:03:48.186
+Test Case 'ChartAxisLayoutTests.testActiveGridTicksSelectsRightAxisWhenDualAndLeftHidden' started at 2026-12-25 14:03:48.186
+Test Case 'ChartAxisLayoutTests.testActiveGridTicksSelectsRightAxisWhenDualAndLeftHidden' passed (0.0 seconds)
+Test Case 'ChartAxisLayoutTests.testGridFramesSnapToPixelsAndFilterNearBaselineOrOutOfBounds' started at 2026-12-25 14:03:48.186
+Test Case 'ChartAxisLayoutTests.testGridFramesSnapToPixelsAndFilterNearBaselineOrOutOfBounds' passed (0.0 seconds)
+Test Case 'ChartAxisLayoutTests.testUsesBarGridMatchesChartTypesAndDualAxisStep' started at 2026-12-25 14:03:48.187
+Test Case 'ChartAxisLayoutTests.testUsesBarGridMatchesChartTypesAndDualAxisStep' passed (0.0 seconds)
+Test Case 'ChartAxisLayoutTests.testXTickLabelFrameMapsVisibleSubrange' started at 2026-12-25 14:03:48.187
+Test Case 'ChartAxisLayoutTests.testXTickLabelFrameMapsVisibleSubrange' passed (0.0 seconds)
+Test Case 'ChartAxisLayoutTests.testYTickLabelFrameAlignsLeftRightAndClipsOutsidePlot' started at 2026-12-25 14:03:48.187
+Test Case 'ChartAxisLayoutTests.testYTickLabelFrameAlignsLeftRightAndClipsOutsidePlot' passed (0.0 seconds)
+Test Suite 'ChartAxisLayoutTests' passed at 2026-12-25 14:03:48.187
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ChartBarLayoutTests' started at 2026-12-25 14:03:48.187
+Test Case 'ChartBarLayoutTests.testABucketShowsTheSampleWithTheHighestTotal' started at 2026-12-25 14:03:48.187
+Test Case 'ChartBarLayoutTests.testABucketShowsTheSampleWithTheHighestTotal' passed (0.018 seconds)
+Test Case 'ChartBarLayoutTests.testAStackWithAFlatTopKeepsTheEdgesInside' started at 2026-12-25 14:03:48.205
+Test Case 'ChartBarLayoutTests.testAStackWithAFlatTopKeepsTheEdgesInside' passed (0.001 seconds)
+Test Case 'ChartBarLayoutTests.testStackedBarsStandOnEachOtherAndSkipEmptyValues' started at 2026-12-25 14:03:48.206
+Test Case 'ChartBarLayoutTests.testStackedBarsStandOnEachOtherAndSkipEmptyValues' passed (0.0 seconds)
+Test Case 'ChartBarLayoutTests.testTheHoveredBarIsOneOfTheDrawnBars' started at 2026-12-25 14:03:48.206
+Test Case 'ChartBarLayoutTests.testTheHoveredBarIsOneOfTheDrawnBars' passed (0.001 seconds)
+Test Suite 'ChartBarLayoutTests' passed at 2026-12-25 14:03:48.208
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.021 (0.021) seconds
+Test Suite 'ChartBarWindowEndTests' started at 2026-12-25 14:03:48.208
+Test Case 'ChartBarWindowEndTests.testFinalPeakSurvivesFractionalStride' started at 2026-12-25 14:03:48.208
+Test Case 'ChartBarWindowEndTests.testFinalPeakSurvivesFractionalStride' passed (0.0 seconds)
+Test Case 'ChartBarWindowEndTests.testOffsetWindowStopsBeforeLargerOffscreenPeak' started at 2026-12-25 14:03:48.208
+Test Case 'ChartBarWindowEndTests.testOffsetWindowStopsBeforeLargerOffscreenPeak' passed (0.0 seconds)
+Test Suite 'ChartBarWindowEndTests' passed at 2026-12-25 14:03:48.208
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ChartIrregularBucketHitTests' started at 2026-12-25 14:03:48.208
+Test Case 'ChartIrregularBucketHitTests.testLeadingBucketAndSharedEdge' started at 2026-12-25 14:03:48.208
+Test Case 'ChartIrregularBucketHitTests.testLeadingBucketAndSharedEdge' passed (0.0 seconds)
+Test Case 'ChartIrregularBucketHitTests.testWideBucketHasOneSelectionAndOneAnchor' started at 2026-12-25 14:03:48.208
+Test Case 'ChartIrregularBucketHitTests.testWideBucketHasOneSelectionAndOneAnchor' passed (0.0 seconds)
+Test Case 'ChartIrregularBucketHitTests.testZoomUsesTheVisibleCoordinateSystem' started at 2026-12-25 14:03:48.208
+Test Case 'ChartIrregularBucketHitTests.testZoomUsesTheVisibleCoordinateSystem' passed (0.0 seconds)
+Test Suite 'ChartIrregularBucketHitTests' passed at 2026-12-25 14:03:48.208
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ChartPaintTests' started at 2026-12-25 14:03:48.208
+Test Case 'ChartPaintTests.testAxisLabelLeavesRoomAroundTextAndForTheIcon' started at 2026-12-25 14:03:48.208
+Test Case 'ChartPaintTests.testAxisLabelLeavesRoomAroundTextAndForTheIcon' passed (0.0 seconds)
+Test Case 'ChartPaintTests.testBarsUseTheStrongLineForGridAndBaseline' started at 2026-12-25 14:03:48.208
+Test Case 'ChartPaintTests.testBarsUseTheStrongLineForGridAndBaseline' passed (0.0 seconds)
+Test Case 'ChartPaintTests.testDualAxisLabelsTakeTheirSeriesColors' started at 2026-12-25 14:03:48.208
+Test Case 'ChartPaintTests.testDualAxisLabelsTakeTheirSeriesColors' passed (0.0 seconds)
+Test Case 'ChartPaintTests.testHighlightingDimsTheOtherBars' started at 2026-12-25 14:03:48.208
+Test Case 'ChartPaintTests.testHighlightingDimsTheOtherBars' passed (0.0 seconds)
+Test Case 'ChartPaintTests.testLineRolesPickTheirColor' started at 2026-12-25 14:03:48.208
+Test Case 'ChartPaintTests.testLineRolesPickTheirColor' passed (0.0 seconds)
+Test Case 'ChartPaintTests.testLinesAreRoundAndStepsAreMitered' started at 2026-12-25 14:03:48.208
+Test Case 'ChartPaintTests.testLinesAreRoundAndStepsAreMitered' passed (0.0 seconds)
+Test Case 'ChartPaintTests.testLinesFadeWithTheirWeightAndFilledTypesStayOpaque' started at 2026-12-25 14:03:48.208
+Test Case 'ChartPaintTests.testLinesFadeWithTheirWeightAndFilledTypesStayOpaque' passed (0.0 seconds)
+Test Case 'ChartPaintTests.testOnlyAreaChartsHaveAFillThatFadesWithTheSeries' started at 2026-12-25 14:03:48.208
+Test Case 'ChartPaintTests.testOnlyAreaChartsHaveAFillThatFadesWithTheSeries' passed (0.0 seconds)
+Test Case 'ChartPaintTests.testPreviewThinsEveryLineExceptSteps' started at 2026-12-25 14:03:48.208
+Test Case 'ChartPaintTests.testPreviewThinsEveryLineExceptSteps' passed (0.0 seconds)
+Test Suite 'ChartPaintTests' passed at 2026-12-25 14:03:48.208
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ChartPiePlotTests' started at 2026-12-25 14:03:48.208
+Test Case 'ChartPiePlotTests.testAHiddenSeriesLeavesThePie' started at 2026-12-25 14:03:48.208
+Test Case 'ChartPiePlotTests.testAHiddenSeriesLeavesThePie' passed (0.0 seconds)
+Test Case 'ChartPiePlotTests.testAZoomedPieShowsTheDayItWasOpenedOn' started at 2026-12-25 14:03:48.209
+Test Case 'ChartPiePlotTests.testAZoomedPieShowsTheDayItWasOpenedOn' passed (0.0 seconds)
+Test Case 'ChartPiePlotTests.testPiecesKeepTheirSeriesAndOnlyTheRaisedOneMoves' started at 2026-12-25 14:03:48.209
+Test Case 'ChartPiePlotTests.testPiecesKeepTheirSeriesAndOnlyTheRaisedOneMoves' passed (0.0 seconds)
+Test Case 'ChartPiePlotTests.testSmallSlicesHaveNoLabelAndLabelsAreCentered' started at 2026-12-25 14:03:48.209
+Test Case 'ChartPiePlotTests.testSmallSlicesHaveNoLabelAndLabelsAreCentered' passed (0.0 seconds)
+Test Suite 'ChartPiePlotTests' passed at 2026-12-25 14:03:48.209
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ChartPlotGeometryTests' started at 2026-12-25 14:03:48.209
+Test Case 'ChartPlotGeometryTests.testAreaUnderlayClosesAtBaselineAndPreviewOnlyStrokes' started at 2026-12-25 14:03:48.209
+Test Case 'ChartPlotGeometryTests.testAreaUnderlayClosesAtBaselineAndPreviewOnlyStrokes' passed (0.0 seconds)
+Test Case 'ChartPlotGeometryTests.testBandAboveAFadingLayerStartsOnThatLayer' started at 2026-12-25 14:03:48.210
+Test Case 'ChartPlotGeometryTests.testBandAboveAFadingLayerStartsOnThatLayer' passed (0.0 seconds)
+Test Case 'ChartPlotGeometryTests.testBarHighlightCoversTheBucketThatMergesTheHoveredSample' started at 2026-12-25 14:03:48.210
+Test Case 'ChartPlotGeometryTests.testBarHighlightCoversTheBucketThatMergesTheHoveredSample' passed (0.0 seconds)
+Test Case 'ChartPlotGeometryTests.testBarHighlightDoesNotPersistInCachedPaths' started at 2026-12-25 14:03:48.210
+Test Case 'ChartPlotGeometryTests.testBarHighlightDoesNotPersistInCachedPaths' passed (0.0 seconds)
+Test Case 'ChartPlotGeometryTests.testGroupedBarsStandSideBySideAndLeaveOutEmptyOnes' started at 2026-12-25 14:03:48.210
+Test Case 'ChartPlotGeometryTests.testGroupedBarsStandSideBySideAndLeaveOutEmptyOnes' passed (0.0 seconds)
+Test Case 'ChartPlotGeometryTests.testNarrowBarsHaveNoGaps' started at 2026-12-25 14:03:48.210
+Test Case 'ChartPlotGeometryTests.testNarrowBarsHaveNoGaps' passed (0.0 seconds)
+Test Case 'ChartPlotGeometryTests.testPercentBandReturnsAlongTheBaseline' started at 2026-12-25 14:03:48.210
+Test Case 'ChartPlotGeometryTests.testPercentBandReturnsAlongTheBaseline' passed (0.0 seconds)
+Test Case 'ChartPlotGeometryTests.testShortSecondSeriesStopsAtItsLastValue' started at 2026-12-25 14:03:48.210
+Test Case 'ChartPlotGeometryTests.testShortSecondSeriesStopsAtItsLastValue' passed (0.0 seconds)
+Test Suite 'ChartPlotGeometryTests' passed at 2026-12-25 14:03:48.210
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:03:48.210
+	 Executed 700 tests, with 0 failures (0 unexpected) in 9.281 (9.281) seconds
