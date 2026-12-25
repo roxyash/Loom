@@ -2,6 +2,22 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, swift:6.2.3-noble (docker), Rust 1.100.0. Numbers are user instructions of the main thread under callgrind, M = million, mean over all 240 steps unless said otherwise. No times.
 
+## 4d. check-fling-4: under half of main
+
+Pictures of each line: 240 of 240 equal to main, byte for byte (`tools/against.sh media-grid-fling - NAME`). The state with wrong pictures between the first two lines is in 4c.
+
+| commit | what | mean 240 | median | p95 | p99 | max |
+|---|---|---|---|---|---|---|
+| bed25979 | main | 5.325 | 4.352 | 9.05 | 10.89 | 14.18 |
+| 32b500d7 | check-fling-3: the unchanged start of the scene is a kept view of GPUI | 3.279 | 1.961 | 8.10 | 9.79 | 14.10 |
+| 2a686a35 | a row in the window is recorded whole and moves across the edge, a photo that arrives does not postpone the recording, recordings do not all expire in one step | 2.876 | 1.638 | 7.65 | 9.70 | 14.14 |
+| a5830093 | the pinned header is worked out once per frame | 2.856 | 1.629 | 7.14 | 9.43 | 13.96 |
+| 17a7a1e3 | a kept picture is marked without a hash set, a wheel looks for a slider only where the document has one | 2.642 | 1.470 | 7.29 | 9.33 | 13.72 |
+
+By kind, main to 17a7a1e3: rest 4.256 to 1.406, rest with selection 4.813 to 2.023, scroll 7.720 to 5.315, scroll with selection 9.294 to 7.243, landing 6.616 to 5.022.
+
+Scatter: the photos come from a worker of the bench, and in which step they arrive depends on how busy the machine is. In a run beside other work more of them arrive in resting steps (6 such steps in one run, 23 in another) and the mean moves by up to about 0.1. So part of the last line is a quieter machine. Section 5 counts main and the last state side by side.
+
 ## 4c. check-fling-3 and check-fling-4
 
 - check-fling-3 (32b500d7, on check-fling-2): the start of the scene that is byte for byte the start of the scene before is a view of its own that GPUI keeps while nobody notifies it. While the list rests, that is every tile. Mean 3.279, by kind: rest 1.917, rest with selection 2.563, scroll 6.255. Window::draw of a resting step 0.642 to 0.293. Pictures 240 of 240 equal. All 843 tests of `cargo test --lib --features capture` pass.
