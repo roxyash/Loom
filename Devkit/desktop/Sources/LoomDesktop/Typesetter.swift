@@ -1025,7 +1025,7 @@ final class Typesetter: TextMeasurer, LoomSpanTextLayout {
         if let hosted = hosted(element) { return hosted.size }
         let before = Tries.layouts
         let text = text(element), made = block(element, text, width: maxWidth)
-        if Tries.log { Tries.measured.append((element, made.text.utf8.count, Tries.layouts - before)) }
+        if Tries.log { Tries.measured.append((element, text.content.spans.reduce(0) { $0 + $1.text.utf8.count }, Tries.layouts - before)) }
         if element.textLayout === text { text.measured = made } else { element.textLayout = made }
         return made.size
     }
