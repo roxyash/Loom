@@ -791,7 +791,7 @@ impl Item {
     fn numbers(&self) -> [f32; 18] {
         let sides = |b: &Bounds<Pixels>| [b.left(), b.top(), b.right(), b.bottom()].map(f32::from);
         let [mut own, mut image] = [[0f32; 4]; 2];
-        let (mut radius, mut opacity) = (0., 0.);
+        let (mut radius, mut opacity, mut pixels) = (0., 0., 0.);
         match &self.shape {
             Shape::Quad(bounds, radii, fill, edges, _) => {
                 own = sides(bounds);
@@ -804,6 +804,7 @@ impl Item {
             Shape::Image(draw) => {
                 (own, image) = (sides(&draw.bounds), sides(&draw.image));
                 (radius, opacity) = (draw.radii.top_left.into(), draw.opacity);
+                pixels = draw.data.size(0).width.0 as f32;
             }
             Shape::Text(_, _, x, baseline, scale, _, alpha, _) => {
                 own = [*x, *baseline, *scale, 0.];
@@ -822,6 +823,7 @@ impl Item {
             8..12 => clip[i - 8],
             12 => radius,
             13 => opacity,
+            14 => pixels,
             _ => 0.,
         })
     }

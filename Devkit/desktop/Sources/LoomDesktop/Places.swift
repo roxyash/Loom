@@ -24,6 +24,8 @@ private func loom_flight_close(_ progress: @convention(c) (Double, UnsafeMutable
 final class Places {
     static let isOn = ProcessInfo.processInfo.environment["LOOM_FLIGHT"] == "5"
     private static let samples = 11
+    private static let isEarly = ProcessInfo.processInfo.environment["LOOM_FLIGHT_EARLY"] != nil
+    private static var callers: Set<Int> = []
     private static var paces: [Pace] = []
     private var time = 0.0
     private var isInside: [Bool] = []
@@ -95,10 +97,12 @@ final class Places {
     }
 
     func asksEarly(_ look: Look, _ size: CGSize) {
+        if Self.isEarly { return look.asked = size }
         if let owner = open.last { early.append((owner, look, size)) }
     }
 
-    func wake(in seconds: Double) {
+    func wake(in seconds: Double, line: Int) {
+        if Self.callers.insert(line).inserted { FileHandle.standardError.write(Data("wake \(line) \(seconds)\n".utf8)) }
         if seconds > 0.02 { loom_flight_until(time + seconds) } else { hold("o") }
     }
 

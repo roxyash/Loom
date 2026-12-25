@@ -239,8 +239,8 @@ final class Painter {
         portableFills = PortableFills(document)
     }
 
-    func again(_ seconds: Double) {
-        places?.wake(in: seconds)
+    func again(_ seconds: Double, line: Int = #line) {
+        places?.wake(in: seconds, line: line)
         moves(in: seconds)
     }
 

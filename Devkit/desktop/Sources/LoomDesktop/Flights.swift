@@ -270,7 +270,7 @@ final class Flights {
             lifting = element
             screen.painter.lift(element, on: surroundings, Area(CGRect(origin: .zero, size: window.size)), isStretched: screen.stretches(element))
             lifting = nil
-            screen.painter.wake.map(painter.again)
+            screen.painter.wake.map { painter.again($0) }
             screen.painter.paced.map(painter.pace)
         }
     }
