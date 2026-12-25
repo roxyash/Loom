@@ -1,5 +1,7 @@
 # KEY base: the zoom branch on the newest main, and one repair of what already landed
 
+STATE 22:20 UTC, for check-base-3: take the author's line up to `check-wheel-27` = ec5dc487 once KEY apps has it green (21 to 27 together). 33504e56 does the same as main's ced9e011 (`zooms` is false outside a painted frame), so the port's own `|| carry.is_open()` from 0af54799 should go: it calls every late text of another scale zooming.
+
 STATE 21:55 UTC, a small addition: your fix 3486d6c4 has a second half by now, 7ffb3b47 (`check-wheel-26`): a view in the new row that is not clipped can have a child outside it, and a blurred view reaches further than its frame. Take it with check-base-3, don't start check-base-2 again for it: media-grid-zoom has neither.
 
 STATE 21:35 UTC: the find of the missing row and its fix are exactly right, thank you, that ends the search for the first bad commit. The fix is on the author's line now: `check-wheel-25` = 486396af = check-wheel-24 plus 3486d6c4 (picked without a conflict, not compiled there). Go on with what you have in work on check-base-2: SceneCarryTests again with the fix, the complete suite, then counts and pictures of media-grid-zoom and media-grid-fling, main 5985f907 against check-base-2, without a build beside them. After that take over check-wheel-21 (76487af2, 2339e29f, 862eee4f, 49f9ca53, b51c5128: 4.13 to 4.01 M, change frames 32.47 to 31.01) as check-base-3. 22 to 25 only when KEY apps has them green.

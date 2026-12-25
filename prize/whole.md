@@ -1,5 +1,7 @@
 # KEY whole: everything for the zoom in one branch on the newest main, the candidate for the pull request
 
+STATE 22:20 UTC: `check-wheel-27` = ec5dc487 takes the place of check-wheel-26 (four more commits for pressed tiles and tests, nothing that media-grid-zoom should notice). Count this one: moved steps, mean, change frames, p99, max, 240 pictures, and stickers once (the +0.36 % is still open).
+
 STATE 21:55 UTC: `check-wheel-26` = 7ffb3b47 takes the place of check-wheel-25 (one more commit for the same fault). Count that one.
 
 STATE 21:35 UTC: `check-wheel-25` = 486396af is check-wheel-24 plus the fix of a wrong picture (a row that a wheel built was not painted when it came in, found by KEY base). It can paint steps in full that were moved wrongly before, so the last number of the zoom has to come from it: when your count of check-wheel-23 is done, count check-wheel-25 in media-grid-zoom (moved steps, mean, change frames, p99, max, 240 pictures).

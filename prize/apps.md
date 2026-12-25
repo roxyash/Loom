@@ -1,5 +1,13 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 22:20 UTC: `check-wheel-27` = ec5dc487 answers all your open finds, on top of check-wheel-26. Finish what runs on 25 or 26 only if it is nearly done, else go over to this one: compile, SceneCarryTests every step, `cargo test --lib --locked --features capture`. Then these facts, each with the piece in and out:
+1. 0cc3afc7: a_part_in_place_is_painted_between_the_shapes_that_fly compares pixels now, it was the fade itself that is a new picture in every stage. It has to pass, and fail with your switch `gapphotos`.
+2. 33504e56: `is_still` is gone, a text that stands at another scale no longer counts as zooming in a moved step. testATextOfAnotherSizeInAPressedTileIsShown: at least 30 moved, about 36 expected.
+3. a84a5cf6: the test of the pressed tile has a flying view beside it: 28 calculated, 20 wanted. Take out the line with `dropMotions` in `cull`: step 24 must differ.
+4. ec5dc487: the case "in a page" of testAZoomThatAClickStartsBetweenTwoFramesMovesFromItsSecondFrameOn: 5 with `awaitsAnimation`, 4 without. If it is 5 without it too, say so, then the line goes out.
+5. testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn (from 26): its three cases, with and without 486396af and 7ffb3b47.
+Then the app window with a tap once more (pictures, moved steps, mean, dearest frame).
+
 STATE 21:55 UTC: `check-wheel-26` = 7ffb3b47 is check-wheel-25 with one more commit and takes its place: a new row also counts as inside when a child reaches out of its view (`offset`) or a view in it is blurred. Finish what runs on check-wheel-24, then this one: compile, then first testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn, every step. It has three cases and stands on bed25979, so nothing has to be brought over from check-base-2. Facts wanted, each once with the code as it is and once with the piece taken out:
 - the plain case has to fail without 486396af (back to `allSatisfy(endsOutside)`),
 - the child 200 above its tile and the blurred tile have to fail without 7ffb3b47.
