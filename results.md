@@ -2,6 +2,14 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
+## 7. Lifetime, and the tests with views repeated with a photo that is really shown (check-apps-2, on 62e6fad5)
+check-apps-2: 7f8f4aa0 makes the photo of `play` after the text is prepared. The commit after it adds two tests. No expectation was changed.
+- The 8 tests with views, every step compared: **no picture differs, also with photos.** 6 pass. 2 fail, only for the press fade: pressed 5/24, tap starts the zoom 0/18. (The bundle held the trace, that only writes to stderr.)
+- New: testAViewThatIsLetGoWhileItFliesIsGone (the flying view is removed and nothing holds it any more; two steps later the Screen is really freed) passes, steps 5 to 24 equal.
+- New: testAViewThatIsReplacedWhileItFliesShowsTheNewOne (another LoomView takes the place of the flying one, once at rest, once with a zoom of its own) passes, steps 5 to 28 equal.
+- Read, a view that goes: SceneCarry holds the painters weak, `hand` and `paint` end the kept scene when one is gone, `finish` clears elements, closures and canvases at the next painted frame. The closures of `live` hold the painter unowned, but they are only called after the weak one was found.
+- Read, windows: the kept scene is in `stage::Stage`, that `panes::Kept` swaps per window, and each window's screen has its own `ownCarry`. A second window that opens does not touch the first. A window that closes: `panes::closed` selects another one, then drops the state of the closed one with its kept scene. The callbacks ask `RenderWindows.current.screen`, for a window without a screen `pass` is false and the frame is painted. window.rs has a test with two windows (a_photo_that_one_window_awaits_is_painted_by_the_others_too), it passes. A window that closes during a flight has no test of its own.
+
 ## a. Compile check-wheel-5 62e6fad5: yes, no fix needed
 - Host library (release, feature capture), all Swift sources and all tests of Devkit/desktop (`swift build --build-tests -Xswiftc -gnone`, debug): no error.
 - `cargo test --lib --locked --features capture` in Devkit/gpui: 859 passed, 0 failed, 13 ignored. a_sound_is_decoded_once_and_broken_data_is_not_kept passes here.

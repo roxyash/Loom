@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:15:27.258
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:15:27.259
+Test Case 'SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne' started at 2026-12-25 14:15:27.259
+Test Case 'SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne' passed (41.8 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:16:09.059
+	 Executed 1 test, with 0 failures (0 unexpected) in 41.8 (41.8) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:16:09.059
+	 Executed 1 test, with 0 failures (0 unexpected) in 41.8 (41.8) seconds

@@ -1,0 +1,9 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:15:19.269
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:15:19.270
+Test Case 'SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan' started at 2026-12-25 14:15:19.270
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:158: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertGreaterThanOrEqual failed: ("5") is less than ("24") - pressed
+Test Case 'SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan' failed (46.18 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 14:16:05.450
+	 Executed 1 test, with 1 failure (0 unexpected) in 46.18 (46.18) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 14:16:05.450
+	 Executed 1 test, with 1 failure (0 unexpected) in 46.18 (46.18) seconds

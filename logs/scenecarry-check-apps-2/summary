@@ -1,0 +1,9 @@
+0 testACaretInAViewBlinksBesideAZoomInAnotherView | differs 0 few 0 photo 0 all 0 | in 7.878 
+0 testAViewThatComesOrGoesDuringAZoomIsShown | differs 0 few 0 photo 0 all 0 | in 16.684 
+0 testAZoomInAViewLooksLikeAPaintedOne | differs 0 few 0 photo 0 all 0 | in 23.058 
+1 testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan | differs 0 few 1 photo 0 all 1 | in 46.18 
+      XCTAssertGreaterThanOrEqual failed: ("5") is less than ("24") - pressed
+0 testAZoomBesideOtherViewsLooksLikeAPaintedOne | differs 0 few 0 photo 0 all 0 | in 41.8 
+1 testAZoomThatStartsWithATapInAViewIsKept | differs 0 few 1 photo 0 all 1 | in 11.569 
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("18") - 
+0 testPhotosOfAViewThatArriveDuringAZoomAreShown | differs 0 few 0 photo 0 all 0 | in 6.026 

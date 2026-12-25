@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:17:08.778
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:17:08.780
+Test Case 'SceneCarryTests.testAViewThatIsLetGoWhileItFliesIsGone' started at 2026-12-25 14:17:08.780
+Test Case 'SceneCarryTests.testAViewThatIsLetGoWhileItFliesIsGone' passed (2.985 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:17:11.765
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.985 (2.985) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:17:11.765
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.985 (2.985) seconds
