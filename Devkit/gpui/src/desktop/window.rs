@@ -78,6 +78,7 @@ thread_local! {
     static STEP: Cell<Option<extern "C" fn(f32, f32, f32, f32) -> bool>> = const { Cell::new(None) };
     static HOOKS: Cell<Option<Hooks>> = const { Cell::new(None) };
     static PENDING: RefCell<Pending> = RefCell::default();
+    static ARRIVED: Cell<Option<bool>> = const { Cell::new(None) };
     static GLIDE: RefCell<Glide> = RefCell::default();
     static GLIDE_FRAME: Cell<Option<GlideFrame>> = const { Cell::new(None) };
     static GLIDE_GENERATION: Cell<u64> = const { Cell::new(0) };
@@ -148,6 +149,7 @@ pub fn asks() -> bool {
 pub fn swap(kept: &mut Kept) {
     use std::mem::swap;
     PENDING.with_borrow_mut(|v| swap(v, &mut kept.pending));
+    ARRIVED.take();
     GLIDE.with_borrow_mut(|v| swap(v, &mut kept.glide));
     SHOWN.with_borrow_mut(|v| swap(v, &mut kept.shown));
     NEXT.with_borrow_mut(|v| swap(v, &mut kept.next));
@@ -197,6 +199,7 @@ fn stage_frame(bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) -> Opt
         media::read_asked();
         stage::sweep(cx, window);
     }
+    ARRIVED.take();
     let scene = stage::end();
     drawn.then_some(scene)
 }
@@ -214,6 +217,7 @@ fn carried_frame(window: &mut Window, cx: &mut App) -> Option<stage::Scene> {
     media::sweep(cx, window);
     let scene = carried.into_scene()?;
     media::read_asked();
+    ARRIVED.take();
     loom_host_fly();
     Some(scene)
 }
@@ -285,6 +289,7 @@ fn advance(window: &mut Window, cx: &mut App) {
 
 pub fn forget() {
     PENDING.take();
+    ARRIVED.take();
     GLIDE.with_borrow_mut(Glide::stop);
     GLIDE_FRAME.take();
     MOMENTUM.take();
@@ -332,6 +337,7 @@ fn hooks(f: impl FnOnce(Hooks)) {
 }
 
 fn input(f: impl FnOnce(Input)) {
+    ARRIVED.take();
     if let Some(input) = HOOKS.get().and_then(|h| h.input) {
         f(input);
     }
@@ -1357,13 +1363,12 @@ pub fn retain_probe_text() {
 
 #[ffi_export]
 pub fn loom_host_redraw() {
-    PENDING.with_borrow_mut(|p| p.redraw = true);
+    let is_arrival = ARRIVED.take() == Some(true);
+    PENDING.with_borrow_mut(|p| if is_arrival { p.arrival = true } else { p.redraw = true });
 }
 
-#[ffi_export]
-pub fn loom_host_arrive(photo: u32) {
-    let is_awaited = stage::carry::awaits(photo);
-    PENDING.with_borrow_mut(|p| if is_awaited { p.arrival = true } else { p.redraw = true });
+pub fn arrive(photo: u32) {
+    ARRIVED.set(Some(ARRIVED.get() != Some(false) && stage::carry::awaits(photo)));
 }
 
 #[cfg(not(feature = "capture"))]
@@ -1731,22 +1736,24 @@ mod tests {
     }
 
     thread_local! {
-        static PHOTO: Cell<u32> = const { Cell::new(0) };
+        static PHOTOS: Cell<[u32; 2]> = const { Cell::new([0; 2]) };
         static LATE: Cell<u32> = const { Cell::new(0) };
+        static IS_LATE: Cell<bool> = const { Cell::new(false) };
     }
 
     extern "C" fn paint_late(part: u32) {
-        assert_eq!(part, 1);
         LATE.set(LATE.get() + 1);
-        paint_photo();
+        IS_LATE.set(true);
+        paint_photo(part as usize - 1);
     }
 
-    fn paint_photo() {
-        stage::carry::loom_carry_enter(stage::carry::LoomPart { y: 100., width: 40., height: 40., margin: 60., is_seen: true, ..Default::default() });
-        if media::is_there(PHOTO.get()) {
-            assert!(media::loom_image_paint(PHOTO.get(), 0., 0., 100., 40., 40., 0., 100., 40., 40., 0., 0., 0., 0., 0, 1., 1.));
+    fn paint_photo(index: usize) {
+        let (photo, y) = (PHOTOS.get()[index], 100. + 60. * index as f32);
+        stage::carry::loom_carry_enter(stage::carry::LoomPart { y: y.into(), width: 40., height: 40., margin: 60., is_seen: true, ..Default::default() });
+        if media::is_there(photo) {
+            assert!(media::loom_image_paint(photo, 0., 0., y, 40., 40., 0., y, 40., 40., 0., 0., 0., 0., 0, 1., 1.));
         } else {
-            stage::carry::loom_carry_postpone(PHOTO.get());
+            stage::carry::loom_carry_postpone(photo);
         }
         stage::carry::loom_carry_leave();
     }
@@ -1757,7 +1764,7 @@ mod tests {
 
     extern "C" fn fly() {
         let progress = flown(1, 0.);
-        if progress < 1. && LATE.get() == 0 {
+        if progress < 1. && !IS_LATE.take() {
             let curve = stage::carry::loom_carry_curve(progress, 10.05 - staged_at());
             let center = stage::carry::LoomLeg { from_x: 20., from_y: 20., to_x: 220., to_y: 20., curve };
             stage::carry::loom_carry_fly(0, center, stage::carry::LoomLeg::default());
@@ -1774,7 +1781,8 @@ mod tests {
         if access::loom_access_active() {
             access::place_for_test((200. * progress) as f32);
         }
-        paint_photo();
+        (0..2).for_each(paint_photo);
+        show_other();
         if progress < 1. {
             loom_host_fly();
         }
@@ -1792,11 +1800,11 @@ mod tests {
         loom_host_wake(0.);
     }
 
-    fn flights(asks: Option<(u32, &[fn()])>, ticks: bool) -> Vec<(u32, u32)> {
+    fn flights(asks: &[(u32, &[fn()])], ticks: bool) -> Vec<(u32, u32)> {
         flights_heard(asks, ticks, None).into_iter().map(|(painted, shown, _)| (painted, shown)).collect()
     }
 
-    fn flights_heard(asks: Option<(u32, &[fn()])>, ticks: bool, listener: Option<(u32, bool, bool)>) -> Vec<(u32, u32, Vec<f32>)> {
+    fn flights_heard(asks: &[(u32, &[fn()])], ticks: bool, listener: Option<(u32, bool, bool)>) -> Vec<(u32, u32, Vec<f32>)> {
         extern "C" fn tick() -> f64 {
             TEST_TIME.get().unwrap_or_default()
         }
@@ -1805,7 +1813,7 @@ mod tests {
         surface::recycle();
         PREPARED.set(0);
         LATE.set(0);
-        PHOTO.set(media::tests::empty_photo());
+        PHOTOS.set([(); 2].map(|_| media::tests::empty_photo()));
         TEST_TIME.set(Some(10.));
         install_hooks(flying, mouse, scroll, key);
         if ticks {
@@ -1821,7 +1829,7 @@ mod tests {
         let counts = (1..=8)
             .map(|frame| {
                 let before = (PREPARED.get(), surface::snapshot().frames);
-                if let Some((_, asks)) = asks.filter(|(asked, _)| *asked == frame) {
+                for (_, asks) in asks.iter().filter(|(asked, _)| *asked == frame) {
                     visual.update(|window, cx| {
                         asks.iter().for_each(|ask| ask());
                         settle(window, cx);
@@ -1859,7 +1867,7 @@ mod tests {
         for ticks in [false, true] {
             for from in [1, 3] {
                 for waits in [false, true] {
-                    let heard = |paints| flights_heard(None, ticks, Some((from, waits, paints)));
+                    let heard = |paints| flights_heard(&[], ticks, Some((from, waits, paints)));
                     let (carried, painted) = (heard(false), heard(true));
                     for (frame, (carried, painted)) in (1..).zip(carried.iter().zip(&painted)) {
                         let name = format!("ticks {ticks} from {from} waits {waits} frame {frame}");
@@ -1876,38 +1884,106 @@ mod tests {
     fn a_flight_carries_the_finished_scene_until_it_lands_or_a_frame_is_asked_for() {
         let asks: [&[fn()]; 2] = [&[redraw], &[fly_on, wake_at_once]];
         for ticks in [false, true] {
-            assert_eq!(flights(None, ticks), [(0, 1), (0, 1), (0, 1), (0, 1), (0, 1), (1, 1), (0, 0), (0, 0)]);
+            assert_eq!(flights(&[], ticks), CARRIED);
             for asks in asks {
-                assert_eq!(flights(Some((3, asks)), ticks), [(0, 1), (0, 1), (1, 1), (0, 1), (0, 1), (1, 1), (0, 0), (0, 0)]);
+                assert_eq!(flights(&[(3, asks)], ticks), PAINTED);
+            }
+        }
+    }
+
+    fn show_photo(index: usize) {
+        media::tests::show_photo(PHOTOS.get()[index], 4, 4);
+    }
+
+    fn show_first() {
+        show_photo(0);
+    }
+
+    fn show_second() {
+        show_photo(1);
+    }
+
+    fn show_other() {
+        media::tests::show_photo(media::tests::empty_photo(), 4, 4);
+    }
+
+    fn first_arrives() {
+        show_first();
+        redraw();
+    }
+
+    fn second_arrives() {
+        show_second();
+        redraw();
+    }
+
+    fn press() {
+        input(|h| (h.mouse)(1, 0., 0., 0, 1, 0));
+        redraw();
+    }
+
+    const CARRIED: [(u32, u32); 8] = [(0, 1), (0, 1), (0, 1), (0, 1), (0, 1), (1, 1), (0, 0), (0, 0)];
+    const PAINTED: [(u32, u32); 8] = [(0, 1), (0, 1), (1, 1), (0, 1), (0, 1), (1, 1), (0, 0), (0, 0)];
+
+    #[test]
+    fn awaited_photos_that_arrive_leave_the_flight_alone() {
+        let asks: [(&[fn()], u32); 3] = [(&[first_arrives], 1), (&[first_arrives, second_arrives], 2), (&[show_first, show_second, redraw], 2)];
+        for ticks in [false, true] {
+            for (index, (asks, late)) in asks.into_iter().enumerate() {
+                for frame in [1, 3] {
+                    assert_eq!((flights(&[(frame, asks)], ticks), LATE.get()), (CARRIED.to_vec(), late), "{index}, frame {frame}");
+                }
             }
         }
     }
 
     #[test]
-    fn an_awaited_photo_that_arrives_leaves_the_flight_alone() {
-        const CARRIED: [(u32, u32); 8] = [(0, 1), (0, 1), (0, 1), (0, 1), (0, 1), (1, 1), (0, 0), (0, 0)];
-        const PAINTED: [(u32, u32); 8] = [(0, 1), (0, 1), (1, 1), (0, 1), (0, 1), (1, 1), (0, 0), (0, 0)];
-        fn show(photo: u32) {
-            media::tests::show_photo(photo, 4, 4);
-            loom_host_arrive(photo);
+    fn a_redraw_beside_a_photo_that_arrives_paints_the_frame() {
+        fn arrives_in_another_window() {
+            let mut other = stage::Stage::default();
+            stage::swap(&mut other);
+            first_arrives();
+            stage::swap(&mut other);
         }
-        fn show_awaited() {
-            show(PHOTO.get());
+        fn show_and_change_the_window() {
+            show_first();
+            let mut other = Kept::default();
+            swap(&mut other);
+            swap(&mut other);
         }
-        fn show_other() {
-            show(media::tests::empty_photo());
+        fn show_on_another_thread() {
+            let photo = PHOTOS.get()[0];
+            assert!(!std::thread::spawn(move || media::loom_image_push(photo, 4, 4, Some([255; 64].as_slice().into()))).join().unwrap());
         }
-        let asks: [(&[fn()], _, _); 6] = [
-            (&[show_awaited], CARRIED, 1),
-            (&[show_awaited, redraw], PAINTED, 0),
-            (&[redraw, show_awaited], PAINTED, 0),
-            (&[show_other, show_awaited], PAINTED, 0),
-            (&[show_awaited, show_other], PAINTED, 0),
-            (&[show_awaited, wake_at_once], PAINTED, 0),
+        let asks: [&[fn()]; 13] = [
+            &[redraw, first_arrives],
+            &[first_arrives, redraw],
+            &[first_arrives, redraw, second_arrives],
+            &[show_first, show_second, redraw, redraw],
+            &[show_first, press],
+            &[first_arrives, press],
+            &[first_arrives, wake_at_once],
+            &[show_other, redraw, first_arrives],
+            &[show_other, first_arrives],
+            &[show_first, show_other, redraw],
+            &[arrives_in_another_window],
+            &[show_and_change_the_window, redraw],
+            &[show_on_another_thread, redraw],
         ];
         for ticks in [false, true] {
-            for (index, (asks, counts, late)) in asks.into_iter().enumerate() {
-                assert_eq!((flights(Some((3, asks)), ticks), LATE.get()), (counts.to_vec(), late), "{index}");
+            for (index, asks) in asks.into_iter().enumerate() {
+                assert_eq!((flights(&[(3, asks)], ticks), LATE.get()), (PAINTED.to_vec(), 0), "{index}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_photo_answers_for_no_redraw_of_a_later_frame() {
+        let asks: [&[fn()]; 2] = [&[first_arrives], &[show_first]];
+        for ticks in [false, true] {
+            for asks in asks {
+                let counts = flights(&[(3, asks), (4, &[redraw])], ticks);
+                assert_eq!((counts, LATE.get()), (vec![(0, 1), (0, 1), (0, 1), (1, 1), (0, 1), (1, 1), (0, 0), (0, 0)], 1));
             }
         }
     }

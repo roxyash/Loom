@@ -30,6 +30,9 @@ final class SceneCarryTests: XCTestCase {
     private final class Album {
         private var photos: [String: UInt32] = [:]
         private var waiting: [(photo: UInt32, side: Int, name: String)] = []
+        private(set) var delivered = 0
+        var holds = false
+        var hidesPhoto = false
 
         func picture(_ name: String, _ size: CGSize) -> HostPicture {
             let side = Int(max(size.width, size.height).rounded()), key = "\(name):\(side)"
@@ -41,12 +44,14 @@ final class SceneCarryTests: XCTestCase {
         }
 
         func deliver() {
+            guard !holds else { return }
             for (photo, side, name) in waiting {
                 let pixel = [UInt8(truncatingIfNeeded: side &* 53), UInt8(truncatingIfNeeded: name.utf8.reduce(0) { $0 &* 31 &+ Int($1) }), 90, 255]
                 let pixels = [pixel, pixel, pixel, pixel].flatMap { $0 }
                 XCTAssertTrue(loom_image_show(photo, 2, 2, pixels, pixels.count))
-                loom_host_arrive(photo)
+                RenderWindows.current.redraw()
             }
+            delivered = waiting.count
             waiting.removeAll()
         }
 
@@ -73,7 +78,7 @@ final class SceneCarryTests: XCTestCase {
         func show(_ side: UInt32) {
             let pixels: [UInt8] = (0..<side * side).flatMap { [UInt8(truncatingIfNeeded: $0 &* 37), UInt8(truncatingIfNeeded: $0 &* 91), 140, 255] }
             XCTAssertTrue(loom_image_show(photo, side, side, pixels, pixels.count))
-            loom_host_arrive(photo)
+            RenderWindows.current.redraw()
         }
     }
 
@@ -144,7 +149,7 @@ final class SceneCarryTests: XCTestCase {
         var time = 0.0, painted = 0
         for shown in stage.screens {
             let host = shown.images.host
-            shown.images.host = { name, size in name == "photo" ? HostPicture(id: photo) : name == "film" ? HostPicture(id: photo, next: 1.0 / 30) : name.hasPrefix("album:") ? album.picture(name, size) : host?(name, size) }
+            shown.images.host = { name, size in name == "photo" ? album.hidesPhoto ? nil : HostPicture(id: photo) : name == "film" ? HostPicture(id: photo, next: 1.0 / 30) : name.hasPrefix("album:") ? album.picture(name, size) : host?(name, size) }
             shown.clock.uptime = { time }
         }
         screen.clock.uptime = { time }
@@ -368,6 +373,40 @@ final class SceneCarryTests: XCTestCase {
         }
         let missing = try play(alone(grid), 24, carries: true) { step, stage in if step == 2 { stage.zoom(5) } }
         XCTAssertNotEqual(shown.carried.picture, missing.picture)
+    }
+
+    func testAChangeThatComesWithNewPhotosIsShown() throws {
+        let source = tiles("Image(n % 4 == 0 ? \"photo\" : \"album:\\(n)\").contentMode(\"fill\").fillWidth().fillHeight()\nif picked == n { Circle().fill(.white).frame(width: 9, height: 9) }")
+        let changes: [(name: String, least: Int, act: (Stage) -> Void)] = [
+            ("another photo", 8, { $0.show(5) }),
+            ("no photo", 8, { stage in
+                stage.album.hidesPhoto = true
+                RenderWindows.current.redraw()
+            }),
+            ("a tile", 8, { stage in stage.screen.change(0) { $0.set("picked", .int(1)) } }),
+            ("theme", 4, { stage in
+                stage.screen.repaint(dark: true)
+                RenderWindows.current.redraw()
+            })
+        ]
+        func film(_ change: ((Stage) -> Void)?) -> (Int, Stage) -> Void {
+            { step, stage in
+                if step == 0 { stage.show(8) }
+                if step == 2 {
+                    stage.zoom(5)
+                    stage.album.holds = true
+                }
+                if step == 6 { stage.album.holds = false }
+                guard step == 7 else { return }
+                XCTAssertGreaterThan(stage.album.delivered, 0)
+                change?(stage)
+            }
+        }
+        let same = try play(alone(source), 24, carries: true, film(nil))
+        for change in changes {
+            let shown = try compare(1...24, of: source, carried: change.least, change.name, film(change.act))
+            XCTAssertNotEqual(shown.carried.picture, same.picture, change.name)
+        }
     }
 
     func testAThemeOrASizeThatChangesDuringAZoomIsShown() throws {
@@ -657,6 +696,27 @@ final class SceneCarryTests: XCTestCase {
             if step == 2 { stage.zoom(2) }
         }
         XCTAssertNotEqual(shown.carried.picture, missing.picture)
+    }
+
+    func testAChangeInAnotherViewThatComesWithPhotosIsShown() throws {
+        let source = tiles("Image(\"peer:\\(n)\").contentMode(\"fill\").fillWidth().fillHeight()")
+        for isFirst in [true, false] {
+            let photos = Photos()
+            func film(picks: Bool) -> (Int, Stage) -> Void {
+                { step, stage in
+                    let pick = { stage.screens[1].change(0) { $0.set("picked", .int(1)) } }
+                    if step == 0 { photos.deliver() }
+                    if step == 2 { stage.zoom(2) }
+                    guard step == 7 else { return }
+                    if picks, isFirst { pick() }
+                    photos.deliver()
+                    if picks, !isFirst { pick() }
+                }
+            }
+            let shown = try compare(1...24, in: views([source, tiles("")], photos), carried: 8, "change first \(isFirst)", film(picks: true))
+            let same = try play(views([source, tiles("")], photos), 24, carries: true, film(picks: false))
+            XCTAssertNotEqual(shown.carried.picture, same.picture)
+        }
     }
 
     func testAViewThatComesOrGoesDuringAZoomIsShown() throws {
