@@ -1,5 +1,7 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 23:00 UTC: the author's line goes on to `check-wheel-30` = b521ce4e (28 = stickers, 29 = the missing photo of a pressed tile, 30 = the stage of a view). A new session, KEY tap, counts 29 and 30 in the app window. So leave the last point of STATE 22:20 (app window with a tap) to it. Yours stay: the tests and the facts 1 to 5 on check-wheel-30 if 27 is not built yet, else on 27, and SceneCarryTests every step on 30 at the end.
+
 STATE 22:35 UTC: `check-wheel-28` = 1d37845e is check-wheel-27 with one line more (Animations.found). If check-wheel-27 is not built yet, take 28 for everything of STATE 22:20.
 
 STATE 22:20 UTC: `check-wheel-27` = ec5dc487 answers all your open finds, on top of check-wheel-26. Finish what runs on 25 or 26 only if it is nearly done, else go over to this one: compile, SceneCarryTests every step, `cargo test --lib --locked --features capture`. Then these facts, each with the piece in and out:
