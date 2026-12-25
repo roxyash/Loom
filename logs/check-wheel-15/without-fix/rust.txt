@@ -1,0 +1,14 @@
+== none
+test result: ok. 827 passed; 0 failed; 13 ignored; 0 measured; 40 filtered out; finished in 145.57s
+== waslost
+test desktop::stage::carry::tests::a_frame_after_one_that_cannot_be_moved_is_not_kept ... FAILED
+test result: FAILED. 826 passed; 1 failed; 13 ignored; 0 measured; 40 filtered out; finished in 162.64s
+== items
+test desktop::stage::carry::tests::a_frame_after_one_that_cannot_be_moved_is_not_kept ... FAILED
+test result: FAILED. 826 passed; 1 failed; 13 ignored; 0 measured; 40 filtered out; finished in 192.93s
+== arrival
+test desktop::window::tests::a_flight_carries_the_finished_scene_until_it_lands_or_a_frame_is_asked_for ... FAILED
+test desktop::window::tests::a_photo_answers_for_no_redraw_of_a_later_frame ... FAILED
+test desktop::window::tests::a_redraw_beside_a_photo_that_arrives_paints_the_frame ... FAILED
+test result: FAILED. 824 passed; 3 failed; 13 ignored; 0 measured; 40 filtered out; finished in 175.18s
+rc done

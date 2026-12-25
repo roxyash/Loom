@@ -1,0 +1,8 @@
+. ~/kit/env.sh; until grep -q '^first done' $R/log/w18.log && grep -qE '^rc' $R/log/cargotest18.log; do sleep 2; done
+pkill -f kit/cargomut15.sh; cd $R/tree-trace; git checkout -q -f --detach 6f11c377; python3 -I ~/kit/mut18.py $R/tree-trace || exit 1
+bash ~/kit/plain.sh tree-trace > $R/log/plain-mut18.log 2>&1
+cd $R/tree-test; for f in Sources/LoomDesktop/RowReplay.swift Sources/LoomDesktop/Painter.swift Tests/LoomDesktopTests/SceneCarryTests.swift; do cp $R/tree-trace/Devkit/desktop/$f Devkit/desktop/$f; done; bash ~/kit/dbg.sh mut18 > $R/log/dbg-mut18.log 2>&1; tail -n1 $R/log/dbg-mut18.log
+export LD_LIBRARY_PATH=$R/lib-tree-trace VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1); cd $R/tree-test/Devkit/desktop; mkdir -p $R/mut18
+one() { IFS=: read -r m t <<< "$1"; f=$R/mut18/$m-$t.log; CARRY_MUT=$m $R/bundle-mut18/LoomDesktopPackageTests.xctest LoomDesktopTests.SceneCarryTests/$t > $f 2>&1; echo "out '$m' $t: $(grep Executed $f | tail -1 | grep -oE 'with.*unexp')"; grep -E 'error:|^C moved' $f | sed -E 's/.*error: [^:]* : //; s/^/      /' | cut -c1-200; }
+export -f one; for m in none gapfly still gapphotos cull repeat; do for t in testAPressedTileFadesBetweenTheShapesThatFlyOverAndUnderIt testATapDuringAZoomIsShown testAZoomIsKeptAgainAfterATap testAZoomThatStartsWithATapInAViewIsKept testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan; do echo $m:$t; done; done | xargs -P 2 -I{} bash -c 'x=$(one {}); echo "$x"'; echo swift done
+sed 's/waslost items arrival/gapfly still gapphotos/; s/until grep.*done; cd/cd/; s/desktop:: 2/stage:: 2/' ~/kit/cargomut15.sh > ~/kit/cargomut18.sh; bash ~/kit/cargomut18.sh; echo all done

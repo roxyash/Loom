@@ -1,0 +1,2 @@
+. ~/kit/env.sh; bash ~/kit/marked.sh app > $R/log/marked-w18.log 2>&1; bash ~/kit/release.sh app w18 | tail -n 3; cd ~/kit/tools; ./pair.sh media-grid-zoom - w18:LOOM_APP=1 w18:LOOM_APP=2; for v in 1 2; do python3 -I clean-pair.py $R/shots/media-grid-zoom - main-LOOM_APP_$v w18-LOOM_APP_$v; done; echo pictures done
+JOBS=2 ./count.sh w18:media-grid-zoom:LOOM_APP=1 w18:media-grid-zoom:LOOM_APP=2; echo rc done

@@ -2,6 +2,10 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
+## check-wheel-18 6f11c377
+- Compiles, debug with all tests, no fix needed.
+- First tests, every step equal: testAPressedTileFadesBetweenTheShapesThatFlyOverAndUnderIt passes (24 moved wanted), testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn passes (Scene3D moves now), testATapDuringAZoomIsShown passes with its old number. The rest is running.
+
 ## check-wheel-16 06ad1ba8
 ### What flies in starts its own clock
 testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn, 8 contents, steps 14 to 30:
@@ -20,7 +24,8 @@ Pictures: logs/check-wheel-15.
 | taken out | tests | result |
 |---|---|---|
 | the look at the items of the last frame in `is_movable` | testAZoomUnderABlurredBarIsKeptOnceTheBarIsGone | fails: 0 moved, 20 wanted. **With the code as it is 26 of 46 steps are moved** |
-| `!self.was_lost` | the same, testACarriedZoomLooksLikeAPaintedOne | **pass, the same 26 and 16 moved steps: no Swift test that was run notices it.** Rust tests with the switch follow |
+| `!self.was_lost` | the same, testACarriedZoomLooksLikeAPaintedOne | **pass, the same 26 and 16 moved steps: no Swift test that was run notices it.** The Rust test a_frame_after_one_that_cannot_be_moved_is_not_kept fails without it, and without the look at the items too |
+| every redraw counts as an arrival | Rust, desktop:: | 3 fail: a_flight_carries_the_finished_scene_until_it_lands_or_a_frame_is_asked_for, a_photo_answers_for_no_redraw_of_a_later_frame, a_redraw_beside_a_photo_that_arrives_paints_the_frame |
 | `movesPlaces` | the same two and testAThemeOrASizeThatChangesDuringAZoomIsShown | **pass, the same numbers: none of them notices it** |
 | every redraw counts as an arrival | testAChangeThatComesWithNewPhotosIsShown | fails for the right reason: "no photo", "a tile", "theme" differ after step 8, "another photo" is equal |
 | the same | testAChangeInAnotherViewThatComesWithPhotosIsShown | fails: both cases differ after step 8. The narrower turn is not needed any more |
