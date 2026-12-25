@@ -1214,36 +1214,35 @@ final class Animations {
             let shown = Moving(kept, frame)
             return motion.plays(rest) ? present(motion, shown, running: moves) : (shown, moves)
         }
-        let look = first ?? model()
-        var out = look
+        var out = first ?? model()
         out.frame = frame
         let dress = curves(s).dress
-        if first != nil, look.shadow == nil, s.pathData.isEmpty, s.borderSides.isNull, e.kind != .svg {
-            (out.opacity, out.border) = (max(0, min(1, look.opacity)), max(0, look.border))
-            out.radii = motion.radii.aim(look.radii, arrives ? curve : dress, at: time, keeps: keeps, tail: tail)
+        if first != nil, out.shadow == nil, s.pathData.isEmpty, s.borderSides.isNull, e.kind != .svg {
+            (out.opacity, out.border) = (max(0, min(1, out.opacity)), max(0, out.border))
+            out.radii = motion.radii.aim(out.radii, arrives ? curve : dress, at: time, keeps: keeps, tail: tail)
             let dressing = motion.radii.running, dressed = KeptLook(out)
             motion.kept = dressing ? nil : (rest, dressed)
             return present(motion, Moving(dressed, out.frame, onlyMoves: !dressing || Self.isHollow(e)), running: moves || dressing)
         }
         let recolor = lands ? nil : s.colorCurve ?? dress
-        let state = look.fill.state || motion.fill.target.state
+        let state = out.fill.state || motion.fill.target.state
         let hover = still || s.animation <= 0 ? nil : LoomCurve(kind: .timing("easeOut"), duration: s.animation, delay: 0)
-        out.opacity = max(0, min(1, motion.opacity.aim(look.opacity, dress, at: time, keeps: keeps, tail: tail)))
-        if motion.turn.running || motion.turn.target != look.turn { out.turn = motion.turn.aim(look.turn, dress, at: time, keeps: keeps, tail: tail) }
-        out.radii = motion.radii.aim(look.radii, arrives ? curve : dress, at: time, keeps: keeps, tail: tail)
-        out.fill = motion.fill.aim(look.fill, state ? hover : recolor, at: time, keeps: keeps, tail: tail)
-        out.border = max(0, motion.border.aim(look.border, dress, at: time, keeps: keeps, tail: tail))
-        out.edge = motion.edge.aim(look.edge, recolor, at: time, keeps: keeps, tail: tail)
+        out.opacity = max(0, min(1, motion.opacity.aim(out.opacity, dress, at: time, keeps: keeps, tail: tail)))
+        if motion.turn.running || motion.turn.target != out.turn { out.turn = motion.turn.aim(out.turn, dress, at: time, keeps: keeps, tail: tail) }
+        out.radii = motion.radii.aim(out.radii, arrives ? curve : dress, at: time, keeps: keeps, tail: tail)
+        out.fill = motion.fill.aim(out.fill, state ? hover : recolor, at: time, keeps: keeps, tail: tail)
+        out.border = max(0, motion.border.aim(out.border, dress, at: time, keeps: keeps, tail: tail))
+        out.edge = motion.edge.aim(out.edge, recolor, at: time, keeps: keeps, tail: tail)
         let blur = motion.blur.aim(Look.blur(e), dress, at: time, keeps: keeps, tail: tail)
         if motion.blur.running { out.blur = max(0, blur) }
         out.pathFrame = motion.path.aim(s.pathData, fits: s.contentMode != "original", in: out.frame.size, dress, at: time, keeps: keeps, tail: tail)
         if !s.borderSides.isNull || !motion.sides.target.isEmpty {
-            let sides = Insets(borderSides: s.borderSides).borderRects(in: look.frame.size)
+            let sides = Insets(borderSides: s.borderSides).borderRects(in: rest.frame.size)
             let morphs = LoomPathMorph.start(from: motion.sides.target, to: sides, commands: \.count) != nil
             let moved = motion.sides.aim(sides, morphs ? dress : nil, at: time, keeps: keeps && morphs, tail: tail)
             if motion.sides.running { out.sides = moved }
         }
-        out.shadow = motion.shadow.aim(look.shadow, dress, fading: recolor, at: time, keeps: keeps, tail: tail)
+        out.shadow = motion.shadow.aim(out.shadow, dress, fading: recolor, at: time, keeps: keeps, tail: tail)
         if e.kind == .svg || !s.pathData.isEmpty {
             let trim = motion.stroke.aim(StrokeTrim(s.stroke), dress, at: time, keeps: keeps, tail: tail)
             if motion.stroke.running { out.pathStroke = trim }
