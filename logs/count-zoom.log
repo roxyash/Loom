@@ -1,0 +1,7 @@
+boxes-media-grid-zoom rc 0, parts 890, 389 s, boxes f0481c48364eeb3432b48584ed8eba98a8cb4f74
+main-media-grid-zoom rc 0, parts 890, 395 s, main bed25979
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-media-grid-zoom                       12.675  12.017   19.87   39.87   46.54     238   12.78      0   0.000     2  0.349
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+boxes-media-grid-zoom                      12.451  11.937   19.15   39.84   46.12     238   12.55      0   0.000     2  0.347
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

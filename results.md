@@ -2,6 +2,20 @@
 
 Branch `check-boxes-0` = f0481c48 on main bed25979. Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image `swift:6.2.3-noble` (/usr copied to /opt/swift), Rust 1.100.0.
 
+## First answer
+
+- f0481c48 compiles without a fix. Rust library tests: 845 passed, 0 failed, 13 ignored. LoomDesktop suite: 3543 run, 2 skipped, 0 failed.
+- media-grid-zoom, user instructions of the main thread, all 240 steps, `tools/count.sh main:media-grid-zoom boxes:media-grid-zoom`:
+
+| | mean | median | p95 | p99 | max |
+|---|---|---|---|---|---|
+| main bed25979 | 12.675 | 12.017 | 19.87 | 39.87 | 46.54 |
+| f0481c48 | 12.451 | 11.937 | 19.15 | 39.84 | 46.12 |
+
+  M per step. 0.224 less in the mean (1.8 %), expected were 0.25. One run each here, the second run of main is in section 4.
+- Pictures of media-grid-zoom, `tools/pair.sh media-grid-zoom - main main+ boxes`: main against main 240 of 240 equal, f0481c48 against main 240 of 240 equal, byte for byte.
+- One defect found and fixed on check-boxes-1, see section 6.
+
 ## 7a. With the calm commit, check-boxes-2 = a88fc05d (16080139 cherry-picked on check-boxes-1)
 
 Cherry-picked without a conflict, compiles. Rust library tests: 860 listed, 847 passed, 0 failed, 13 ignored. This run also has all of check-boxes-1 in it.

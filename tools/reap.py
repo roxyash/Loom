@@ -18,6 +18,11 @@ def take(n):
         for name, rule in MARKS.items():
             cost = p.inclusive(rule)
             if cost: row[name] = cost
+        if os.environ.get("RAST") == "1":
+            row["all"] = 0
+            for path in files(n):
+                last = [l for l in os.popen(f"tail -n 5 {path}; head -n 40 {path}") if l.startswith(("totals:", "summary:"))]
+                row["all"] += int(last[0].split()[1]) if last else 0
         rows.append(row)
         if n in KEEP: os.rename(main, f"{folder}/keep-{n}")
     for f in files(n): os.remove(f) if os.path.exists(f) else None
