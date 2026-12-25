@@ -1,0 +1,16 @@
+media-grid-fling run all-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_WAIT_1-LOOM_APART_STATS_1 rc 0 pictures 240, jobs 314, last: apart-job 314 presented 314 us 2541, effect lines 0
+media-grid-fling run main+ rc 0 pictures 240, jobs 0, last: , effect lines 0
+media-grid-fling run all rc 0 pictures 240, jobs 0, last: , effect lines 0
+media-grid-fling run allw rc 0 pictures 240, jobs 0, last: , effect lines 0
+media-grid-fling run allw-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_WAIT_1-LOOM_APART_STATS_1 rc 0 pictures 240, jobs 315, last: apart-job 315 presented 315 us 2794, effect lines 0
+media-grid-fling run main rc 0 pictures 240, jobs 0, last: , effect lines 0
+== main against main+: 240 of 240 steps equal, 0 missing, first other -1; other by one level only in 0 steps; most pixels 0, largest channel step 0
+  step:pixels/more than one level/largest[area]
+== main against all: 240 of 240 steps equal, 0 missing, first other -1; other by one level only in 0 steps; most pixels 0, largest channel step 0
+  step:pixels/more than one level/largest[area]
+== main against all-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_WAIT_1-LOOM_APART_STATS_1: 240 of 240 steps equal, 0 missing, first other -1; other by one level only in 0 steps; most pixels 0, largest channel step 0
+  step:pixels/more than one level/largest[area]
+== main against allw: 240 of 240 steps equal, 0 missing, first other -1; other by one level only in 0 steps; most pixels 0, largest channel step 0
+  step:pixels/more than one level/largest[area]
+== main against allw-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_WAIT_1-LOOM_APART_STATS_1: 240 of 240 steps equal, 0 missing, first other -1; other by one level only in 0 steps; most pixels 0, largest channel step 0
+  step:pixels/more than one level/largest[area]
