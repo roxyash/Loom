@@ -2,17 +2,20 @@
 
 Base: check-mix-1 = cfdb4633 (zoom with boxes on main bed25979). Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image swift:6.2.3-noble, Rust 1.100.0, lavapipe of Mesa 25.2.8-0ubuntu0.24.04.5.
 
-- 18:46 UTC: building check-pixels-2 (e9105318, background) and check-pixels-3 (e6feb387, with patches), counting the main thread in six scenes.
+- 19:18 UTC: check-pixels-4 = f6b20501 (background only, cheaper on the main thread): pictures of zoom, fling and search equal in 240 of 240 steps each, Rust library tests 877 passed, 0 failed, 13 ignored. Counting six scenes, then the clock against GTK 4.20.
 
 ## 5. Ideas, one switch each (all threads, whole run, callgrind)
 
-| idea | all threads | to cfdb4633 | drawing and other threads without main | pictures of the zoom |
+| idea | all threads | to cfdb4633 | main thread, a moved step | pictures of the zoom |
 |---|---|---|---|---|
-| cfdb4633 | 81658 | | 79441 | |
-| background only between the photos, exact strips (throwaway) | 67911 | -16.8 % | -18.1 % | |
-| background and patches, clean (c3 = f135bbc5) | 66906 | **-18.1 %** | -18.7 % | 240 of 240 equal |
-| patches alone (c1 = 7632c638) | 76527 | -6.3 % | -6.5 % | 240 of 240 equal |
-| photos cut in two where another covers a side or a corner (throwaway) | 73069 | -10.5 % | -13.2 % | **11 of 240 equal, given up** |
+| cfdb4633 | 81658 | | 2.43 to 2.47 M | |
+| background only between the photos, exact strips (throwaway) | 67911 | -16.8 % | not counted | not compared |
+| **background on cells of 8 pixels** (check-pixels-2 = e9105318) | 67293 | **-17.6 %** | 2.72 M | 240 of 240 equal (as c6) |
+| background and patches (check-pixels-3 = e6feb387) | 66861 | -18.1 % | 3.16 M | 240 of 240 equal (as c3) |
+| patches alone (7632c638) | 76527 | -6.3 % | not counted | 240 of 240 equal |
+| photos cut in two where another covers a side or a corner (throwaway) | 73069 | -10.5 % | not counted | **11 of 240 equal, given up** |
+
+**Patches are given up:** beside the background they bring 0.6 % more, below the limit of 2 %, and cost the main thread 0.44 M a step. The branch stays for reference. The background goes on as check-pixels-4.
 
 - *Background*: 86 % of the background lie under photos. It is painted as rectangles on cells of 8 pixels, about 80 a step, that leave out what opaque photos cover: 0.23 of the window instead of 1 (`scripts/holes.py`, worked out).
 - *Patches*: the box under a photo is dropped by check-mix-1. Where the photo covers another photo that was painted before, the box is painted after all, but only there. gpui draws opaque boxes first and with depth, so the driver throws the covered pixels of the lower photo away before its shader runs. The photos themselves are handed over unchanged, so nothing about their pixels can change.
@@ -20,7 +23,6 @@ Base: check-mix-1 = cfdb4633 (zoom with boxes on main bed25979). Ubuntu 24.04 x8
 - Photos that are hidden completely: 3.5 of 114 a step, too few to be worth a commit of their own.
 - Looked at and not possible from outside gpui: opaque photos without blending, no depth test, no division by alpha (see point 1), photos cut by the clip instead of the quad (gpui cuts the quad already, `clip_to_mask` in shaders.wgsl).
 
-Whether the patches still pay beside the background is being counted (check-pixels-2 without, check-pixels-3 with them).
 
 ## 1. The table: what each kind of draw costs in the zoom
 

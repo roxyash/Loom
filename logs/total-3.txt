@@ -1,0 +1,2 @@
+threads 29, all 66860.9, main thread 2353.6, others 64507.3 M c5:media-grid-zoom rc 0 743 s
+threads 29, all 67293.3, main thread 2192.6, others 65100.7 M c4:media-grid-zoom rc 0 815 s
