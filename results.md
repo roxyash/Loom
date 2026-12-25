@@ -2,6 +2,27 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr exported to /opt/swift/usr, only its swift, clang, lld and llvm programs in PATH), Rust 1.100.0.
 
+## 3. The same on check-wheel-26 7ffb3b47: check-keep-21 ac5d5adb, pictures equal in 240 of 240 steps (18:35 UTC)
+Four commits on 7ffb3b47: the change of section 2, its test, and two repairs that the tests asked for. **Use this branch, not check-keep-20: that one has the three faults named below.**
+Commands: `count.sh PKG:media-grid-zoom`, `raw.sh media-grid-zoom - k21 w26`, `sums.py main.sums k21.sums`, `ten.py`. M user instructions of the main thread.
+
+| | mean of 240 | p99 | max | ten changes, mean | step after, mean | 2 | 26 | 50 | 74 | 98 | 122 | 146 | 170 | 194 | 218 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| main-media-grid-zoom | 12.713 | 39.86 | 46.52 | 31.78 | 14.67 | 24.5 | 39.9 | 46.5 | 24.4 | 16.6 | 31.9 | 37.3 | 19.2 | 31.1 | 46.4 |
+| w26-media-grid-zoom | 3.892 | 38.02 | 44.94 | 31.02 | 5.20 | 24.3 | 38.0 | 44.4 | 24.0 | 17.0 | 31.6 | 35.6 | 19.4 | 30.9 | 44.9 |
+| w26-media-grid-zoom-AGAIN_1 | 4.095 | 38.00 | 45.18 | 31.18 | 6.49 | 24.3 | 38.0 | 44.4 | 24.2 | 18.1 | 31.6 | 35.6 | 19.6 | 30.9 | 45.2 |
+| k21-media-grid-zoom | 3.850 | 37.02 | 43.59 | 29.39 | 5.86 | 24.4 | 37.0 | 38.7 | 22.6 | 16.0 | 31.3 | 32.3 | 17.3 | 30.8 | 43.6 |
+
+- Pictures against main bed25979: check-keep-21 240 of 240 byte for byte equal, 229 moved, check-wheel-26 itself too.
+- The ten change frames are cheaper in all nine changes after the first: compare the lines above. The mean of 240 and "step after" can't be compared between single runs: photos that arrive late make steps 75 to 79 painted ones in some runs, on both sides (1 painted step more in one run of the candidate, 5 in one of check-wheel-26).
+- SceneCarryTests, every step, each test in its own process: **no picture differs**, 42 of 45 pass. The three that fail are testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn (3 moved for 4), testATextOfAnotherSizeInAPressedTileIsShown (1 for 6) and testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack (1 for 24), by the number of moved steps, with the same numbers on 7ffb3b47 itself.
+- New test testAChangeDuringAZoomTakesWhatStaysOutOfTheKeptScene: 11 kinds of tiles, 3 zooms, with and without a wheel, 66 plays of 12 steps, every picture equal. It also counts the shapes that were taken over (`Painter.taken`), so it can't pass by painting everything where 4 or 16 are asked for. For five kinds it asks for none (a text that wraps, another fill, gradient, shadow, another opacity).
+
+### Three faults that the bench did not show, all repaired in ac5d5adb
+1. **A text that wraps differently in its new width** kept its old lines (testAZoomInterruptedAtAnyMoment, seeds 1 and 6). The Look is the same object, the lines are not. A text or a symbol is taken over only if its layout has the same size as when it was painted.
+2. A part that was outside the window and never painted, or one that waits to be painted again, could have been taken over as empty. Found by reading, refused now. A text whose inherited colour changed is refused as well.
+3. While a row is recorded for replay nothing may be taken over: the photo was missing in the recording and the kept scene was lost for the rest of the flight (two views, 5 moved steps for 13, no wrong picture).
+
 ## 2. The wider idea D works on 3c82bbc4: check-keep-20 25238bbc, pictures equal in 240 of 240 steps (17:35 UTC)
 What it does: when a new flight starts while the scene of the old one is still kept, an element whose look did not change (its Look object is the same one, plain kinds only: stacks, Rect, Text, Image) is not painted. Its motion is started as always, and its own shapes are taken out of the old scene, from where they stood there to where the element is now. A picture element is taken over too if it keeps its photo, one that asks for a new size is painted as before. Everything else is painted. 1 new file in Rust (carry/again.rs), about 40 lines in Painter.swift.
 Commands: `count.sh keep:media-grid-zoom`, `raw.sh media-grid-zoom 25,26,50,146,218 keep`, `sums.py main.sums keep.sums`, `ten.py`. M user instructions of the main thread.

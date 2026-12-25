@@ -1,0 +1,8 @@
+testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn rc 1 12 s
+SceneCarryTests.testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn : XCTAssertGreaterThanOrEqual failed: ("3") is less than ("4") - if n > 54 { Rect().fill("red").fillWidth().fillHeight().blur(40) }
+testATextOfAnotherSizeInAPressedTileIsShown rc 1 3 s
+SceneCarryTests.testATextOfAnotherSizeInAPressedTileIsShown : XCTAssertGreaterThanOrEqual failed: ("1") is less than ("6") - 
+testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack rc 1 0 s
+SceneCarryTests.testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack : XCTAssertGreaterThanOrEqual failed: ("1") is less than ("24") - 
+testAZoomBesideOtherViewsLooksLikeAPaintedOne rc 0 21 s
+DONE

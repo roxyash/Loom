@@ -1,0 +1,49 @@
+testTheClockMovesOnInACarriedFrame rc 0 1 s
+testATileWhoseCornersChangeWithoutPaintingThemIsCarried rc 0 14 s
+testACarriedZoomLooksLikeAPaintedOne rc 0 18 s
+testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne rc 0 138 s
+testAWheelDuringAZoomMovesTheKeptScene rc 0 32 s
+testAPointerThatOnlyChangesTheCursorDuringAZoomAsksForNoFrame rc 0 2 s
+testRowsThatAWheelBuildsWhileTheirListFliesAreShown rc 0 3 s
+testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn rc 1 12 s
+SceneCarryTests.testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn : XCTAssertGreaterThanOrEqual failed: ("3") is less than ("4") - if n > 54 { Rect().fill("red").fillWidth().fillHeight().blur(40) }
+testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack rc 0 2 s
+testPhotosAreAskedForInTheSameStepAsInAPaintedZoom rc 0 19 s
+testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside rc 0 25 s
+testPhotosThatArriveAfterAWheelBroughtTheirTilesInAreShown rc 0 16 s
+testATileThatLeavesDuringAZoomIsCarriedWhenAWheelBringsItBack rc 0 14 s
+testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn rc 0 4 s
+testWhatWaitsInALayerComesInWithTheLayer rc 0 1 s
+testAZoomUnderABlurredBarIsKeptOnceTheBarIsGone rc 0 10 s
+testAChangeDuringAZoomTakesWhatStaysOutOfTheKeptScene rc 0 286 s
+testAWheelDuringAFlightBesideStandingRowsLooksLikeAPaintedOne rc 0 2 s
+testABarThatFadesDuringAZoomLooksLikeAPaintedOne rc 0 9 s
+testAPhotoThatArrivesDuringAZoomIsShown rc 0 4 s
+testAThemeOrASizeThatChangesDuringAZoomIsShown rc 0 8 s
+testAChangeThatComesWithNewPhotosIsShown rc 0 14 s
+testATapDuringAZoomIsShown rc 0 7 s
+testAPressedTileFadesBetweenTheShapesThatFlyOverAndUnderIt rc 0 4 s
+testATextOfAnotherSizeInAPressedTileIsShown rc 1 1 s
+SceneCarryTests.testATextOfAnotherSizeInAPressedTileIsShown : XCTAssertGreaterThanOrEqual failed: ("1") is less than ("6") - 
+testAZoomIsKeptAgainAfterATap rc 0 7 s
+testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack rc 1 1 s
+SceneCarryTests.testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack : XCTAssertGreaterThanOrEqual failed: ("1") is less than ("24") - 
+testAPointerThatHoversOverMovingTilesIsShown rc 0 3 s
+testACaretBlinksBesideAZoom rc 0 3 s
+testTilesThatLeaveAndComeBackDuringAZoomAreShown rc 0 8 s
+testAVideoInATileKeepsPlayingDuringAZoom rc 0 4 s
+testRowsWithPicturesThatStandBesideAFlightAreShown rc 0 3 s
+testAFrameThatIsAskedForDuringAFlightDoesNotEndIt rc 0 2 s
+testRowsAreReplayedBesideAFlight rc 0 3 s
+testAZoomThatAClickStartsBetweenTwoFramesMovesFromItsSecondFrameOn rc 0 3 s
+testAZoomInAViewLooksLikeAPaintedOne rc 0 9 s
+testAZoomThatStartsWithATapInAViewIsKept rc 0 5 s
+testACaretInAViewBlinksBesideAZoomInAnotherView rc 0 4 s
+testPhotosOfAViewThatArriveDuringAZoomAreShown rc 0 3 s
+testAZoomBesideOtherViewsLooksLikeAPaintedOne rc 0 17 s
+testAChangeInAnotherViewThatComesWithPhotosIsShown rc 0 6 s
+testAViewThatIsLetGoWhileItFliesIsGone rc 0 2 s
+testAViewThatComesOrGoesDuringAZoomIsShown rc 0 8 s
+testAViewThatIsReplacedWhileItFliesShowsTheNewOne rc 0 8 s
+testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan rc 0 18 s
+DONE
