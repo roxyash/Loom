@@ -2,7 +2,15 @@
 
 Branch `check-send-0` = 202c13e5 on the zoom candidate e45ad74f. Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image `swift:6.2.3-noble` (/usr copied to /opt/swift), Rust 1.100.0. Below "base" is e45ad74f and "send" is the last commit of `check-send-N`.
 
-## 7. Read as a strict maintainer (read, not measured; the three tests for points 1 to 3 are on check-send-2, see there)
+## 7a. Tests that show the leaks and the lost picture, check-send-2 = 645efefa
+
+Tests only, marked ignored because they fail by design: `cargo test --locked --lib --features capture -- --ignored another_thread thread_has_read`. 3 run, 3 failed (`logs/leak.log`):
+- an_effect_goes_when_the_last_owner_is_on_another_thread: 1 effect left, 0 expected.
+- an_image_goes_when_the_last_owner_is_on_another_thread: 1 image left, 0 expected.
+- a_picture_that_one_thread_has_read_can_be_painted_on_another: the second thread gets None.
+No thread is started in the program yet, so none of this happens today. It has to be solved before a frame is sent.
+
+## 7. Read as a strict maintainer (read, not measured; points 1 and 2 are also shown by tests, see 7a)
 
 1. Leak across threads. `EFFECTS` (glass.rs) and `IMAGES` (picture.rs) belong to one thread, and `Drop for Program` / `Drop for Source` remove the entry only from the map of the thread that drops the LAST Arc. As long as no thread is started this is the painting thread and all is well. With a second thread the caches of the main thread (`Sprites`, `layers.turned`, `lenses`, `PROGRAMS`, the texture of a video) will often be the last owner, so the image with its pixels stays in the map of the painting thread until that thread ends, and the renderer keeps its texture too, because it only holds a Weak to that image.
 2. Lost picture. `Picture::image()` TAKES the pixels. The first thread that asks has them, every other one gets None and draws nothing, without a message. The main thread asks too: `soft.rs` (a turned picture inside a group) and `blend/soft.rs` (a tiled pattern under a software blend). A sprite or a held turned picture that was read there once can never be painted by a second thread. The test `a_picture_is_painted_on_the_thread_that_takes_its_pixels` fixes this as intended behaviour.
