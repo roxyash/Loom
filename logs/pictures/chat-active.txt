@@ -1,0 +1,2 @@
+== off against on: 238 of 240 steps equal, 0 missing, first other 121; other by one level only in 2 steps; most pixels 9, largest channel step 1
+  step:pixels/more than one level/largest[area] 121:1/0/1[220,1273-220,1273] 122:9/0/1[113,1149-339,1202]

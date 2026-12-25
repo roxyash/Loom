@@ -1,0 +1,26 @@
+base-chat-fling-live rc 0, parts 890, 217 s, base e45ad74f
+send-chat-fling-live rc 0, parts 890, 218 s, send 714606b8
+base-sticker-grid-fling rc 0, parts 890, 242 s, base e45ad74f
+base-chat-glass-chrome rc 0, parts 890, 154 s, base e45ad74f
+send-chat-glass-chrome rc 0, parts 890, 136 s, send 714606b8
+send-sticker-grid-fling rc 0, parts 890, 177 s, send 714606b8
+base-nested-cards rc 0, parts 890, 195 s, base e45ad74f
+send-nested-cards rc 0, parts 890, 193 s, send 714606b8
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+base-chat-fling-live                        8.240   7.491   15.63   29.20  136.63     240    8.24      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+send-chat-fling-live                        8.231   7.477   15.63   29.20  136.66     240    8.23      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+base-sticker-grid-fling                     8.404  10.162   16.60   18.14   18.59     164   12.29      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+send-sticker-grid-fling                     8.403  10.155   16.60   18.13   18.58     164   12.29      0   0.000    76  0.010
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+base-chat-glass-chrome                      4.888   3.731   10.90   16.33   22.09     240    4.89      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+send-chat-glass-chrome                      4.881   3.724   10.89   16.34   22.09     240    4.88      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+base-nested-cards                           8.445   8.105   14.78   23.50   28.53     240    8.45      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+send-nested-cards                           8.442   8.103   14.78   23.52   28.53     240    8.44      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+DONE

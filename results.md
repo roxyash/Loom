@@ -32,9 +32,35 @@ Stack of the hanging program: logs/stuck/sys0-fifo.bt, main in JoinHandle::join 
 
 Repair, f43eb1fd on `check-system-1`: the thread holds one end of a channel. Link::start waits at most 5 s for the renderer, Link::drop at most 2 s for the end. After that the window goes and the thread stays behind: on X11 and Windows the child window is destroyed as before, on Wayland only its place in the window goes and the surface stays, because the driver still uses it (`Mount::abandon`). A test with a painter that stays in a drawing covers the close. The limit of the start is only read, no test, I found no way to make a driver hang there.
 
+## 4b. Wayland, all 240 steps at scale 1
+`wayland.sh SCENE 1 sys sys+ sys:LOOM_APART=1:LOOM_APART_WAIT=1:LOOM_APART_STATS=1` (f43eb1fd, headless sway, whole output by grim, PNG byte for byte).
+
+| scene | off against off | on against off | jobs = presented |
+|---|---|---|---|
+| media-grid-zoom | 240 equal | 6 equal, 234 differ, by one level (every 8th step looked at) | 307 |
+| media-grid-fling | 240 equal | 240 equal | 316 |
+| search-typing | 240 equal | 240 equal | 361 |
+| chat-fling-live | 240 equal | 238 equal, 121 and 122 differ | 280 |
+
+The same as on X11, so what differs does not come from the system step.
+
 ## 4a. Wayland, the list by hand at scale 1, 1.25 and 2: equal
 `handw.sh sys TAG SCALE [--render-thread]`, f43eb1fd, headless sway (pixman, a virtual pointer from tools/vptr.c), pictures of the output by grim, on against off after each step: 0.2 s after the window appeared (the first frame is there, not black), start, click, wheel, five sizes during a wheel scroll, menu, menu closed, hidden, shown again, full screen, back, second window, first closed after a wheel burst. 0 different pixels in 12 of the 13 pictures at all three scales. After the wheel 81, 102 and 320 pixels differ by at most 3 levels: the scroll bar fades out at that moment. Taken 0.3 s and 2.3 s later it is the same in three runs off and three on, so no last frame is lost. The program ends with rc 0. Closing: 39 to 51 ms with the thread, 6 to 12 ms without, one run each.
 Weston, cage and a real compositor with a graphics card were not tried.
+
+## 3b. X11, all 240 steps
+`window.sh SCENE sys sys+ sys:LOOM_APART=1:LOOM_APART_WAIT=1:LOOM_APART_STATS=1` (f43eb1fd, main's window with the wgpu renderer too).
+
+| scene | off against off | on against off |
+|---|---|---|
+| media-grid-zoom | 240 equal | 6 equal, 233 steps by one level, step 75 by two, at most 3245 pixels (step 108) |
+| media-grid-fling | 240 equal | 240 equal |
+| search-typing | 240 equal | 240 equal |
+| chat-fling-live | 240 equal | 107 equal as the script runs it, 238 with the focus at the same step, see below |
+
+Zoom: the numbers of KEY thread for 92c876b0 to the pixel, so the four commits of this branch add nothing. The cause is left to KEY thread.
+
+Chat, 107 equal: only the moving dust over a hidden text differs. It is not a fault of the drawing. The dust has a clock that runs while the window is active (`dustClock` in Painter.swift). hold.c gives the focus from outside, and the thread needs time to open its renderer in the first frame. Logged through `loom_host_active`: off is inactive in the first frame and active from step -29, on is active from its first frame. With "active" fixed on both sides (tools/shot-active.c) 238 of 240 are equal, step 121 with 1 and step 122 with 9 pixels by one level, again the numbers of KEY thread. Asking for the focus every 10 ms instead of 200 did not help.
 
 ## 3a. X11, the list by hand: equal in all 12 pictures
 `hand.sh sys off` and `hand.sh sys on --render-thread` (library of f43eb1fd = 369655e8 plus a test and the time limit of point 5, program of 369655e8; an earlier state of this file said 369655e8, that was wrong: two builds shared a target folder and the later library was copied, Xvfb without a window manager, software driver, document tools/hand.loom), pictures of the whole screen, compared pixel by pixel after each step: start, click on a button, wheel, five new sizes during a wheel scroll, right click with a menu drawn by the document, menu closed, window unmapped, mapped again, covered by another window, uncovered, second window opened, first window closed right after a wheel burst. 0 different pixels in all 12. The click counts up and the wheel scrolls, so the child does not take them. The child has the size of its parent after the five sizes. Closing: 82 ms with the thread, 33 ms without, one run each. What is on the screen DURING the change of size was not looked at.
@@ -44,6 +70,18 @@ Weston, cage and a real compositor with a graphics card were not tried.
 
 ## 2. Windows: compiles as it is, types only
 `scripts/win.sh TREE NAME ARGS`: `cargo check --locked --lib --target x86_64-pc-windows-msvc`, RC = llvm-rc-18, CC = clang-cl-18 (Ubuntu packages), no SDK, debug, placeholder shaders. The four runs, 714606b8 and system-0, each with `--features desktop` and with `--tests --features capture`: 0 errors in all four, the same 15 warnings in all four, none in apart. system/windows.rs is in the dependency list of the checked crate. Nothing was linked or run on Windows: the two tests in windows.rs and the behaviour of the child window are only read.
+
+## 1d. Price of 714606b8 in the main thread, option off, M instructions per step (mean of 240)
+`count.sh base:SCENE send:SCENE`, base = e45ad74f, send = 714606b8, the same Swift program, one run each.
+
+| scene | base | send | send - base | p99 base | p99 send |
+|---|---|---|---|---|---|
+| chat-fling-live | 8.240 | 8.231 | -0.009 | 29.20 | 29.20 |
+| sticker-grid-fling | 8.404 | 8.403 | -0.001 | 18.14 | 18.13 |
+| chat-glass-chrome | 4.888 | 4.881 | -0.007 | 16.33 | 16.34 |
+| nested-cards | 8.445 | 8.442 | -0.003 | 23.50 | 23.52 |
+
+The limit is 0.05. media-grid-zoom follows, its photos arrive at another step in every run.
 
 ## 1b. Linux: tests pass, no fix needed
 - `testbin` of 1a over 3 processes (`scripts/shards.sh`): 896 listed, 882 passed, 0 failed, 14 ignored.
