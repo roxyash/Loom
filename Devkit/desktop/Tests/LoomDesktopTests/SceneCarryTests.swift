@@ -371,4 +371,32 @@ final class SceneCarryTests: XCTestCase {
             }
         }
     }
+
+    func testReplayedRowsWithPicturesRestBesideAFlight() throws {
+        let rows = """
+        state columns = -1
+        ScrollView {
+            VStack(spacing: 4) {
+                for n in range(40) key n {
+                    HStack(spacing: 6) {
+                        Image("photo").contentMode("fill").frame(width: 16, height: 16)
+                        Rect().fill("accent").frame(width: columns == n ? 90 : 20, height: 20)
+                    }
+                    .padding(4).fillWidth().background("surface")
+                }
+            }
+        }
+        .fillWidth().fillHeight()
+        """
+        for (change, least) in [(Int.max, 30), (20, 20)] {
+            for steps in [11, 12, 21, 22, 30, 46] {
+                let shown = try compare(steps, of: rows, carried: steps > 40 ? least : 0, "change \(change)") { step, stage in
+                    if step == 0 { stage.show(8) }
+                    if step == 10 { stage.zoom(5) }
+                    if step == change { stage.show(12) }
+                }
+                XCTAssertGreaterThan(shown.carried.replayed, 0)
+            }
+        }
+    }
 }
