@@ -412,6 +412,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         let made = probe?.diagnostics.map { $0.withRecording(makeSession) } ?? makeSession()
         made.engine.rightToLeft = rightToLeft
         made.hostRules.buildsRowsAheadLater = probe == nil
+        if Tries.all.contains("ahead") { (made.lazyMargin, made.hostRules.rowPadding) = (0, 0) }
         made.engine.holdsHiddenPages = made.runtime.hasPagers && !made.runtime.hasGeometryBindings
         made.runtime.profiler = probe?.profiler
         made.runtime.actionTimerClock = { [weak self] in self?.timer($0, $1, $2) }
