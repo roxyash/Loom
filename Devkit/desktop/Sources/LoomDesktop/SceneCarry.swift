@@ -173,7 +173,7 @@ final class SceneCarry {
 
     func enter(contentOf e: Element, _ canvas: Canvas, at place: Affine, slides: Bool) {
         if e.kind == .scroll { scrolls.append(Scroll(part: parts, owner: owner, element: e, canvas: canvas, offset: e.scrollOffset)) }
-        enter(place.area(.zero), flying: slides ? e : nil, by: place.a, slides: slides)
+        enter(place.area(.zero), flying: slides ? e : nil, by: place.a, slides: slides, snaps: !canvas.clips.isEmpty)
     }
 
     func live(_ area: Area, at time: Double, _ paint: @escaping (Double) -> Void) {
