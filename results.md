@@ -2,6 +2,12 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
+## Step 3: the zoom inside an app window, pictures (check-wheel-10 c888aafc against main bed25979, Release, `LOOM_HOST_AVX2=0`)
+The app (scripts/appbench.py, throwaway in both trees): `DesktopStage` with two `LoomView`s in a window of 1800 x 1360. On top a `TextField` that has the focus and a blinking caret, below it a grid of 2000 tiles with photos from a `LoomImageSource` that arrive one step after they are asked for. A zoom between 10 and 14 columns, 0.3 s, every 48 steps, 240 steps at 1/120 s. It is played by the bench, so the picture and count tools work on it.
+- **LOOM_APP=1, a tap on a tile starts the zoom:** main against itself 240 of 240 equal. **check-wheel-10 against main: 240 of 240 equal, byte for byte.** 53 steps moved, 147 painted in full, 40 without a frame (main: 200 painted, 40 without). The first 24 frames after the finger is up are full because of the press fade (see check-wheel-5, b), so only 10 or 11 of about 36 frames of a zoom are moved.
+- **LOOM_APP=2, the same zoom without a tap** (the state is set from the program, as a key or a button in another view would): 170 steps moved, 15 painted in full (3 for each of the 5 zooms), 55 without a frame. The pictures beside main follow, main is being built with this variant.
+Command: `scripts/app10.sh` (tools/pair.sh media-grid-zoom - w10:LOOM_APP=1 w10:LOOM_APP=2). Logs: logs/app.
+
 ## check-wheel-10 c888aafc
 - Compiles, debug with all tests, and Release. `cargo test --lib --locked --features capture`: 866 passed, 0 failed, 13 ignored.
 - SceneCarryTests, every step, own processes, once: **no picture differs.** 36 tests: 28 pass, 8 fail, only for too few moved steps: the 7 of check-wheel-9 with the same numbers, and testAChangeThatComesWithNewPhotosIsShown, case "no photo" 3/8. testAChangeInAnotherViewThatComesWithPhotosIsShown passes.
