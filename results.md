@@ -3,7 +3,154 @@
 Newest first. Times are ms per step of the main thread, 240 steps, cores 2 and 3, nothing else running, unless a line says otherwise.
 
 ## 0. State
-Done up to step 5. Running: pictures of the fling, then the painted steps of the zoom and the key steps of the search (step 6).
+**Done, all six steps.** In short:
+- With the second thread on (check-mix-2) 9 of 12 conditions are met, main meets 7. Open: the fling's main thread (1.01 in the first five rounds, 1.18 in eight more) and the zoom's time of all threads (mean 1.16, p99 1.19).
+- The time that instructions do not show is cold code: a step fetches about 1 MB of code again, GTK's stays in the 2 MB cache. The thread halves it.
+- Pictures equal to main byte for byte in all 240 steps: check-mix-2 in the zoom, check-clock-1 in the zoom and the fling, each with the thread off and on. The search was not compared.
+- check-clock-1 is correct as far as tested, but brings nothing that the clock can see.
+- Not measured, next in line for the fling: the fling candidate (check-fling-4) together with the thread. It takes away the walk over resting rows that is half of what is left there.
+- Not run: the full test suites of Rust and Swift on check-mix-2, the search's pictures, chat-fling-live and sticker-grid-fling.
+
+## 9. The painted steps of the zoom and the key steps of the search (step 6)
+
+Clock, ms of the main thread, mean over the steps of the per-step medians of the five rounds of section 5:
+
+| steps | n | main | check-mix-2 off | on | GTK 4.20 |
+|---|---|---|---|---|---|
+| zoom, the change (2, 26, 50 ...) | 10 | 7.26 | 7.64 | 5.96 | 1.01 |
+| zoom, the step after it | 10 | 4.73 | 3.02 | 1.51 | 3.32 |
+| zoom, all others | 220 | 3.29 | 1.20 | 0.55 | 0.74 |
+| search, a key | 24 | 7.67 | 7.59 | 6.36 | 7.99 |
+| search, all others | 216 | 2.13 | 2.11 | 1.04 | 1.46 |
+
+- **Zoom: only the change is dearer than GTK now.** GTK does a part of that work one step later, both steps together are 7.5 ms (on) against 4.3 ms. The ten changes are the reason for p95 and p99 in section 5, in the mean they are 0.13 ms of a step (3.2 ms more, ten times in 240).
+- What a change is made of, thread on, under perf (8.11 ms): the painter 4.45, layout and state 2.17, the rest of Swift 0.65, the stage 0.19, everything else 0.65. The driver and wgpu are no part of it. Without the thread copies of photos into the atlas are another 0.51 ms, the thread takes them.
+  By function, a caller holds what it calls, so these do not add up: `Animations.shown` 1.58 (called by `Painter.animated`, 1.45), layout 2.33 with `settleVisibleRows` 0.93 and `realizeVisibleRows` 0.62, `applyChangedSlots` 0.51, retain 1.06 and release 0.87 over all of it, malloc 0.51.
+- Search, a key, thread on, under perf (7.92 ms): measuring text (`Typesetter.measureText`) 2.56, of it splitting into clusters and lines 1.04 (`LoomClusterText.breaker` 0.93) and shaping 0.58; new values in the rows (`applyChangedSlots`) 1.61; retain 0.98. At 6.36 against 7.99 ms the key steps are below GTK already, with GTK's first shader builds (steps 0, 10 and 196) in its number.
+- The search as a whole is met. p95 (1.60) is not, and that is these key steps against GTK's cheaper ones after the first.
+
+Zoom, the ten changes:
+
+### media-grid-zoom, off: 3 runs, 8.913 ms per step from samples, 1.745 ms from the thread clock over all steps
+
+| part | all | own | driver | malloc | copy | kernel |
+|---|---|---|---|---|---|---|
+| Swift paint | 4.167 | 3.640 | 0.000 | 0.173 | 0.307 | 0.047 |
+| layout | 1.853 | 1.580 | 0.000 | 0.160 | 0.053 | 0.060 |
+| photos and glyphs into the atlas | 0.747 | 0.147 | 0.027 | 0.020 | 0.513 | 0.040 |
+| Swift, rest | 0.553 | 0.387 | 0.000 | 0.027 | 0.087 | 0.053 |
+| other | 0.300 | 0.007 | 0.000 | 0.000 | 0.213 | 0.080 |
+| stage: Rust calls of the painter | 0.227 | 0.220 | 0.000 | 0.000 | 0.000 | 0.007 |
+| bench: pictures | 0.160 | 0.107 | 0.000 | 0.007 | 0.007 | 0.040 |
+| GPUI Window::draw | 0.133 | 0.127 | 0.000 | 0.000 | 0.007 | 0.000 |
+| wgpu encoding | 0.113 | 0.073 | 0.020 | 0.013 | 0.007 | 0.000 |
+| write instances | 0.107 | 0.047 | 0.007 | 0.000 | 0.000 | 0.053 |
+| submit | 0.080 | 0.040 | 0.000 | 0.000 | 0.000 | 0.040 |
+| frame meter | 0.073 | 0.000 | 0.013 | 0.000 | 0.000 | 0.060 |
+| wgpu poll | 0.073 | 0.007 | 0.020 | 0.027 | 0.000 | 0.020 |
+| Loom scene into GPUI | 0.067 | 0.067 | 0.000 | 0.000 | 0.000 | 0.000 |
+| renderer, rest | 0.067 | 0.020 | 0.000 | 0.007 | 0.013 | 0.027 |
+| event loop and X11 | 0.060 | 0.047 | 0.000 | 0.000 | 0.000 | 0.013 |
+| damage | 0.047 | 0.047 | 0.000 | 0.000 | 0.000 | 0.000 |
+| Loom host in Rust | 0.033 | 0.033 | 0.000 | 0.000 | 0.000 | 0.000 |
+| acquire | 0.027 | 0.013 | 0.013 | 0.000 | 0.000 | 0.000 |
+| present | 0.013 | 0.013 | 0.000 | 0.000 | 0.000 | 0.000 |
+| tick | 0.013 | 0.013 | 0.000 | 0.000 | 0.000 | 0.000 |
+| sum | 8.913 | 6.633 | 0.100 | 0.433 | 1.207 | 0.540 |
+
+### media-grid-zoom, on: 3 runs, 8.113 ms per step from samples, 1.143 ms from the thread clock over all steps
+
+| part | all | own | driver | malloc | copy | kernel |
+|---|---|---|---|---|---|---|
+| Swift paint | 4.447 | 3.867 | 0.000 | 0.200 | 0.320 | 0.060 |
+| layout | 2.167 | 1.867 | 0.000 | 0.160 | 0.087 | 0.053 |
+| Swift, rest | 0.653 | 0.427 | 0.000 | 0.033 | 0.133 | 0.060 |
+| other | 0.207 | 0.047 | 0.000 | 0.033 | 0.007 | 0.120 |
+| stage: Rust calls of the painter | 0.187 | 0.187 | 0.000 | 0.000 | 0.000 | 0.000 |
+| bench: pictures | 0.173 | 0.127 | 0.000 | 0.027 | 0.000 | 0.020 |
+| event loop and X11 | 0.160 | 0.107 | 0.000 | 0.000 | 0.000 | 0.053 |
+| photos and glyphs into the atlas | 0.047 | 0.047 | 0.000 | 0.000 | 0.000 | 0.000 |
+| Loom host in Rust | 0.040 | 0.033 | 0.000 | 0.007 | 0.000 | 0.000 |
+| tick | 0.020 | 0.020 | 0.000 | 0.000 | 0.000 | 0.000 |
+| frame meter | 0.013 | 0.000 | 0.000 | 0.000 | 0.000 | 0.013 |
+| sum | 8.113 | 6.727 | 0.000 | 0.460 | 0.547 | 0.380 |
+
+### media-grid-zoom, gtk-4.20: 3 runs, 1.213 ms per step from samples, 1.040 ms from the thread clock over all steps
+
+| part | all | own | driver | malloc | copy | kernel |
+|---|---|---|---|---|---|---|
+| scene of the program | 0.650 | 0.453 | 0.003 | 0.090 | 0.003 | 0.100 |
+| GSK nodes to ops | 0.267 | 0.167 | 0.013 | 0.047 | 0.017 | 0.023 |
+| present | 0.080 | 0.010 | 0.017 | 0.000 | 0.000 | 0.053 |
+| wait and clean | 0.077 | 0.000 | 0.040 | 0.037 | 0.000 | 0.000 |
+| frame meter | 0.050 | 0.007 | 0.020 | 0.000 | 0.003 | 0.020 |
+| other | 0.037 | 0.030 | 0.003 | 0.003 | 0.000 | 0.000 |
+| photo into texture | 0.023 | 0.020 | 0.000 | 0.000 | 0.000 | 0.003 |
+| submit | 0.020 | 0.003 | 0.000 | 0.000 | 0.000 | 0.017 |
+| acquire | 0.010 | 0.010 | 0.000 | 0.000 | 0.000 | 0.000 |
+| sum | 1.213 | 0.700 | 0.097 | 0.177 | 0.023 | 0.217 |
+
+Search, the 24 keys (search = e31b8079 without the thread):
+
+### search-typing, search: 3 runs, 9.214 ms per step from samples, 3.087 ms from the thread clock over all steps
+
+| part | all | own | driver | malloc | copy | kernel |
+|---|---|---|---|---|---|---|
+| Swift paint | 3.922 | 3.561 | 0.000 | 0.250 | 0.078 | 0.033 |
+| layout | 2.303 | 2.122 | 0.000 | 0.144 | 0.031 | 0.006 |
+| photos and glyphs into the atlas | 0.853 | 0.833 | 0.003 | 0.011 | 0.000 | 0.006 |
+| other | 0.447 | 0.025 | 0.000 | 0.272 | 0.086 | 0.064 |
+| Loom scene into GPUI | 0.275 | 0.272 | 0.000 | 0.000 | 0.000 | 0.003 |
+| Swift, rest | 0.208 | 0.189 | 0.000 | 0.003 | 0.006 | 0.011 |
+| damage | 0.169 | 0.164 | 0.000 | 0.000 | 0.000 | 0.006 |
+| GPUI Window::draw | 0.125 | 0.122 | 0.000 | 0.003 | 0.000 | 0.000 |
+| renderer, rest | 0.114 | 0.086 | 0.006 | 0.006 | 0.000 | 0.017 |
+| wgpu encoding | 0.100 | 0.056 | 0.025 | 0.017 | 0.003 | 0.000 |
+| submit | 0.100 | 0.033 | 0.011 | 0.003 | 0.000 | 0.053 |
+| bench: pictures | 0.100 | 0.053 | 0.000 | 0.000 | 0.000 | 0.047 |
+| frame meter | 0.089 | 0.011 | 0.017 | 0.000 | 0.000 | 0.061 |
+| write instances | 0.081 | 0.031 | 0.000 | 0.006 | 0.000 | 0.044 |
+| wgpu poll | 0.078 | 0.014 | 0.033 | 0.031 | 0.000 | 0.000 |
+| Loom host in Rust | 0.069 | 0.011 | 0.000 | 0.058 | 0.000 | 0.000 |
+| event loop and X11 | 0.064 | 0.036 | 0.006 | 0.003 | 0.000 | 0.019 |
+| stage: Rust calls of the painter | 0.044 | 0.042 | 0.000 | 0.000 | 0.000 | 0.003 |
+| tick | 0.039 | 0.039 | 0.000 | 0.000 | 0.000 | 0.000 |
+| acquire | 0.028 | 0.011 | 0.017 | 0.000 | 0.000 | 0.000 |
+| present | 0.006 | 0.006 | 0.000 | 0.000 | 0.000 | 0.000 |
+| sum | 9.214 | 7.717 | 0.117 | 0.806 | 0.203 | 0.372 |
+
+### search-typing, on: 3 runs, 7.922 ms per step from samples, 2.040 ms from the thread clock over all steps
+
+| part | all | own | driver | malloc | copy | kernel |
+|---|---|---|---|---|---|---|
+| Swift paint | 4.156 | 3.728 | 0.000 | 0.286 | 0.072 | 0.069 |
+| layout | 2.297 | 2.100 | 0.000 | 0.117 | 0.044 | 0.036 |
+| photos and glyphs into the atlas | 0.550 | 0.544 | 0.000 | 0.003 | 0.000 | 0.003 |
+| other | 0.339 | 0.022 | 0.000 | 0.164 | 0.056 | 0.097 |
+| Swift, rest | 0.200 | 0.192 | 0.000 | 0.003 | 0.006 | 0.000 |
+| bench: pictures | 0.122 | 0.047 | 0.000 | 0.000 | 0.003 | 0.072 |
+| event loop and X11 | 0.092 | 0.028 | 0.006 | 0.003 | 0.000 | 0.056 |
+| Loom host in Rust | 0.083 | 0.025 | 0.000 | 0.050 | 0.000 | 0.008 |
+| stage: Rust calls of the painter | 0.042 | 0.042 | 0.000 | 0.000 | 0.000 | 0.000 |
+| tick | 0.036 | 0.028 | 0.000 | 0.003 | 0.000 | 0.006 |
+| frame meter | 0.006 | 0.000 | 0.000 | 0.000 | 0.000 | 0.006 |
+| sum | 7.922 | 6.756 | 0.006 | 0.628 | 0.181 | 0.353 |
+
+### search-typing, gtk-4.20: 3 runs, 10.940 ms per step from samples, 2.798 ms from the thread clock over all steps
+
+| part | all | own | driver | malloc | copy | kernel |
+|---|---|---|---|---|---|---|
+| GSK nodes to ops | 6.635 | 0.701 | 4.754 | 0.831 | 0.115 | 0.233 |
+| scene of the program | 3.393 | 2.803 | 0.004 | 0.425 | 0.031 | 0.131 |
+| photo into texture | 0.343 | 0.297 | 0.003 | 0.026 | 0.015 | 0.001 |
+| other | 0.258 | 0.169 | 0.000 | 0.008 | 0.079 | 0.001 |
+| present | 0.112 | 0.039 | 0.024 | 0.006 | 0.000 | 0.044 |
+| frame meter | 0.071 | 0.011 | 0.021 | 0.000 | 0.000 | 0.039 |
+| wait and clean | 0.064 | 0.000 | 0.022 | 0.042 | 0.000 | 0.000 |
+| submit | 0.035 | 0.003 | 0.010 | 0.000 | 0.000 | 0.022 |
+| acquire | 0.017 | 0.008 | 0.006 | 0.001 | 0.001 | 0.000 |
+| GTK widgets and clock | 0.013 | 0.013 | 0.000 | 0.000 | 0.000 | 0.000 |
+| sum | 10.940 | 4.044 | 4.843 | 1.339 | 0.242 | 0.472 |
 
 ## 8. check-clock-1: the bookkeeping of the pictures (step 5), no gain on the clock
 
@@ -24,7 +171,7 @@ Done up to step 5. Running: pictures of the fling, then the painted steps of the
 | media-grid-zoom | 8 of 8 | gtk-4.20 | 0.853 | 1.036 (0.99 to 1.10) | 1.000 (1.00 to 1.00) |
 
   The same package against itself lies between 0.90 and 1.13 in the fling and 0.98 and 1.07 in the zoom, the change at 1.00 and 0.99. So there is no measured gain and it is not worth a place in the pull request by itself. To see 0.02 ms of 1.4 many more rounds would be needed.
-- Pictures (`window.sh`, against main): zoom 240 of 240 equal with the thread off, 240 of 240 with it on. Fling: running.
+- Pictures (`window.sh`, against main): zoom 240 of 240 equal with the thread off, 240 of 240 with it on. Fling: 240 of 240 and 240 of 240. Byte for byte.
 - `cargo test --lib --features capture`, only `desktop::media`: 106 of 106 pass. The rest of the suite and the Swift tests were not run.
 - A first run of five rounds (data/sweep-noisy) is thrown away: single plays of ALL programs, GTK too, took 4 to 12 ms in place of 1 while nothing else ran here. The kernel counted 29 s of time that the host took away since the start. `rounds.py` now writes that time for each play ("stolen"), and clean.py uses a round only if no play lost 1 % or more. In the eight rounds no play did. The runs of sections 2 and 5 did not have this check; their rounds lie close together.
 
