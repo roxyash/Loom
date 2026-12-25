@@ -4,7 +4,7 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image 
 
 ## a. Compile check-wheel-5 62e6fad5: yes, no fix needed
 - Host library (release, feature capture), all Swift sources and all tests of Devkit/desktop (`swift build --build-tests -Xswiftc -gnone`, debug): no error.
-- `cargo test --lib --features capture` in Devkit/gpui: running.
+- `cargo test --lib --locked --features capture` in Devkit/gpui: 859 passed, 0 failed, 13 ignored. a_sound_is_decoded_once_and_broken_data_is_not_kept passes here.
 
 ## b. SceneCarryTests on check-wheel-5 62e6fad5, debug, each test in its own process, four side by side, once
 **No picture differs, in every single step of every test.** 27 tests: 17 pass, 10 fail, all 10 only for too few moved steps (or the photo fault of the test, see c). Seed 1 after step 29, which differs on 3c5e2889, is equal here, so the fixes repair a real fault. Logs: logs/scenecarry-62e6fad5.
