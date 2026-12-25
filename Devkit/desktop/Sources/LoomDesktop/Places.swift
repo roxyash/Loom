@@ -35,7 +35,11 @@ private func loom_flight_shift(_ owner: UInt32, _ by: Double)
 @_silgen_name("loom_flight_postpone")
 private func loom_flight_postpone(_ count: UInt32)
 @_silgen_name("loom_flight_late")
-private func loom_flight_late(_ paint: @convention(c) (UInt32) -> Void)
+private func loom_flight_late(_ paint: @convention(c) (UInt32, UInt32) -> Void)
+@_silgen_name("loom_flight_owners")
+private func loom_flight_owners() -> UInt32
+@_silgen_name("loom_flight_view")
+private func loom_flight_view(_ sides: UnsafeMutablePointer<Double>?, _ size: Int)
 @_silgen_name("loom_flight_begin")
 private func loom_flight_begin(_ count: UInt32)
 @_silgen_name("loom_flight_end")
@@ -55,9 +59,10 @@ final class Places {
     static let isOn = ProcessInfo.processInfo.environment["LOOM_FLIGHT"] == "5"
     private static let isLate = ProcessInfo.processInfo.environment["LOOM_FLIGHT_LATE"] != nil
     private static let samples = isLate ? 1 : 11
-    private static var paints: ((Int) -> Void)?
-    var paints: ((Int) -> Void)?
-    private var postponed: [UInt32] = []
+    private static var paints: ((Int, UInt32) -> Void)?
+    var paints: ((Int, UInt32) -> Void)?
+    static let keepsRows = isOn && isLate && ProcessInfo.processInfo.environment["LOOM_FLIGHT_ROWS"] != nil
+    private var sides = [0.0, 0.0, 0.0, 0.0]
     private var resumed: UInt32?
     private var isResuming = false
     static let repaints = ProcessInfo.processInfo.environment["LOOM_FLIGHT_PARTS"] != nil
@@ -126,7 +131,6 @@ final class Places {
         let slid = Int(loom_flight_slid())
         if slid > 0, slid <= turns.count { animations.showed(turns[slid - 1].element, at: turns[slid - 1].offset) }
         if let heading, heading.turn <= slid { self.heading = nil }
-        postponed.removeAll(keepingCapacity: true)
         turns.removeAll(keepingCapacity: true)
         slopes.removeAll(keepingCapacity: true)
         scroll = nil
@@ -167,16 +171,34 @@ final class Places {
 
     var paintsLate: Bool { Self.isLate }
 
-    func postpone() {
-        guard let owner = open.last else { return }
-        postponed.append(owner)
-        loom_flight_postpone(loom_flight_count())
+    var view: Area {
+        sides.withUnsafeMutableBufferPointer { loom_flight_view($0.baseAddress, $0.count) }
+        return Area(left: sides[0] - 1e-6, top: sides[1] - 1e-6, right: sides[2] + 1e-6, bottom: sides[3] + 1e-6)
     }
 
-    func resume(_ index: Int, _ draw: () -> Void) {
-        (resumed, isResuming) = (postponed[index], true)
-        draw()
-        (resumed, isResuming) = (nil, false)
+    var notes: Int { early.count + flying.count + unseen.count }
+
+    func copied() { entered = loom_flight_owners() }
+
+    func postpone() -> Bool {
+        guard !open.isEmpty else { return false }
+        loom_flight_postpone(loom_flight_count())
+        return true
+    }
+
+    func resume(_ owner: UInt32, isRow: Bool, _ draw: () -> Void) {
+        isResuming = true
+        if isRow {
+            isInside.append(false)
+            open.append(owner)
+            draw()
+            leave()
+        } else {
+            resumed = owner
+            draw()
+            resumed = nil
+        }
+        isResuming = false
         if isRestless { hold("o") }
         isRestless = false
     }
@@ -401,7 +423,7 @@ final class Places {
         }
         if Self.isLate {
             Self.paints = paints
-            loom_flight_late { Places.paints?(Int($0)) }
+            loom_flight_late { Places.paints?(Int($0), $1) }
         }
         loom_flight_ask { wish in
             let wanted = Places.wishes[Int(wish) - 1]

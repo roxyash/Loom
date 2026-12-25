@@ -361,7 +361,7 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
         s.frame.specks = 0;
         s.clips.clear();
         s.clips.push(viewport);
-        super::places::begin(viewport);
+        let mut last = super::places::begin(viewport);
         s.stops.clear();
         s.angle = 0.;
         s.steps.clear();
@@ -374,6 +374,9 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
         s.text_scales.swap(0, 1);
         s.text_scales[0].clear();
         s.replay.begin();
+        if super::places::binds() {
+            drop(s.replay.keep(last.frame.take()));
+        }
     });
 }
 

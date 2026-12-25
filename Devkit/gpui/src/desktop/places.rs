@@ -132,6 +132,17 @@ struct Part {
     clip: Bounds<Pixels>,
 }
 
+struct Row {
+    key: [usize; 2],
+    items: std::ops::Range<usize>,
+    marks: std::ops::Range<usize>,
+    owners: std::ops::Range<usize>,
+    clips: std::ops::Range<usize>,
+    laters: std::ops::Range<usize>,
+    parent: Option<usize>,
+    others: [usize; 4],
+}
+
 struct Held {
     part: Part,
     marks: Vec<Mark>,
@@ -147,6 +158,9 @@ struct Book {
     laters: Vec<Option<Later>>,
     begun: Vec<[usize; 3]>,
     parts: Vec<Option<Part>>,
+    rows: Vec<Row>,
+    row: Option<Row>,
+    last: Option<Box<Book>>,
     has_moved: bool,
     is_part: bool,
     is_styled: bool,
@@ -175,7 +189,7 @@ struct Book {
 }
 
 type Progress = extern "C" fn(f64, *mut f64, u32) -> bool;
-type Paint = extern "C" fn(u32);
+type Paint = extern "C" fn(u32, u32);
 type Again = extern "C" fn(u32, f64) -> bool;
 type Asking = extern "C" fn(u32) -> u32;
 
@@ -412,6 +426,16 @@ impl Book {
             add(&mut later.at, items);
             add(&mut later.after, marks);
         }
+        for row in &mut self.rows {
+            if row.marks.start >= first {
+                add(&mut row.items.start, items);
+                add(&mut row.marks.start, marks);
+            }
+            if row.marks.end > first {
+                add(&mut row.items.end, items);
+                add(&mut row.marks.end, marks);
+            }
+        }
         for part in self.parts.iter_mut().flatten() {
             if part.first >= first {
                 add(&mut part.at, items);
@@ -421,6 +445,80 @@ impl Book {
                 add(&mut part.marks, marks);
             }
         }
+    }
+
+    fn others(&self) -> [usize; 4] {
+        [self.paces, self.fades.len(), self.parts.len(), self.waits.len()]
+    }
+
+    fn begin_row(&mut self, at: usize) {
+        let [marks, owners, clips, laters] = [self.marks.len(), self.owners.len(), self.clips.len(), self.laters.len()].map(|from| from..from);
+        self.row = Some(Row { key: [at, at], items: at..at, marks, owners, clips, laters, parent: self.open.last().copied(), others: self.others() });
+    }
+
+    fn end_row(&mut self, at: usize) -> bool {
+        let Some(mut row) = self.row.take() else { return false };
+        let ([paces, fades, parts, _], [.., waits]) = (self.others(), row.others);
+        let is_plain = [paces, fades, parts] == row.others[..3] && !self.owners[row.owners.start..].iter().any(|owner| owner.asks) && !self.waits[waits..].iter().any(|wait| wait.wish > 0 || wait.later > 0);
+        if is_plain && at > row.items.start {
+            (row.key[1], row.items.end, row.marks.end, row.owners.end) = (at, at, self.marks.len(), self.owners.len());
+            (row.clips.end, row.laters.end) = (self.clips.len(), self.laters.len());
+            self.rows.push(row);
+        }
+        is_plain
+    }
+
+    fn row(&self, key: [usize; 2], is_still: bool) -> Option<&Row> {
+        let row = &self.rows[self.rows.binary_search_by_key(&key, |row| row.key).ok()?];
+        let keeps_laters = row.laters.is_empty() || is_still && self.laters[row.laters.clone()].iter().all(Option::is_some);
+        (keeps_laters && row.items.len() == key[1] - key[0]).then_some(row)
+    }
+
+    fn copy(&mut self, last: &Book, row: &Row, by: [f64; 2], at: usize) {
+        let (parent, cut) = (self.open.last().copied(), self.cut.last().copied());
+        let edges = |book: &Book, owner: Option<usize>| owner.map_or([0.; 4], |owner| book.spots[owner].edges);
+        let (now, then) = (edges(self, parent), edges(last, row.parent));
+        let off = |i: usize| by[i % 2] - (now[i] - then[i]);
+        let (marks, owners, clips, laters) = (self.marks.len(), self.owners.len(), self.clips.len(), self.laters.len());
+        let own = |index: Option<usize>, range: &std::ops::Range<usize>, first: usize| index.filter(|index| range.contains(index)).map(|index| index - range.start + first);
+        for owner in &last.owners[row.owners.clone()] {
+            let mut owner = Owner { parent: own(owner.parent, &row.owners, owners), later: own(owner.later, &row.laters, laters), ..*owner };
+            if owner.parent.is_none() {
+                (owner.parent, owner.shift) = (parent, [owner.shift[0] + off(0), owner.shift[1] + off(1)]);
+            }
+            let spot = owner.spot(owner.parent.map_or_else(|| self.root(), |parent| self.spots[parent]), &self.samples[0]);
+            (owner.ahead, owner.gone, owner.came) = (!spot.visited, !spot.visited, spot.inside);
+            self.is_styled |= owner.style > 0;
+            self.owners.push(owner);
+            self.spots.push(spot);
+        }
+        for clip in &last.clips[row.clips.clone()] {
+            let owner = own(clip.owner, &row.owners, owners);
+            let moved = if owner.is_some() { clip.off } else { std::array::from_fn(|i| clip.off[i] + off(i)) };
+            self.clips.push(Clip { parent: own(clip.parent, &row.clips, clips).or(cut), owner: owner.or(parent), off: moved });
+        }
+        let placed = |mark: &Mark| Mark { first: mark.first - row.items.start + at, owner: own(mark.owner, &row.owners, owners).or(parent), clip: own(mark.clip, &row.clips, clips).or(cut) };
+        self.marks.extend(last.marks[row.marks.clone()].iter().map(placed));
+        let waits = last.waits.iter().filter(|wait| row.marks.contains(&wait.after));
+        self.waits.extend(waits.map(|wait| {
+            let shift = |i: usize| wait.numbers[i] + by[i] as f32;
+            let mut numbers = wait.numbers;
+            (numbers[0], numbers[1]) = (shift(0), shift(1));
+            Wait { owner: own(wait.owner, &row.owners, owners).or(parent), at: wait.at - row.items.start + at, after: wait.after - row.marks.start + marks, numbers, ..*wait }
+        }));
+        let photos = last.photos.iter().filter_map(|(owner, photo)| own(Some(*owner), &row.owners, owners).map(|owner| (owner, photo.clone())));
+        self.photos.extend(photos);
+        let lates = last.laters[row.laters.clone()].iter().flatten();
+        self.laters.extend(lates.map(|later| {
+            let owner = own(Some(later.owner), &row.owners, owners).unwrap_or(later.owner);
+            Some(Later { owner, at: later.at - row.items.start + at, after: later.after - row.marks.start + marks, cut: own(later.cut, &row.clips, clips).or(cut), clip: later.clip })
+        }));
+        let end = at + row.items.len();
+        let (parent, others) = (parent, self.others());
+        let row = Row {
+            key: [at, end], items: at..end, marks: marks..self.marks.len(), owners: owners..self.owners.len(), clips: clips..self.clips.len(), laters: laters..self.laters.len(), parent, others,
+        };
+        self.rows.push(row);
     }
 
     fn shown(&self, spots: &[Spot]) -> Vec<usize> {
@@ -589,7 +687,7 @@ pub fn loom_flight_postpone(count: u32) {
 }
 
 #[ffi_export]
-pub fn loom_flight_late(paint: extern "C" fn(u32)) {
+pub fn loom_flight_late(paint: extern "C" fn(u32, u32)) {
     LATE.set(Some(paint));
 }
 
@@ -603,11 +701,52 @@ fn is_late() -> bool {
     *IS_ON
 }
 
+fn keeps_rows() -> bool {
+    static IS_ON: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var_os("LOOM_FLIGHT_ROWS").is_some());
+    *IS_ON
+}
+
+pub fn begin_row(at: usize) {
+    BOOK.with_borrow_mut(|book| book.begin_row(at));
+}
+
+pub fn end_row(at: usize) -> bool {
+    BOOK.with_borrow_mut(|book| book.end_row(at))
+}
+
+pub fn row(key: [usize; 2], is_still: bool) -> Option<std::ops::Range<usize>> {
+    BOOK.with_borrow(|book| Some(book.last.as_ref()?.row(key, is_still)?.items.clone()))
+}
+
+pub fn copy_row(key: [usize; 2], by: [f32; 2], at: usize) {
+    BOOK.with_borrow_mut(|book| {
+        let Some(last) = book.last.take() else { return };
+        if let Some(row) = last.row(key, by == [0.; 2]) {
+            book.copy(&last, row, by.map(f64::from), at);
+        }
+        book.last = Some(last);
+    });
+}
+
+#[ffi_export]
+pub fn loom_flight_owners() -> u32 {
+    BOOK.with_borrow(|book| book.owners.len() as u32)
+}
+
+#[ffi_export]
+pub fn loom_flight_view(mut sides: c_slice::Mut<'_, f64>) {
+    BOOK.with_borrow(|book| {
+        let view = book.open.last().map_or_else(|| book.root().view, |&owner| book.spots[owner].view);
+        sides.copy_from_slice(&view);
+    });
+}
+
 fn paint_late(index: usize) -> Result<(), char> {
     let paint = LATE.get().ok_or('e')?;
     let held = BOOK.with_borrow_mut(|book| book.resume(index)).ok_or('e')?;
     BINDS.set(true);
-    let part = stage::part(held.part.clip, || paint(index as u32));
+    let owner = held.part.parent.map_or(0, |owner| owner as u32);
+    let part = stage::part(held.part.clip, || paint(index as u32, owner));
     BINDS.set(false);
     BOOK.with_borrow_mut(|book| book.settle(held, part)).map(drop)
 }
@@ -802,8 +941,9 @@ pub fn binds() -> bool {
     BINDS.get()
 }
 
-pub fn begin(view: Bounds<Pixels>) {
+pub fn begin(view: Bounds<Pixels>) -> stage::Scene {
     BINDS.set(flight::mode() == 5);
+    let mut base = stage::Scene::default();
     if binds() {
         FRESH.take();
         WHEEL.set(false);
@@ -814,11 +954,19 @@ pub fn begin(view: Bounds<Pixels>) {
                 AHEAD.with_borrow_mut(|all| all.push_str(&format!(" {}:{}/{}", TICK.get(), met.len(), missed.len())));
             }
             let before = book.owners.iter().map(Owner::fate).collect();
-            let old = std::mem::take(book);
+            let mut old = std::mem::take(book);
+            let slid_before = old.slid;
+            let last = keeps_rows().then(|| {
+                base = std::mem::take(&mut old.base);
+                let spare = old.last.take().map_or_else(Book::default, |last| *last);
+                Box::new(std::mem::replace(&mut old, spare))
+            });
             *book = Book {
                 view,
                 before,
-                slid_before: old.slid,
+                slid_before,
+                last,
+                rows: emptied(old.rows),
                 laters: emptied(old.laters),
                 photos: emptied(old.photos),
                 waits: emptied(old.waits),
@@ -833,6 +981,7 @@ pub fn begin(view: Bounds<Pixels>) {
             };
         });
     }
+    base
 }
 
 pub fn push(clip: Bounds<Pixels>, count: usize) {

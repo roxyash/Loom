@@ -41,6 +41,7 @@ final class RowRecording {
     var age = 0
     var pictures: [Picture] = []
     var blocks: [TextBlock] = []
+    var postponed: [Painter.Postponed] = []
     var wait = 1
     var resumes = 0
 
@@ -117,13 +118,18 @@ extension Painter {
             if let hosted = picture.hosted {
                 if picture.id == 0, picture.isPending != images.hostHandles(hosted.name) { return false }
                 let shown = images.host?(hosted.name, hosted.size)
-                if let next = shown?.next { expect(next) }
+                if let next = shown?.next {
+                    guard places == nil else { return false }
+                    expect(next)
+                }
                 guard picture.isHeld || shown?.id ?? 0 == picture.id else { return false }
             }
             guard picture.id == 0 || loom_image_keep(picture.id) == picture.stamp else { return false }
         }
         let record = loom_replay(row.number, row.record.start, row.record.end, Float(dx.rounded() / c.scale), Float(dy.rounded() / c.scale))
         guard record.whole else { return false }
+        places?.copied()
+        if !row.postponed.isEmpty { postponed.append(contentsOf: row.postponed) }
         row.record = record
         row.number = loom_replay_number()
         row.origin = origin
@@ -137,14 +143,14 @@ extension Painter {
     }
 
     func postpone(_ row: RowRecording) {
-        (row.setting, row.pictures, row.blocks) = (nil, [], [])
+        (row.setting, row.pictures, row.blocks, row.postponed) = (nil, [], [], [])
         row.resumes = turn + row.wait
         row.wait = min(32, row.wait * 2)
     }
 
     func record(_ row: RowRecording, _ setting: RowRecording.Setting, at origin: CGPoint, on c: Canvas, _ visible: Area, _ paint: () -> Void) {
-        let before = (spoils, culls)
-        (row.setting, row.age, row.pictures) = (nil, 0, [])
+        let before = (spoils, culls), notes = places?.notes, first = postponed.count
+        (row.setting, row.age, row.pictures, row.postponed) = (nil, 0, [], [])
         recording = row
         type.recorded = []
         loom_record_begin()
@@ -153,9 +159,10 @@ extension Painter {
         recording = nil
         row.blocks = type.recorded ?? []
         type.recorded = nil
-        guard row.record.whole, spoils == before.0 else {
+        guard row.record.whole, spoils == before.0, places?.notes == notes else {
             return postpone(row)
         }
+        if postponed.count > first { row.postponed = Array(postponed[first...]) }
         row.setting = setting
         row.origin = origin
         row.visible = visible

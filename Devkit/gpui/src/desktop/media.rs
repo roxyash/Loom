@@ -1005,6 +1005,7 @@ pub fn loom_image_paint(
     true
 }
 
+#[derive(Clone)]
 pub struct Photo {
     id: u32,
     tint: u32,
