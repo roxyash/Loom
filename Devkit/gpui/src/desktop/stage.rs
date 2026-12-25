@@ -241,6 +241,7 @@ pub struct Stage {
     layering: layer::Open,
     text_scales: [Vec<f32>; 2],
     is_single: bool,
+    is_painting: bool,
     replay: replay::Replay,
     carry: carry::Carry,
     lingering: Vec<Arc<RenderImage>>,
@@ -299,6 +300,7 @@ fn oversized_stops(capacity: usize) -> bool {
 pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
     shader::begin();
     STAGE.with_borrow_mut(|s| {
+        s.is_painting = true;
         s.scale = scale;
         s.layers.begin();
         s.frame.items.clear();
@@ -343,7 +345,7 @@ pub fn expect_single_frame() {
 
 pub fn end() -> Scene {
     let (scene, moves) = STAGE.with_borrow_mut(|s| {
-        s.is_single = false;
+        (s.is_single, s.is_painting) = (false, false);
         let cap = s.frame.items.capacity();
         let used = s.frame.items.len();
         let stops_used = s.frame.stops.len();
@@ -519,7 +521,7 @@ impl Stage {
     }
 
     fn zooms(&mut self, scale: f32) -> bool {
-        if scale == 1. {
+        if scale == 1. || !self.is_painting {
             return false;
         }
         let [now, before] = &mut self.text_scales;

@@ -1,5 +1,5 @@
 use super::{Aside, Carried, Carry, Late, Live, LoomLeg, LoomPart, Part, Spot, is_kept};
-use crate::desktop::stage::{Frame, Item, Shape, Stage, Stop, replay, stage};
+use crate::desktop::stage::{Frame, Stage, Stop, replay, stage};
 use gpui::{Bounds, Pixels};
 use std::mem::{replace, take};
 
@@ -39,8 +39,7 @@ impl Carried {
                 s.clips = clips;
                 replace(&mut s.frame, frame)
             });
-            let is_still = |item: &Item| is_kept(item) && !matches!(item.shape, Shape::Text(_, _, _, _, _, true, ..));
-            let painted = self.frame.items.get(first..).filter(|items| items.iter().all(is_still))?.len();
+            let painted = self.frame.items.get(first..).filter(|items| items.iter().all(is_kept))?.len();
             for item in self.photos.iter_mut().filter_map(|(item, ..)| item.as_mut()).filter(|item| **item >= first) {
                 *item += painted;
             }

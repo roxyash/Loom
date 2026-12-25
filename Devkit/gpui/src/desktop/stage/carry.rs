@@ -1583,7 +1583,7 @@ mod tests {
             }
         }
         let center = Track { from: [50., 30.], to: [160., 30.], start: Some(0.) };
-        for (painted, shown, is_carried) in [(0, 0, true), (1, 1, false), (0, 2, false)] {
+        for (painted, shown, is_carried) in [(0, 0, true), (1, 1, true), (0, 2, false)] {
             reset();
             SHOWN.set(painted);
             for _ in 0..2 {
@@ -1601,7 +1601,9 @@ mod tests {
                 end();
             }
             SHOWN.set(shown);
-            assert_eq!(moved(TICK).is_some(), is_carried, "{painted} {shown}");
+            let carried = moved(TICK);
+            assert_eq!(carried.is_some(), is_carried, "{painted} {shown}");
+            assert!(!carried.iter().flat_map(Scene::items).any(|item| matches!(item.shape, Shape::Text(_, _, _, _, _, true, ..))));
         }
         reset();
     }

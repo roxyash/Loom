@@ -624,7 +624,7 @@ final class SceneCarryTests: XCTestCase {
             }.frame(width: 160, height: 80).onTap { picked = 1 }
         }.fillWidth().fillHeight().background(.background)
         """
-        try compare(12...46, of: source, carried: 6) { step, stage in
+        try compare(12...46, of: source, carried: 30) { step, stage in
             let point = CGPoint(x: 60, y: 40)
             if step == 2 { stage.zoom(5, 0.5) }
             if step == 5 { stage.screen.down(point, button: 0, clicks: 1, modifiers: 0) }
