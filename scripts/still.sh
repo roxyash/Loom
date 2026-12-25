@@ -5,6 +5,7 @@ export GPUI_RENDERER=wgpu VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*
 if [ $sys = x11 ]; then Xvfb -displayfd 3 -screen 0 1400x1000x24 3> $o/display > /dev/null 2>&1 & x=$!; for i in $(seq 50); do [ -s $o/display ] && break; sleep 0.1; done; export DISPLAY=:$(tr -d '[:space:]' < $o/display); unset WAYLAND_DISPLAY
 else S=$(mktemp -d /tmp/sw.XXXXXX); bash $HOME/kit/sway.sh $S 1 > /dev/null; . $S/env; x=$(cat $S/pid); unset DISPLAY; fi
 cd $R/pkg/$pkg; env "${envs[@]}" ./LoomDesktop ${DOC:-$R/hand/hand.loom} --size ${SIZE:-900x700} "${args[@]}" > $o/log 2>&1 & p=$!
+[ "${TWO:-}" = 1 ] && { sleep 3; w=$(xdotool search --onlyvisible --name Hand | head -1); xdotool mousemove --window $w 208 32 click 1; sleep 2; echo "windows $(xdotool search --onlyvisible --name . 2>/dev/null | wc -l)" >> $o/log; }
 sleep 10; snap() { for t in /proc/$p/task/*; do echo "$(basename $t) $(tr ' ' _ < $t/comm) $(awk '/^voluntary/{print $2}' $t/status) $(awk '{print $14+$15}' $t/stat)"; done | sort; }
 snap > $o/a; sleep $secs; snap > $o/b; grep -E "^(Pss|Pss_Anon|Rss):" /proc/$p/smaps_rollup > $o/mem; grep VmHWM /proc/$p/status >> $o/mem
 python3 -I - $o $secs $tag <<'P'

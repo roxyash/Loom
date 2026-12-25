@@ -1,0 +1,1 @@
+1w-on-2 wake ups/s 2.20 {'blocking': 2.2} cpu ms/s 0.00 threads 37 | Rss: 183.1 MB Pss: 76.2 MB Pss_Anon: 45.0 MB VmHWM: 183.1 MB

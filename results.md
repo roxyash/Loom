@@ -2,6 +2,33 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, Swift from the Docker image `swift:6.2.3-noble`, Rust 1.100.0. "system-0" is 369655e8 (`check-system-0`), "base" is 714606b8 (`check-send-3`).
 
+## 6. A still window: no wake ups, 9 MB for the first window, 18 MB for the second
+`still.sh sys SECONDS x11|wayland TAG [--render-thread]`, library f43eb1fd, tools/hand.loom, 900x700, software driver. Wake ups = voluntary context switches of all threads over 60 s, one run each: X11 64.7 per second off, 64.7 on; Wayland 2.0 off, 2.0 on. The painting thread and the X11 listener have none. (The 63 per second on X11 are the main thread's and are there without the option.)
+
+Private memory (Pss_Anon) after 10 s, three runs each, the six kinds side by side:
+
+| | off | on | more |
+|---|---|---|---|
+| X11, one window | 36.0 to 36.1 MB | 45.0 to 45.2 | 9.1 |
+| Wayland, one window | 35.7 to 36.2 | 45.0 to 45.1 | 9.1 |
+| X11, two windows | 36.6 to 37.2 | 63.9 to 64.1 | 27.3 |
+
+So a window costs 0.5 to 1 MB today and about 18 MB more with the thread, because every window makes its own device, pipelines and atlas. Peak resident memory: +9 to 12 MB on X11, +15 to 21 on Wayland, +27 to 30 with two windows. A real graphics driver was not here.
+
+## 5. Two waits without a limit: yes, one hangs for ever, repaired
+`stuck.sh PKG TAG NAME=VALUE` on a headless sway: scroll, hide the window (scratchpad), four new sizes from the compositor while hidden, close.
+
+| library | driver mode | hidden: the thread is in | program ends |
+|---|---|---|---|
+| 369655e8 | Mailbox (default) | its own wait | 0.1 s |
+| 369655e8 | Fifo (`MESA_VK_WSI_PRESENT_MODE=fifo`) | poll without a limit, in vkQueuePresent | never, killed after 13 s |
+| f43eb1fd | Mailbox | its own wait | 0.1 s |
+| f43eb1fd | Fifo | the same poll | 2.0 s |
+
+Stack of the hanging program: logs/stuck/sys0-fifo.bt, main in JoinHandle::join from Link::drop, loom-render in wl_display_dispatch_queue from NativeSwapchain::present. Without the four sizes it ended at once also with Fifo, since main sends no frame to a hidden window. linux.rs asks for Mailbox on Wayland and takes Fifo only when the driver has no Mailbox, so this needs such a driver.
+
+Repair, f43eb1fd on `check-system-1`: the thread holds one end of a channel. Link::start waits at most 5 s for the renderer, Link::drop at most 2 s for the end. After that the window goes and the thread stays behind: on X11 and Windows the child window is destroyed as before, on Wayland only its place in the window goes and the surface stays, because the driver still uses it (`Mount::abandon`). A test with a painter that stays in a drawing covers the close. The limit of the start is only read, no test, I found no way to make a driver hang there.
+
 ## 3a. X11, the list by hand: equal in all 12 pictures
 `hand.sh sys off` and `hand.sh sys on --render-thread` (library of f43eb1fd = 369655e8 plus a test and the time limit of point 5, program of 369655e8; an earlier state of this file said 369655e8, that was wrong: two builds shared a target folder and the later library was copied, Xvfb without a window manager, software driver, document tools/hand.loom), pictures of the whole screen, compared pixel by pixel after each step: start, click on a button, wheel, five new sizes during a wheel scroll, right click with a menu drawn by the document, menu closed, window unmapped, mapped again, covered by another window, uncovered, second window opened, first window closed right after a wheel burst. 0 different pixels in all 12. The click counts up and the wheel scrolls, so the child does not take them. The child has the size of its parent after the five sizes. Closing: 82 ms with the thread, 33 ms without, one run each. What is on the screen DURING the change of size was not looked at.
 

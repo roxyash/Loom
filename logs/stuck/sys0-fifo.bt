@@ -1,0 +1,475 @@
+[New LWP 29846]
+[New LWP 29845]
+[New LWP 29844]
+[New LWP 29843]
+[New LWP 29842]
+[New LWP 29841]
+[New LWP 29840]
+[New LWP 29839]
+[New LWP 29838]
+[New LWP 29837]
+[New LWP 29835]
+[New LWP 29834]
+[New LWP 29809]
+[New LWP 29799]
+[New LWP 29798]
+[New LWP 29797]
+[New LWP 29796]
+[New LWP 29795]
+[New LWP 29794]
+[New LWP 29793]
+[New LWP 29792]
+[New LWP 29791]
+[New LWP 29771]
+[New LWP 29770]
+[New LWP 29768]
+[New LWP 29767]
+[New LWP 29766]
+[New LWP 29765]
+[New LWP 29764]
+[New LWP 29763]
+[New LWP 29762]
+[New LWP 29761]
+[New LWP 29760]
+[New LWP 29759]
+[New LWP 29758]
+[New LWP 29754]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=128, cancel=true, abstime=0x0, op=265, expected=29835, futex_word=0x7f236dd26990) at ./nptl/futex-internal.c:57
+
+Thread 37 (Thread 0x7f23b9d796c0 (LWP 29754) "LoomDesktop"):
+#0  0x00007f23b9f29f12 in epoll_wait (epfd=3, events=events@entry=0x7f23b9d76b6c, maxevents=maxevents@entry=1, timeout=timeout@entry=-1) at ../sysdeps/unix/sysv/linux/epoll_wait.c:30
+#1  0x0000564dbc2982c8 in watch_main_queue (context=<optimized out>) at /root/r/tree-sys/Devkit/desktop/Sources/CLoomHost/host.c:17
+#2  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#3  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 36 (Thread 0x7f23b93776c0 (LWP 29758) "Worker-0"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f23bb276d55 in <gpui::queue::Iter<async_task::runnable::Runnable<gpui_scheduler::RunnableMeta>> as core::iter::traits::iterator::Iterator>::next () from /root/r/pkg/sys0/libloom_gpui.so
+#2  0x00007f23bb1c8f08 in std::sys::backtrace::__rust_begin_short_backtrace::<<gpui_platform_linux::linux::dispatcher::LinuxDispatcher>::new::{closure#1}::{closure#0}, ()> () from /root/r/pkg/sys0/libloom_gpui.so
+#3  0x00007f23bb1d7a7b in <std::thread::lifecycle::spawn_unchecked<<gpui_platform_linux::linux::dispatcher::LinuxDispatcher>::new::{closure#1}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} () from /root/r/pkg/sys0/libloom_gpui.so
+#4  0x00007f23bc0565df in alloc::boxed::{impl#31}::call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> () at library/alloc/src/boxed.rs:2395
+#5  std::sys::thread::unix::{impl#2}::new::thread_start () at library/std/src/sys/thread/unix.rs:127
+#6  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#7  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 35 (Thread 0x7f23b91766c0 (LWP 29759) "Worker-1"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f23bb276d55 in <gpui::queue::Iter<async_task::runnable::Runnable<gpui_scheduler::RunnableMeta>> as core::iter::traits::iterator::Iterator>::next () from /root/r/pkg/sys0/libloom_gpui.so
+#2  0x00007f23bb1c8f08 in std::sys::backtrace::__rust_begin_short_backtrace::<<gpui_platform_linux::linux::dispatcher::LinuxDispatcher>::new::{closure#1}::{closure#0}, ()> () from /root/r/pkg/sys0/libloom_gpui.so
+#3  0x00007f23bb1d7a7b in <std::thread::lifecycle::spawn_unchecked<<gpui_platform_linux::linux::dispatcher::LinuxDispatcher>::new::{closure#1}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} () from /root/r/pkg/sys0/libloom_gpui.so
+#4  0x00007f23bc0565df in alloc::boxed::{impl#31}::call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> () at library/alloc/src/boxed.rs:2395
+#5  std::sys::thread::unix::{impl#2}::new::thread_start () at library/std/src/sys/thread/unix.rs:127
+#6  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#7  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 34 (Thread 0x7f23b8f756c0 (LWP 29760) "Worker-2"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f23bb276d55 in <gpui::queue::Iter<async_task::runnable::Runnable<gpui_scheduler::RunnableMeta>> as core::iter::traits::iterator::Iterator>::next () from /root/r/pkg/sys0/libloom_gpui.so
+#2  0x00007f23bb1c8f08 in std::sys::backtrace::__rust_begin_short_backtrace::<<gpui_platform_linux::linux::dispatcher::LinuxDispatcher>::new::{closure#1}::{closure#0}, ()> () from /root/r/pkg/sys0/libloom_gpui.so
+#3  0x00007f23bb1d7a7b in <std::thread::lifecycle::spawn_unchecked<<gpui_platform_linux::linux::dispatcher::LinuxDispatcher>::new::{closure#1}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} () from /root/r/pkg/sys0/libloom_gpui.so
+#4  0x00007f23bc0565df in alloc::boxed::{impl#31}::call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> () at library/alloc/src/boxed.rs:2395
+#5  std::sys::thread::unix::{impl#2}::new::thread_start () at library/std/src/sys/thread/unix.rs:127
+#6  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#7  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 33 (Thread 0x7f23b8d746c0 (LWP 29761) "Worker-3"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f23bb276d55 in <gpui::queue::Iter<async_task::runnable::Runnable<gpui_scheduler::RunnableMeta>> as core::iter::traits::iterator::Iterator>::next () from /root/r/pkg/sys0/libloom_gpui.so
+#2  0x00007f23bb1c8f08 in std::sys::backtrace::__rust_begin_short_backtrace::<<gpui_platform_linux::linux::dispatcher::LinuxDispatcher>::new::{closure#1}::{closure#0}, ()> () from /root/r/pkg/sys0/libloom_gpui.so
+#3  0x00007f23bb1d7a7b in <std::thread::lifecycle::spawn_unchecked<<gpui_platform_linux::linux::dispatcher::LinuxDispatcher>::new::{closure#1}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} () from /root/r/pkg/sys0/libloom_gpui.so
+#4  0x00007f23bc0565df in alloc::boxed::{impl#31}::call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> () at library/alloc/src/boxed.rs:2395
+#5  std::sys::thread::unix::{impl#2}::new::thread_start () at library/std/src/sys/thread/unix.rs:127
+#6  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#7  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 32 (Thread 0x7f23b8b736c0 (LWP 29762) "Timer"):
+#0  0x00007f23bbefaeec in <polling::Poller>::wait_impl () from /root/r/pkg/sys0/libloom_gpui.so
+#1  0x00007f23bae18e70 in <calloop::sys::Poll>::poll () from /root/r/pkg/sys0/libloom_gpui.so
+#2  0x00007f23bb39559e in <calloop::loop_logic::EventLoop<()>>::dispatch::<core::option::Option<core::time::Duration>> () from /root/r/pkg/sys0/libloom_gpui.so
+#3  0x00007f23bb3d7ff6 in gpui_platform_linux::linux::dispatcher::run_timers () from /root/r/pkg/sys0/libloom_gpui.so
+#4  0x00007f23bb1c921c in std::sys::backtrace::__rust_begin_short_backtrace::<<gpui_platform_linux::linux::dispatcher::LinuxDispatcher>::new::{closure#2}, ()> () from /root/r/pkg/sys0/libloom_gpui.so
+#5  0x00007f23bb1d8128 in <std::thread::lifecycle::spawn_unchecked<<gpui_platform_linux::linux::dispatcher::LinuxDispatcher>::new::{closure#2}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} () from /root/r/pkg/sys0/libloom_gpui.so
+#6  0x00007f23bc0565df in alloc::boxed::{impl#31}::call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> () at library/alloc/src/boxed.rs:2395
+#7  std::sys::thread::unix::{impl#2}::new::thread_start () at library/std/src/sys/thread/unix.rs:127
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 31 (Thread 0x7f23b89566c0 (LWP 29763) "LoomDesktop"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f23bc035ce6 in std::sys::sync::futex::unix::futex_wait () at library/std/src/sys/sync/futex/unix.rs:63
+#2  std::sys::sync::mutex::futex::Mutex::lock_contended () at library/std/src/sys/sync/mutex/futex.rs:61
+#3  0x00007f23bbab30ea in loom_gpui::desktop::media::work::<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#0}::{closure#0}> () from /root/r/pkg/sys0/libloom_gpui.so
+#4  0x00007f23bbaf3283 in std::sys::backtrace::__rust_begin_short_backtrace::<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#0}, ()> () from /root/r/pkg/sys0/libloom_gpui.so
+#5  0x00007f23bbb2bb52 in <std::thread::lifecycle::spawn_unchecked<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} () from /root/r/pkg/sys0/libloom_gpui.so
+#6  0x00007f23bc0565df in alloc::boxed::{impl#31}::call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> () at library/alloc/src/boxed.rs:2395
+#7  std::sys::thread::unix::{impl#2}::new::thread_start () at library/std/src/sys/thread/unix.rs:127
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 30 (Thread 0x7f23b87556c0 (LWP 29764) "LoomDesktop"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f23bb970d67 in <std::sync::mpmc::list::Channel<alloc::string::String>>::recv::{closure#1} () from /root/r/pkg/sys0/libloom_gpui.so
+#2  0x00007f23bb984148 in <std::sync::mpmc::list::Channel<loom_gpui::desktop::media::Job>>::recv () from /root/r/pkg/sys0/libloom_gpui.so
+#3  0x00007f23bbab3b55 in loom_gpui::desktop::media::work::<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#1}::{closure#0}> () from /root/r/pkg/sys0/libloom_gpui.so
+#4  0x00007f23bbaf32d6 in std::sys::backtrace::__rust_begin_short_backtrace::<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#1}, ()> () from /root/r/pkg/sys0/libloom_gpui.so
+#5  0x00007f23bbb2bcc9 in <std::thread::lifecycle::spawn_unchecked<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#1}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} () from /root/r/pkg/sys0/libloom_gpui.so
+#6  0x00007f23bc0565df in alloc::boxed::{impl#31}::call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> () at library/alloc/src/boxed.rs:2395
+#7  std::sys::thread::unix::{impl#2}::new::thread_start () at library/std/src/sys/thread/unix.rs:127
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 29 (Thread 0x7f23b85546c0 (LWP 29765) "LoomDesktop"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f23bc035ce6 in std::sys::sync::futex::unix::futex_wait () at library/std/src/sys/sync/futex/unix.rs:63
+#2  std::sys::sync::mutex::futex::Mutex::lock_contended () at library/std/src/sys/sync/mutex/futex.rs:61
+#3  0x00007f23bbab30ea in loom_gpui::desktop::media::work::<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#0}::{closure#0}> () from /root/r/pkg/sys0/libloom_gpui.so
+#4  0x00007f23bbaf3283 in std::sys::backtrace::__rust_begin_short_backtrace::<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#0}, ()> () from /root/r/pkg/sys0/libloom_gpui.so
+#5  0x00007f23bbb2bb52 in <std::thread::lifecycle::spawn_unchecked<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} () from /root/r/pkg/sys0/libloom_gpui.so
+#6  0x00007f23bc0565df in alloc::boxed::{impl#31}::call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> () at library/alloc/src/boxed.rs:2395
+#7  std::sys::thread::unix::{impl#2}::new::thread_start () at library/std/src/sys/thread/unix.rs:127
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 28 (Thread 0x7f23b83536c0 (LWP 29766) "LoomDesktop"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f23bb970d67 in <std::sync::mpmc::list::Channel<alloc::string::String>>::recv::{closure#1} () from /root/r/pkg/sys0/libloom_gpui.so
+#2  0x00007f23bb984148 in <std::sync::mpmc::list::Channel<loom_gpui::desktop::media::Job>>::recv () from /root/r/pkg/sys0/libloom_gpui.so
+#3  0x00007f23bbab3b55 in loom_gpui::desktop::media::work::<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#1}::{closure#0}> () from /root/r/pkg/sys0/libloom_gpui.so
+#4  0x00007f23bbaf32d6 in std::sys::backtrace::__rust_begin_short_backtrace::<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#1}, ()> () from /root/r/pkg/sys0/libloom_gpui.so
+#5  0x00007f23bbb2bcc9 in <std::thread::lifecycle::spawn_unchecked<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#1}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} () from /root/r/pkg/sys0/libloom_gpui.so
+#6  0x00007f23bc0565df in alloc::boxed::{impl#31}::call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> () at library/alloc/src/boxed.rs:2395
+#7  std::sys::thread::unix::{impl#2}::new::thread_start () at library/std/src/sys/thread/unix.rs:127
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 27 (Thread 0x7f23a3fff6c0 (LWP 29767) "LoomDesktop"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f23bb970d67 in <std::sync::mpmc::list::Channel<alloc::string::String>>::recv::{closure#1} () from /root/r/pkg/sys0/libloom_gpui.so
+#2  0x00007f23bb984148 in <std::sync::mpmc::list::Channel<loom_gpui::desktop::media::Job>>::recv () from /root/r/pkg/sys0/libloom_gpui.so
+#3  0x00007f23bbab2895 in loom_gpui::desktop::media::work::<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#0}::{closure#0}> () from /root/r/pkg/sys0/libloom_gpui.so
+#4  0x00007f23bbaf3283 in std::sys::backtrace::__rust_begin_short_backtrace::<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#0}, ()> () from /root/r/pkg/sys0/libloom_gpui.so
+#5  0x00007f23bbb2bb52 in <std::thread::lifecycle::spawn_unchecked<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} () from /root/r/pkg/sys0/libloom_gpui.so
+#6  0x00007f23bc0565df in alloc::boxed::{impl#31}::call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> () at library/alloc/src/boxed.rs:2395
+#7  std::sys::thread::unix::{impl#2}::new::thread_start () at library/std/src/sys/thread/unix.rs:127
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 26 (Thread 0x7f23abfff6c0 (LWP 29768) "LoomDesktop"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f23bb970d67 in <std::sync::mpmc::list::Channel<alloc::string::String>>::recv::{closure#1} () from /root/r/pkg/sys0/libloom_gpui.so
+#2  0x00007f23bb984148 in <std::sync::mpmc::list::Channel<loom_gpui::desktop::media::Job>>::recv () from /root/r/pkg/sys0/libloom_gpui.so
+#3  0x00007f23bbab3b55 in loom_gpui::desktop::media::work::<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#1}::{closure#0}> () from /root/r/pkg/sys0/libloom_gpui.so
+#4  0x00007f23bbaf32d6 in std::sys::backtrace::__rust_begin_short_backtrace::<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#1}, ()> () from /root/r/pkg/sys0/libloom_gpui.so
+#5  0x00007f23bbb2bcc9 in <std::thread::lifecycle::spawn_unchecked<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#1}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} () from /root/r/pkg/sys0/libloom_gpui.so
+#6  0x00007f23bc0565df in alloc::boxed::{impl#31}::call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> () at library/alloc/src/boxed.rs:2395
+#7  std::sys::thread::unix::{impl#2}::new::thread_start () at library/std/src/sys/thread/unix.rs:127
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 25 (Thread 0x7f23abdfe6c0 (LWP 29770) "LoomDesktop"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f23bc035ce6 in std::sys::sync::futex::unix::futex_wait () at library/std/src/sys/sync/futex/unix.rs:63
+#2  std::sys::sync::mutex::futex::Mutex::lock_contended () at library/std/src/sys/sync/mutex/futex.rs:61
+#3  0x00007f23bbab30ea in loom_gpui::desktop::media::work::<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#0}::{closure#0}> () from /root/r/pkg/sys0/libloom_gpui.so
+#4  0x00007f23bbaf3283 in std::sys::backtrace::__rust_begin_short_backtrace::<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#0}, ()> () from /root/r/pkg/sys0/libloom_gpui.so
+#5  0x00007f23bbb2bb52 in <std::thread::lifecycle::spawn_unchecked<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} () from /root/r/pkg/sys0/libloom_gpui.so
+#6  0x00007f23bc0565df in alloc::boxed::{impl#31}::call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> () at library/alloc/src/boxed.rs:2395
+#7  std::sys::thread::unix::{impl#2}::new::thread_start () at library/std/src/sys/thread/unix.rs:127
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 24 (Thread 0x7f23aba3a6c0 (LWP 29771) "LoomDesktop"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f23bb970d67 in <std::sync::mpmc::list::Channel<alloc::string::String>>::recv::{closure#1} () from /root/r/pkg/sys0/libloom_gpui.so
+#2  0x00007f23bb984148 in <std::sync::mpmc::list::Channel<loom_gpui::desktop::media::Job>>::recv () from /root/r/pkg/sys0/libloom_gpui.so
+#3  0x00007f23bbab3b55 in loom_gpui::desktop::media::work::<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#1}::{closure#0}> () from /root/r/pkg/sys0/libloom_gpui.so
+#4  0x00007f23bbaf32d6 in std::sys::backtrace::__rust_begin_short_backtrace::<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#1}, ()> () from /root/r/pkg/sys0/libloom_gpui.so
+#5  0x00007f23bbb2bcc9 in <std::thread::lifecycle::spawn_unchecked<loom_gpui::desktop::media::POOL::{closure#0}::{closure#0}::{closure#1}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} () from /root/r/pkg/sys0/libloom_gpui.so
+#6  0x00007f23bc0565df in alloc::boxed::{impl#31}::call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> () at library/alloc/src/boxed.rs:2395
+#7  std::sys::thread::unix::{impl#2}::new::thread_start () at library/std/src/sys/thread/unix.rs:127
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 23 (Thread 0x7f23a89ff6c0 (LWP 29791) "LoomDesktop"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=32547, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x564de19925d0) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=32547, abstime=0x0, clockid=0, expected=0, futex_word=0x564de19925d0) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x564de19925d0, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x564de1992580, cond=0x564de19925a8) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x564de19925a8, mutex=0x564de1992580) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aac870e0 in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 22 (Thread 0x7f23a3dfe6c0 (LWP 29792) "llvmpipe-0"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=32547, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x564de19956cc) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=32547, abstime=0x0, clockid=0, expected=0, futex_word=0x564de19956cc) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x564de19956cc, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x564de1995678, cond=0x564de19956a0) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x564de19956a0, mutex=0x564de1995678) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aaf93a53 in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 21 (Thread 0x7f23a35fd6c0 (LWP 29793) "llvmpipe-1"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=32547, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x564de199582c) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=32547, abstime=0x0, clockid=0, expected=0, futex_word=0x564de199582c) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x564de199582c, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x564de19957d8, cond=0x564de1995800) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x564de1995800, mutex=0x564de19957d8) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aaf93a53 in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 20 (Thread 0x7f23a2dfc6c0 (LWP 29794) "llvmpipe-2"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=32547, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x564de199598c) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=32547, abstime=0x0, clockid=0, expected=0, futex_word=0x564de199598c) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x564de199598c, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x564de1995938, cond=0x564de1995960) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x564de1995960, mutex=0x564de1995938) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aaf93a53 in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 19 (Thread 0x7f23a25fb6c0 (LWP 29795) "llvmpipe-3"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=32547, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x564de1995ae8) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=32547, abstime=0x0, clockid=0, expected=0, futex_word=0x564de1995ae8) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x564de1995ae8, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x564de1995a98, cond=0x564de1995ac0) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x564de1995ac0, mutex=0x564de1995a98) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aaf93a53 in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 18 (Thread 0x7f23a1dfa6c0 (LWP 29796) "LoomDesktop"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=32547, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x564de19642a0) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=32547, abstime=0x0, clockid=0, expected=0, futex_word=0x564de19642a0) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x564de19642a0, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x564de1964250, cond=0x564de1964278) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x564de1964278, mutex=0x564de1964250) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aaf9043b in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 17 (Thread 0x7f23a15f96c0 (LWP 29797) "LoomDesktop"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=32547, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x564de19642a0) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=32547, abstime=0x0, clockid=0, expected=0, futex_word=0x564de19642a0) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x564de19642a0, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x564de1964250, cond=0x564de1964278) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x564de1964278, mutex=0x564de1964250) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aaf9043b in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 16 (Thread 0x7f23a0df86c0 (LWP 29798) "LoomDesktop"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=32547, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x564de19642a0) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=32547, abstime=0x0, clockid=0, expected=0, futex_word=0x564de19642a0) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x564de19642a0, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x564de1964250, cond=0x564de1964278) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x564de1964278, mutex=0x564de1964250) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aaf9043b in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 15 (Thread 0x7f236f5ff6c0 (LWP 29799) "LoomDesktop"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=32547, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x564de19642a0) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=32547, abstime=0x0, clockid=0, expected=0, futex_word=0x564de19642a0) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x564de19642a0, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x564de1964250, cond=0x564de1964278) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x564de1964278, mutex=0x564de1964250) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aaf9043b in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 14 (Thread 0x7f236edfe6c0 (LWP 29809) "LoomDes:disk$0"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x564de194bcc8) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x564de194bcc8) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x564de194bcc8, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x564de194bc70, cond=0x564de194bca0) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x564de194bca0, mutex=0x564de194bc70) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aad4e50b in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 13 (Thread 0x7f236da246c0 (LWP 29834) "blocking-1"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f23bae1587b in std::sys::backtrace::__rust_begin_short_backtrace::<<blocking::Executor>::grow_pool::{closure#0}, ()> () from /root/r/pkg/sys0/libloom_gpui.so
+#2  0x00007f23bae15bba in <std::thread::lifecycle::spawn_unchecked<<blocking::Executor>::grow_pool::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} () from /root/r/pkg/sys0/libloom_gpui.so
+#3  0x00007f23bc0565df in alloc::boxed::{impl#31}::call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> () at library/alloc/src/boxed.rs:2395
+#4  std::sys::thread::unix::{impl#2}::new::thread_start () at library/std/src/sys/thread/unix.rs:127
+#5  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#6  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 12 (Thread 0x7f236dd266c0 (LWP 29835) "loom-render"):
+#0  0x00007f23b9f1b3dd in __GI___poll (fds=0x7f236dd22200, nfds=1, timeout=-1) at ../sysdeps/unix/sysv/linux/poll.c:29
+#1  0x00007f23b896c2ec in wl_display_dispatch_queue () from /lib/x86_64-linux-gnu/libwayland-client.so.0
+#2  0x00007f23aac6fb97 in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#3  0x00007f23aac63dd2 in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#4  0x00007f23bc4d4cfa in <wgpu_hal::vulkan::swapchain::native::NativeSwapchain as wgpu_hal::vulkan::swapchain::Swapchain>::present () from /root/r/pkg/sys0/libloom_gpui.so
+#5  0x00007f23bc4768cc in <wgpu_hal::vulkan::Queue as wgpu_hal::Queue>::present () from /root/r/pkg/sys0/libloom_gpui.so
+#6  0x00007f23bc3a1f59 in <wgpu_hal::vulkan::Queue as wgpu_hal::dynamic::queue::DynQueue>::present () from /root/r/pkg/sys0/libloom_gpui.so
+#7  0x00007f23bc348428 in <wgpu_core::device::queue::Queue>::present_with_damage () from /root/r/pkg/sys0/libloom_gpui.so
+#8  0x00007f23bc3cf3fb in <wgpu_core::instance::Surface>::present_with_damage () from /root/r/pkg/sys0/libloom_gpui.so
+#9  0x00007f23bc298999 in <wgpu::backend::wgpu_core::CoreQueue as wgpu::dispatch::QueueInterface>::present_with_damage () from /root/r/pkg/sys0/libloom_gpui.so
+#10 0x00007f23bb4b410c in <gpui_renderer_wgpu::wgpu_renderer::WgpuRenderer>::draw () from /root/r/pkg/sys0/libloom_gpui.so
+#11 0x00007f23bb7ecd61 in <loom_gpui::desktop::apart::system::linux::Canvas as loom_gpui::desktop::apart::system::Easel>::draw () from /root/r/pkg/sys0/libloom_gpui.so
+#12 0x00007f23bb837b21 in <loom_gpui::desktop::apart::host::Pane as gpui::platform::PlatformWindow>::draw () from /root/r/pkg/sys0/libloom_gpui.so
+#13 0x00007f23bafb38df in <gpui::app::App>::update_window_id::<(), <gpui::window::Window>::new::{closure#16}::{closure#7}::{closure#0}>::{closure#0} () from /root/r/pkg/sys0/libloom_gpui.so
+
+Thread 11 (Thread 0x7f236d8236c0 (LWP 29837) "loom-render"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=32547, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x7f232c04cc24) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=32547, abstime=0x0, clockid=0, expected=0, futex_word=0x7f232c04cc24) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f232c04cc24, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x7f232c04cbd0, cond=0x7f232c04cbf8) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x7f232c04cbf8, mutex=0x7f232c04cbd0) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aac870e0 in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 10 (Thread 0x7f236d0226c0 (LWP 29838) "llvmpipe-0"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x7f232c04fd1c) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x7f232c04fd1c) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f232c04fd1c, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x7f232c04fcc8, cond=0x7f232c04fcf0) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x7f232c04fcf0, mutex=0x7f232c04fcc8) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aaf93a53 in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 9 (Thread 0x7f236c8216c0 (LWP 29839) "llvmpipe-1"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x7f232c04fe7c) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x7f232c04fe7c) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f232c04fe7c, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x7f232c04fe28, cond=0x7f232c04fe50) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x7f232c04fe50, mutex=0x7f232c04fe28) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aaf93a53 in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 8 (Thread 0x7f2367fff6c0 (LWP 29840) "llvmpipe-2"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x7f232c04ffd8) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x7f232c04ffd8) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f232c04ffd8, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x7f232c04ff88, cond=0x7f232c04ffb0) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x7f232c04ffb0, mutex=0x7f232c04ff88) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aaf93a53 in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 7 (Thread 0x7f23677fe6c0 (LWP 29841) "llvmpipe-3"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x7f232c05013c) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x7f232c05013c) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f232c05013c, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x7f232c0500e8, cond=0x7f232c050110) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x7f232c050110, mutex=0x7f232c0500e8) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aaf93a53 in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 6 (Thread 0x7f2366ffd6c0 (LWP 29842) "loom-render"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=32547, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x7f232c019e20) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=32547, abstime=0x0, clockid=0, expected=0, futex_word=0x7f232c019e20) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f232c019e20, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x7f232c019dd0, cond=0x7f232c019df8) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x7f232c019df8, mutex=0x7f232c019dd0) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aaf9043b in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 5 (Thread 0x7f23667fc6c0 (LWP 29843) "loom-render"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=32547, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x7f232c019e20) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=32547, abstime=0x0, clockid=0, expected=0, futex_word=0x7f232c019e20) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f232c019e20, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x7f232c019dd0, cond=0x7f232c019df8) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x7f232c019df8, mutex=0x7f232c019dd0) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aaf9043b in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 4 (Thread 0x7f2365ffb6c0 (LWP 29844) "loom-render"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=32547, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x7f232c019e20) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=32547, abstime=0x0, clockid=0, expected=0, futex_word=0x7f232c019e20) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f232c019e20, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x7f232c019dd0, cond=0x7f232c019df8) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x7f232c019df8, mutex=0x7f232c019dd0) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aaf9043b in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 3 (Thread 0x7f23657fa6c0 (LWP 29845) "loom-render"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=32547, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x7f232c019e20) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=32547, abstime=0x0, clockid=0, expected=0, futex_word=0x7f232c019e20) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f232c019e20, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x7f232c019dd0, cond=0x7f232c019df8) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x7f232c019df8, mutex=0x7f232c019dd0) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aaf9043b in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 2 (Thread 0x7f2364eb86c0 (LWP 29846) "LoomDes:disk$0"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x7f232c01a678) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x7f232c01a678) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f232c01a678, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9b5bd in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x7f232c01a620, cond=0x7f232c01a650) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x7f232c01a650, mutex=0x7f232c01a620) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007f23aad7ebdd in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#6  0x00007f23aad4e50b in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#7  0x00007f23aad7eb0c in ?? () from /lib/x86_64-linux-gnu/libvulkan_lvp.so
+#8  0x00007f23b9e9c874 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x00007f23b9f29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 1 (Thread 0x7f23ba01ca80 (LWP 29728) "LoomDesktop"):
+#0  0x00007f23b9e98b41 in __futex_abstimed_wait_common64 (private=128, cancel=true, abstime=0x0, op=265, expected=29835, futex_word=0x7f236dd26990) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=128, abstime=0x0, clockid=0, expected=29835, futex_word=0x7f236dd26990) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f236dd26990, expected=29835, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=128) at ./nptl/futex-internal.c:139
+#3  0x00007f23b9e9e573 in __pthread_clockjoin_ex (threadid=139790143088320, thread_return=0x0, clockid=0, abstime=0x0, block=<optimized out>) at ./nptl/pthread_join_common.c:102
+#4  0x00007f23bbb3288a in <std::thread::lifecycle::JoinInner<()>>::join () from /root/r/pkg/sys0/libloom_gpui.so
+#5  0x00007f23bbb80739 in <loom_gpui::desktop::apart::Link as core::ops::drop::Drop>::drop () from /root/r/pkg/sys0/libloom_gpui.so
+#6  0x00007f23bbb5887d in core::ptr::drop_glue::<loom_gpui::desktop::apart::Link> () from /root/r/pkg/sys0/libloom_gpui.so
+#7  0x00007f23bb7ff388 in core::ptr::drop_glue::<loom_gpui::desktop::apart::host::Pane> () from /root/r/pkg/sys0/libloom_gpui.so
+#8  0x00007f23bafa7983 in core::ptr::drop_glue::<gpui::window::Window> () from /root/r/pkg/sys0/libloom_gpui.so
+#9  0x00007f23bafc36b1 in <gpui::app::App>::update_window_erased () from /root/r/pkg/sys0/libloom_gpui.so
+#10 0x00007f23bafae7b3 in <gpui::app::App as gpui::AppContext>::update_window::<(), <gpui::window::Window>::new::{closure#15}::{closure#0}::{closure#0}::{closure#0}::{closure#0}> () from /root/r/pkg/sys0/libloom_gpui.so
+#11 0x00007f23bb040691 in <gpui::app::cell::AppCell>::try_update::<(), <gpui::window::Window>::new::{closure#15}::{closure#0}::{closure#0}::{closure#0}> () from /root/r/pkg/sys0/libloom_gpui.so
+#12 0x00007f23baf10ea3 in <gpui::app::async_context::AsyncApp>::spawn::<<gpui::window::Window>::new::{closure#15}::{closure#0}, ()>::{closure#0} () from /root/r/pkg/sys0/libloom_gpui.so
+#13 0x00007f23bb011a9d in <async_task::raw::RawTask<gpui_scheduler::executor::thread_bound::Checked<core::pin::Pin<alloc::boxed::Box<dyn core::future::future::Future<Output = ()>>>>, (), <gpui_scheduler::executor::LocalExecutor>::spawn_with_policy<core::pin::Pin<alloc::boxed::Box<dyn core::future::future::Future<Output = ()>>>, <gpui_scheduler::executor::LocalExecutor>::spawn<core::pin::Pin<alloc::boxed::Box<dyn core::future::future::Future<Output = ()>>>>::{closure#0}>::{closure#0}, gpui_scheduler::RunnableMeta>>::run () from /root/r/pkg/sys0/libloom_gpui.so
+[Inferior 1 (process 29728) detached]

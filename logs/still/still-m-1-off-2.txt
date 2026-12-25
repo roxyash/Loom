@@ -1,0 +1,1 @@
+1-off-2 wake ups/s 66.40 {'LoomDesktop': 64.4, 'blocking': 2.0} cpu ms/s 4.00 threads 29 | Rss: 157.0 MB Pss: 52.6 MB Pss_Anon: 36.1 MB VmHWM: 157.0 MB
