@@ -10,7 +10,7 @@ mod times;
 pub use times::ticked;
 
 use super::{stage, text};
-use gpui::{App, Pixels, Platform, PlatformTextSystem, Size, Window, WindowId};
+use gpui::{App, Pixels, Platform, PlatformTextSystem, RenderImage, Size, Window, WindowId};
 use std::{
     cell::{Cell, RefCell},
     collections::HashMap,
@@ -45,6 +45,7 @@ pub struct Sheet {
     scene: stage::Scene,
     size: Size<Pixels>,
     scale: f32,
+    dropped: Vec<Arc<RenderImage>>,
 }
 
 pub type Slot = slot::Slot<Sheet>;
@@ -54,6 +55,7 @@ struct Link {
     thread: Option<JoinHandle<()>>,
     draws_effects: bool,
     extent: Cell<Option<(Size<Pixels>, f32)>>,
+    dropped: RefCell<Vec<Arc<RenderImage>>>,
 }
 
 impl Link {
@@ -71,7 +73,7 @@ impl Link {
                 }
             }
         });
-        let mut link = Self { slot, thread: Some(thread.ok()?), draws_effects: false, extent: Cell::default() };
+        let mut link = Self { slot, thread: Some(thread.ok()?), draws_effects: false, extent: Cell::default(), dropped: RefCell::default() };
         link.draws_effects = told.recv().ok()?;
         Some(link)
     }
@@ -169,12 +171,16 @@ pub fn is_busy(window: &Window, cx: &App) -> bool {
 
 pub fn send(scene: &stage::Scene, size: Size<Pixels>, window: &Window) -> bool {
     let id = id(window);
-    let sheet = || Sheet { scene: scene.clone(), size, scale: window.scale_factor() };
-    let is_sent = with_link(id, |link| link.send(sheet()));
+    let is_sent = with_link(id, |link| link.send(Sheet { scene: scene.clone(), size, scale: window.scale_factor(), dropped: link.dropped.take() }));
     if is_sent == Some(false) {
         keep(id, None);
     }
     is_sent == Some(true)
+}
+
+pub fn drop_image(image: Arc<RenderImage>, window: &mut Window, cx: &mut App) {
+    LINKS.with_borrow(|links| links.values().flatten().for_each(|link| link.dropped.borrow_mut().push(Arc::clone(&image))));
+    cx.drop_image(image, Some(window));
 }
 
 pub fn paint(scene: &stage::Scene, size: Size<Pixels>, window: &mut Window, cx: &mut App) {

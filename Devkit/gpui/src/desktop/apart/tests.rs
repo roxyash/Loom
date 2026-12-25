@@ -114,7 +114,7 @@ fn sheet(width: u32, photos: &[&Arc<RenderImage>]) -> Sheet {
         let place = Bounds::new(point(px(at as f32 * 40.), px(100.)), size(px(20.), px(20.)));
         stage::image(Draw::whole(place, Arc::clone(photo)));
     }
-    Sheet { scene: stage::end(), size: extent(), scale: 1. }
+    Sheet { scene: stage::end(), size: extent(), scale: 1., dropped: Vec::new() }
 }
 
 fn photo() -> Arc<RenderImage> {

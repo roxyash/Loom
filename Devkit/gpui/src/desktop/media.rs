@@ -839,7 +839,7 @@ pub fn sweep(cx: &mut App, window: &mut Window) {
     });
     retired.extend(pixels::sweep());
     for image in retired {
-        cx.drop_image(image, Some(window));
+        super::apart::drop_image(image, window, cx);
     }
 }
 

@@ -427,7 +427,7 @@ pub fn sweep(cx: &mut gpui::App, window: &mut Window) {
             if Arc::strong_count(&data) > 1 {
                 s.lingering.push(data);
             } else {
-                cx.drop_image(data, Some(window));
+                super::apart::drop_image(data, window, cx);
             }
         }
         s.sweep_long_paths();

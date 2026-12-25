@@ -97,7 +97,7 @@ pub fn run(slot: &Slot, open: Open, size: Size<Pixels>, scale: f32, fonts: Arc<d
             Work::Paint(sheet) => {
                 stand.fit(sheet.size, sheet.scale);
                 drop(screen.0.replace(sheet.scene));
-                app.update(|_| {});
+                app.update(|cx| sheet.dropped.into_iter().for_each(|image| cx.drop_image(image, None)));
             }
             Work::Rest if !is_owed => {
                 turns.run();
