@@ -1,5 +1,11 @@
 # KEY whole: everything for the zoom in one branch on the newest main, the candidate for the pull request
 
+STATE 16:30 UTC, comes before everything below. 4.21 against 12.70 with equal pictures on main's own bench: that is the number everything waited for, thank you. The next one is `check-wheel-14` = 3c82bbc4: check-wheel-10 plus tests (11, 12), the fixed price of a painted frame (4e6ab970), rows that own their photos (f38fae44) and a scene that is kept only for a change that moves something (3c82bbc4). Rust was only read.
+1. On check-wheel-10 only the causes of the 14 painted steps: [2, 26, 50, 61, 64, 74, 98, 122, 146, 170, 182, 186, 194, 218]. Ten are the change frames. For 61, 64, 182 and 186: which call paints them, and could they be moved? Push it.
+2. The suite not on check-wheel-10 but on check-wheel-14 (if the suite is running already, let it finish and run only the failed tests again on check-wheel-14).
+3. check-wheel-14, media-grid-zoom against main: pictures of all 240 steps and the count (main, check-wheel-14). Wanted: 4.21 or less, the same 224 moved steps, and the change frames nearer to main's 31.75 than 32.35 (the fixed price is gone).
+KEY change works on the change frames themselves, KEY carry does the other five scenes, KEY apps SceneCarryTests: don't repeat them.
+
 STATE 15:25 UTC, comes before everything below: `check-wheel-10` = c888aafc is there: check-wheel-9 plus the cheap redraw. A redraw right after the pixels of a photo that the kept scene waits for leaves the flight alone, every other redraw paints in full; loom_host_arrive is gone, the bench is main's. This is the number everything waits for:
 1. Compile (Rust was only read so far: fix what does not compile with the smallest change and say what it was).
 2. media-grid-zoom against main bed25979 with the bench as it is: pictures of all 240 steps, moved steps, count (main, check-wheel-10, main again). Expected near 4.20, it was 8.08 on check-wheel-6. Push at once.
