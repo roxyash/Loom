@@ -854,12 +854,12 @@ fn clip_run_end(items: &[Item], start: usize) -> usize {
 }
 
 impl Scene {
-    pub fn moved(&self, mut place: impl FnMut(usize) -> Option<(Bounds<Pixels>, [f64; 4], [f64; 4])>) -> Option<Scene> {
+    pub fn moved(&self, mut place: impl FnMut(usize) -> Option<(Bounds<Pixels>, [f64; 4], [f64; 4], Option<u32>)>) -> Option<Scene> {
         let sides = |b: &Bounds<Pixels>| [b.left(), b.top(), b.right(), b.bottom()].map(|v| f64::from(f32::from(v)));
         let area = |[left, top, right, bottom]: [f64; 4]| rect(left as f32, top as f32, (right - left) as f32, (bottom - top) as f32);
         let mut items = Vec::with_capacity(self.items().len());
         for (index, item) in self.items().iter().enumerate() {
-            let Some((clip, now, then)) = place(index) else { continue };
+            let Some((clip, now, then, ink)) = place(index) else { continue };
             let keeps = [now[2] - now[0], now[3] - now[1]].iter().zip([then[2] - then[0], then[3] - then[1]]).all(|(a, b)| (a - b).abs() < 1e-9);
             let carried = |b: &Bounds<Pixels>| -> [f64; 4] {
                 let own = sides(b);
@@ -891,6 +891,11 @@ impl Scene {
                     Shape::Text(*id, *line, x as f32, y as f32, *scale, *zooms, *alpha, *color)
                 }
                 _ => return None,
+            };
+            let shape = match (shape, ink) {
+                (Shape::Quad(bounds, radii, _, edges, color), Some(ink)) => Shape::Quad(bounds, radii, Fill::Solid(rgba(ink).into()), edges, color),
+                (_, Some(_)) => return None,
+                (shape, None) => shape,
             };
             let made = Item { clip, shape, curve: item.curve };
             if !clip.is_empty() && !made.is_outside() {

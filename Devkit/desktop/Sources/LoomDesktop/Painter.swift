@@ -2106,18 +2106,26 @@ final class Painter {
     func indicator(_ e: Element) -> Double {
         if bar.shown === e { return 1 }
         guard let scrolled, scrolled.element === e else { return 0 }
-        return max(0, min(1, (1.2 - (time - scrolled.at)) / 0.3))
+        return Self.strength(of: scrolled.at, at: time)
     }
+
+    private static func strength(of scrolled: Double, at time: Double) -> Double { max(0, min(1, (1.2 - (time - scrolled)) / 0.3)) }
 
     private func scroller(_ e: Element, _ c: Canvas) {
         let strength = indicator(e)
         guard strength > 0, var knob = Self.scrollIndicator(e) else { return }
-        let ink = palette.ink(.token("text"), "text").faded(0.35 * strength)
+        let full = palette.ink(.token("text"), "text"), ink = full.faded(0.35 * strength)
         if bar.shown === e {
             knob = CGRect(x: knob.minX - 2, y: knob.minY, width: knob.width + 2, height: knob.height)
         } else if let scrolled {
             let age = time - scrolled.at
-            again(age < 0.9 ? 0.9 - age : 1.0 / 60)
+            guard let places else {
+                again(age < 0.9 ? 0.9 - age : 1.0 / 60)
+                return c.fill(knob, Radii(Double(knob.width) / 2), ink)
+            }
+            moves(in: age < 0.9 ? 0.9 - age : 1.0 / 60)
+            let (alpha, at) = (c.alpha, scrolled.at)
+            return places.fades(from: at + 0.9, to: at + 1.2, { full.faded(0.35 * Self.strength(of: at, at: $0)).faded(alpha) }) { c.fill(knob, Radii(Double(knob.width) / 2), ink) }
         }
         c.fill(knob, Radii(Double(knob.width) / 2), ink)
     }

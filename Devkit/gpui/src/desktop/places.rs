@@ -106,6 +106,7 @@ struct Book {
     seen: Vec<bool>,
     before: Vec<[bool; 2]>,
     waits: Vec<Wait>,
+    fades: Vec<usize>,
     owners: Vec<Owner>,
     spots: Vec<Spot>,
     trail: Vec<Vec<Spot>>,
@@ -210,7 +211,7 @@ impl Book {
         })
     }
 
-    fn scene(&mut self, progress: &[f64], is_first: bool) -> Result<stage::Scene, char> {
+    fn scene(&mut self, progress: &[f64], inks: &[f64], is_first: bool) -> Result<stage::Scene, char> {
         let mut spots: Vec<Spot> = Vec::with_capacity(self.owners.len());
         for owner in &self.owners {
             let spot = owner.spot(owner.parent.map_or_else(|| self.root(), |parent| spots[parent]), progress);
@@ -228,7 +229,7 @@ impl Book {
             let edges = clip.owner.map_or([0.; 4], |owner| spots[owner].edges);
             clips.push(outer.intersect(&area(std::array::from_fn(|i| edges[i] + clip.off[i]))));
         }
-        let mut next = 0;
+        let (mut next, mut fading) = (0, self.fades.iter().zip(inks).map(|(at, ink)| (*at, *ink as u32)).peekable());
         let mut mark = &Mark { first: 0, owner: None, clip: None };
         let mut why = None;
         let made = self.base.moved(|item| {
@@ -237,12 +238,16 @@ impl Book {
                 next += 1;
             }
             let clip = mark.clip.map_or(self.view, |clip| clips[clip]);
-            let Some(owner) = mark.owner else { return Some((clip, [0.; 4], [0.; 4])) };
+            let ink = fading.next_if(|(at, _)| *at == item).map(|(_, ink)| ink);
+            if ink.is_some_and(|ink| ink & 0xff == 0) {
+                return None;
+            }
+            let Some(owner) = mark.owner else { return Some((clip, [0.; 4], [0.; 4], ink)) };
             let (now, then) = (self.spots[owner].edges, spots[owner].edges);
             if self.owners[owner].snaps && now != then {
                 why = Some('k');
             }
-            spots[owner].inside.then_some((clip, now, then))
+            spots[owner].inside.then_some((clip, now, then, ink))
         });
         if let Some(why) = why {
             return Err(why);
@@ -393,6 +398,11 @@ pub fn keep_photos() {
 }
 
 #[ffi_export]
+pub fn loom_flight_fade(item: u32) {
+    BOOK.with_borrow_mut(|book| book.fades.push(item as usize));
+}
+
+#[ffi_export]
 pub fn loom_flight_until(time: f64) {
     BOOK.with_borrow_mut(|book| book.until = Some(book.until.map_or(time, |until| until.min(time))));
 }
@@ -462,7 +472,7 @@ pub fn bound(scene: stage::Scene) -> stage::Scene {
     BOOK.with_borrow_mut(|book| {
         book.base = scene.clone();
         let progress = book.samples.first().cloned().unwrap_or_default();
-        match book.scene(&progress, true) {
+        match book.scene(&progress, &[], true) {
             Ok(made) => {
                 if book.why.is_none() && !book.is_plain() {
                     book.why = Some('s');
@@ -489,11 +499,12 @@ pub fn moved(time: f64) -> Option<stage::Scene> {
         for (id, is_first) in FRESH.take() {
             book.fill(id, is_first, time)?;
         }
-        let mut now = vec![0.; book.paces];
+        let mut now = vec![0.; book.paces + book.fades.len()];
         if now.is_empty() || !progress(time, now.as_mut_ptr(), now.len() as u32) {
             return Err('p');
         }
-        book.scene(&now, false)
+        let (paces, inks) = now.split_at(book.paces);
+        book.scene(paces, inks, false)
     });
     because(made.as_ref().err().copied().unwrap_or('m'));
     made.ok()

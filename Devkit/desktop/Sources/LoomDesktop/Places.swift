@@ -16,6 +16,8 @@ private func loom_flight_count() -> UInt32
 private func loom_flight_fate(_ owner: UInt32) -> UInt32
 @_silgen_name("loom_flight_asks")
 private func loom_flight_asks()
+@_silgen_name("loom_flight_fade")
+private func loom_flight_fade(_ item: UInt32)
 @_silgen_name("loom_flight_until")
 private func loom_flight_until(_ time: Double)
 @_silgen_name("loom_flight_hold")
@@ -29,6 +31,7 @@ final class Places {
     private static let isEarly = ProcessInfo.processInfo.environment["LOOM_FLIGHT_EARLY"] != nil
     private static var callers: Set<Int> = []
     private static var paces: [Pace] = []
+    private static var fades: [(starts: Double, ends: Double, ink: (Double) -> Ink)] = []
     private var time = 0.0
     private var isInside: [Bool] = []
     private var isPending = false
@@ -54,6 +57,7 @@ final class Places {
         unseen.removeAll(keepingCapacity: true)
         (isInside, isPending, entered, open) = ([], false, 0, [])
         Self.paces.removeAll(keepingCapacity: true)
+        Self.fades.removeAll(keepingCapacity: true)
     }
 
     private func index(_ pace: Pace) -> Double {
@@ -114,6 +118,14 @@ final class Places {
         if let owner = open.last { early.append((owner, look, size)) }
     }
 
+    func fades(from starts: Double, to ends: Double, _ ink: @escaping (Double) -> Ink, _ draw: () -> Void) {
+        let item = loom_flight_count()
+        draw()
+        guard loom_flight_count() == item + 1 else { return hold("o") }
+        Self.fades.append((starts, ends, ink))
+        loom_flight_fade(item)
+    }
+
     func asksAgain() { loom_flight_asks() }
 
     func hides(_ look: Look) {
@@ -131,9 +143,10 @@ final class Places {
 
     func finish() {
         loom_flight_close { time, out, count in
-            guard let out, Int(count) <= Places.paces.count else { return false }
-            for index in 0..<Int(count) { out[index] = Places.paces[index].progress(at: time) }
-            return Places.paces.contains { !$0.isOver(at: time) }
+            guard let out, Int(count) == Places.paces.count + Places.fades.count else { return false }
+            for index in Places.paces.indices { out[index] = Places.paces[index].progress(at: time) }
+            for (index, fade) in Places.fades.enumerated() { out[Places.paces.count + index] = Double(fade.ink(time).packed) }
+            return Places.paces.contains { !$0.isOver(at: time) } || Places.fades.contains { ($0.starts..<$0.ends).contains(time) }
         }
     }
 }
