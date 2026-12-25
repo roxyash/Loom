@@ -26,6 +26,7 @@ final class SceneCarry {
     private var time = 0.0
     private var parts: UInt32 = 0
     private var open: [UInt32] = []
+    private var aloft: [Int] = []
     private var paces: [Pace] = []
     private var flying: [Flying] = []
     private var handed = 0
@@ -46,6 +47,7 @@ final class SceneCarry {
         (self.time, flies, waits, awaited, parts) = (time, false, false, nil, 0)
         paces.removeAll(keepingCapacity: true)
         open.removeAll(keepingCapacity: true)
+        aloft.removeAll(keepingCapacity: true)
         guard isOpen else { return }
         loom_carry_begin({ curve, elapsed in
             RenderWindows.current.screen?.painter.carry.progress(of: curve, after: elapsed) ?? 1
@@ -99,6 +101,7 @@ final class SceneCarry {
         } else {
             if let element { flying.append(Flying(part: parts, element: element, scale: scale, slides: slides)) }
             open.append(parts)
+            if element != nil, !slides { aloft.append(open.count) }
             parts += 1
         }
         loom_carry_enter(LoomPart(x: area.left, y: area.top, width: area.width, height: area.height, margin: margin, cuts: cuts, snaps: snaps, is_seen: isSeen))
@@ -106,9 +109,12 @@ final class SceneCarry {
 
     func leave() {
         guard isOpen else { return }
+        if aloft.last == open.count { aloft.removeLast() }
         open.removeLast()
         loom_carry_leave()
     }
+
+    var isAloft: Bool { isOpen && !aloft.isEmpty }
 
     func rest() { if isOpen { loom_carry_rest() } }
 
@@ -155,5 +161,6 @@ final class SceneCarry {
         paint(piece.element, settings[piece.setting].setting)
         (isOpen, isResuming) = (false, false)
         open.removeAll(keepingCapacity: true)
+        aloft.removeAll(keepingCapacity: true)
     }
 }
