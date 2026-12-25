@@ -350,8 +350,8 @@ final class SceneCarryTests: XCTestCase {
     func testACaretBlinksBesideAZoom() throws {
         for lead in [0, 40] {
             for steps in [11, 30, 62, 80, 100, 124] {
-                try compare(steps, of: tiles("", above: "TextField(\"Name\", text: $name).id(\"name\").fillWidth()"), carried: 0, "caret") { step, stage in
-                    if step == 0 { _ = stage.screen.focus(on: "name") }
+                try compare(steps, of: tiles("", above: "TextField(\"Name\", text: $name).id(\"name\").fillWidth()"), carried: steps - 16, "caret") { step, stage in
+                    if step == 0 { XCTAssertTrue(stage.screen.focus(on: "name")) }
                     if step == 2 + lead { stage.zoom(5, 0.6) }
                 }
             }
@@ -467,6 +467,16 @@ final class SceneCarryTests: XCTestCase {
                 let point = CGPoint(x: 120, y: 40)
                 if step == 2 { stage.root.down(point, button: 0, clicks: 1, modifiers: 0) }
                 if step == 5 { stage.root.up(point, button: 0, clicks: 1, modifiers: 0) }
+            }
+        }
+    }
+
+    func testACaretInAViewBlinksBesideAZoomInAnotherView() throws {
+        let field = "state name = \"Loom\"\nTextField(\"Name\", text: $name).id(\"name\").fillWidth()"
+        for steps in [11, 30, 62, 80, 124] {
+            try compare(steps, in: views([grid, field]), carried: steps - 16) { step, stage in
+                if step == 0 { XCTAssertTrue(stage.screens[1].focus(on: "name")) }
+                if step == 2 { stage.zoom(5, 0.6) }
             }
         }
     }

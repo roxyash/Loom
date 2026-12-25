@@ -2484,13 +2484,17 @@ final class Painter {
             #endif
             if let spot = drop?.spot { inner.fill(layout.caret(spot.offset, at: spot), palette.ink(e.style.caretColor, "accent")) }
             guard let active else { return }
-            let edit = active.edit, phase = max(0, time - active.since)
+            let edit = active.edit, since = active.since
             for rect in layout.rects(edit.marked ?? 0..<0) {
                 inner.fill(CGRect(x: rect.minX, y: rect.maxY - 1, width: rect.width, height: 1), palette.ink(foreground(e), "text"))
             }
             guard edit.selection.isEmpty, drop == nil else { return }
-            if phase.truncatingRemainder(dividingBy: 1) < 0.5 { inner.fill(layout.caret(edit.caret), palette.ink(e.style.caretColor, "accent")) }
-            again(0.5 - phase.truncatingRemainder(dividingBy: 0.5) + 0.01)
+            let caret = layout.caret(edit.caret), ink = palette.ink(e.style.caretColor, "accent")
+            live(inner.t.area(caret)) { [unowned self] time in
+                let phase = max(0, time - since)
+                if phase.truncatingRemainder(dividingBy: 1) < 0.5 { inner.fill(caret, ink) }
+                again(0.5 - phase.truncatingRemainder(dividingBy: 0.5) + 0.01)
+            }
         }
     }
 
@@ -2503,12 +2507,12 @@ final class Painter {
     }
 
     private func paintBar(_ e: Element, _ c: Canvas, _ bounds: CGRect) {
-        guard carry.isOpen, ScrollBar.scrolls(e) else { return scroller(e, c, at: time) }
+        guard ScrollBar.scrolls(e) else { return scroller(e, c, at: time) }
         live(c.t.area(bounds)) { [unowned self] in scroller(e, c, at: $0) }
     }
 
     private func live(_ area: Area, _ paint: @escaping (Double) -> Void) {
-        guard paintsAlone else {
+        guard carry.isOpen, paintsAlone else {
             carry.halt()
             return paint(time)
         }
