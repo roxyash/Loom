@@ -2,6 +2,10 @@
 
 Branch `check-cheap-2` = 2b57fd69 on main e1558cb1. Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image `swift:6.2.3-noble` (/usr copied to /opt/swift; swift.org not tried), Rust 1.100.0.
 
+## 0. check-cheap-4 = f203fbb9 on main 08f25ffb
+
+Being built. The conflict in Look.swift was also resolved here on its own, before check-cheap-4 was seen: `git diff` between those five commits (`on-08f25ffb/` 0001 to 0005) and f203fbb9 is empty. 0006 and 0007 are the two commits of check-cheap-3 on the same base. `scripts/unsafe-diff.sh 08f25ffb` for all seven: exit 0. Everything below is on e1558cb1.
+
 ## 1. Compile
 
 - 2b57fd69 compiles and links in debug with all tests of `Devkit/desktop` (`scripts/debug.sh`, `Build complete`), no compiler error, no warning in Animations, BoxLook, Look, Painter and AnimationTests. The host library is Devkit/gpui of the same commit, release, feature capture, no patch (`scripts/rustplain.sh`).
@@ -13,6 +17,30 @@ Branch `check-cheap-2` = 2b57fd69 on main e1558cb1. Ubuntu 24.04 x86_64, 4 cores
 ## 2a. Suite Devkit/desktop, complete, 2b57fd69
 
 3643 run, 3 skipped, 0 failed (`scripts/suite.sh ~/r/tree-test/Devkit/desktop desk 2`, every listed test, two processes side by side; debug builds ran beside them). testATurnedPictureAndAFadeReachTheScreen passed as well. Swift Package without PlatformServices, so HostInputTests and LinuxPortalTests are not part of it.
+
+## 3. removeLayerAnimations (`lands`) and the short way, compared with main
+
+Read. A part that has a motion and is told to land: `known.motion` is there, so `first` is nil and the short way is not taken; the guard makes a new motion at the final place, as on main. A part without a motion: `land` clears its entry in `left`, so nothing starts and the look is the model, as on main. `land` reads `motions` and changes the Motion object itself, so the remembered motion of 7dc362c0 is the same object and shows `lands` too.
+
+Compared. `scripts/LandProbeTests.swift`: 13 views (plain, round, opacity, border, shadow, sides, blur, turned, path, own animation, colour animation, keyframes, changing colour), 13 orders of animated change, plain change, layout, frame and removeLayerAnimations, each once with and once without looking at the parts before the change. Complete look, running flag, covers, moves, slides, displaces and slid of the part and of its neighbour in 6 or more frames. The 4576 lines of main e1558cb1, 2b57fd69 and b203cb1c are the same byte for byte (`cmp`; logs/land-*.txt.gz). Main means the four source files of e1558cb1 in the same tree. Pictures were not compared here.
+
+A test was missing: in StopMotionTests, where `land` is tested, no older test fails when `land` leaves the entry in `left`. Added on check-cheap-3: testAPartThatOnlyMovesInAnAnimatedChangeStandsAtItsPlaceInTheNextFrame (StopMotionTests). It passes on the sources of main and of check-cheap-3, and fails without that line and without `!motion.lands` (logs/landmut.log).
+
+Seen on main, not touched by this branch: when removeLayerAnimations is called after `withAnimation` but before the layout of that change, a part without a motion of its own still animates, because its start is only written down in the layout. Same on both sides.
+
+## 4. Read as a strict maintainer
+
+Changed on check-cheap-3 (8b3cc0b5, two commits on 2b57fd69):
+- b203cb1c: in the short way `motion.radii.aim` gets only curve and time. The motion was made in the same call, so `arrives` is false and there is no running start that `keeps` or `tail` could apply to. Same trace as main, AnimationTests 123 run, 0 failed.
+- 8b3cc0b5: the test of point 3.
+
+Would change, not done, none is a fault:
+- `latest` says little, `lastFound` fits better; `found` also writes it.
+- `isParentShown` is about all parents: `areParentsShown`.
+- testAViewThatOnlyMovesLooksTheSame...: the view is resized as well.
+- 48cf8ad5 touches 24 lines in four files for one idea. If a reviewer wants the request smaller, this is the commit to leave out, provided its measured gain in verify-cheap allows it.
+
+Each source commit alone (7dc362c0, 2975549e, 48cf8ad5, 81034d21; four source files of the commit in the same tree, `scripts/each.sh`): builds, AnimationTests 121 run and StopMotionTests 7 run, 0 failed.
 
 ## 5. Unsafe code
 

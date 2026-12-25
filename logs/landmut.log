@@ -1,0 +1,25 @@
+=== without none 
+mut LoomDesktopTests.StopMotionTests rc 0
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.052 (0.052) seconds
+13:58:49
+
+=== without lands guard 
+mut LoomDesktopTests.StopMotionTests rc 1
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/StopMotionTests.swift:61: error: StopMotionTests.testAChangeMadeJustBeforeTheCallIsShownAtOnce : XCTAssertEqual failed: ("40.0") is not equal to ("100.0") +/- ("0.01") - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/StopMotionTests.swift:62: error: StopMotionTests.testAChangeMadeJustBeforeTheCallIsShownAtOnce : XCTAssertEqual failed: ("0.0") is not equal to ("100.0") +/- ("0.01") - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/StopMotionTests.swift:95: error: StopMotionTests.testAPartThatOnlyMovesInAnAnimatedChangeStandsAtItsPlaceInTheNextFrame : XCTAssertEqual failed: ("48.59443755011575") is not equal to ("80.0") +/- ("0.01") - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/StopMotionTests.swift:130: error: StopMotionTests.testOnlyTheElementItselfStopsAsOnTheMac : XCTAssertEqual failed: ("60.00000000000001") is not equal to ("100.0") +/- ("0.01") - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/StopMotionTests.swift:120: error: StopMotionTests.testStoppedKeyframesDoNotStartOver : XCTAssertEqual failed: ("0.6") is not equal to ("1.0") +/- ("0.01") - 0.6
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/StopMotionTests.swift:120: error: StopMotionTests.testStoppedKeyframesDoNotStartOver : XCTAssertEqual failed: ("0.9") is not equal to ("1.0") +/- ("0.01") - 0.9
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/StopMotionTests.swift:120: error: StopMotionTests.testStoppedKeyframesDoNotStartOver : XCTAssertEqual failed: ("0.3999999999999999") is not equal to ("1.0") +/- ("0.01") - 1.4
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/StopMotionTests.swift:47: error: StopMotionTests.testTheStoppedElementStandsAtItsPlaceInTheNextFrameAndTheOthersGoOn : XCTAssertEqual failed: ("76.0") is not equal to ("100.0") +/- ("0.01") - 
+	 Executed 8 tests, with 10 failures (0 unexpected) in 0.067 (0.067) seconds
+13:58:57
+
+=== without left in land 
+mut LoomDesktopTests.StopMotionTests rc 1
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/StopMotionTests.swift:80: error: StopMotionTests.testAPartThatOnlyMovesInAnAnimatedChangeStandsAtItsPlaceInTheNextFrame : XCTAssertEqual failed: ("40.0") is not equal to ("80.0") +/- ("0.01") - 
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/StopMotionTests.swift:83: error: StopMotionTests.testAPartThatOnlyMovesInAnAnimatedChangeStandsAtItsPlaceInTheNextFrame : XCTAssertEqual failed: ("67.38572749709843") is not equal to ("80.0") +/- ("0.01") - 
+	 Executed 8 tests, with 2 failures (0 unexpected) in 0.052 (0.052) seconds
+13:59:05
+
