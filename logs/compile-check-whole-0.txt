@@ -1,0 +1,40 @@
+7538:/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:38:13: error: ambiguous use of 'loom_host_redraw()'
+7539- 36 |             let pixels: [UInt8] = (0..<side * side).flatMap { [UInt8(truncatingIfNeeded: $0 &* 37), UInt8(truncatingIfNeeded: $0 &* 91), 140, 255] }
+7540- 37 |             XCTAssertTrue(loom_image_show(photo, side, side, pixels, pixels.count))
+7541- 38 |             loom_host_redraw()
+7542-    |             `- error: ambiguous use of 'loom_host_redraw()'
+7543- 39 |         }
+7544- 40 |     }
+7545-
+7546-/root/r/tree-test/Devkit/desktop/Sources/LoomDesktop/RenderWindow.swift:87:6: note: found this candidate in module 'LoomDesktop'
+7547-85 | }
+7548-86 | 
+7549-87 | func loom_host_redraw() { RenderWindows.current.redraw() }
+7550-   |      `- note: found this candidate in module 'LoomDesktop'
+7551-88 | 
+7552-
+7553-/root/r/tree-test/Devkit/desktop/Sources/CLoomHost/include/loom_host.h:429:6: note: found this candidate in module 'CLoomHost'
+7554-427 | void loom_access_character(uint8_t bytes, bool starts_word, float x, float width);
+7555-428 | void loom_access_selection(uint32_t anchor_run, uint32_t anchor_character, uint32_t run, uint32_t character);
+7556-429 | void loom_host_redraw(void);
+7557-    |      `- note: found this candidate in module 'CLoomHost'
+7558-430 | bool loom_host_active(void);
+7559-431 | bool loom_window_hidden(uint32_t id);
+7560-
+--
+7568:/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:38:13: error: ambiguous use of 'loom_host_redraw()'
+7569- 36 |             let pixels: [UInt8] = (0..<side * side).flatMap { [UInt8(truncatingIfNeeded: $0 &* 37), UInt8(truncatingIfNeeded: $0 &* 91), 140, 255] }
+7570- 37 |             XCTAssertTrue(loom_image_show(photo, side, side, pixels, pixels.count))
+7571- 38 |             loom_host_redraw()
+7572-    |             `- error: ambiguous use of 'loom_host_redraw()'
+7573- 39 |         }
+7574- 40 |     }
+7575-
+7576-/root/r/tree-test/Devkit/desktop/Sources/LoomDesktop/RenderWindow.swift:87:6: note: found this candidate in module 'LoomDesktop'
+7577-85 | }
+7578-86 | 
+7579-87 | func loom_host_redraw() { RenderWindows.current.redraw() }
+7580-   |      `- note: found this candidate in module 'LoomDesktop'
+7581-88 | 
+7582-
+7583-/root/r/tree-test/Devkit/desktop/Sources/CLoomHost/include/loom_host.h:429:6: note: found this candidate in module 'CLoomHost'
