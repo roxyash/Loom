@@ -46,6 +46,7 @@ final class SceneCarry {
     private var scrolls: [Scroll] = []
     private var slid: (element: Element, offset: CGPoint)?
     var newRows: [Element] = []
+    var oldSizes: [Element] = []
 
     func settle(_ animations: Animations) {
         for piece in flying where !piece.slides && loom_carry_left(piece.part) { animations.forget(piece.element) }
@@ -57,6 +58,7 @@ final class SceneCarry {
         settings.removeAll(keepingCapacity: true)
         scrolls.removeAll(keepingCapacity: true)
         newRows.removeAll(keepingCapacity: true)
+        oldSizes.removeAll(keepingCapacity: true)
         noteSlide(animations)
         slid = nil
     }
@@ -250,7 +252,7 @@ extension Screen {
         relayout()
         guard scroll.contentSize == content, scroll.scrollOffset == offset, built.allSatisfy({ Self.holds($0.rows, $0.span) }) else { return false }
         if generation != session.rowGeneration { painter.meetRows(in: runtime.lazyForEaches) }
-        guard painter.newRowsStayOutside, !session.runAppearanceHandlers(), !runtime.publishGeometry(feedback: .heldUntilSettled) else { return false }
+        guard painter.newRowsStayOutside, painter.oldSizesStayOutside, !session.runAppearanceHandlers(), !runtime.publishGeometry(feedback: .heldUntilSettled) else { return false }
         loadMore.check(runtime) { _ = runtime.handle("loadMore", [.string($0)]) }
         return !runtime.hasPendingChanges
     }

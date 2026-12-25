@@ -2299,7 +2299,12 @@ final class Painter {
     private func asking(_ e: Element, _ look: Look, shown: CGSize, _ draw: () -> Void) {
         let size = e.layerFrame.size
         if look.asked != size {
-            if look.asked == nil || shown == size || !endsOutside(e) { look.asked = size } else { carry.last(until: animations.flight(of: e)?.size?.pace.end) }
+            if look.asked == nil || shown == size || !endsOutside(e) {
+                look.asked = size
+            } else {
+                carry.last(until: animations.flight(of: e)?.size?.pace.end)
+                carry.oldSizes.append(e)
+            }
         }
         restingSize = look.asked
         draw()
@@ -2523,6 +2528,8 @@ final class Painter {
     func slides(_ e: Element) -> Bool { carry.flies && carry.slide(e, animations) }
 
     var newRowsStayOutside: Bool { carry.newRows.allSatisfy(endsOutside) }
+
+    var oldSizesStayOutside: Bool { carry.oldSizes.allSatisfy(endsOutside) }
 
     func meetRows(in loops: [Element]) {
         for loop in loops {
