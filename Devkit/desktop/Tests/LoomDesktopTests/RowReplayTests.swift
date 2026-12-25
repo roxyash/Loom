@@ -357,6 +357,118 @@ final class RowReplayTests: XCTestCase {
         }
     }
 
+    private func moving(_ source: String, steps: Int, scale: Float = 1, plain: Bool, _ act: @escaping (Int, Screen) -> Void) throws -> (picture: Data, listed: [Int]) {
+        let size = CGSize(width: 260, height: 300)
+        let screen = try Screen(document: LoomCompiler.compile(source), title: "", size: size, state: ["rows": numbers(0..<20)])
+        var time = 0.0, counts: [Int] = []
+        if plain {
+            (screen.painter.reusesRows, screen.painter.reusesChildren) = (false, false)
+            screen.painter.poses = ["nothing": Pose()]
+        }
+        screen.clock.uptime = { time }
+        let picture = try picture(Film(size: size, scale: scale, frame: { screen.frame(size, scale: $0, time: time) }, step: { step in
+            counts.append(screen.painter.listed)
+            guard step < steps else { return false }
+            time = Double(step + 1) / 60
+            act(step, screen)
+            return true
+        }))
+        return (picture, zip(counts.dropFirst(), counts).map { $0 - $1 })
+    }
+
+    private func compareMoving(_ source: String, steps: [Int] = [4, 5, 7, 9, 12, 15, 16, 18, 21, 26, 34, 50], scale: Float = 1, _ act: @escaping (Int, Screen) -> Void) throws {
+        var pictures: Set<Data> = []
+        for count in steps {
+            let painted = try moving(source, steps: count, scale: scale, plain: true, act).picture, shown = try moving(source, steps: count, scale: scale, plain: false, act).picture
+            XCTAssertEqual(shown, painted, "step \(count)\n\(source)")
+            pictures.insert(painted)
+        }
+        XCTAssertGreaterThan(pictures.count, 3, source)
+    }
+
+    private func column(_ row: String, around: String = "", meta: String = "", spacing: Int = 4) -> String {
+        "\(meta)state rows = []\nstate gone = -1\nstate more = false\nScrollView { VStack(spacing: \(spacing)) { for row in rows key row { if row != gone { \(row) } } }\(around) }.fillWidth().fillHeight()"
+    }
+
+    private func change(_ step: Int, _ screen: Screen) {
+        switch step {
+        case 3: screen.change(0.2) { $0.set("gone", .int(2)) }
+        case 6: screen.change(0) { $0.set("more", .bool(true)) }
+        case 14: screen.change(0.2) { $0.set("gone", .int(19)) }
+        case 20: screen.change(0) { $0.set("rows", self.numbers([30, 1, 2, 3, 31] + Array(5..<18))) }
+        default: break
+        }
+        if (8...17).contains(step) { screen.scroll(CGPoint(x: 100, y: 100), dx: 0, dy: step < 14 ? -30 : 17, precise: true) }
+    }
+
+    private let label = "Rect().fill(\"accent\").frame(width: 20, height: 20) Text(\"Row \\(row)\").font(size: 13) ZStack { Rect().fill(\"red\").frame(width: 30, height: 9) }"
+
+    func testTransitionsInAScrollViewLookLikePaintedOnes() throws {
+        for transition in ["pop", "slideBottom@200/0.4/linear|slideTop@200/0.4/linear", "slide", "fade/0.4/linear|fade/0.4/linear", "grow@3/0.4/linear|shrink@3/0.4/linear", "springGrow/0.5|"] {
+            for meta in ["", "meta structuralAnimation = 0.2\n"] {
+                try compareMoving(column("HStack { \(label) }.padding(6).fillWidth().background(\"surface\").transition(\"\(transition)\")", meta: meta), change)
+            }
+        }
+    }
+
+    func testTransitionsInsideRowsLookLikePaintedOnes() throws {
+        for transition in ["pop", "slideBottom@300/0.4/linear|slideTop@300/0.4/linear", "grow@9/0.4/linear|shrink@9/0.4/linear"] {
+            try compareMoving(column("HStack { \(label) if more { HStack { Rect().fill(\"red\").frame(width: 24, height: 24) }.transition(\"\(transition)\") } }.padding(6).fillWidth().background(\"surface\")"), change)
+        }
+    }
+
+    func testTransitionsThatReachTheWindowFromARowOutsideIt() throws {
+        for transition in ["grow@20/0.4/linear|fade/0.4/linear", "slideBottom@300/0.4/linear|slideBottom@300/0.4/linear", "slideTop@300/0.4/linear|slideTop@300/0.4/linear"] {
+            let row = "HStack { \(label) if more { Rect().fill(\"red\").frame(width: 24, height: 24).transition(\"\(transition)\") } }.padding(6).fillWidth()"
+            try compareMoving(column(row), steps: [5, 7, 9, 12, 16, 20, 33, 36, 40, 44, 50]) { step, screen in
+                if step == 3 || step == 31 { screen.change(0) { $0.set("more", .bool(step == 3)) } }
+            }
+        }
+    }
+
+    func testTransitionsUnderClippedAndBlendedParentsLookLikePaintedOnes() throws {
+        let row = "HStack { \(label) }.padding(6).fillWidth().background(\"surface\").transition(\"slideLeft@80/0.4/linear|fade/0.4/linear\")"
+        for around in [".padding(12).background(\"highlight\").cornerRadius(20).clip()", ".background(\"#ffcc00\").blend(\"multiply\")", ".opacity(0.6)", ".scale(0.8)"] {
+            try compareMoving(column(row, around: around), change)
+        }
+    }
+
+    func testAGrowingViewUnderAScaledParentReachesTheWindow() throws {
+        let view = "if more { Rect().fill(\"red\").frame(width: 24, height: 24).anchor(.bottom).transition(\"grow@1.6/0.4/linear|\") }"
+        let source = "state rows = []\nstate more = false\nZStack(alignment: .topLeading) { VStack(alignment: .leading, spacing: 0) { Rect().fill(\"accent\").frame(width: 9, height: 12.2) for row in rows key row { HStack(spacing: 0) { Rect().fill(\"accent\").frame(width: 3, height: 24) \(view) } } }.scale(10).anchor(.topLeading) }.fillWidth().fillHeight()"
+        try compareMoving(source, steps: [3, 5, 7, 9, 12, 16, 20, 30]) { step, screen in
+            if step == 3 { screen.change(0) { $0.set("more", .bool(true)) } }
+        }
+    }
+
+    func testTransitionsUnderAStickyHeaderLookLikePaintedOnes() throws {
+        let header = "if row % 6 == 0 { Text(\"Head \\(row)\").fillWidth().frame(height: 30).background(\"highlight\").sticky() }"
+        for transition in ["pop", "slideTop@120/0.4/linear|slideTop@120/0.4/linear"] {
+            let source = "state rows = []\nstate gone = -1\nstate more = false\nScrollView { VStack(spacing: 0) { for row in rows key row { \(header) if row != gone { HStack { \(label) }.padding(6).fillWidth().transition(\"\(transition)\") } } } }.fillWidth().fillHeight()"
+            try compareMoving(source, change)
+        }
+    }
+
+    func testAStripWithTransitionsAboveAListLooksLikeAPaintedOne() throws {
+        let source = """
+        state rows = []
+        state gone = -1
+        state more = false
+        VStack(spacing: 0) {
+            ScrollView(.horizontal) { HStack(spacing: 8) { for row in rows key row { if row != gone { VStack { Circle().fill("accent").frame(width: 50, height: 50) Text("\\(row)") }.transition(.pop).animation(0.2) } } } }.frame(height: 80).fillWidth()
+            ScrollView { VStack(spacing: 4) { for row in rows key "r\\(row)" { HStack { \(label) }.padding(4).fillWidth() } } }.grow().fillWidth()
+        }.fillWidth().fillHeight()
+        """
+        func act(_ step: Int, _ screen: Screen) {
+            if step == 3 { screen.change(0) { $0.set("gone", .int(1)) } }
+            if step == 8 { screen.change(0) { $0.set("rows", self.numbers([40, 0, 1, 2, 41] + Array(3..<20))) } }
+            if step == 14 { screen.change(0) { $0.set("rows", self.numbers(Array(5..<12) + [50, 51])) } }
+            if (9...16).contains(step) { screen.scroll(CGPoint(x: 100, y: 40), dx: -24, dy: 0, precise: true) }
+        }
+        try compareMoving(source, scale: 2, act)
+        XCTAssertGreaterThan(try XCTUnwrap(moving(source, steps: 14, plain: false, act).listed[9...].min()), 0)
+    }
+
     func testRowsReplayWhileAnotherFades() throws {
         func act(_ step: Int, _ screen: Screen) {
             switch step {
