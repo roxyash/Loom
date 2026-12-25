@@ -367,6 +367,7 @@ struct Media {
     pixels: Option<Pixmap>,
     prepared: HashMap<u32, Arc<RenderImage>>,
     used: HashSet<u32>,
+    keeps_all: bool,
     painted: bool,
     pane: u32,
     idle: u32,
@@ -417,6 +418,10 @@ impl Media {
             _ => crate::budget::pixmap_bytes(self.size.0, self.size.1).saturating_mul(self.frames as usize),
         };
         frames.saturating_add(reduced)
+    }
+
+    fn is_put_away(&self) -> bool {
+        !self.painted && self.prepared.is_empty() && self.used.is_empty() && self.soft.is_empty() && self.texture.is_none() && (self.handle == 0 || self.pixels.is_some())
     }
 
     fn can_shrink(&self) -> bool {
@@ -777,16 +782,22 @@ fn retire_idle(store: &mut Store) {
         if !media.painted && media.pane != panes::current() && panes::is_open(media.pane) {
             continue;
         }
+        if media.is_put_away() {
+            media.idle = media.idle.saturating_add(1);
+            continue;
+        }
         if media.painted {
             media.idle = 0;
             media.drew = std::mem::take(&mut media.drawn);
             media.extent.settle();
-            store.retired.extend(
-                media
-                    .prepared
-                    .extract_if(|key, _| !media.used.contains(key))
-                    .map(|(_, image)| image),
-            );
+            if !std::mem::take(&mut media.keeps_all) {
+                store.retired.extend(
+                    media
+                        .prepared
+                        .extract_if(|key, _| !media.used.contains(key))
+                        .map(|(_, image)| image),
+                );
+            }
         } else {
             media.idle = media.idle.saturating_add(1);
             if media.idle >= crate::budget::PREPARED_IDLE_SWEEPS {
@@ -1086,7 +1097,7 @@ pub fn loom_image_keep(id: u32) -> u32 {
         media.painted = true;
         media.pane = panes::current();
         media.idle = 0;
-        media.used.extend(media.prepared.keys());
+        media.keeps_all = true;
         media.stamp.max(1)
     })
 }
@@ -2281,6 +2292,42 @@ pub mod tests {
             near(&shot, x, 20., color, 2).unwrap();
         }
         clear();
+    }
+
+    #[test]
+    fn a_kept_picture_keeps_all_its_variants_for_one_sweep() {
+        let _guard = exclusive();
+        reset();
+        STORE.with_borrow_mut(|s| s.items.push(Media { prepared: HashMap::from([(0, dummy_image(2, 2))]), ..Media::default() }));
+        for _ in 0..4 {
+            assert_ne!(loom_image_keep(1), 0);
+            STORE.with_borrow_mut(|s| {
+                retire_idle(s);
+                assert_eq!((s.items[0].prepared.len(), s.retired.len()), (1, 0));
+            });
+        }
+        STORE.with_borrow_mut(|s| {
+            s.items[0].painted = true;
+            retire_idle(s);
+            assert_eq!((s.items[0].prepared.len(), s.retired.len()), (0, 1));
+        });
+        reset();
+    }
+
+    #[test]
+    fn only_a_picture_with_nothing_left_is_put_away() {
+        let _guard = exclusive();
+        let pixels = || Pixmap::from_rgba(1, 1, vec![200, 100, 50, 255]);
+        let put_away = || Media { pixels: pixels(), handle: 7, ..Media::default() };
+        assert!(put_away().is_put_away() && Media::default().is_put_away());
+        assert!(!Media { painted: true, ..put_away() }.is_put_away());
+        assert!(!Media { prepared: HashMap::from([(0, dummy_image(1, 1))]), ..put_away() }.is_put_away());
+        assert!(!Media { used: HashSet::from([0]), ..put_away() }.is_put_away());
+        assert!(!Media { pixels: None, ..put_away() }.is_put_away());
+        let mut store = Store::default();
+        store.items.push(Media { idle: 3, ..put_away() });
+        retire_idle(&mut store);
+        assert_eq!(store.items[0].idle, 4);
     }
 
     #[test]
