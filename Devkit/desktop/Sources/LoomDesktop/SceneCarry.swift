@@ -63,7 +63,8 @@ final class SceneCarry {
     private var slid: (element: Element, offset: CGPoint, owner: Int)?
     private var owners: [Owner] = []
     var owner = 0
-    private(set) var keptPhotos: [Element] = []
+    private var kept: UInt32?
+    private var keptPhotos: [Late] = []
     var newRows: [Element] = []
     var restingWake: Double?
 
@@ -103,7 +104,7 @@ final class SceneCarry {
             if let screen = RenderWindows.current.screen { screen.painter.carry.paint(part, at: screen.clock.advanced) }
         })
         hasOpened = isOpen
-        (self.time, flies, waits, awaited, restingWake, isBusy, reopens) = (time, false, false, nil, nil, !isPlain || isAsked && !isOpen, false)
+        (self.time, flies, waits, awaited, kept, restingWake, isBusy, reopens) = (time, false, false, nil, nil, nil, !isPlain || isAsked && !isOpen, false)
         paces.removeAll(keepingCapacity: true)
         open.removeAll(keepingCapacity: true)
     }
@@ -253,11 +254,30 @@ final class SceneCarry {
         return missing.photo
     }
 
-    func keepPhoto(of e: Element, until end: Double?) {
+    func keepPhoto(until end: Double?) {
         guard isOpen else { return }
-        guard let end else { return halt() }
-        keptPhotos.append(e)
+        guard let end, let part = open.last, kept.map({ $0 == part }) != false else { return halt() }
+        kept = part
         loom_carry_until(end - time)
+    }
+
+    func keepsPhoto() -> Bool {
+        guard let part = kept, part == open.last else { return false }
+        kept = nil
+        return true
+    }
+
+    func hold(photo e: Element, _ canvas: Canvas, _ visible: Area) {
+        if let photo = piece(e, canvas, visible) { keptPhotos.append(photo) }
+    }
+
+    func repaintPhotos(where isAsked: (Element) -> Bool) -> Bool {
+        for index in keptPhotos.indices.reversed() where isAsked(keptPhotos[index].element) {
+            let photo = keptPhotos.remove(at: index), part = loom_carry_repaint(photo.part)
+            guard part != .max else { return false }
+            late.append(Late(part: part, owner: photo.owner, element: photo.element, setting: photo.setting, row: nil))
+        }
+        return true
     }
 
     func postpone(row e: Element, _ area: Area, _ canvas: Canvas, _ visible: Area) {
@@ -267,13 +287,18 @@ final class SceneCarry {
     }
 
     func postpone(_ e: Element, _ canvas: Canvas, _ visible: Area, photo: UInt32 = 0, row: Area? = nil) {
-        guard let part = open.last else { return }
+        guard let piece = piece(e, canvas, visible, row: row) else { return }
+        late.append(piece)
+        loom_carry_postpone(photo)
+    }
+
+    private func piece(_ e: Element, _ canvas: Canvas, _ visible: Area, row: Area? = nil) -> Late? {
+        guard let part = open.last else { return nil }
         let parent = open.dropLast().last
         if parent == nil || settings.last.map({ $0.parent == parent && $0.setting.visible == visible && $0.setting.canvas.t == canvas.t && $0.setting.canvas.alpha == canvas.alpha }) != true {
             settings.append((parent, (canvas, visible)))
         }
-        late.append(Late(part: part, owner: owner, element: e, setting: settings.count - 1, row: row))
-        loom_carry_postpone(photo)
+        return Late(part: part, owner: owner, element: e, setting: settings.count - 1, row: row)
     }
 
     func resuming(_ part: UInt32, _ paint: (Element, Setting) -> Void) {
@@ -314,7 +339,7 @@ extension Screen {
             let met = generation == session.rowGeneration ? 0 : painter.meetRows(of: rows, beside: span)
             guard rows.children.count == count + met else { return false }
         }
-        guard painter.newRowsStayOutside(in: scroll), painter.keptPhotosStayOutside(), !session.runAppearanceHandlers(), !runtime.publishGeometry(feedback: .heldUntilSettled) else { return false }
+        guard painter.newRowsStayOutside(in: scroll), painter.repaintKeptPhotos(), !session.runAppearanceHandlers(), !runtime.publishGeometry(feedback: .heldUntilSettled) else { return false }
         loadMore.check(runtime) { _ = runtime.handle("loadMore", [.string($0)]) }
         return !runtime.hasPendingChanges
     }

@@ -90,6 +90,7 @@ struct Spot {
     inside: bool,
 }
 
+#[derive(Clone, Copy)]
 struct Part {
     parent: Option<usize>,
     place: LoomPart,
@@ -652,6 +653,11 @@ pub fn loom_carry_slide(part: u32, by: f64) -> bool {
 #[ffi_export]
 pub fn loom_carry_slides() -> bool {
     stage(|s| s.carry.slides)
+}
+
+#[ffi_export]
+pub fn loom_carry_repaint(part: u32) -> u32 {
+    stage(|s| s.carry.repaint(part as usize)).map_or(u32::MAX, |part| part as u32)
 }
 
 #[ffi_export]
@@ -1241,6 +1247,75 @@ mod tests {
         show_photo(photo, 4, 4);
         assert_eq!(moved(0.25).unwrap().items().len(), 2);
         assert!(!awaits(photo));
+        reset();
+    }
+
+    #[test]
+    fn a_part_that_is_painted_again_keeps_its_place() {
+        thread_local! {
+            static CENTER: Cell<f64> = const { Cell::new(0.) };
+        }
+        fn picture(photo: u32, center: f64) {
+            let x = center as f32 - 20.;
+            loom_clip_push(x, 10., 40., 30.);
+            if media::is_there(photo) {
+                assert!(media::loom_image_paint(photo, 0., x, 10., 40., 40., x, 10., 40., 40., 0., 0., 0., 0., 0, 1., 1.));
+            } else {
+                loom_carry_postpone(photo);
+            }
+            loom_clip_pop();
+        }
+        extern "C" fn again(repainted: u32) {
+            assert_eq!(repainted, 2);
+            loom_carry_enter(part(CENTER.get(), 40., 0.));
+            picture(PHOTO.get(), CENTER.get());
+            loom_carry_leave();
+        }
+        let _guard = exclusive();
+        for from in [50., -60.] {
+            reset();
+            let (known, new) = (hosted_photo(6, 4), empty_photo());
+            let center = Track { from: [from, 30.], to: [150., 30.], start: Some(0.) };
+            CENTER.set(from);
+            PHOTO.set(new);
+            let paint = |time: f64, photo: u32, carries: bool| {
+                let x = center.at(time)[0];
+                begin(rect(0., 0., 200., 200.), 2.);
+                loom_quad(0., 0., 200., 200., 0., 0., 0., 0., 0x101010ff, 0., 0);
+                if carries {
+                    start(again);
+                    enter(part(x, 40., 200.), [center, Track::still([40.; 2])], time);
+                }
+                quad(x as f32 - 20., 40.);
+                if carries {
+                    enter(LoomPart { margin: f64::INFINITY, is_seen: true, ..part(x, 40., 0.) }, [Track::still([20.; 2]), Track::still([40.; 2])], time);
+                }
+                picture(photo, x);
+                if carries {
+                    loom_carry_leave();
+                }
+                loom_quad(x as f32 - 5., 20., 10., 10., 0., 0., 0., 0., 0xffffffff, 0., 0);
+                if carries {
+                    loom_carry_leave();
+                }
+                end()
+            };
+            let alone = |time: f64, photo: u32| {
+                let mut other = Stage::default();
+                swap(&mut other);
+                let scene = paint(time, photo, false);
+                swap(&mut other);
+                scene
+            };
+            paint(0., known, true);
+            assert_same(&moved(0.12).unwrap(), &alone(0.12, known));
+            assert_eq!((loom_carry_repaint(1), loom_carry_repaint(1)), (2, u32::MAX));
+            assert_same(&moved(0.15).unwrap(), &alone(0.15, new));
+            assert!(awaits(new));
+            show_photo(new, 4, 4);
+            assert_same(&moved(0.2).unwrap(), &alone(0.2, new));
+            assert_eq!(moved(0.25).unwrap().items().len(), 4);
+        }
         reset();
     }
 

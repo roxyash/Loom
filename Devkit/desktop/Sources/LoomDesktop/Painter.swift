@@ -403,6 +403,9 @@ final class Painter {
     }
 
     private func leave(_ e: Element, _ canvas: Canvas, _ visible: Area) {
+        if carry.keepsPhoto() {
+            if paintsAlone { carry.hold(photo: e, canvas, visible) } else { carry.halt() }
+        }
         if let photo = carry.missing() {
             if paintsAlone { carry.postpone(e, canvas, visible, photo: photo) } else { carry.wait() }
         }
@@ -2348,7 +2351,7 @@ final class Painter {
     private func asking(_ e: Element, _ look: Look, shown: CGSize, _ draw: () -> Void) {
         let size = e.layerFrame.size
         if look.asked != size {
-            if look.asked == nil || shown == size || !endsOutside(e) { look.asked = size } else { carry.keepPhoto(of: e, until: animations.flight(of: e)?.size?.pace.end) }
+            if look.asked == nil || shown == size || !endsOutside(e) { look.asked = size } else { carry.keepPhoto(until: animations.flight(of: e)?.size?.pace.end) }
         }
         restingSize = look.asked
         draw()
@@ -2579,7 +2582,7 @@ final class Painter {
 
     func newRowsStayOutside(in e: Element) -> Bool { carry.newRows.isEmpty || !carry.isFlying(above: e) && carry.newRows.allSatisfy(endsOutside) }
 
-    func keptPhotosStayOutside() -> Bool { carry.keptPhotos.allSatisfy(endsOutside) }
+    func repaintKeptPhotos() -> Bool { carry.repaintPhotos { !endsOutside($0) } }
 
     func meetRows(of loop: Element, beside known: ClosedRange<Int>?) -> Int {
         let met = carry.newRows.count
