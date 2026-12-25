@@ -2,10 +2,30 @@
 
 Short: 5.244 to 2.595 M per step on main bed25979 (50.5 % less), all 240 pictures equal byte for byte, branch check-fling-4 (5713b46a). check-fling-5 is the same on the newest main in few commits.
 
-Now: Release packages of the newest main and of check-fling-5 on it are being built, since 16:36 UTC (4 cores, tests run beside it). Guards are being taken out one by one. The base is 5985f907, the commit after b692297d: with b692297d alone the tests of LoomUI don't compile on Linux (`LoomLayerHost has no member contentSlot`), 5985f907 adds that one line and nothing else. The app itself is the same.
-Found on the way: the picture tests written for the band drew no picture at all (the pixels had the wrong type and were refused), so three guards looked useless. The tests now ask for a visible change first and are being repeated.
+Now (17:40 UTC): check-fling-5 is pushed, six commits on main 5985f907. Counts of it, the other scenes, memory and the guard table follow, no wait longer than the runs themselves.
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, swift:6.2.3-noble (docker), Rust 1.100.0. Numbers are user instructions of the main thread under callgrind, M = million, mean over all 240 steps unless said otherwise. No times.
+
+## 10. check-fling-5: the end state on the newest main
+
+Base 5985f907 (the commit after b692297d, which does not compile on Linux). Six commits. The four Rust ones were built and tested one by one, the build of the fifth alone is still to come:
+
+| commit | what | library tests of this commit alone |
+|---|---|---|
+| 5a25c780 | A quad under an opaque picture of the same size is not drawn | 907 passed, 0 failed |
+| 6909aa97 | A kept picture is marked without its variants, one that is put away is only counted | 911 passed, 0 failed |
+| 50bf9a74 | A row can be recorded whole and replayed across the edge of the window | 913 passed, 0 failed |
+| a5aa8fea | The start of a scene that is as it was is kept as a view and not painted again | 924 passed, 0 failed |
+| 0b815b9e | The pinned header of a loop is worked out once per frame, a wheel passes over rows out of its reach | Swift |
+| a531f009 | Rows of a loop that are as they were are replayed as one stretch | Swift |
+
+Pictures of media-grid-fling, `ONE=1 tools/pair.sh media-grid-fling - base five`: 240 of 240 equal, byte for byte.
+
+What the port needed beside the conflicts (Painter.swift, Screen.swift, window.rs):
+- **A wrong picture, found while reading and proved by a test:** main has custom emoji inside text since 1b460df8, and a row asks them for a new picture before it is replayed. The band did not. An emoji that arrived later was not shown while its row was in a band. Now a row with an emoji stays out of the band (`row.emoji.isEmpty`), testAnEmojiThatArrivesIsShownInABand fails without it.
+- `loom_host_redraw_window` is new and goes past `loom_host_redraw`. It counts as news too, else a picture for one window could stay old.
+- `skipsContainers` and the plain way of `drawChildren` as in be5ba68b, `entering` is `swapSide` now.
+- Fewer conditions than in check-fling-4: those the band shared with the single row (`clips`, `blend`, `frame`, `mixing`, hovered and lively rows) are asked in one place, `setting(of:in:on:)`. `isListing`, the exact frames, the turn, `fits` and an empty setting were asked twice and are gone.
 
 ## 9. Collisions, `git merge-tree`, no merge
 
