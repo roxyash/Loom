@@ -970,6 +970,11 @@ final class Animations {
 
     var isChanging: Bool { update != nil }
 
+    func seek(_ time: Double) -> Double {
+        defer { self.time = time }
+        return self.time
+    }
+
     func displaces(_ e: Element) -> Bool { lending && (!left.isEmpty && left[ObjectIdentifier(e)] != nil || moves(e)) }
 
     func moves(_ e: Element) -> Bool { found(e).map { $0.center.running || $0.size.running || $0.turn.running } ?? false }

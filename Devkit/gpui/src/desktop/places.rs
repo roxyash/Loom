@@ -121,8 +121,19 @@ struct Later {
     clip: Bounds<Pixels>,
 }
 
+struct Part {
+    at: usize,
+    items: usize,
+    first: usize,
+    marks: usize,
+    owners: std::ops::Range<usize>,
+    parent: Option<usize>,
+    cut: Option<usize>,
+    clip: Bounds<Pixels>,
+}
+
 struct Held {
-    later: Later,
+    part: Part,
     marks: Vec<Mark>,
     waits: Vec<Wait>,
     owners: usize,
@@ -134,6 +145,9 @@ struct Held {
 struct Book {
     all: String,
     laters: Vec<Option<Later>>,
+    begun: Vec<[usize; 3]>,
+    parts: Vec<Option<Part>>,
+    has_moved: bool,
     is_part: bool,
     is_styled: bool,
     photos: Vec<(usize, media::Photo)>,
@@ -162,6 +176,7 @@ struct Book {
 
 type Progress = extern "C" fn(f64, *mut f64, u32) -> bool;
 type Paint = extern "C" fn(u32);
+type Again = extern "C" fn(u32, f64) -> bool;
 type Asking = extern "C" fn(u32) -> u32;
 
 thread_local! {
@@ -169,6 +184,7 @@ thread_local! {
     static PROGRESS: Cell<Option<Progress>> = const { Cell::new(None) };
     static ASK: Cell<Option<Asking>> = const { Cell::new(None) };
     static LATE: Cell<Option<Paint>> = const { Cell::new(None) };
+    static AGAIN: Cell<Option<Again>> = const { Cell::new(None) };
     static BINDS: Cell<bool> = const { Cell::new(false) };
     static TICK: Cell<i32> = const { Cell::new(-WARM) };
     static SHOTS: RefCell<Option<Shots>> = const { RefCell::new(None) };
@@ -257,11 +273,9 @@ impl Book {
         if !self.base.insert(at, media::Draw { bounds: stage::rect(x, y, w, h), image, radii: stage::corners(a, b, c, d), opacity, data }) {
             return Err('u');
         }
-        self.marks[after + 1..].iter_mut().for_each(|mark| mark.first += 1);
         (self.waits[index].id, self.waits[index].placed) = (0, true);
-        self.fades.iter_mut().filter(|item| **item >= at).for_each(|item| *item += 1);
         self.waits[index + 1..].iter_mut().for_each(|wait| wait.at += 1);
-        self.laters.iter_mut().flatten().filter(|later| later.after > after).for_each(|later| later.at += 1);
+        self.carry(after + 1, at, 1, 0);
         Ok(())
     }
 
@@ -294,10 +308,8 @@ impl Book {
             return Err('u');
         }
         self.photos.retain(|(of, _)| Some(*of) != owner);
-        self.marks[after + 1..].iter_mut().filter(|mark| mark.first > at).for_each(|mark| mark.first -= 1);
-        self.fades.iter_mut().filter(|item| **item > at).for_each(|item| *item -= 1);
         self.waits[index + 1..].iter_mut().for_each(|wait| wait.at -= 1);
-        self.laters.iter_mut().flatten().filter(|later| later.after > after).for_each(|later| later.at -= 1);
+        self.carry(after + 1, at + 1, -1, 0);
         self.waits[index].placed = false;
         Ok(())
     }
@@ -337,8 +349,7 @@ impl Book {
         self.owners.iter().zip(spots).filter(|(owner, spot)| spot.inside && !owner.painted).filter_map(|(owner, _)| owner.later).collect()
     }
 
-    fn resume(&mut self, index: usize) -> Option<Held> {
-        let later = self.laters[index].take()?;
+    fn hold(&mut self, part: Part) -> Held {
         let line = |mut next: Option<usize>, above: &dyn Fn(usize) -> Option<usize>| {
             let mut line = Vec::new();
             while let Some(at) = next {
@@ -348,41 +359,73 @@ impl Book {
             line.reverse();
             line
         };
-        self.open = line(Some(later.owner), &|at| self.owners[at].parent);
-        self.cut = line(later.cut, &|at| self.clips[at].parent);
+        self.open = line(part.parent, &|at| self.owners[at].parent);
+        self.cut = line(part.cut, &|at| self.clips[at].parent);
         self.is_part = true;
         let (marks, waits) = (std::mem::take(&mut self.marks), std::mem::take(&mut self.waits));
         self.note(0);
-        Some(Held { later, marks, waits, owners: self.owners.len(), paces: self.paces, fades: self.fades.len() })
+        Held { part, marks, waits, owners: self.owners.len(), paces: self.paces, fades: self.fades.len() }
     }
 
-    fn settle(&mut self, held: Held, part: stage::Frame) -> Result<(), char> {
-        let Held { later: Later { owner, at, after, .. }, marks, waits, owners, paces, fades } = held;
+    fn resume(&mut self, index: usize) -> Option<Held> {
+        let Later { owner, at, after, cut, clip } = self.laters[index].take()?;
+        self.owners[owner].painted = true;
+        Some(self.hold(Part { at, items: 0, first: after + 1, marks: 0, owners: 0..0, parent: Some(owner), cut, clip }))
+    }
+
+    fn settle(&mut self, held: Held, frame: stage::Frame) -> Result<Part, char> {
+        let Held { part, marks, waits, owners, paces, fades } = held;
         self.is_part = false;
         let (own_marks, own_waits) = (std::mem::replace(&mut self.marks, marks), std::mem::replace(&mut self.waits, waits));
+        let (end, last) = (part.at + part.items, part.first + part.marks);
         if let Some(why) = self.why {
             return Err(why);
         }
-        if (self.paces, self.fades.len()) != (paces, fades) {
+        if (self.paces, self.fades.len()) != (paces, fades) || self.fades.iter().any(|item| (part.at..end).contains(item)) {
             return Err('o');
         }
-        if !std::iter::once(owner).chain(owners..self.owners.len()).all(|owner| self.is_bare(owner)) {
+        if self.is_styled && !part.parent.into_iter().chain(owners..self.owners.len()).all(|owner| self.is_bare(owner)) {
             return Err('s');
         }
-        let (items, count) = (self.base.splice(at, part).ok_or('u')?, own_marks.len());
-        self.owners[owner].painted = true;
-        self.marks[after + 1..].iter_mut().for_each(|mark| mark.first += items);
-        self.fades.iter_mut().filter(|item| **item >= at).for_each(|item| *item += items);
-        let next = self.waits.partition_point(|wait| wait.after <= after);
-        self.waits[next..].iter_mut().for_each(|wait| {
-            (wait.at, wait.after) = (wait.at + items, wait.after + count);
+        let (items, count) = (self.base.splice(part.at..end, frame).ok_or('u')?, own_marks.len());
+        for owner in &mut self.owners[part.owners.clone()] {
+            (owner.painted, owner.asks, owner.later) = (true, false, None);
+        }
+        for later in self.laters.iter_mut().filter(|later| later.as_ref().is_some_and(|later| (part.first..last).contains(&later.after))) {
+            *later = None;
+        }
+        let (from, to) = (self.waits.partition_point(|wait| wait.after < part.first), self.waits.partition_point(|wait| wait.after < last));
+        self.waits[to..].iter_mut().for_each(|wait| {
+            (wait.at, wait.after) = (wait.at + items - part.items, wait.after + count - part.marks);
         });
-        self.laters.iter_mut().flatten().filter(|later| later.after > after).for_each(|later| {
-            (later.at, later.after) = (later.at + items, later.after + count);
-        });
-        drop(self.marks.splice(after + 1..after + 1, own_marks.into_iter().map(|mark| Mark { first: mark.first + at, ..mark })));
-        drop(self.waits.splice(next..next, own_waits.into_iter().map(|wait| Wait { at: wait.at + at, after: wait.after + after + 1, ..wait })));
-        Ok(())
+        self.carry(last, end, items.cast_signed() - part.items.cast_signed(), count.cast_signed() - part.marks.cast_signed());
+        drop(self.marks.splice(part.first..last, own_marks.into_iter().map(|mark| Mark { first: mark.first + part.at, ..mark })));
+        drop(self.waits.splice(from..to, own_waits.into_iter().map(|wait| Wait { at: wait.at + part.at, after: wait.after + part.first, ..wait })));
+        Ok(Part { items, marks: count, owners: owners..self.owners.len(), ..part })
+    }
+
+    fn carry(&mut self, first: usize, at: usize, items: isize, marks: isize) {
+        let add = |value: &mut usize, by: isize| *value = value.wrapping_add_signed(by);
+        self.marks[first..].iter_mut().for_each(|mark| add(&mut mark.first, items));
+        self.fades.iter_mut().filter(|item| **item >= at).for_each(|item| add(item, items));
+        for later in self.laters.iter_mut().flatten().filter(|later| later.after >= first) {
+            add(&mut later.at, items);
+            add(&mut later.after, marks);
+        }
+        for part in self.parts.iter_mut().flatten() {
+            if part.first >= first {
+                add(&mut part.at, items);
+                add(&mut part.first, marks);
+            } else if first < part.first + part.marks {
+                add(&mut part.items, items);
+                add(&mut part.marks, marks);
+            }
+        }
+    }
+
+    fn shown(&self, spots: &[Spot]) -> Vec<usize> {
+        let is_shown = |part: &Part| part.parent.is_none_or(|owner| spots[owner].inside);
+        self.parts.iter().enumerate().filter(|(_, part)| part.as_ref().is_some_and(is_shown)).map(|(index, _)| index).collect()
     }
 
     fn follow(&self, spots: &mut Vec<Spot>, progress: &[f64]) -> Result<(), char> {
@@ -564,9 +607,44 @@ fn paint_late(index: usize) -> Result<(), char> {
     let paint = LATE.get().ok_or('e')?;
     let held = BOOK.with_borrow_mut(|book| book.resume(index)).ok_or('e')?;
     BINDS.set(true);
-    let part = stage::part(held.later.clip, || paint(index as u32));
+    let part = stage::part(held.part.clip, || paint(index as u32));
     BINDS.set(false);
-    BOOK.with_borrow_mut(|book| book.settle(held, part))
+    BOOK.with_borrow_mut(|book| book.settle(held, part)).map(drop)
+}
+
+#[ffi_export]
+pub fn loom_flight_begin(count: u32) {
+    BOOK.with_borrow_mut(|book| book.begun.push([count as usize, book.marks.len(), book.owners.len()]));
+}
+
+#[ffi_export]
+pub fn loom_flight_end(rests: bool, count: u32) {
+    let clip = if rests { stage::clip() } else { Bounds::default() };
+    BOOK.with_borrow_mut(|book| {
+        let Some([at, first, owner]) = book.begun.pop().filter(|_| rests) else { return };
+        book.parts.iter_mut().filter(|part| part.as_ref().is_some_and(|part| part.first >= first)).for_each(|part| *part = None);
+        let (parent, cut) = (book.open.last().copied(), book.cut.last().copied());
+        book.parts.push(Some(Part { at, items: count as usize - at, first, marks: book.marks.len() - first, owners: owner..book.owners.len(), parent, cut, clip }));
+    });
+}
+
+#[ffi_export]
+pub fn loom_flight_again(paint: extern "C" fn(u32, f64) -> bool) {
+    AGAIN.set(Some(paint));
+}
+
+fn paint_again(index: usize, time: f64) -> Result<bool, char> {
+    let paint = AGAIN.get().ok_or('o')?;
+    let held = BOOK.with_borrow_mut(|book| book.parts[index].take().map(|part| book.hold(part))).ok_or('o')?;
+    let mut rests = false;
+    BINDS.set(true);
+    let frame = stage::part(held.part.clip, || rests = paint(index as u32, time));
+    BINDS.set(false);
+    BOOK.with_borrow_mut(|book| {
+        let part = book.settle(held, frame)?;
+        book.parts[index] = rests.then_some(part);
+        Ok(rests)
+    })
 }
 
 fn is_lazy() -> bool {
@@ -794,6 +872,7 @@ pub fn bound(scene: stage::Scene) -> stage::Scene {
     }
     BOOK.with_borrow_mut(|book| {
         book.base = scene.clone();
+        book.has_moved = true;
         if is_late() {
             if book.why.is_none() && !book.is_plain() {
                 book.why = Some('s');
@@ -817,7 +896,7 @@ pub fn bound(scene: stage::Scene) -> stage::Scene {
 }
 
 fn moves(time: f64, progress: Progress) -> Result<stage::Scene, char> {
-    let (mut spots, now, inks, due) = BOOK.with_borrow_mut(|book| {
+    let (mut spots, now, inks, due, parts, flies, wheel) = BOOK.with_borrow_mut(|book| {
         if let Some(why) = book.why {
             return Err(why);
         }
@@ -828,19 +907,32 @@ fn moves(time: f64, progress: Progress) -> Result<stage::Scene, char> {
         let mut now = vec![0.; book.paces + book.fades.len()];
         let wheel = WHEEL.take();
         let flies = progress(time, now.as_mut_ptr(), now.len() as u32);
-        if !flies && !wheel && !(now.is_empty() && !fresh.is_empty()) {
+        let ends = book.has_moved && AGAIN.get().is_some();
+        if !flies && !wheel && !ends && !(now.is_empty() && !fresh.is_empty()) {
             return Err('p');
         }
-        NEXT.set((!flies && wheel).then(|| book.bar.map(|at| time - at).filter(|age| *age < 0.9).map(|age| time + (0.9 - age))));
         for (id, is_first) in fresh {
             book.fill(id, is_first, time)?;
         }
         let inks = now.split_off(book.paces);
         let spots = book.spots(&now)?;
-        let due = book.due(&spots);
-        Ok((spots, now, inks, due))
+        let (due, parts) = (book.due(&spots), book.shown(&spots));
+        Ok((spots, now, inks, due, parts, flies, wheel))
     })?;
     due.into_iter().try_for_each(paint_late)?;
+    let mut rests = false;
+    for part in parts {
+        rests |= paint_again(part, time)?;
+    }
+    BOOK.with_borrow_mut(|book| {
+        book.has_moved = flies || rests;
+        let bar = book.bar.map(|at| time - at).filter(|age| *age < 0.9).map(|age| time + (0.9 - age));
+        NEXT.set(match AGAIN.get() {
+            Some(_) if rests => Some(Some(time)),
+            Some(_) => (!flies).then(|| bar.into_iter().chain(book.until).reduce(f64::min)),
+            None => (!flies && wheel).then_some(bar),
+        });
+    });
     let coming = BOOK.with_borrow(|book| -> Result<Vec<Ask>, char> {
         book.follow(&mut spots, &now)?;
         Ok(book.coming(&spots, &now))

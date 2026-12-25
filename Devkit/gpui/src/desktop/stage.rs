@@ -112,6 +112,16 @@ enum Shape {
     Group(Group, Bounds<Pixels>),
 }
 
+impl Shape {
+    fn refill(&mut self, first: u32) {
+        match self {
+            Self::Quad(_, _, Fill::Gradient { start, .. }, ..) | Self::Path(_, Fill::Gradient { start, .. }) | Self::Blend(_, _, _, Fill::Gradient { start, .. }) => *start += first,
+            Self::Masked(shape, _) => shape.refill(first),
+            _ => {}
+        }
+    }
+}
+
 #[derive(Clone)]
 struct Outline {
     path: Path,
@@ -939,6 +949,7 @@ impl Scene {
                 }
                 Shape::Shadow(bounds, radii, shadow) if keeps => Shape::Shadow(area(carried(bounds)), *radii, shadow.clone()),
                 Shape::Path(outline, fill) if keeps => Shape::Path(outline.shifted([then[0] - now[0], then[1] - now[1]])?, *fill),
+                Shape::Group(group, bounds) if keeps => Shape::Group(*group, area(carried(bounds))),
                 Shape::Text(id, line, x, baseline, scale, zooms, alpha, color) if keeps => {
                     let [x, y] = [(*x, 0), (*baseline, 1)].map(|(at, i)| then[i] + super::places::tidy(f64::from(at) - now[i], f64::from(at)));
                     Shape::Text(*id, *line, x as f32, y as f32, *scale, *zooms, *alpha, *color)
@@ -968,21 +979,15 @@ impl Scene {
         Rc::get_mut(kept)
     }
 
-    pub(super) fn splice(&mut self, at: usize, mut part: Frame) -> Option<usize> {
+    pub(super) fn splice(&mut self, range: std::ops::Range<usize>, mut part: Frame) -> Option<usize> {
         let (frame, count) = (self.owned()?, part.items.len());
+        let first = frame.stops.len() as u32;
         if !part.stops.is_empty() {
-            let first = frame.stops.len() as u32;
-            for item in &mut part.items {
-                match &mut item.shape {
-                    Shape::Quad(_, _, Fill::Gradient { start, .. }, ..) => *start += first,
-                    Shape::Quad(..) | Shape::Image(_) | Shape::Text(..) => {}
-                    _ => return None,
-                }
-            }
+            part.items.iter_mut().for_each(|item| item.shape.refill(first));
             frame.stops.append(&mut part.stops);
         }
         frame.specks += part.specks;
-        drop(frame.items.splice(at..at, part.items));
+        drop(frame.items.splice(range, part.items));
         Some(count)
     }
 

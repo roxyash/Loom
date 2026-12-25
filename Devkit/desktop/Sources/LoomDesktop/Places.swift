@@ -36,6 +36,12 @@ private func loom_flight_shift(_ owner: UInt32, _ by: Double)
 private func loom_flight_postpone(_ count: UInt32)
 @_silgen_name("loom_flight_late")
 private func loom_flight_late(_ paint: @convention(c) (UInt32) -> Void)
+@_silgen_name("loom_flight_begin")
+private func loom_flight_begin(_ count: UInt32)
+@_silgen_name("loom_flight_end")
+private func loom_flight_end(_ rests: Bool, _ count: UInt32)
+@_silgen_name("loom_flight_again")
+private func loom_flight_again(_ paint: @convention(c) (UInt32, Double) -> Bool)
 @_silgen_name("loom_flight_reach")
 private func loom_flight_reach(_ up: Double, _ down: Double)
 @_silgen_name("loom_flight_slide")
@@ -53,6 +59,13 @@ final class Places {
     var paints: ((Int) -> Void)?
     private var postponed: [UInt32] = []
     private var resumed: UInt32?
+    private var isResuming = false
+    static let repaints = ProcessInfo.processInfo.environment["LOOM_FLIGHT_PARTS"] != nil
+    private(set) static var isRepainting = false
+    private static var paintsAgain: ((Int, Double) -> Bool)?
+    var paintsAgain: ((Int, Double) -> Bool)?
+    private var isRestless = false
+    private var now = 0.0
     private static let isEarly = ProcessInfo.processInfo.environment["LOOM_FLIGHT_EARLY"] != nil
     private static let isLazy = ProcessInfo.processInfo.environment["LOOM_FLIGHT_LAZY"] != nil
     private static var callers: Set<Int> = []
@@ -109,7 +122,7 @@ final class Places {
     static func isUnseen(_ look: Look) -> Bool { look.ahead.map { $0 == .max || !came($0) } ?? false }
 
     func start(at time: Double, _ animations: Animations) {
-        self.time = time
+        (self.time, now, isRestless) = (time, time, false)
         let slid = Int(loom_flight_slid())
         if slid > 0, slid <= turns.count { animations.showed(turns[slid - 1].element, at: turns[slid - 1].offset) }
         if let heading, heading.turn <= slid { self.heading = nil }
@@ -161,9 +174,38 @@ final class Places {
     }
 
     func resume(_ index: Int, _ draw: () -> Void) {
-        resumed = postponed[index]
+        (resumed, isResuming) = (postponed[index], true)
         draw()
-        resumed = nil
+        (resumed, isResuming) = (nil, false)
+        if isRestless { hold("o") }
+        isRestless = false
+    }
+
+    func begins() -> Bool {
+        loom_flight_begin(loom_flight_count())
+        defer { isRestless = false }
+        return isRestless
+    }
+
+    func ends(_ outer: Bool) -> Bool {
+        let registers = isRestless && !Self.isRepainting && !isResuming
+        loom_flight_end(registers, loom_flight_count())
+        isRestless = outer || isRestless && !registers
+        return registers
+    }
+
+    func moves(_ isMoving: Bool) { isRestless = isRestless || isMoving }
+
+    func culls() -> Bool {
+        defer { isRestless = false }
+        return !isRestless
+    }
+
+    func repaint(at now: Double, _ draw: () -> Void) -> Bool {
+        (Self.isRepainting, self.now, isRestless) = (true, now, false)
+        draw()
+        defer { (Self.isRepainting, isRestless) = (false, false) }
+        return isRestless
     }
 
     var hasSlid: Bool { !turns.isEmpty && loom_flight_slid() > 0 }
@@ -239,6 +281,11 @@ final class Places {
             open.append(owner)
             isPending = margin != nil
             return true
+        }
+        var legs = legs, style = style
+        if Self.repaints, style != 0 || Self.isRepainting {
+            moves(style != 0)
+            (legs, style) = (nil, 0)
         }
         let flags = UInt32((cuts ? 1 : 0) + (snaps ? 2 : 0) + (lasts ? 4 : 0) + style * 8)
         let answer: UInt32
@@ -331,6 +378,10 @@ final class Places {
     }
 
     func wake(in seconds: Double, line: Int) {
+        if Self.repaints {
+            if seconds <= 0.05 { isRestless = true } else { loom_flight_until(now + seconds) }
+            return
+        }
         if Self.callers.insert(line).inserted { FileHandle.standardError.write(Data("wake \(line) \(seconds)\n".utf8)) }
         if seconds > 0.02 { loom_flight_until(time + seconds) } else { hold("o") }
     }
@@ -343,6 +394,11 @@ final class Places {
     }
 
     func finish() {
+        if Self.repaints {
+            if isRestless { hold("o") }
+            Self.paintsAgain = paintsAgain
+            loom_flight_again { Places.paintsAgain?(Int($0), $1) ?? false }
+        }
         if Self.isLate {
             Self.paints = paints
             loom_flight_late { Places.paints?(Int($0)) }

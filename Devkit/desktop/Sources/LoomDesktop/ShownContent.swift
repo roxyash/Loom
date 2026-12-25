@@ -31,7 +31,7 @@ final class ShownContent {
     func keep(turn: Int) { self.turn = turn }
 
     private func follows(_ e: Element, _ turn: Int) -> Bool {
-        let follows = turn == self.turn + 1 && link === e.link
+        let follows = (turn == self.turn + 1 || turn == self.turn && Places.isRepainting) && link === e.link
         if link !== e.link { link = e.link }
         self.turn = turn
         return follows
