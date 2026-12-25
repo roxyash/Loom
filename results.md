@@ -31,6 +31,8 @@ The app (scripts/appbench.py, throwaway in both trees): `DesktopStage` with two 
 - **LOOM_APP=2, the same zoom without a tap** (the state is set from the program, as a key or a button in another view would): 170 steps moved, 15 painted in full (3 for each of the 5 zooms), 55 without a frame. **check-wheel-10 against main: 240 of 240 equal, byte for byte** (142 different pictures; one was looked at: flying photo tiles with their labels, the field and its caret).
 Command: `scripts/app10.sh` (tools/pair.sh media-grid-zoom - w10:LOOM_APP=1 w10:LOOM_APP=2). Logs: logs/app.
 
+**check-wheel-14 3c82bbc4 against main, the same two plays** (check-wheel-15 has the same sources, only other tests): tap equal in 240 of 240, kinds {'i': 40, 'a': 142, 'm': 53, 'c': 5}; without a tap equal in 240 of 240, kinds {'i': 55, 'a': 10, 'm': 170, 'c': 5} (m moved, a full because asked, c full because the kept scene could not, i no frame). Beside the 53 and 170 moved steps of check-wheel-10.
+
 ## Step 4: the same app, instructions of the main thread, tap variant (check-wheel-10 against main)
 Command: `JOBS=2 tools/count.sh main:media-grid-zoom:LOOM_APP=1 w10:media-grid-zoom:LOOM_APP=1` (callgrind, user instructions, million per step, all 240 steps, one play each, `LP_NO_RAST=1`). Raw: logs/app/frames-tap-*.json.
 

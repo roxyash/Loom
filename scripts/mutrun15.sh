@@ -1,0 +1,6 @@
+. ~/kit/env.sh; until grep -qE '^rc' $R/log/dbg-mut15.log 2>/dev/null; do sleep 2; done
+export LD_LIBRARY_PATH=$R/lib-tree-trace VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1); cd $R/tree-test/Devkit/desktop; mkdir -p $R/mut15
+one() { IFS=: read -r m t opt <<< "$1"; f=$R/mut15/$m-$t$opt.log; [ "$opt" != last ] || export CARRY_LAST=1; [ "$opt" != both ] || export CARRY_BOTH=1; [ "$opt" != out ] || export CARRY_OUT=$R/mut15
+ CARRY_MUT=$m $R/bundle-mut15/LoomDesktopPackageTests.xctest LoomDesktopTests.SceneCarryTests/$t > $f 2>&1; echo "out '$m' $opt $t: $(grep Executed $f | tail -1 | grep -oE 'with.*unexp')"; grep -E 'error:|^C moved' $f | sed -E 's/.*error: [^:]* : //; s/^/      /' | cut -c1-200; }
+export -f one; O=testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn B=testAZoomUnderABlurredBarIsKeptOnceTheBarIsGone A=testAChangeThatComesWithNewPhotosIsShown V=testAChangeInAnotherViewThatComesWithPhotosIsShown W=testAWheelDuringAZoomMovesTheKeptScene P=testAThemeOrASizeThatChangesDuringAZoomIsShown C=testACarriedZoomLooksLikeAPaintedOne
+printf '%s\n' none:$O:both none:$O:out none:$B waslost:$B items:$B places:$B none:$A arrival:$A none:$V arrival:$V none:$W:last none:$P places:$P places:$C waslost:$C items:$C | xargs -P 2 -I{} bash -c 'x=$(one {}); echo "$x"'; echo rc done
