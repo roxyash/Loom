@@ -2,7 +2,17 @@
 
 Base: check-mix-1 = cfdb4633 (zoom with boxes on main bed25979). Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image swift:6.2.3-noble, Rust 1.100.0, lavapipe of Mesa 25.2.8-0ubuntu0.24.04.5.
 
-- 17:27 UTC: the package of cfdb4633 is still building, since 17:18. The library is finished, the Swift program is not.
+- 17:34 UTC: the package of cfdb4633 is still building, since 17:18 (Rust library 333 s, finished; Swift at LoomCore). The Rust library with the switches of point 1 is finished too.
+
+## 2. How GTK 4.20 paints the zoom (read in the source of gtk4 4.20.1, gsk/gpu, and worked out, nothing measured)
+
+- How often is a pixel painted: `scripts/gtkgrid.py` works out the places of all tiles from ZoomGrid.cpp and the scene. 258 of 260 steps are drawn, 87.1 tiles a step, photo pixels 1.021 windows a step. 13.6 % of the pixels lie under no tile, 71.7 % under one, 13.8 % under two, 0.9 % under three or more. A tile that is hidden by others is painted all the same (Gsk looks for an opaque node that covers a whole container or at least 10 % of the window, gskgpunodeprocessor.c:65-70, 3785, 4290; no tile is that large).
+- Below them lies the background of the window as one color. It is the first node of the pass, it is painted without blending or used as the clear color. There is no box under a photo: ZoomGrid::draw makes a color node only while the photo is missing.
+- Filter: linear without mipmaps (GSK_GPU_SAMPLER_DEFAULT), as ours.
+- Round corners: a rounded clip node, so every pixel of the photo works out the distance to four ellipses (shaders/roundedrect.glsl, rounded_rect_distance) and the coverage of its rectangle by `fwidth` (gskgputexture.glsl). So its photo shader is longer than ours, which has no radius here: the zoom scene writes cornerRadius(8 or 2) on a tile, but our photos come without a radius.
+- No depth buffer in its pass. Ours has one of 16 bits, that is cleared, written by the background and tested by every photo.
+- Badges of videos are pictures made once by cairo, one texture each. Ours are a round box, a path and letters.
+- The whole window is painted in each drawn step: every tile moves.
 
 ## 4. The worker that scales the photos
 
