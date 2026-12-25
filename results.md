@@ -17,7 +17,10 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
 - Wanted: 4.21 or less and the same 224 moved steps, both met. Change frames nearer to main's than to wheel-10's: see the table, 0.52 above main now, 0.59 on check-wheel-10. The max is 0.22 above main.
 - Change frames, main / check-wheel-14: 2: 24.5 / 24.7, 26: 39.9 / 39.4, 50: 46.6 / 46.5, 74: 24.4 / 25.2, 98: 16.6 / 17.7, 122: 31.9 / 32.8, 146: 37.3 / 37.6, 170: 19.2 / 20.2, 194: 30.8 / 31.8, 218: 46.4 / 46.8.
 - Steps dearer than main by more than 1 % (step, main, wheel-14): [(61, 17.8, 19.0), (64, 14.7, 15.9), (74, 24.4, 25.2), (98, 16.6, 17.7), (122, 31.9, 32.8), (170, 19.2, 20.2), (182, 8.6, 9.8), (186, 8.5, 9.5), (194, 30.8, 31.8)].
-- Suite LoomDesktop: SUITE14
+- Suite LoomDesktop, complete, debug, 3 processes: 3580 run, 2 skipped, 8 tests failed. Log: logs/suite-desk14.log.
+  - **Pictures differ** in testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn: the Slider with playback after step 23 and the VoiceBlob after step 21, and its Scene3D case moves 0 steps for 8. Alone three times: the same each time. The commits after wheel-14 name this cause (06ad1ba8, what comes in starts its own clock then), so I leave it.
+  - Six other SceneCarryTests, only by the number of moved steps: testAChangeThatComesWithNewPhotosIsShown 3 for 8, testATapDuringAZoomIsShown 2 for 4, testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan 5 for 24, testAZoomIsKeptAgainAfterATap 5 for 24, testAZoomThatStartsWithATapInAViewIsKept 0 for 18, testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList 0 for 12.
+  - PageTests.testSelectedTextKeepsTheKeyboardFromTheSearch: fails alone 3 of 3, and on main bed25979 with main's library also 3 of 3. So it is not from this branch. It passed on this machine about half an hour earlier in the suite of check-wheel-10. Cause not known.
 
 ## 8. check-wheel-10 c888aafc: 4.21 against 12.70, pictures equal in 240 of 240 steps (17:25 UTC)
 - Library, tests and Release compile, nothing had to be fixed. The bench is the one of main.

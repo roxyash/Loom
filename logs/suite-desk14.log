@@ -1,0 +1,15 @@
+tests 3580 bundle .build/debug/LoomDesktopPackageTests.xctest
+part /root/r/suite/desk14/n1.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 41.069 (41.069) seconds
+part /root/r/suite/desk14/n0.aa rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 58.087 (58.087) seconds
+part /root/r/suite/desk14/n2.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 88.922 (88.922) seconds
+part /root/r/suite/desk14/n0.ab rc 1 	 Executed 603 tests, with 3 failures (0 unexpected) in 83.8 (83.8) seconds
+part /root/r/suite/desk14/n2.ab rc 0 	 Executed 403 tests, with 0 failures (0 unexpected) in 70.024 (70.024) seconds
+part /root/r/suite/desk14/n1.ab rc 1 	 Executed 474 tests, with 10 failures (0 unexpected) in 373.114 (373.114) seconds
+      3 PageTests.testSelectedTextKeepsTheKeyboardFromTheSearch
+      1 SceneCarryTests.testAChangeThatComesWithNewPhotosIsShown
+      3 SceneCarryTests.testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn
+      2 SceneCarryTests.testATapDuringAZoomIsShown
+      1 SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan
+      1 SceneCarryTests.testAZoomIsKeptAgainAfterATap
+      1 SceneCarryTests.testAZoomThatStartsWithATapInAViewIsKept
+      1 SceneCarryTests.testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList
