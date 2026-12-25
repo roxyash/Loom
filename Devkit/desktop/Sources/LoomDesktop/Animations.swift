@@ -1187,7 +1187,7 @@ final class Animations {
             out.radii = motion.radii.aim(look.radii, arrives ? curve : dress, at: time, keeps: keeps, tail: tail)
             let dressing = motion.radii.running
             motion.kept = dressing ? nil : (rest, KeptLook(out))
-            return present(motion, out, running: moves || dressing)
+            return present(motion, out, running: moves || dressing, isKept: !dressing)
         }
         let recolor = lands ? nil : s.colorCurve ?? dress
         let state = look.fill.state || motion.fill.target.state
