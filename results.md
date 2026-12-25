@@ -2,8 +2,16 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
-## State 17:50 UTC
-Building since 17:50: Release package of check-all-2 (it type checks). Rust tests and the Swift tests of rows and scenes beside it.
+## State 18:39 UTC
+**check-all-2 is ready to be taken: compiled, pictures equal to main in the three scenes.** Counts of the three scenes are running since 18:39.
+
+## 6. Pictures, check-all-2 ce84d264 (thread off) against main 5985f907
+`ONE=1 tools/pair.sh SCENE - main main+ all2`, all 240 steps, byte for byte, one program at a time on a quiet machine (scripts/measure.sh, logs/pair-*.txt).
+| scene | main again | check-all-2 | steps of check-all-2 |
+|---|---|---|---|
+| media-grid-zoom | 240 of 240 | **240 of 240** | 229 moved, 10 painted, 1 idle (main 239 painted, 1 idle) |
+| media-grid-fling | 240 of 240 | **240 of 240** | 240 painted |
+| search-typing | 240 of 240 | **240 of 240** | 240 painted |
 
 ## 5. Swift tests of check-all-2 ce84d264, debug, each class or test in a process of its own (scripts/classes.sh)
 `check-all-2` = ca0a8aec is ce84d264 plus one commit: a test of a wheel in a zoom and a zoom in a fling (each step to 54, against a window without bands and without a kept scene), and the switch `reusesBands` it needs. It passes. Everything measured is ce84d264.
