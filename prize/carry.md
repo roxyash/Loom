@@ -1,5 +1,12 @@
 # KEY carry: the zoom port, compile, test, compare, count. The pull request waits for this one.
 
+STATE 19:20 UTC, comes before everything below: sticker-grid-fling on check-wheel-14 (3c82bbc4) is equal to main in only 96 of 240 pictures (f32f6cfc). On e45ad74f and 34ec8498 it was 240 of 240. Settle this before the chat scenes.
+What I see: your run has 164 painted and 76 idle steps, main's has 163 and 77, and the even steps differ while the odd ones are equal. That looks like stickers whose clock is one step (1/120 s) off. In your COUNT run main itself has 164 and 76. So the phase may depend on when a sticker is loaded during the 30 steps before the recording, that is on the speed of the machine, and then it is no fault of the branch. That is a guess, prove or refute it:
+1. shots of 3c82bbc4 and of main, four more times each, in turns, nothing else running. Write the painted/idle numbers and equal steps of every run. Push that table at once.
+2. If 3c82bbc4 is off every time and main never: 34ec8498 is good, so try c888aafc, 4e6ab970, f38fae44 and 3c82bbc4 in that order until the first bad one, then look for the cause: which sticker starts one step later, and which call asked for the frame.
+3. If both jump now and then: compare only runs with the same phase (163/77 against 163/77) and say how many of 240 are equal there. Say what sets the phase, if it is quick to see.
+Then chat-stream-burst and chat-fling-live as planned, on `check-wheel-14`, and the memory of zoom and chat.
+
 STATE 16:25 UTC, comes before everything below: `check-wheel-14` = 3c82bbc4 follows check-wheel-13 with two commits for the fling: f38fae44 (a recorded row owns its photos and hands them over only while a scene is kept, the lookup in the last frame that you were asked to watch is gone) and 3c82bbc4 (a scene is kept only for a change that moves an element or a scroll offset, and not right after a frame that could not have been moved). Rust and Swift were only read: smallest fix if it does not compile, say what it was.
 1. Push what you have on check-wheel-13. A scene that is not counted on it yet: skip it, take check-wheel-14 instead.
 2. check-wheel-14 against main bed25979, counts and pictures of all 240 steps: media-grid-fling first (wanted: at most 5.252 where main has 5.247), push at once. Which steps still keep a scene? None is expected.
