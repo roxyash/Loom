@@ -632,6 +632,17 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "shows a leak: the effect stays with the painting thread when the last owner is dropped elsewhere"]
+    fn an_effect_goes_when_the_last_owner_is_on_another_thread() {
+        let count = || EFFECTS.with_borrow(HashMap::len);
+        let before = count();
+        let glass = Glass::with_content(&sample_program(7, 1, 4)).unwrap();
+        assert_eq!(count(), before + 1);
+        std::thread::spawn(move || drop(glass)).join().unwrap();
+        assert_eq!(count(), before);
+    }
+
+    #[test]
     fn overlapping_glyphs_add_their_coverage() {
         let (low, extent, mask) = compose(&[glyph([-1, 3], 128), glyph([0, 3], 128)]).unwrap();
         assert_eq!((low, extent), ([-1, 3], [3, 1]));

@@ -100,4 +100,23 @@ mod tests {
         assert!(std::thread::spawn(move || sent.image().is_some() && sent.image().is_some()).join().unwrap());
         assert!(picture.image().is_none());
     }
+
+    #[test]
+    #[ignore = "shows a leak: the image stays with the painting thread when the last owner is dropped elsewhere"]
+    fn an_image_goes_when_the_last_owner_is_on_another_thread() {
+        let before = count();
+        let picture = Picture::new([1, 1], vec![1, 2, 3, 4]);
+        assert!(picture.image().is_some());
+        std::thread::spawn(move || drop(picture)).join().unwrap();
+        assert_eq!(count(), before);
+    }
+
+    #[test]
+    #[ignore = "shows a lost picture: a thread that only reads the pixels takes them from the thread that paints"]
+    fn a_picture_that_one_thread_has_read_can_be_painted_on_another() {
+        let picture = Picture::new([1, 1], vec![1, 2, 3, 4]);
+        assert!(picture.image().is_some());
+        let sent = picture.clone();
+        assert!(std::thread::spawn(move || sent.image().is_some()).join().unwrap());
+    }
 }
