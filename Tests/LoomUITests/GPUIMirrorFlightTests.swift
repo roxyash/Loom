@@ -63,7 +63,8 @@ final class GPUIMirrorFlightTests: XCTestCase {
     }
 
     private func records(_ data: Data) -> [[UInt32]] {
-        let words = data.withUnsafeBytes { Array($0.bindMemory(to: UInt32.self)) }
+        var words = [UInt32](repeating: 0, count: data.count / 4)
+        for (index, byte) in data.enumerated() { words[index / 4] |= UInt32(byte) << UInt32(index % 4 * 8) }
         var result: [[UInt32]] = [], index = 0
         while index < words.count {
             let count = Int(words[index + 1]) / 4
