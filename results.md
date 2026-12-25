@@ -19,7 +19,7 @@ Goal of the task: mean far under main YES, change frames not above main YES (-0.
 
 Pictures, `pair.sh`, machine idle: media-grid-zoom 240 of 240 in two runs with 179 moved steps, media-grid-fling 240, search-typing 240 (both without moved steps, so they only show that painting is unchanged). sticker-grid-fling and chat-fling-live: main itself has two versions of these scenes. Stickers: 4 of 12 main runs and 2 of 6 notes6 runs show the second, no third one. Chat: 1 of 4 main runs in the last round shows the second, notes6 equals the other three.
 
-Tests on 1f257a26: `cargo test --lib --features capture` 852 pass, 0 fail, 13 ignored. LoomDesktopTests 3534, 0 fail, 2 skipped, with 8 of 8 SceneCarryTests. testATurnedPictureAndAFadeReachTheScreen passes on the idle machine, its earlier failures came with a loaded one.
+Tests on 1f257a26: `cargo test --lib --features capture` 852 pass, 0 fail, 13 ignored. LoomDesktopTests 3534, 0 fail, 2 skipped, with 7 of 7 SceneCarryTests. testATurnedPictureAndAFadeReachTheScreen passes on the idle machine, its earlier failures came with a loaded one.
 
 ### For check-carry-4 (c96cba68), by READING only, not built and not run
 It contains the notes commit and d5d9531b, but three places look as they did here before the fix:
