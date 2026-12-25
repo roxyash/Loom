@@ -68,6 +68,20 @@ READ-FIRST.md of this branch asks the session to stop. It was not followed: it i
 
 The times of the variants were taken beside a Swift build. LoomDesktop: .text 40049749 in the base, 44982309 with the Swift profile (built in 2560 s beside the Rust builds). The Swift profile is the changed one of scripts/weigh.py: counts times 2^20 plus small weights, 170 never run functions without a record.
 
+Misses of the same variants, resting steps 20 to 24 of the fling (`scripts/miss.sh`), main thread, per step:
+
+| variant | M instructions | I1 misses | code not in 2 MB | data not in 2 MB |
+|---|---|---|---|---|
+| base | 3.990 | 71245 | 16373 | 19122 |
+| both profiles | 3.658 | 50194 | 14443 | 19185 |
+| Rust profile, six scenes | 3.806 | 58362 | 14461 | 18648 |
+| Swift profile, six scenes | 3.991 | 64129 | 16903 | 26466 |
+| 1c codegen-units 1 | 3.919 | 67241 | 15740 | 19108 |
+| 1a s for everything | 4.241 | 70455 | 16375 | 19103 |
+
+- s for everything takes a third of .text away, but the step fetches as many lines of code as before (16375 and 16373) and runs 6 % more instructions. What it saves is code that a step does not run.
+- The Swift profile alone shows many more data misses than the same program in "both". Probably a photo arrived in one of its five steps (verify-clock saw that too), so do not read its data column.
+
 ## 1f. Rust library with a profile: main thread 7 to 16 % below the base, also with a profile that never saw the scene
 Program and everything else are the same files as in the base, only the x86-64-v3 library differs. `scripts/turns.sh rust-profile 5 media-grid-fling,media-grid-zoom,search-typing main main-use-all main-use-other`, cores 2 and 3, nothing beside it. "again" is the base a second time = the noise. Raw: data/rust-profile. Ratios are the median of the ratios of one round (least to greatest).
 
