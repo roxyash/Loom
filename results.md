@@ -2,10 +2,19 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
-## State 17:06 UTC
-Both branches are joined, pushed and type checked: `check-all-0` 2928a67f, `check-all-1` a33b0c85. Building since 17:00: Release package of main 5985f907, since 17:05 of check-all-0. Rust library tests of both are running.
+## State 17:14 UTC
+Both branches are joined and pushed: `check-all-0` 2928a67f, `check-all-1` 991f3a6c. Building since 17:00: Release package of main 5985f907, since 17:05 of check-all-0.
 
-## 2. check-all-1 = check-all-0 + check-thread-2 = a33b0c85 (joined by hand, type checks)
+## 3. Rust library tests, `cargo test --lib --features capture`, 4 processes (scripts/shards.sh)
+| | listed | passed | failed | ignored |
+|---|---|---|---|---|
+| check-all-0 2928a67f | 956 | 938 | 0 | 18 |
+| check-all-1 a33b0c85 | 980 | 960 | 2 | 18 |
+
+The two of check-all-1, both pass on 991f3a6c (run alone): apart::host every_method_of_every_system_is_handed_on asks cargo for its metadata offline and needs `cargo fetch` first, no fault of the code; a_step_is_sent_to_the_painter_with_the_turn_of_its_time was my new test, it went back in time in one window and so had two timers for each step. 991f3a6c differs from a33b0c85 only in that test.
+**A fault of the plain merge, fixed in check-all-1**: with the thread on a spinner would have stood still, main (a166c34e) turns it without a new scene and the painter never heard of it. Without the fix the new test fails at step 1. check-mix-2 has no such spinner under it (bed25979), so it is not touched.
+
+## 2. check-all-1 = check-all-0 + check-thread-2 = 991f3a6c (joined by hand, type checks)
 Merge of 6f0a8442. In conflict: stage.rs, stage/carry.rs, stage/soft.rs, stage/soft/sprite.rs, surface.rs, window.rs.
 | place | kept | why |
 |---|---|---|
