@@ -382,6 +382,12 @@ final class Painter {
         if recording != nil || !carry.follows(isFlight()) { again(1.0 / 60) }
     }
 
+    private func stand(for seconds: Double) {
+        guard recording == nil, carry.isOpen else { return again(seconds) }
+        wake = min(wake ?? seconds, seconds)
+        carry.last(until: time + seconds)
+    }
+
     func handFlights() { carry.hand(animations) }
 
     func paintLate(_ part: UInt32) {
@@ -2287,7 +2293,7 @@ final class Painter {
     private func asking(_ e: Element, _ look: Look, shown: CGSize, _ draw: () -> Void) {
         let size = e.layerFrame.size
         if look.asked != size {
-            if look.asked == nil || shown == size || !endsOutside(e) { look.asked = size } else { carry.last(until: animations.flight(of: e)?.size?.pace) }
+            if look.asked == nil || shown == size || !endsOutside(e) { look.asked = size } else { carry.last(until: animations.flight(of: e)?.size?.pace.end) }
         }
         restingSize = look.asked
         draw()
@@ -2487,7 +2493,7 @@ final class Painter {
             knob = CGRect(x: knob.minX - wider, y: knob.minY, width: knob.width + wider, height: knob.height)
         } else if let scrolled {
             let age = time - scrolled.at
-            again(age < LoomScroller.hold ? LoomScroller.hold - age : 1.0 / 60)
+            if age < LoomScroller.hold { stand(for: LoomScroller.hold - age) } else { again(1.0 / 60) }
         }
         c.fill(knob, Radii(Double(knob.width) / 2), ink)
     }
