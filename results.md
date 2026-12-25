@@ -2,22 +2,22 @@
 
 Short: 5.244 to 2.595 M per step on main bed25979 (50.5 % less), all 240 pictures equal byte for byte, branch check-fling-4 (5713b46a). check-fling-5 is the same on the newest main in few commits.
 
-Now (17:40 UTC): check-fling-5 is pushed, six commits on main 5985f907. Counts of it, the other scenes, memory and the guard table follow, no wait longer than the runs themselves.
+Now (18:50 UTC): check-fling-5 is final (7109d193, tests and the guard table are in). Counts are running alone on the machine, since 18:50, then the other scenes and memory.
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, swift:6.2.3-noble (docker), Rust 1.100.0. Numbers are user instructions of the main thread under callgrind, M = million, mean over all 240 steps unless said otherwise. No times.
 
 ## 10. check-fling-5: the end state on the newest main
 
-Base 5985f907 (the commit after b692297d, which does not compile on Linux). Six commits. The four Rust ones were built and tested one by one, the build of the fifth alone is still to come:
+Base 5985f907 (the commit after b692297d, which does not compile on Linux). Six commits. The four Rust ones were built and tested one by one. The fifth was built alone too, with 386 tests of rows, headers, pointer, swipes and transitions, 0 failures:
 
 | commit | what | library tests of this commit alone |
 |---|---|---|
-| 5a25c780 | A quad under an opaque picture of the same size is not drawn | 907 passed, 0 failed |
-| 6909aa97 | A kept picture is marked without its variants, one that is put away is only counted | 911 passed, 0 failed |
-| 50bf9a74 | A row can be recorded whole and replayed across the edge of the window | 913 passed, 0 failed |
-| a5aa8fea | The start of a scene that is as it was is kept as a view and not painted again | 924 passed, 0 failed |
-| 0b815b9e | The pinned header of a loop is worked out once per frame, a wheel passes over rows out of its reach | Swift |
-| a531f009 | Rows of a loop that are as they were are replayed as one stretch | Swift |
+| 9c2f9c20 | A quad under an opaque picture of the same size is not drawn | 907 passed, 0 failed |
+| 7217394f | A kept picture is marked without its variants, one that is put away is only counted | 911 passed, 0 failed |
+| 3072a443 | A row can be recorded whole and replayed across the edge of the window | 913 passed, 0 failed |
+| 7b090a91 | The start of a scene that is as it was is kept as a view and not painted again | 924 passed, 0 failed |
+| bdbf1be5 | The pinned header of a loop is worked out once per frame, a wheel passes over rows out of its reach | Swift |
+| 7109d193 | Rows of a loop that are as they were are replayed as one stretch | Swift |
 
 Pictures of media-grid-fling, `ONE=1 tools/pair.sh media-grid-fling - base five`: 240 of 240 equal, byte for byte.
 
@@ -26,6 +26,16 @@ What the port needed beside the conflicts (Painter.swift, Screen.swift, window.r
 - `loom_host_redraw_window` is new and goes past `loom_host_redraw`. It counts as news too, else a picture for one window could stay old.
 - `skipsContainers` and the plain way of `drawChildren` as in be5ba68b, `entering` is `swapSide` now.
 - Fewer conditions than in check-fling-4: those the band shared with the single row (`clips`, `blend`, `frame`, `mixing`, hovered and lively rows) are asked in one place, `setting(of:in:on:)`. `isListing`, the exact frames, the turn, `fits` and an empty setting were asked twice and are gone.
+
+### Suites on check-fling-5
+
+| suite | result |
+|---|---|
+| Rust library, `cargo test --locked --lib --features capture` | 924 passed, 0 failed, 18 ignored |
+| LoomDesktop, all 317 classes, `tools/suite.sh` | 3,873 tests, 0 failures, 2 skipped (testReadingAHundredRowsIsShort, testTheSettingsScreenOfTelegramOpensThePeerPage) |
+| root package, LoomTests and Loom3DPhysicsTests as in xplat.yml, and LoomToolsPortableTests | 4,586 tests, 2 skipped, 1 failure, repaired |
+
+The failure was mine: `OneImplementationRatchetTests.testEveryDesktopFileIsListed` wants a line in Tests/Fixtures/one-implementation.json for each new file of LoomDesktop. RowBand.swift has one now, under drawing. That file is a list of sources, no fixture of a bench. LoomUIPortableTests did not run, the names of all its tests are too long for one command line.
 
 ## 9. Collisions, `git merge-tree`, no merge
 
