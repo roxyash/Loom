@@ -4,7 +4,7 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image 
 
 
 ## Where this session stopped (17:20 UTC)
-Newest state with all tests: check-wheel-25 486396af. Newest state in the app window: check-wheel-24 14f8bdbd. **check-wheel-26 to 29 are not touched: not compiled, not tested.** The points of STATE 22:20 and 22:35 are open.
+Newest state with all tests: check-wheel-25 486396af. Newest state in the app window: check-wheel-24 14f8bdbd. **check-wheel-26 to 30 are not touched: not compiled, not tested.** The points of STATE 22:20 and everything later are open.
 
 | the app window | main bed25979 | check-wheel-24 |
 |---|---|---|
