@@ -416,7 +416,7 @@ final class Painter {
     private func paintKept(_ e: Element, _ look: Look, _ canvas: Canvas, _ c: Canvas, _ bounds: CGRect, _ area: Area, _ visible: Area) {
         let isSeen = area.touches(visible, within: Self.nearby) || carry.isResuming
         carry.enter(area, margin: Self.nearby, cuts: look.clips || e.kind.isScroll, isSeen: isSeen)
-        carry.seat(look, inherited(e))
+        carry.seat(look, e.layerFrame.size, inherited(e))
         if isSeen { paint(e, look, nil, c, bounds, look.radii(e, bounds.size), resting: c.place, visible) } else { postpone(e, canvas, visible) }
         leave(e, canvas, visible)
     }
@@ -426,7 +426,7 @@ final class Painter {
         let cuts = look.clips || e.kind.isScroll
         guard carry.isOpen, shown != nil || cuts || margin < .infinity else { return false }
         carry.enter(area, flying: shown == nil ? nil : e, by: outer.a, margin: margin, cuts: cuts, isSeen: isSeen)
-        carry.seat(look, inherited(e))
+        carry.seat(look, e.layerFrame.size, inherited(e))
         return true
     }
 
@@ -959,7 +959,7 @@ final class Painter {
 
     private static func mayKeep(_ e: Element, _ look: Look) -> Bool {
         switch e.kind {
-        case .zstack, .hstack, .vstack, .rect, .text, .image: break
+        case .zstack, .hstack, .vstack, .rect, .circle, .text, .image: break
         default: return false
         }
         return look.children == nil && look.changes == nil && look.first == nil && look.roll == nil && !look.isFractional && !look.guarded && !look.holdsBody && !look.hasMask && !look.hasMatrix && !look.hasStateColor
@@ -969,8 +969,9 @@ final class Painter {
 
     private func drawKept(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area) -> Bool {
         guard isCalm, paintsAlone, !isGuarded, !canvas.isShifted, !canvas.isBetween, canvas.alpha == 1, canvas.t.isEven, Self.mayKeep(e, look), look.seat.foreground == inherited(e) else { return false }
-        let size = e.layerFrame.size, isPicture = e.kind == .image, keepsPhoto = isPicture && look.asked != size
-        if keepsPhoto, look.asked == nil || !endsOutside(e) { return false }
+        let size = e.layerFrame.size, asked = e.kind == .image ? look.asked : nil, keepsPhoto = asked != nil && asked != size
+        if e.kind == .text || e.kind == .image && asked == nil, look.seat.size != size { return false }
+        if keepsPhoto, !endsOutside(e) { return false }
         let shown = animated(e), frame = shown?.frame ?? e.layerFrame, bounds = CGRect(origin: .zero, size: frame.size), isLeaf = !e.hasChildren
         if let shown, !animations.flies(shown) { return false }
         if keepsPhoto, frame.size == size { return false }
@@ -979,10 +980,10 @@ final class Painter {
         let area = c.t.area(bounds), isBounded = look.clips || isLeaf
         guard !isBounded || area.touches(visible, within: Self.nearby), !look.clips || isLeaf || look.radii(e, frame.size).isZero else { return false }
         let count = carry.find(look, at: area)
-        guard count >= 0, !isPicture || count == 1 else { return false }
+        guard count >= 0, count > 0 || e.kind != .image else { return false }
         if frame.origin != e.layerFrame.origin { replays = false }
         carry.enter(area, flying: shown == nil ? nil : e, by: canvas.t.a, margin: isBounded ? Self.nearby : .infinity, cuts: look.clips)
-        carry.seat(look, inherited(e))
+        carry.seat(look, e.layerFrame.size, inherited(e))
         if keepsPhoto { carry.keepPhoto(until: animations.flight(of: e)?.size?.pace.end) }
         if count > 0 { loom_carry_lay() }
         taken += Int(count)

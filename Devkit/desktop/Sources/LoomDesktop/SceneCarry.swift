@@ -163,7 +163,7 @@ final class SceneCarry {
 
     var recalls: Bool { recalled > 0 && isOpen && !isLate }
 
-    func seat(_ look: Look, _ foreground: ColorRef?) { if let part = open.last { look.seat = (number, part, foreground) } }
+    func seat(_ look: Look, _ size: CGSize, _ foreground: ColorRef?) { if let part = open.last { look.seat = (number, part, size, foreground) } }
 
     func find(_ look: Look, at area: Area) -> Int32 {
         loom_carry_find(look.seat.part, LoomPart(x: area.left, y: area.top, width: area.width, height: area.height, margin: 0, cuts: false, is_seen: true, is_live: false, in_place: false))
