@@ -1,0 +1,15 @@
+LoomDesktopTests.HeldCursorTests rc 1 Executed 5 tests, with 1 failure (0 unexpected) in 0.044 (0.044) seconds
+LoomDesktopTests.ScenePhysicsTests rc 0 Executed 6 tests, with 0 failures (0 unexpected) in 4.373 (4.373) seconds
+LoomDesktopTests.HeldCursorTests rc 1 Executed 5 tests, with 1 failure (0 unexpected) in 0.043 (0.043) seconds
+LoomDesktopTests.ScenePhysicsTests rc 0 Executed 6 tests, with 0 failures (0 unexpected) in 4.359 (4.359) seconds
+LoomDesktopTests.HeldCursorTests rc 1 Executed 5 tests, with 1 failure (0 unexpected) in 0.047 (0.047) seconds
+LoomDesktopTests.ScenePhysicsTests rc 0 Executed 6 tests, with 0 failures (0 unexpected) in 4.372 (4.372) seconds
+rc 0
+main:
+LoomDesktopTests.HeldCursorTests rc 1 Executed 5 tests, with 1 failure (0 unexpected) in 0.045 (0.045) seconds
+LoomDesktopTests.ScenePhysicsTests rc 0 Executed 6 tests, with 0 failures (0 unexpected) in 4.433 (4.433) seconds
+LoomDesktopTests.HeldCursorTests rc 1 Executed 5 tests, with 1 failure (0 unexpected) in 0.044 (0.044) seconds
+LoomDesktopTests.ScenePhysicsTests rc 0 Executed 6 tests, with 0 failures (0 unexpected) in 4.357 (4.357) seconds
+LoomDesktopTests.HeldCursorTests rc 1 Executed 5 tests, with 1 failure (0 unexpected) in 0.045 (0.045) seconds
+LoomDesktopTests.ScenePhysicsTests rc 0 Executed 6 tests, with 0 failures (0 unexpected) in 4.382 (4.382) seconds
+DONE

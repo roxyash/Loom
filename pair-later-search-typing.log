@@ -1,0 +1,17 @@
+cat: /root/r/pkg/latermain/commit: No such file or directory
+search-typing run latermain rc 1 0 s, 
+cat: /root/r/pkg/later/commit: No such file or directory
+search-typing run later rc 1 0 s, 
+/root/kit/tools/pair.sh: line 12: cd: /root/r/pkg/latermain: No such file or directory
+cat: /root/r/pkg/latermain/commit: No such file or directory
+search-typing run latermain+ rc 1 0 s, 
+/root/kit/tools/pair.sh: line 12: cd: /root/r/pkg/later: No such file or directory
+/root/kit/tools/pair.sh: line 12: cd: /root/r/pkg/latermain: No such file or directory
+Traceback (most recent call last):
+  File "/root/kit/tools/clean-pair.py", line 7, in <module>
+    one, warm = load(base); print(f"{base}: {sum(r is not None for r in one)} of 240 steps, {warm} before them, {len({r[1] for r in one if r})} different pictures, size {one[0][3:] if one[0] else None}")
+                ~~~~^^^^^^
+  File "/root/kit/tools/clean-pair.py", line 5, in load
+    rows = {int(l.split()[0]): l.split() for l in open(f"{folder}/{run}.sums")}
+                                                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/root/r/shots/search-typing/latermain.sums'

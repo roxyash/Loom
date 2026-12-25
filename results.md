@@ -1,7 +1,10 @@
 # search: which switch makes search-typing cheap?
 
-## F. check-search-1 on main 7b555569 (e31b8079)
-Rebased without a conflict onto 7b555569, which has ebdf3cb2. Four commits: the change, the flag per frame, the guard that no test noticed taken out, tests. **LoomDesktop suite: 296 classes, 3669 tests, 0 failures** (`suite.sh`, list in suite-final.txt). The state that A was measured on is kept as check-search-0 (c180e10b). The Release package builds.
+## F. check-search-1 on today's main b4c0e82a (f5e11a70)
+Main went on by 100 commits during the work, 894f50af and be5ba68b among them rewrote the short ways of the painter. So the branch was made anew on b4c0e82a: the pose check is now in `isAtRest`, which both short ways ask. Two commits, code (4bdce13a) and tests (f5e11a70). No guard for matched geometry (see C).
+- **LoomDesktop suite: 313 classes, 3874 tests, 2 classes with failures, none from the branch** (suite-later.txt). HeldCursorTests.testASelectionDraggedOffItsTextKeepsTheTextPointer fails 3 of 3 times alone, and 3 of 3 with the sources of main. ScenePhysicsTests failed once beside a running build and passes 3 of 3 alone on both sides (two-classes-alone.log).
+- **Guards once more on this code** (guard-3.txt), failed assertions in RowReplayTests, TransitionTests, MatchedGeometryTests: pose 196, 106, 0; leaving in the short loop 15, 42, 2; leaving in the skipping of containers 26, 42, 2; host of a leaving view 2, 0, 0; offset 12, 0, 0; growth 10, 0, 0; growth times scale 5, 0, 0; the gain itself 1, 0, 0. Nothing taken out: 0. RestingPaintTests notices none of them.
+- Before that the branch was on 7b555569 (e31b8079, kept as check-search-1-on-7b555569): 296 classes, 3669 tests, 0 failures. The state that A and B measured is check-search-0 (c180e10b, on 56fd92cd).
 
 ## A. check-search-1 (c180e10b) against main 56fd92cd
 The second commit asks for a running transition once per frame instead of at every view. The GPUI library is the same file in both packages.

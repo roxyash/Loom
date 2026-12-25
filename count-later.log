@@ -1,0 +1,17 @@
+cat: /root/r/pkg/latermain/commit: No such file or directory
+latermain-search-typing rc 1, parts 0, 0 s, 
+environment: line 14: cd: /root/r/pkg/latermain: No such file or directory
+cat: /root/r/pkg/latermain/commit: No such file or directory
+latermain-chat-fling-live rc 1, parts 0, 0 s, 
+environment: line 14: cd: /root/r/pkg/latermain: No such file or directory
+cat: /root/r/pkg/later/commit: No such file or directory
+later-chat-fling-live rc 1, parts 0, 0 s, 
+cat: /root/r/pkg/later/commit: No such file or directory
+later-search-typing rc 1, parts 0, 0 s, 
+environment: line 14: cd: /root/r/pkg/later: No such file or directory
+environment: line 14: cd: /root/r/pkg/later: No such file or directory
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+latermain-search-typing missing parts 240 of 0
+later-search-typing missing parts 240 of 0
+latermain-chat-fling-live missing parts 240 of 0
+later-chat-fling-live missing parts 240 of 0
