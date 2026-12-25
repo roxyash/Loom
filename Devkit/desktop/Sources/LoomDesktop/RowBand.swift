@@ -13,21 +13,25 @@ final class RowBand {
         let child: Element
         var row: RowRecording?
         var state = State.other
+        var isCut = false
+        var stays = false
+        var keeps = false
         var start: UInt32 = 0
         var end: UInt32 = 0
+        var picture: UInt32 = 0
+        var stamp: UInt32 = 0
         var area = Area.nowhere
         var x = 0.0
         var y = 0.0
         var until = 0
-        var isCut = false
-        var stays = false
-        var keeps = false
         var pictures: [RowRecording.Picture] = []
+
+        init(_ child: Element) { self.child = child }
     }
 
     struct Base: Equatable {
         let setting: RowRecording.Setting
-        let viewport: Area
+        let visible: Area
     }
 
     var entries: [Entry] = []
@@ -39,169 +43,166 @@ final class RowBand {
     var rowsSeen = 0
     var row: RowRecording?
     var isAway = false
+
+    func arrange(_ children: [Element], keeping isKept: Bool) -> [Entry] {
+        var old = entries, next = 0
+        entries = []
+        guard isKept else { return children.map(Entry.init) }
+        return children.map { child in
+            var at = next
+            while at < old.count, old[at].child !== child { at += 1 }
+            guard at < old.count else { return Entry(child) }
+            next = at + 1
+            return old[at]
+        }
+    }
 }
 
 extension Painter {
     func drawBand(_ loop: Element, _ canvas: Canvas, _ visible: Area, _ paint: (Element) -> Void) -> Bool {
         guard takesRows, isListing, canvas.t.isEven, canvas.clips.isEmpty, canvas.blend == nil, canvas.frame == nil, canvas.mixing == nil, !canvas.isExact, !exactRows, !drawsAsideOfBand,
               hoverContent == nil, lively.isEmpty || !lively.contains(ObjectIdentifier(loop)) else { return false }
-        let id = ObjectIdentifier(loop), band: RowBand
-        if let known = bands[id] { band = known } else {
-            band = RowBand()
-            bands[id] = band
-        }
+        let id = ObjectIdentifier(loop), band = bands[id] ?? RowBand()
+        bands[id] = band
         let setting = RowRecording.Setting(place: Affine(a: canvas.t.a, d: canvas.t.d), alpha: canvas.alpha, fade: canvas.fade, scale: canvas.scale, palette: type.generation, icons: images.generation,
                                            foreground: loop.effectiveForeground, reducesMotion: reducesMotion)
-        let base = RowBand.Base(setting: setting, viewport: visible)
-        let number = loom_replay_number(), dx = canvas.t.tx - band.x, dy = canvas.t.ty - band.y
-        let px = (dx * canvas.scale).rounded(), py = (dy * canvas.scale).rounded()
-        let isKept = band.base == base && band.number &+ 1 == number && band.turn == turn - 1 && abs(dx * canvas.scale - px) < 0.001 && abs(dy * canvas.scale - py) < 0.001
-        let shift = (x: isKept ? px / canvas.scale : 0, y: isKept ? py / canvas.scale : 0), isStill = px == 0 && py == 0
-        let before = band.number
+        let base = RowBand.Base(setting: setting, visible: visible), number = loom_replay_number(), before = band.number, turn = turn, scale = canvas.scale
+        let dx = (canvas.t.tx - band.x) * scale, dy = (canvas.t.ty - band.y) * scale, px = dx.rounded(), py = dy.rounded()
+        let isKept = band.base == base && before &+ 1 == number && band.turn == turn - 1 && abs(dx - px) < 0.001 && abs(dy - py) < 0.001
+        let isStill = px == 0 && py == 0, x = isKept ? px / scale : 0, y = isKept ? py / scale : 0
         (band.base, band.x, band.y, band.number, band.turn) = (base, canvas.t.tx, canvas.t.ty, number, turn)
-        let children = loop.children, pin = pin(of: loop), hasNews = news != pictureNews, hasLeaving = !transitions.isEmpty, isChanging = animations.isChanging
-        var old = band.entries, next = 0, made: [RowBand.Entry] = [], first = 0, isRun = false
-        band.entries = []
-        made.reserveCapacity(children.count)
+        let pinned = pin(of: loop)?.row, hasNews = news != pictureNews, hasLeaving = !transitions.isEmpty, isChanging = animations.isChanging
+        var entries: [RowBand.Entry]
+        if isKept, !loop.isRevised { (entries, band.entries) = (band.entries, []) } else { entries = band.arrange(loop.children, keeping: isKept) }
+        var first = -1, last = -1, shown = 0
+
+        func replays(_ index: Int, through end: Int) -> Bool {
+            let start = entries[index].start, stretch = loom_replay(before, start, entries[end].end, Float(x), Float(y))
+            guard stretch.whole else { return false }
+            let by = stretch.start &- start
+            for at in index...end where entries[at].state == .whole {
+                entries[at].start &+= by
+                entries[at].end &+= by
+                replayed += 1
+            }
+            return true
+        }
 
         func flush() {
-            guard isRun else { return }
-            isRun = false
-            let start = made[first...].first { $0.state == .whole }!.start, end = made[first...].last { $0.state == .whole }!.end
-            let stretch = loom_replay(before, start, end, Float(shift.x), Float(shift.y))
-            if stretch.whole {
-                let by = stretch.start &- start
-                for index in first..<made.count where made[index].state == .whole {
-                    made[index].start = made[index].start &+ by
-                    made[index].end = made[index].end &+ by
-                    replayed += 1
-                }
-                return
+            guard first >= 0 else { return }
+            let (from, to) = (first, last)
+            first = -1
+            guard !replays(from, through: to) else { return }
+            for index in from...to where entries[index].state == .whole {
+                shown -= 1
+                redraw(index)
             }
-            for index in first..<made.count where made[index].state == .whole { made[index] = redraw(made[index]) }
         }
 
-        func redraw(_ entry: RowBand.Entry) -> RowBand.Entry {
-            if isKept, let row = entry.row, entry.state == .whole {
-                row.record.start = entry.start
-                row.record.end = entry.end
-                row.number = before
-                row.origin = CGPoint(x: entry.x - shift.x, y: entry.y - shift.y)
-                row.visible = visible
-                row.age = RowRecording.longest - max(0, entry.until - turn) - 1
-                if row.age > 0 { (row.isUsed, row.wait) = (true, 1) }
-            }
-            return draw(entry.child)
+        func redraw(_ index: Int) {
+            let row = entries[index].row!
+            (row.record.start, row.record.end) = (entries[index].start, entries[index].end)
+            (row.number, row.visible) = (before, visible)
+            row.origin = CGPoint(x: entries[index].x - x, y: entries[index].y - y)
+            row.age = RowRecording.longest - max(0, entries[index].until - turn) - 1
+            if row.age > 0 { (row.isUsed, row.wait) = (true, 1) }
+            draw(index)
         }
 
-        func draw(_ child: Element) -> RowBand.Entry {
-            var entry = RowBand.Entry(child: child)
+        func draw(_ index: Int) {
+            let child = entries[index].child, outer = openBand
             (band.rowsSeen, band.row, band.isAway) = (0, nil, false)
-            let outer = openBand
             openBand = band
             paint(child)
             openBand = outer
-            guard band.rowsSeen == 1, let row = band.row, !row.element.isRevised, row.animated.isEmpty, child !== pin?.row, isPlainPath(from: row.element, to: child) else { return entry }
-            entry.row = row
+            var entry = RowBand.Entry(child)
+            defer { entries[index] = entry }
+            guard band.rowsSeen == 1, let row = band.row, !row.element.isRevised, row.animated.isEmpty, child !== pinned, isAlone(row.element, in: child) else { return }
             let frame = row.element.frame
-            entry.area = row.reach.map { canvas.t.area($0.offsetBy(dx: frame.minX, dy: frame.minY)) } ?? .everywhere
             if band.isAway {
                 entry.state = .away
             } else {
-                guard row.fits, row.setting != nil, row.number == number, !row.pictures.contains(where: { $0.id == 0 || $0.next }) else { return entry }
+                guard row.fits, row.setting != nil, row.number == number, !row.pictures.contains(where: \.next) else { return }
+                let pictures = row.pictures.filter { $0.id != 0 }
+                guard pictures.count < 2 else { return }
                 entry.state = .whole
                 (entry.start, entry.end, entry.isCut, entry.stays) = (row.record.start, row.record.end, row.isCut, row.stays)
-                (entry.x, entry.y) = (Double(row.origin.x), Double(row.origin.y))
-                entry.until = turn + RowRecording.longest - row.age
+                (entry.x, entry.y, entry.until) = (Double(row.origin.x), Double(row.origin.y), turn + RowRecording.longest - row.age)
                 entry.keeps = !row.notes.isEmpty || !row.blocks.isEmpty || !row.changes.isEmpty
-                entry.pictures = row.pictures
+                (entry.picture, entry.stamp) = pictures.first.map { ($0.id, $0.stamp) } ?? (0, 0)
+                entry.pictures = row.pictures.filter { $0.hosted != nil }
             }
+            entry.row = row
+            entry.area = row.reach.map { canvas.t.area($0.offsetBy(dx: frame.minX, dy: frame.minY)) } ?? .everywhere
             var node = row.element.parent
             while let e = node, e !== loop {
                 e.acceptRevision()
                 node = e.parent
             }
-            return entry
         }
 
-        func holds(_ entry: RowBand.Entry) -> Bool {
-            guard let row = entry.row, !entry.child.isRevised, entry.child !== pin?.row else { return false }
-            if isChanging, animations.displaces(row.element) { return false }
-            if hasLeaving, !transitions.leaving(before: row.element).isEmpty || !transitions.leaving(lastIn: entry.child).isEmpty || transitions.changes(row.element) { return false }
-            return true
+        func holds(_ index: Int) -> Bool {
+            guard !entries[index].child.isRevised, entries[index].child !== pinned else { return false }
+            guard isChanging || hasLeaving else { return true }
+            let e = entries[index].row!.element
+            return !(isChanging && animations.displaces(e)) && transitions.leaving(before: e).isEmpty && transitions.leaving(lastIn: entries[index].child).isEmpty && !transitions.changes(e)
         }
 
-        func holdsPictures(_ entry: RowBand.Entry) -> Bool {
-            for picture in entry.pictures {
-                if hasNews, let hosted = picture.hosted {
-                    let shown = images.host?(hosted.name, hosted.size)
-                    guard shown?.next == nil, picture.isHeld || shown?.id ?? 0 == picture.id else { return false }
-                }
-                guard loom_image_keep(picture.id) == picture.stamp else { return false }
-            }
-            return true
+        func holdsPictures(_ index: Int) -> Bool {
+            if hasNews, !entries[index].pictures.allSatisfy(isAnsweredAsBefore) { return false }
+            return entries[index].picture == 0 || loom_image_keep(entries[index].picture) == entries[index].stamp
         }
 
-        for child in children {
-            var found: RowBand.Entry?
-            if isKept {
-                var at = next
-                while at < old.count, old[at].child !== child { at += 1 }
-                if at < old.count {
-                    found = old[at]
-                    old[at].row = nil
-                    next = at + 1
-                }
-            }
-            guard var entry = found, entry.state != .other else {
+        for index in entries.indices {
+            guard entries[index].state != .other else {
                 flush()
-                made.append(draw(child))
+                draw(index)
                 continue
             }
-            entry.area = entry.area.moved(shift.x, shift.y)
-            let isNear = entry.area.touches(visible, within: 60)
-            if holds(entry), entry.state == .away || !isNear {
-                if !isNear {
-                    entry.state = .away
-                    (entry.pictures, entry.isCut, entry.keeps) = ([], false, false)
-                    showInBand(entry.row!)
-                    made.append(entry)
-                    continue
-                }
-                flush()
-                made.append(draw(child))
+            if !isStill { entries[index].area = entries[index].area.moved(x, y) }
+            let isHeld = holds(index)
+            if isHeld, !entries[index].area.touches(visible, within: 60) {
+                if entries[index].state == .whole { (entries[index].state, entries[index].pictures) = (.away, []) }
+                shown += 1
                 continue
             }
-            entry.x += shift.x
-            entry.y += shift.y
-            guard holds(entry), entry.until >= turn, isStill || !entry.isCut && !entry.stays, holdsPictures(entry), !entry.keeps || keepsRow(entry.row!) else {
+            guard entries[index].state == .whole else {
                 flush()
-                made.append(redraw(entry))
+                draw(index)
                 continue
             }
-            showInBand(entry.row!)
-            if isStill || entry.area.isInside(visible) {
-                if isRun, let last = made.last(where: { $0.state == .whole }), last.end != entry.start { flush() }
-                if !isRun { (isRun, first) = (true, made.count) }
-                made.append(entry)
+            entries[index].x += x
+            entries[index].y += y
+            guard isHeld, entries[index].until >= turn, isStill || !entries[index].isCut && !entries[index].stays, holdsPictures(index), !entries[index].keeps || keepsRow(entries[index].row!) else {
+                flush()
+                redraw(index)
+                continue
+            }
+            if isStill || entries[index].area.isInside(visible) {
+                if first >= 0, entries[last].end != entries[index].start { flush() }
+                if first < 0 { first = index }
+                last = index
+                shown += 1
                 continue
             }
             flush()
-            let stretch = loom_replay(before, entry.start, entry.end, Float(shift.x), Float(shift.y))
-            if stretch.whole {
-                (entry.start, entry.end) = (stretch.start, stretch.end)
-                replayed += 1
-                made.append(entry)
-            } else {
-                made.append(redraw(entry))
-            }
+            if replays(index, through: index) { shown += 1 } else { redraw(index) }
         }
         flush()
-        band.entries = made
+        rowsShown += shown
+        loop.acceptRevision()
+        band.entries = entries
         return true
     }
 
-    private func isPlainPath(from row: Element, to child: Element) -> Bool {
+    private func isAnsweredAsBefore(_ picture: RowRecording.Picture) -> Bool {
+        guard let hosted = picture.hosted else { return true }
+        if picture.id == 0, picture.isPending != images.hostHandles(hosted.name) { return false }
+        let shown = images.host?(hosted.name, hosted.size)
+        return shown?.next == nil && (picture.isHeld || shown?.id ?? 0 == picture.id)
+    }
+
+    private func isAlone(_ row: Element, in child: Element) -> Bool {
         var node = row
         while node !== child {
             guard let parent = node.parent, parent.kind.isTransparent, parent.children.count == 1 else { return false }

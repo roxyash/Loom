@@ -60,10 +60,13 @@ final class RowRecording {
 
 extension Painter {
     func startRows() {
-        if rowsShown < rows.count { rows = rows.filter { $0.value.turn == turn - 1 } }
+        if !bands.isEmpty, bands.contains(where: { $0.value.turn != turn - 1 }) { bands = bands.filter { $0.value.turn == turn - 1 } }
+        if rowsShown < rows.count {
+            let held = Set(bands.values.flatMap { $0.entries.compactMap { $0.row.map(ObjectIdentifier.init) } })
+            rows = rows.filter { $0.value.turn == turn - 1 || held.contains(ObjectIdentifier($0.value)) }
+        }
         rowsShown = 0
         openBand = nil
-        if !bands.isEmpty { bands = bands.filter { $0.value.turn == turn - 1 } }
         lively.removeAll(keepingCapacity: true)
         for var element in [hoverColored, hoverContent, selection?.element] + layers.values.map(\.element) {
             while let e = element {
@@ -103,8 +106,6 @@ extension Painter {
         rows.removeAll()
         bands.removeAll()
     }
-
-    func showInBand(_ row: RowRecording) { show(row) }
 
     private func show(_ row: RowRecording) {
         guard row.turn != turn else { return }
