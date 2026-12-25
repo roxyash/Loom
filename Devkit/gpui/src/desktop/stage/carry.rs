@@ -717,6 +717,11 @@ pub fn loom_carry_left() -> u32 {
     stage(|s| s.carry.left.pop()).map_or(u32::MAX, |part| part as u32)
 }
 
+#[ffi_export]
+pub fn loom_carry_land(part: u32) {
+    stage(|s| s.carry.land(part as usize));
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -986,6 +991,10 @@ mod tests {
             let near = |a: &[f64], b: &[f64]| a.iter().zip(b).all(|(a, b)| (a - b).abs() < 1e-3);
             assert!(near(&numbers(&a.shape), &numbers(&b.shape)) && near(&sides(&a.clip), &sides(&b.clip)), "{:?} {:?}", numbers(&a.shape), numbers(&b.shape));
         }
+    }
+
+    fn stands(scene: &Scene, place: [f64; 4]) -> bool {
+        scene.items().len() == 2 && numbers(&scene.items()[1].shape).iter().zip(place.iter().cycle()).all(|(side, at)| (side - at).abs() < 1e-3)
     }
 
     fn moved(time: f64) -> Option<Scene> {
@@ -1346,8 +1355,8 @@ mod tests {
     }
 
     #[test]
-    fn a_part_that_flies_and_comes_back_is_painted_again() {
-        for flies in [false, true] {
+    fn a_part_that_left_comes_back_only_where_it_landed() {
+        for (flies, lands) in [(false, false), (true, false), (true, true)] {
             reset();
             let row = Track { from: [100., 20.], to: [100., 220.], start: Some(0.) };
             let child = if flies { Track { from: [90., 20.], to: [100., 20.], start: Some(0.) } } else { Track::still([100., 20.]) };
@@ -1365,9 +1374,61 @@ mod tests {
             assert_eq!(loom_carry_left(), u32::MAX);
             assert_eq!(moved(0.29).unwrap().items().len(), 1);
             assert_eq!([loom_carry_left(), loom_carry_left()], [1, u32::MAX]);
-            assert_eq!(moved(0.21).is_none(), flies);
+            if lands {
+                loom_carry_land(1);
+            }
+            let (back, top) = (moved(0.21), row.at(0.21)[1] - 20.);
+            assert_eq!(back.is_none(), flies && !lands);
+            assert!(back.is_none_or(|scene| stands(&scene, [80., top, 120., top + 40.])));
             assert_eq!(loom_carry_left(), u32::MAX);
-            assert_eq!(moved(0.29).is_some() && loom_carry_left() == 1, !flies);
+            assert_eq!(moved(0.29).is_some() && loom_carry_left() == 1, !flies || lands);
+        }
+        reset();
+    }
+
+    #[test]
+    fn a_photo_that_left_is_painted_where_it_landed() {
+        thread_local! {
+            static TOP: Cell<f32> = const { Cell::new(0.) };
+        }
+        fn picture(x: f32) {
+            assert!(media::loom_image_paint(PHOTO.get(), 0., x, TOP.get(), 40., 40., x, TOP.get(), 40., 40., 0., 0., 0., 0., 0, 1., 1.));
+        }
+        extern "C" fn again(_: u32) {
+            loom_carry_enter(LoomPart { x: 80., y: TOP.get().into(), width: 40., height: 40., margin: f64::INFINITY, is_seen: true, ..LoomPart::default() });
+            picture(80.);
+            loom_carry_leave();
+        }
+        let _guard = exclusive();
+        for (is_there, is_asked) in [(true, true), (false, true), (false, false)] {
+            reset();
+            PHOTO.set(if is_there { hosted_photo(6, 4) } else { empty_photo() });
+            let row = Track { from: [100., 20.], to: [100., 220.], start: Some(0.) };
+            let child = Track { from: [90., 20.], to: [100., 20.], start: Some(0.) };
+            let (x, y) = (child.at(0.2)[0] - 20., row.at(0.2)[1] - 20.);
+            TOP.set(y as f32);
+            begin(rect(0., 0., 200., 200.), 2.);
+            loom_quad(0., 0., 200., 200., 0., 0., 0., 0., 0x101010ff, 0., 0);
+            start(again);
+            enter(LoomPart { y, width: 200., height: 40., cuts: true, is_seen: true, ..LoomPart::default() }, [row, Track::still([200., 40.])], 0.2);
+            enter(LoomPart { x, y, width: 40., height: 40., margin: f64::INFINITY, is_seen: true, ..LoomPart::default() }, [child, Track::still([40.; 2])], 0.2);
+            if is_there {
+                picture(x as f32);
+            } else {
+                loom_carry_postpone(PHOTO.get());
+            }
+            loom_carry_leave();
+            loom_carry_leave();
+            end();
+            assert_eq!(moved(0.29).unwrap().items().len(), 1);
+            assert_eq!(loom_carry_left(), 1);
+            loom_carry_land(if is_asked { loom_carry_repaint(1) } else { 1 });
+            assert_eq!(awaits(PHOTO.get()), !is_asked);
+            if !is_there {
+                show_photo(PHOTO.get(), 6, 4);
+            }
+            let top = row.at(0.21)[1] - 20.;
+            assert!(stands(&moved(0.21).unwrap(), [80., top, 120., top + 40.]));
         }
         reset();
     }

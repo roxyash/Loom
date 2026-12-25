@@ -107,6 +107,7 @@ bool loom_carry_slides(void);
 uint32_t loom_carry_repaint(uint32_t part);
 bool loom_carry_finish(void);
 uint32_t loom_carry_left(void);
+void loom_carry_land(uint32_t part);
 void loom_clip_push(float x, float y, float w, float h);
 void loom_clip_pop(void);
 void loom_smooth_corners(bool on);

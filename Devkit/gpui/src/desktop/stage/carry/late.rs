@@ -1,4 +1,4 @@
-use super::{Aside, Carried, Carry, Late, Live, Part, Spot, is_kept};
+use super::{Aside, Carried, Carry, Late, Live, LoomLeg, LoomPart, Part, Spot, is_kept};
 use crate::desktop::stage::{Frame, Item, Shape, Stage, Stop, replay, stage};
 use gpui::{Bounds, Pixels};
 use std::mem::{replace, take};
@@ -52,7 +52,25 @@ impl Carried {
 }
 
 impl Carry {
+    fn spot(&self, part: &Part) -> Spot {
+        part.at(&part.parent.map_or_else(|| self.root(), |parent| self.parts[parent].spot), &self.now)
+    }
+
+    pub(super) fn land(&mut self, part: usize) {
+        let Some(mut landed) = self.parts.get(part).copied() else { return };
+        (landed.center.curve, landed.size.curve) = (0, 0);
+        if self.late.iter().any(|late| late.part == part) {
+            landed.spot = Spot { inside: landed.spot.inside, ..self.spot(&landed) };
+        }
+        self.parts[part] = landed;
+    }
+
     pub(super) fn repaint(&mut self, part: usize) -> Option<usize> {
+        if let Some(late) = self.late.iter_mut().find(|late| late.part == part) {
+            late.photo = None;
+            self.parts[part].spot.inside = false;
+            return Some(part);
+        }
         let (first, seat, mut cut) = if let Some(seat) = self.asides.iter().position(|aside| aside.part == Some(part)) {
             (self.asides[seat].first, seat, self.asides[seat].cut)
         } else {
@@ -62,9 +80,9 @@ impl Carry {
         while let Some(own) = cut.map(|cut| &self.cuts[cut]).filter(|cut| cut.part == Some(part)) {
             cut = own.outer;
         }
-        let (repainted, old) = (self.parts.len(), self.parts.get_mut(part).filter(|part| !part.place.is_live)?);
-        let fresh = Part { spot: Spot { inside: false, ..old.spot }, ..*old };
-        old.place.is_live = true;
+        let (repainted, old) = (self.parts.len(), *self.parts.get(part).filter(|part| !part.place.is_live)?);
+        let fresh = Part { spot: Spot { inside: false, ..self.spot(&old) }, ..old };
+        self.parts[part] = Part { place: LoomPart { is_live: true, ..old.place }, center: LoomLeg::default(), size: LoomLeg::default(), ..old };
         self.parts.push(fresh);
         self.entered = self.parts.len();
         let at = self.late.partition_point(|late| (late.first, late.seat) <= (first, seat));

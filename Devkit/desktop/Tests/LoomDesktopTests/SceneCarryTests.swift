@@ -363,6 +363,21 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    func testATileThatLeavesDuringAZoomIsCarriedWhenAWheelBringsItBack() throws {
+        let source = tiles("Image(\"album:\\(n)\").contentMode(\"fill\").fillWidth().fillHeight()\nif n % 2 == 0 { Circle().fill(.white).frame(width: 9, height: 9) }")
+        for (name, isLate, least) in [("photos", false, 38), ("photos that arrive late", true, 34)] {
+            try compare(28...46, of: source, carried: least, name) { step, stage in
+                if step == 0 {
+                    stage.album.isReady = { _ in !isLate }
+                    stage.zoom(5, 0)
+                }
+                if step == 3 { stage.zoom(3, 0.5) }
+                if step >= 28, step < 32 { wheel(stage, -40) }
+                if step == 37 { stage.album.isReady = { _ in true } }
+            }
+        }
+    }
+
     func testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn() throws {
         func list(_ content: String) -> String {
             """

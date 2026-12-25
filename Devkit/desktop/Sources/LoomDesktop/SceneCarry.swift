@@ -88,6 +88,7 @@ final class SceneCarry {
         while case let part = loom_carry_left(), part != .max {
             guard let piece = flying.first(where: { $0.part == part && !$0.slides }) else { continue }
             owners[piece.owner].painter?.animations.dropMotions(in: piece.element)
+            loom_carry_land(keptPhotos.firstIndex { $0.part == part }.map(repaintPhoto) ?? part)
         }
     }
 
@@ -272,11 +273,15 @@ final class SceneCarry {
 
     func repaintPhotos(where isAsked: (Element) -> Bool) -> Bool {
         for index in keptPhotos.indices.reversed() where isAsked(keptPhotos[index].element) {
-            let photo = keptPhotos.remove(at: index), part = loom_carry_repaint(photo.part)
-            guard part != .max else { return false }
-            late.append(Late(part: part, owner: photo.owner, element: photo.element, setting: photo.setting, row: nil))
+            guard repaintPhoto(index) != .max else { return false }
         }
         return true
+    }
+
+    private func repaintPhoto(_ index: Int) -> UInt32 {
+        let photo = keptPhotos.remove(at: index), part = loom_carry_repaint(photo.part)
+        if part != .max { late.append(Late(part: part, owner: photo.owner, element: photo.element, setting: photo.setting, row: nil)) }
+        return part
     }
 
     func postpone(row e: Element, _ area: Area, _ canvas: Canvas, _ visible: Area) {
