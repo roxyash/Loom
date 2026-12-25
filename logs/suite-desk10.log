@@ -1,0 +1,15 @@
+tests 3579 bundle .build/debug/LoomDesktopPackageTests.xctest
+part /root/r/suite/desk10/n1.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 42.868 (42.868) seconds
+part /root/r/suite/desk10/n0.aa rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 133.265 (133.265) seconds
+part /root/r/suite/desk10/n0.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 135.268 (135.268) seconds
+part /root/r/suite/desk10/n0.ac rc 0 	 Executed 463 tests, with 0 failures (0 unexpected) in 55.666 (55.666) seconds
+part /root/r/suite/desk10/n1.ab rc 1 	 Executed 700 tests, with 10 failures (0 unexpected) in 454.642 (454.642) seconds
+part /root/r/suite/desk10/n1.ac rc 0 	 Executed 316 tests, with 0 failures (0 unexpected) in 56.667 (56.667) seconds
+      1 SceneCarryTests.testAChangeThatComesWithNewPhotosIsShown
+      2 SceneCarryTests.testATapDuringAZoomIsShown
+      1 SceneCarryTests.testAThemeOrASizeThatChangesDuringAZoomIsShown
+      2 SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene
+      1 SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan
+      1 SceneCarryTests.testAZoomIsKeptAgainAfterATap
+      1 SceneCarryTests.testAZoomThatStartsWithATapInAViewIsKept
+      1 SceneCarryTests.testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList

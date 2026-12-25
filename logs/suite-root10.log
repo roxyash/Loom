@@ -1,0 +1,16 @@
+tests 9995 bundle .build/debug/LoomPackageTests.xctest
+part /root/r/suite/root10/n1.aa rc 0 	 Executed 700 tests, with 4 tests skipped and 0 failures (0 unexpected) in 37.114 (37.114) seconds
+part /root/r/suite/root10/n1.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 4.002 (4.002) seconds
+part /root/r/suite/root10/n2.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 55.189 (55.189) seconds
+part /root/r/suite/root10/n0.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 64.964 (64.964) seconds
+part /root/r/suite/root10/n0.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 6.945 (6.945) seconds
+part /root/r/suite/root10/n2.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 17.222 (17.222) seconds
+part /root/r/suite/root10/n0.ac rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 106.385 (106.385) seconds
+part /root/r/suite/root10/n2.ac rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 109.198 (109.198) seconds
+part /root/r/suite/root10/n1.ac rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 213.679 (213.679) seconds
+part /root/r/suite/root10/n0.ad rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 111.275 (111.275) seconds
+part /root/r/suite/root10/n2.ad rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 150.439 (150.439) seconds
+part /root/r/suite/root10/n2.ae rc 0 	 Executed 509 tests, with 0 failures (0 unexpected) in 26.274 (26.274) seconds
+part /root/r/suite/root10/n1.ad rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 182.174 (182.174) seconds
+part /root/r/suite/root10/n0.ae rc 0 	 Executed 551 tests, with 0 failures (0 unexpected) in 181.562 (181.562) seconds
+part /root/r/suite/root10/n1.ae rc 0 	 Executed 535 tests, with 0 failures (0 unexpected) in 71.404 (71.404) seconds

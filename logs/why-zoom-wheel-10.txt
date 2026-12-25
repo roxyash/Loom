@@ -1,0 +1,1421 @@
+WHY redraw arrival false
+WHY redraw arrival false
+WHY redraw arrival false
+WHY redraw arrival false
+WHY redraw arrival false
+WHY redraw arrival false
+WHY redraw arrival false
+WHY redraw arrival false
+WHY redraw arrival false
+WHY redraw arrival false
+WHY redraw arrival false
+WHY redraw arrival false
+WHY redraw arrival false
+WHY redraw arrival false
+WHY tick -29 asked true redraw false paced false
+WHY redraw arrival false
+WHY redraw arrival false
+WHY tick -28 asked true redraw false paced false
+WHY redraw arrival false
+WHY tick 2 asked true redraw false paced false
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 3 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 4 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 5 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 6 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 7 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 8 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 9 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 10 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 11 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 12 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 13 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 14 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 15 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 16 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 17 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 18 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 19 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 20 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 21 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 22 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 23 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 24 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 25 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival false
+WHY tick 26 asked true redraw false paced false
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 27 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 28 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 29 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 30 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 31 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 32.00000000000001 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 33 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 34 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 35 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 36 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 37 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 38 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 39 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 40 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 41 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 42 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 43 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 44 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 45 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 46 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 47 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 48 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 49 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival false
+WHY tick 50 asked true redraw false paced false
+WHY tick 51 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 52 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 53 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 54 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 55 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 56 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 57 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 58 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 59 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 60 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival false
+WHY tick 61 asked true redraw false paced false
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 62 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["190 190 Optional(ClosedRange(0...189)) Optional(ClosedRange(0...189))"]
+WHY pass new rows 0 outside true photos outside true
+WHY moved
+WHY tick 63 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["190 190 Optional(ClosedRange(0...189)) Optional(ClosedRange(0...189))"]
+WHY pass new rows 0 outside true photos outside true
+WHY moved
+WHY tick 64 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["190 190 Optional(ClosedRange(0...189)) Optional(ClosedRange(0...189))"]
+WHY pass new rows 0 outside true photos outside false
+WHY pass refused
+WHY carried none
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 65 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["190 190 Optional(ClosedRange(0...189)) Optional(ClosedRange(0...189))"]
+WHY pass new rows 0 outside true photos outside true
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 66 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["190 190 Optional(ClosedRange(0...189)) Optional(ClosedRange(0...189))"]
+WHY pass new rows 0 outside true photos outside true
+WHY moved
+WHY redraw arrival true
+WHY tick 67 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["190 190 Optional(ClosedRange(0...189)) Optional(ClosedRange(0...189))"]
+WHY pass new rows 0 outside true photos outside true
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 68 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["190 190 Optional(ClosedRange(0...189)) Optional(ClosedRange(0...189))"]
+WHY pass new rows 0 outside true photos outside true
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 69 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["190 190 Optional(ClosedRange(0...189)) Optional(ClosedRange(0...189))"]
+WHY pass new rows 0 outside true photos outside true
+WHY moved
+WHY tick 70 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["190 190 Optional(ClosedRange(0...189)) Optional(ClosedRange(0...189))"]
+WHY pass new rows 0 outside true photos outside true
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 71 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 72 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 73 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival false
+WHY tick 74 asked true redraw false paced false
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 75 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 76 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 77 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 78 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY tick 79 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 80 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 81 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 82 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 83 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 84 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 85 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 86 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 87 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 88 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 89 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 90 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 91 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 92 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 92.99999999999999 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 94.00000000000001 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 95.00000000000001 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 96 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 97 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival false
+WHY tick 98 asked true redraw false paced false
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 99 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 100 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 101 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 102 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 103 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 104 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 105 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 106 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 107 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 108 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 109 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 110 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 111 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 112 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 113 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 114 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 115 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 116 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 117 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 118 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 119 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 120 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 121 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival false
+WHY tick 122 asked true redraw false paced false
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 123 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 124 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 125 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 126 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 127 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 128 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 129 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 130 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 131 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 132 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 133 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 134 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 135 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 136 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 137 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 138 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 139 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 140 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 141 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 142 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 143 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 144 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 145 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival false
+WHY tick 146 asked true redraw false paced false
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 147 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 148 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 149 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 150 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 151 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 152 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 153 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 154 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 155 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 156 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 157 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 158 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 159 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 160 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 161 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 162 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 163 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 164 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 165 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 166 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 167 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 168 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 169 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival false
+WHY tick 170 asked true redraw false paced false
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 171 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 172 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 173 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 174 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 175 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 176 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 177 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 178 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 179 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 180 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 181 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["96 96 Optional(ClosedRange(0...95)) Optional(ClosedRange(0...95))"]
+WHY pass new rows 0 outside true photos outside true
+WHY moved
+WHY tick 182 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["96 96 Optional(ClosedRange(0...95)) Optional(ClosedRange(0...95))"]
+WHY pass new rows 0 outside true photos outside false
+WHY pass refused
+WHY carried none
+WHY tick 183 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["96 96 Optional(ClosedRange(0...95)) Optional(ClosedRange(0...95))"]
+WHY pass new rows 0 outside true photos outside true
+WHY moved
+WHY tick 184 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["96 96 Optional(ClosedRange(0...95)) Optional(ClosedRange(0...95))"]
+WHY pass new rows 0 outside true photos outside true
+WHY moved
+WHY tick 185 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["96 96 Optional(ClosedRange(0...95)) Optional(ClosedRange(0...95))"]
+WHY pass new rows 0 outside true photos outside true
+WHY moved
+WHY tick 186 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["96 96 Optional(ClosedRange(0...95)) Optional(ClosedRange(0...95))"]
+WHY pass new rows 0 outside true photos outside false
+WHY pass refused
+WHY carried none
+WHY tick 187 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["96 96 Optional(ClosedRange(0...95)) Optional(ClosedRange(0...95))"]
+WHY pass new rows 0 outside true photos outside true
+WHY moved
+WHY tick 188 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["96 96 Optional(ClosedRange(0...95)) Optional(ClosedRange(0...95))"]
+WHY pass new rows 0 outside true photos outside true
+WHY moved
+WHY tick 189 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["96 96 Optional(ClosedRange(0...95)) Optional(ClosedRange(0...95))"]
+WHY pass new rows 0 outside true photos outside true
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 190 asked false redraw false paced false
+WHY kept true until over false
+WHY pass same size true same offset true holds true rows ["96 96 Optional(ClosedRange(0...95)) Optional(ClosedRange(0...95))"]
+WHY pass new rows 0 outside true photos outside true
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 191 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 192 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 193 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival false
+WHY tick 194 asked true redraw false paced false
+WHY tick 195 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 196 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 197 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 198 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 199 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 200 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 201 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 202 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 203 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 204 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 205 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 206 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 207 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 208 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 209 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 210 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 211 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 212 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 213 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 214 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 214.99999999999997 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 215.99999999999997 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 216.99999999999997 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival false
+WHY tick 218.00000000000003 asked true redraw false paced false
+WHY tick 219.00000000000003 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 220.00000000000003 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 221 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 222 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 223 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 224 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 225 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 226 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 227 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 228 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 229 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 230 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 231 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 232 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 233 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 234 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY redraw arrival true
+WHY tick 235 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 236 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 237 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 238 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 239 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 240 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 241 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 242 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 243 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 244 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 245 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 246 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 247 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 248 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 249 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 250 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 251 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 252 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 253 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 254 asked false redraw false paced false
+WHY kept true until over true
+WHY carried none
+WHY tick 255 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 256 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 257 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 258 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 259 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 260 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 261 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 262 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 263 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 264 asked false redraw false paced false
+WHY kept true until over false
+WHY moved
+WHY tick 265 asked false redraw false paced false
+WHY kept true until over false
+WHY carried none
+WHY tick 309 asked true redraw false paced false
+WHY tick 310 asked true redraw false paced false
+WHY tick 311 asked true redraw false paced false
+WHY tick 312 asked true redraw false paced false
+WHY tick 313 asked true redraw false paced false
+WHY tick 314 asked true redraw false paced false
+WHY tick 315 asked true redraw false paced false
+WHY tick 316 asked true redraw false paced false
+WHY tick 317 asked true redraw false paced false
+WHY tick 318 asked true redraw false paced false
+WHY tick 319 asked true redraw false paced false
+WHY tick 320 asked true redraw false paced false
+WHY tick 321 asked true redraw false paced false
+WHY tick 322 asked true redraw false paced false
+WHY tick 323 asked true redraw false paced false
+WHY tick 324 asked true redraw false paced false
+WHY tick 325 asked true redraw false paced false
+WHY tick 326 asked true redraw false paced false
+WHY tick 327 asked true redraw false paced false
+WHY tick 328 asked true redraw false paced false
+WHY tick 329 asked true redraw false paced false
+WHY tick 330 asked true redraw false paced false
+WHY tick 331 asked true redraw false paced false
+WHY tick 332 asked true redraw false paced false
+WHY tick 333 asked true redraw false paced false
+WHY tick 334 asked true redraw false paced false
+WHY tick 335 asked true redraw false paced false
+WHY tick 336 asked true redraw false paced false
+WHY tick 337 asked true redraw false paced false
+WHY tick 338 asked true redraw false paced false
+WHY tick 339 asked true redraw false paced false
+WHY tick 340 asked true redraw false paced false
+WHY tick 341 asked true redraw false paced false
+WHY tick 342 asked true redraw false paced false
+WHY tick 343 asked true redraw false paced false
+WHY tick 344 asked true redraw false paced false
+WHY tick 345 asked true redraw false paced false

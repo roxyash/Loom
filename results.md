@@ -18,6 +18,18 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
 - SceneCarryTests, debug, each alone, once: no picture differs. 8 tests fail by the number of moved steps: the seven of section 7 and testAChangeThatComesWithNewPhotosIsShown (3 for 8, "no photo").
 - The causes of the painted steps and the complete suite are next.
 
+## 8b. check-wheel-10: causes of the 14 painted steps, and the suites (18:00 UTC)
+Log: scripts/why10.py, logs/why-zoom-wheel-10.txt (the log build plays the same 14 steps in full).
+
+| step | main / wheel-10 | what paints it | could it be moved? |
+|---|---|---|---|
+| 2 26 50 74 98 122 146 170 194 218 | see 8 | the column count changes | no, a new flight starts |
+| 61 | 17.8 / 19.2 | first wheel step: `Screen.hover` calls loom_host_redraw, because the pointer is new and `pointerChangesPicture` is true | read only: perhaps, if a pointer that arrives with a wheel and changes neither hover nor cursor asks for nothing |
+| 64 182 186 | 14.7 / 16.1, 8.6 / 9.9, 8.5 / 9.5 | `Screen.passes`: `keptPhotosStayOutside` is false, the wheel brings the final place of a flying tile into the window and main asks for its photo in the new size in this frame. Rows and sizes are unchanged in all three | read only: yes, if only the tiles concerned were painted again, as late parts are. The picture has to show the placeholder of the new photo in that frame, as main does |
+
+- Photos that arrive (question 6): 0 full steps now.
+- Suite LoomDesktop, complete, debug: 3579 run, 2 skipped, 8 tests failed, the 8 SceneCarryTests of section 8, none by a picture. `cargo test --locked --lib --features capture`: 866 passed, 0 failed, 13 ignored. Root suite, complete: 9995 run, 6 skipped, 0 failed.
+
 ## 7. check-wheel-7 c066356e, and check-whole-3 70f66e6d = the same plus one fix (16:00 UTC)
 - Both compile (library, tests, Release) without a fix.
 - **Pictures of media-grid-zoom against main, all 240 steps (more than the asked ones): 240 of 240 equal on check-wheel-7, and on check-whole-3.** 191 moved in both.
