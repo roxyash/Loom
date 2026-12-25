@@ -139,8 +139,6 @@ final class SceneCarry {
         if let end { loom_carry_until(end - time) } else { halt() }
     }
 
-    func last(for seconds: Double) { if isOpen { loom_carry_until(seconds) } }
-
     func postpone(_ e: Element, _ canvas: Canvas, _ visible: Area, photo: UInt32 = 0) {
         guard let part = open.last else { return }
         let parent = open.dropLast().last
