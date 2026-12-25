@@ -2,6 +2,111 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, Swift from the Docker image `swift:6.2.3-noble`, Rust 1.100.0.
 
+## 3. Times and memory, 92c876b0
+
+`alltimes.sh` = `times.sh SCENE 5 thread:T thread:LOOM_APART=1:GPUI_RENDERER=cpu:T thread:LOOM_APART=1:GPUI_RENDERER=cpu:LOOM_APART_TICK=0:T thread+:T`, T = LOOM_APART_TIMES=1. In turns, program on cores 2 and 3, X server and all else on 0 and 1, nothing else running (one git push during the first chat rounds). 200 runs, none failed. Median of 5 rounds [smallest to largest]. main ms = sum of stages.cpuMs / frames, process ms = processMs / frames, frame = frameMs, wallMs = the 240 steps, shown = from the tick to the shown frame. Raw: times.tar.xz.
+"Inside the scatter" below means: the median lies between the smallest and the largest of the 10 runs of off and off again.
+
+What they say:
+- frame p95 and p99: inside the scatter in all five scenes, with drawing and without, with BOTH ways of pacing. Zoom p99 7.01 and 6.74 off, 7.29 on, 6.86 with tick 0 (KEY wall had 8.44 to 18.46). Fling 2.99 and 3.09 off, 3.05 on, 3.07 with tick 0 (wall: 2.88 to 9.04). KEY wall's own commit was not run again here, this machine is faster than that one (chat process ms 16.0 against 21.1).
+- wallMs: never above the scatter, so the withheld ticks do not stretch the scenes.
+- main thread: chat 2.33 to 1.06 ms, zoom 1.62 to 0.86, fling 1.91 to 1.33, search 2.43 to 1.52, stickers 1.84 to 1.20. Process: inside the scatter.
+- shown with drawing: inside the scatter in chat, zoom, fling and stickers. Search is a little later: p99 15.93 to 17.92 ms, with tick 0 16.74 (off at most 16.46); p95 13.83, 13.59 with tick 0 (off at most 13.60).
+- shown without drawing: chat p99 10.77 to 12.85 ms outside (tick 0: 9.89, inside); fling p99 8.31 inside, tick 0 8.79 just outside (off at most 8.54); zoom median 2.22 to 2.59 ms (2.86 with tick 0) outside, its p95 and p99 inside.
+- shown starts at the tick. A tick that main withholds because the box is full starts later, that wait is not in it, only in wallMs.
+- peak memory: ZOOM +36 MB (339.86 and 341.67 to 377.19, no overlap, the same with tick 0 and without drawing: +41). Chat +4.3, stickers +3.4 (+3.9 without drawing, no overlap there), fling equal, search 1.8 less.
+- Hint only, other machine: main thread mean against GTK in verify-gtk cb1f2903: zoom 0.86 (GTK 0.99), fling 1.33 (1.36), search 1.52 (2.38).
+
+#### with drawing, chat-fling-live
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| off | 2.33 [2.04 to 2.42] | 16.01 [14.66 to 16.07] | 2.18 [1.94 to 2.31] | 3.01 [2.85 to 3.45] | 4624 [4400 to 4704] | 9.02 [8.45 to 9.45] | 17.94 [16.10 to 21.50] | 23.14 [20.47 to 33.63] | 248.00 [247.31 to 256.39] | 237 [237 to 237] | 5 |
+| off again | 2.00 [1.97 to 2.26] | 14.63 [14.37 to 15.50] | 2.00 [1.84 to 2.09] | 3.04 [2.94 to 3.19] | 4448 [4368 to 4496] | 8.17 [7.71 to 9.05] | 16.94 [15.96 to 17.19] | 21.60 [20.46 to 22.90] | 247.83 [247.33 to 248.28] | 237 [237 to 237] | 5 |
+| on | 1.06 [0.95 to 1.10] | 15.06 [14.23 to 15.36] | 1.83 [1.81 to 2.09] | 3.00 [2.85 to 3.12] | 4288 [4272 to 4368] | 8.53 [7.97 to 8.75] | 19.20 [18.21 to 20.48] | 27.22 [23.67 to 27.60] | 252.32 [251.95 to 253.43] | 237 [237 to 237] | 5 |
+| on, tick 0 | 1.04 [0.92 to 1.23] | 14.75 [14.02 to 16.25] | 1.91 [1.75 to 2.27] | 2.96 [2.74 to 3.22] | 4400 [4368 to 4640] | 8.44 [7.66 to 9.53] | 16.38 [16.13 to 18.45] | 23.34 [21.45 to 24.43] | 252.24 [251.78 to 252.35] | 237 [237 to 237] | 5 |
+
+#### with drawing, media-grid-fling
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| off | 1.91 [1.78 to 2.15] | 24.87 [23.71 to 26.24] | 2.45 [2.38 to 2.71] | 2.99 [2.82 to 3.21] | 5664 [5664 to 5856] | 6.70 [6.32 to 7.28] | 33.63 [33.50 to 35.98] | 40.49 [39.18 to 42.46] | 283.79 [283.15 to 291.05] | 240 [240 to 240] | 5 |
+| off again | 2.09 [1.77 to 2.26] | 25.68 [23.69 to 26.99] | 2.70 [2.22 to 2.71] | 3.09 [2.95 to 3.30] | 5824 [5584 to 5904] | 7.18 [6.39 to 7.77] | 34.81 [33.75 to 38.75] | 40.85 [39.80 to 42.94] | 283.33 [280.86 to 283.57] | 240 [240 to 240] | 5 |
+| on | 1.33 [1.29 to 1.35] | 24.94 [24.73 to 25.62] | 2.51 [2.43 to 2.70] | 3.05 [3.01 to 3.25] | 5632 [5584 to 5824] | 6.86 [6.66 to 7.12] | 35.25 [33.67 to 37.27] | 41.83 [40.27 to 42.52] | 283.50 [283.41 to 285.54] | 240 [240 to 240] | 5 |
+| on, tick 0 | 1.36 [1.22 to 1.51] | 25.33 [24.05 to 27.13] | 2.68 [2.49 to 2.77] | 3.07 [2.82 to 3.21] | 5728 [5632 to 5904] | 6.93 [6.50 to 7.70] | 34.95 [33.62 to 36.52] | 39.24 [37.97 to 43.26] | 283.57 [281.21 to 284.17] | 240 [240 to 240] | 5 |
+
+#### with drawing, media-grid-zoom
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| off | 1.62 [1.52 to 1.81] | 49.96 [47.91 to 52.81] | 3.59 [3.22 to 3.84] | 7.01 [6.86 to 7.76] | 8464 [8288 to 8624] | 22.96 [22.36 to 24.61] | 34.22 [30.23 to 35.94] | 39.55 [38.08 to 45.92] | 339.86 [337.27 to 345.97] | 238 [238 to 238] | 5 |
+| off again | 1.60 [1.57 to 1.71] | 48.98 [48.68 to 50.98] | 3.58 [3.29 to 3.88] | 6.74 [6.57 to 7.43] | 8400 [8304 to 8448] | 22.73 [22.21 to 24.06] | 33.77 [31.16 to 35.28] | 40.15 [38.94 to 41.27] | 341.67 [339.76 to 342.30] | 238 [238 to 238] | 5 |
+| on | 0.86 [0.77 to 0.91] | 51.16 [48.18 to 53.98] | 3.47 [3.43 to 3.90] | 7.29 [6.95 to 7.37] | 8432 [8336 to 8752] | 23.69 [22.55 to 25.57] | 34.42 [32.57 to 37.19] | 40.79 [38.37 to 42.25] | 377.19 [374.63 to 380.36] | 238 [238 to 238] | 5 |
+| on, tick 0 | 0.81 [0.79 to 0.82] | 49.69 [48.59 to 50.31] | 3.37 [3.15 to 3.62] | 6.86 [6.58 to 7.09] | 8400 [8336 to 8416] | 22.87 [22.58 to 23.39] | 32.76 [31.80 to 33.91] | 38.13 [35.69 to 39.32] | 377.23 [374.70 to 380.72] | 238 [238 to 238] | 5 |
+
+#### with drawing, search-typing
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| off | 2.43 [2.30 to 2.60] | 8.51 [8.39 to 8.84] | 5.19 [4.92 to 6.04] | 8.90 [8.30 to 9.05] | 4208 [4176 to 4256] | 5.24 [4.93 to 5.81] | 12.82 [12.53 to 13.21] | 15.93 [15.46 to 16.46] | 208.71 [208.44 to 215.11] | 240 [240 to 240] | 5 |
+| off again | 2.47 [2.31 to 2.66] | 8.52 [8.17 to 8.89] | 5.19 [4.77 to 6.91] | 9.21 [8.74 to 9.56] | 4192 [4176 to 4224] | 5.24 [5.17 to 5.63] | 13.26 [12.54 to 13.60] | 15.87 [15.46 to 16.40] | 208.65 [208.50 to 208.89] | 240 [240 to 240] | 5 |
+| on | 1.52 [1.41 to 1.57] | 8.64 [8.15 to 8.94] | 5.58 [5.28 to 5.96] | 8.93 [8.12 to 9.42] | 4160 [4160 to 4160] | 5.56 [5.30 to 5.89] | 13.83 [13.09 to 14.93] | 17.92 [15.81 to 18.66] | 206.96 [206.60 to 207.09] | 240 [240 to 240] | 5 |
+| on, tick 0 | 1.50 [1.41 to 1.53] | 8.49 [8.22 to 8.55] | 5.24 [5.03 to 6.03] | 8.97 [8.52 to 9.18] | 4224 [4208 to 4256] | 5.57 [5.34 to 5.76] | 13.59 [12.89 to 14.11] | 16.74 [16.25 to 17.56] | 206.73 [206.54 to 207.22] | 240 [240 to 240] | 5 |
+
+#### with drawing, sticker-grid-fling
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| off | 1.84 [1.63 to 2.01] | 8.17 [7.54 to 8.77] | 2.33 [2.05 to 2.39] | 2.52 [2.43 to 2.70] | 4160 [4160 to 4160] | 8.33 [7.57 to 8.93] | 9.46 [8.43 to 10.12] | 10.03 [8.53 to 11.07] | 254.38 [254.02 to 258.28] | 145 [145 to 145] | 5 |
+| off again | 1.90 [1.63 to 1.95] | 8.29 [7.60 to 8.43] | 2.27 [2.13 to 2.38] | 2.62 [2.47 to 2.71] | 4160 [4160 to 4160] | 8.47 [7.55 to 8.66] | 9.50 [8.55 to 9.66] | 9.88 [9.35 to 9.99] | 254.05 [252.31 to 254.40] | 145 [145 to 145] | 5 |
+| on | 1.20 [1.13 to 1.30] | 8.20 [7.98 to 8.92] | 2.30 [2.15 to 2.34] | 2.59 [2.55 to 2.72] | 4160 [4160 to 4160] | 8.37 [8.00 to 9.01] | 9.27 [9.04 to 10.37] | 10.31 [9.88 to 11.17] | 257.75 [255.99 to 258.39] | 145 [145 to 145] | 5 |
+| on, tick 0 | 1.21 [1.12 to 1.33] | 8.40 [7.68 to 8.92] | 2.26 [2.07 to 2.49] | 2.65 [2.36 to 3.23] | 4160 [4160 to 4160] | 8.52 [7.82 to 9.10] | 9.38 [8.72 to 10.05] | 10.54 [9.68 to 11.34] | 257.91 [257.66 to 258.63] | 145 [145 to 145] | 5 |
+
+#### LP_NO_RAST=1, chat-fling-live
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| off | 1.91 [1.83 to 2.15] | 5.14 [4.93 to 5.81] | 1.80 [1.73 to 2.08] | 2.64 [2.41 to 2.73] | 4176 [4176 to 4176] | 3.58 [3.38 to 4.03] | 5.76 [5.16 to 6.32] | 10.77 [10.02 to 11.75] | 243.83 [243.55 to 244.17] | 237 [237 to 237] | 5 |
+| off again | 1.96 [1.88 to 2.03] | 5.20 [5.13 to 5.46] | 1.86 [1.79 to 1.89] | 2.60 [2.47 to 2.86] | 4176 [4176 to 4176] | 3.74 [3.60 to 3.77] | 5.42 [5.23 to 6.38] | 10.18 [9.81 to 10.91] | 243.47 [243.43 to 244.00] | 237 [237 to 237] | 5 |
+| on | 0.97 [0.88 to 1.00] | 5.21 [4.87 to 5.33] | 1.76 [1.69 to 1.87] | 2.60 [2.39 to 2.73] | 4160 [4160 to 4176] | 3.77 [3.43 to 3.86] | 5.86 [5.71 to 6.39] | 12.85 [12.09 to 14.27] | 248.68 [247.93 to 250.15] | 237 [237 to 237] | 5 |
+| on, tick 0 | 0.96 [0.88 to 1.07] | 5.27 [4.76 to 5.69] | 1.80 [1.63 to 2.04] | 2.69 [2.37 to 2.81] | 4176 [4176 to 4176] | 3.68 [3.42 to 4.11] | 5.98 [5.49 to 6.15] | 9.89 [9.43 to 10.32] | 248.24 [248.06 to 248.69] | 237 [237 to 237] | 5 |
+
+#### LP_NO_RAST=1, media-grid-fling
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| off | 1.94 [1.86 to 2.03] | 8.89 [8.82 to 9.12] | 2.31 [2.23 to 2.79] | 2.76 [2.73 to 3.77] | 4160 [4160 to 4160] | 3.89 [3.80 to 4.09] | 5.22 [4.85 to 6.76] | 7.92 [6.94 to 8.54] | 277.76 [277.20 to 278.90] | 240 [240 to 240] | 5 |
+| off again | 1.89 [1.87 to 2.06] | 8.83 [8.71 to 9.23] | 2.30 [2.24 to 2.38] | 2.64 [2.58 to 3.14] | 4160 [4160 to 4160] | 3.80 [3.79 to 4.09] | 4.94 [4.90 to 5.42] | 7.15 [5.75 to 8.40] | 278.25 [277.29 to 278.49] | 240 [240 to 240] | 5 |
+| on | 1.29 [1.22 to 1.31] | 8.97 [8.76 to 9.10] | 2.32 [2.23 to 2.34] | 2.69 [2.61 to 2.73] | 4160 [4160 to 4160] | 4.01 [3.82 to 4.07] | 5.30 [5.15 to 5.31] | 8.31 [7.14 to 10.13] | 277.76 [277.27 to 278.19] | 240 [240 to 240] | 5 |
+| on, tick 0 | 1.29 [1.21 to 1.45] | 8.92 [8.68 to 9.49] | 2.33 [2.19 to 2.54] | 2.74 [2.60 to 2.80] | 4160 [4160 to 4160] | 3.98 [3.85 to 4.39] | 5.44 [4.94 to 5.92] | 8.79 [8.59 to 11.36] | 277.18 [277.04 to 277.48] | 240 [240 to 240] | 5 |
+
+#### LP_NO_RAST=1, media-grid-zoom
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| off | 1.28 [1.23 to 1.37] | 8.45 [8.22 to 8.62] | 3.14 [3.08 to 3.50] | 6.50 [6.36 to 6.93] | 4192 [4176 to 4224] | 2.22 [2.16 to 2.42] | 6.58 [5.74 to 8.62] | 14.91 [13.99 to 16.69] | 326.41 [325.45 to 329.57] | 238 [238 to 238] | 5 |
+| off again | 1.26 [1.20 to 1.34] | 8.32 [7.94 to 8.65] | 3.15 [2.95 to 3.23] | 6.83 [6.43 to 6.96] | 4208 [4176 to 4208] | 2.33 [2.11 to 2.38] | 7.07 [5.33 to 7.93] | 15.91 [13.88 to 16.14] | 326.70 [326.00 to 330.15] | 238 [238 to 238] | 5 |
+| on | 0.67 [0.64 to 0.70] | 8.51 [8.12 to 8.81] | 3.14 [3.01 to 3.18] | 6.63 [6.25 to 7.22] | 4160 [4160 to 4160] | 2.59 [2.52 to 2.87] | 8.10 [7.94 to 8.23] | 13.15 [11.95 to 13.97] | 367.40 [361.80 to 368.48] | 238 [238 to 238] | 5 |
+| on, tick 0 | 0.69 [0.62 to 0.70] | 8.61 [8.22 to 8.72] | 3.02 [2.90 to 3.26] | 6.51 [6.25 to 6.84] | 4208 [4160 to 4208] | 2.86 [2.51 to 2.98] | 8.33 [7.93 to 8.99] | 15.91 [11.97 to 15.99] | 367.76 [362.75 to 373.56] | 238 [238 to 238] | 5 |
+
+#### LP_NO_RAST=1, search-typing
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| off | 2.60 [2.52 to 2.68] | 5.57 [5.38 to 5.68] | 5.32 [5.02 to 6.29] | 9.02 [8.61 to 9.97] | 4160 [4160 to 4160] | 3.89 [3.69 to 3.92] | 10.21 [9.88 to 10.43] | 13.51 [12.37 to 14.01] | 205.62 [205.55 to 205.96] | 240 [240 to 240] | 5 |
+| off again | 2.62 [2.45 to 2.79] | 5.55 [5.27 to 5.85] | 5.20 [5.01 to 5.94] | 8.91 [8.20 to 9.35] | 4160 [4160 to 4160] | 3.94 [3.61 to 4.13] | 10.12 [9.84 to 11.02] | 12.81 [12.33 to 14.22] | 205.74 [205.44 to 206.14] | 240 [240 to 240] | 5 |
+| on | 1.52 [1.46 to 1.63] | 5.51 [5.22 to 5.75] | 5.76 [5.17 to 6.04] | 8.90 [8.45 to 9.53] | 4160 [4160 to 4160] | 3.87 [3.56 to 4.06] | 10.30 [9.98 to 10.52] | 12.95 [12.17 to 13.37] | 204.16 [203.75 to 204.57] | 240 [240 to 240] | 5 |
+| on, tick 0 | 1.53 [1.47 to 1.58] | 5.48 [5.35 to 5.64] | 5.41 [5.12 to 5.71] | 8.91 [8.54 to 9.88] | 4160 [4160 to 4176] | 3.86 [3.65 to 3.97] | 10.00 [9.69 to 10.08] | 13.35 [12.50 to 14.19] | 204.06 [203.48 to 204.27] | 240 [240 to 240] | 5 |
+
+#### LP_NO_RAST=1, sticker-grid-fling
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| off | 1.95 [1.83 to 2.06] | 3.29 [3.12 to 3.46] | 2.40 [2.13 to 2.45] | 2.65 [2.49 to 2.94] | 4160 [4160 to 4160] | 4.48 [4.28 to 4.70] | 5.31 [4.98 to 5.62] | 5.88 [5.42 to 5.97] | 252.42 [252.23 to 252.73] | 145 [145 to 145] | 5 |
+| off again | 1.93 [1.70 to 2.14] | 3.27 [2.99 to 3.54] | 2.32 [2.13 to 2.76] | 2.65 [2.40 to 3.32] | 4160 [4160 to 4160] | 4.34 [3.99 to 4.82] | 5.24 [4.79 to 5.95] | 5.85 [5.40 to 7.33] | 253.00 [252.21 to 253.09] | 145 [145 to 145] | 5 |
+| on | 1.25 [1.20 to 1.32] | 3.36 [3.18 to 3.48] | 2.25 [2.19 to 2.37] | 2.58 [2.50 to 2.68] | 4160 [4160 to 4160] | 4.57 [4.36 to 4.84] | 5.48 [5.12 to 5.64] | 6.32 [5.87 to 6.54] | 256.34 [255.80 to 256.44] | 145 [145 to 145] | 5 |
+| on, tick 0 | 1.25 [1.20 to 1.27] | 3.35 [3.22 to 3.36] | 2.26 [2.14 to 2.35] | 2.59 [2.56 to 2.73] | 4160 [4160 to 4160] | 4.64 [4.49 to 4.69] | 5.50 [5.15 to 5.56] | 6.10 [5.90 to 6.35] | 256.20 [253.64 to 256.45] | 145 [145 to 145] | 5 |
+
 ## 2. Pictures: equal in three scenes, one level off in the zoom and in two steps of the chat
 
 `window.sh SCENE thread thread+ thread:LOOM_APART=1:GPUI_RENDERER=cpu:LOOM_APART_WAIT=1:LOOM_APART_STATS=1`, 92c876b0, read from the X server, 240 steps, byte for byte.
