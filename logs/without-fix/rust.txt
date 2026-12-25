@@ -1,0 +1,3 @@
+test desktop::stage::carry::tests::nothing_of_a_flight_is_held_after_it_landed ... FAILED
+thread 'desktop::stage::carry::tests::nothing_of_a_flight_is_held_after_it_landed' (9999) panicked at src/desktop/stage/carry.rs:1484:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 874 filtered out; finished in 0.00s

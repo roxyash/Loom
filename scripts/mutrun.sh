@@ -1,0 +1,4 @@
+. ~/kit/env.sh; export LD_LIBRARY_PATH=$R/lib-w6 VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1); cd $R/tree-test/Devkit/desktop; mkdir -p $R/mut
+one() { IFS=: read -r m t <<< "$1"; CARRY_MUT=$m $R/bundle-mut/LoomDesktopPackageTests.xctest LoomDesktopTests.SceneCarryTests/$t > $R/mut/$m-$t.log 2>&1; echo "without '$m' $t: $(grep Executed $R/mut/$m-$t.log | tail -1 | grep -oE 'with.*')"; grep 'error:' $R/mut/$m-$t.log | sed -E 's/.*error: [^:]* : /      /' | cut -c1-200; }
+export -f one
+printf '%s\n' rows:testRowsThatAWheelBuildsWhileTheirListFliesAreShown left:testAPartOfATileThatLeftTheWindowFliesWhenTheTileComesBack outside:testAPictureThatWaitsOutsideTheWindowIsShownWhenItComesIn late:testPhotosAreAskedForInTheSameStepAsInAPaintedZoom photos:testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside | xargs -P 3 -I{} bash -c 'x=$(one {}); echo "$x"'; echo rc done

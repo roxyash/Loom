@@ -8,6 +8,18 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image 
 - `cargo test --lib --locked --features capture`, Devkit/gpui: 862 passed, 0 failed, 13 ignored. Log: logs/cargo-test-check-wheel-6.txt.
 - bf840c88 of check-wheel-5 ("a view that is not painted alone ends a flight", one line in `Painter.media`) is not in check-wheel-6 (it starts at 3c5e2889). Read only: is that on purpose?
 
+### b. Does each new test fail without its fix?
+Command: scripts/mut.py puts a switch into the sources (one build, CARRY_MUT=NAME takes one fix out), scripts/mutrun.sh runs the tests, all steps. Logs: logs/without-fix.
+
+| fix taken out | test | without the fix |
+|---|---|---|
+| 93862916, `isFlying(above:)` in `newRowsStayOutside` | testRowsThatAWheelBuildsWhileTheirListFliesAreShown | fails, all three wheels, picture differs after step 8 |
+| 355ed6b5, `isLate` in place of `isResuming` | testPhotosAreAskedForInTheSameStepAsInAPaintedZoom | fails, 3 to 5 after step 12, 2 to 5 after step 13 (5 to 3 stays equal) |
+| b21ce334, `keptPhotosStayOutside` | testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside | fails, wheel -8 after step 10, wheel -30 after step 11 (-14 stays equal) |
+| 1a74974d, the release in `Carry::close` | nothing_of_a_flight_is_held_after_it_landed (Rust) | fails |
+| **94eee3d2**, `dropLeft` in every moved step and `dropMotions` in place of `forget` | testAPartOfATileThatLeftTheWindowFliesWhenTheTileComesBack | **passes, all four turns: it does not test its fix here** |
+| **d16ecb54**, `shows` and the rest before keyframe masks | testAPictureThatWaitsOutsideTheWindowIsShownWhenItComesIn | **passes, all seven contents: it does not test its fix here** |
+
 ## 7. Lifetime, and the tests with views repeated with a photo that is really shown (check-apps-2, on 62e6fad5)
 check-apps-2: 7f8f4aa0 makes the photo of `play` after the text is prepared. The commit after it adds two tests. No expectation was changed.
 - The 7 tests with views, every step compared: **no picture differs, also with photos.** 5 pass. 2 fail, only for the press fade: pressed 5/24, tap starts the zoom 0/18. (The bundle held the trace, that only writes to stderr.)

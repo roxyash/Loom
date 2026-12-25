@@ -1,0 +1,10 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:38:32.418
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:38:32.424
+Test Case 'SceneCarryTests.testPhotosAreAskedForInTheSameStepAsInAPaintedZoom' started at 2026-12-25 14:38:32.424
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:182: error: SceneCarryTests.testPhotosAreAskedForInTheSameStepAsInAPaintedZoom : failed - 3 to 5 differs after step 12
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:182: error: SceneCarryTests.testPhotosAreAskedForInTheSameStepAsInAPaintedZoom : failed - 2 to 5 differs after step 13
+Test Case 'SceneCarryTests.testPhotosAreAskedForInTheSameStepAsInAPaintedZoom' failed (51.176 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 14:39:23.600
+	 Executed 1 test, with 2 failures (0 unexpected) in 51.176 (51.176) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 14:39:23.600
+	 Executed 1 test, with 2 failures (0 unexpected) in 51.176 (51.176) seconds

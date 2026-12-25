@@ -1,0 +1,10 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:39:23.777
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:39:23.778
+Test Case 'SceneCarryTests.testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside' started at 2026-12-25 14:39:23.778
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:182: error: SceneCarryTests.testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside : failed - wheel -8.0 differs after step 10
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:182: error: SceneCarryTests.testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside : failed - wheel -30.0 differs after step 11
+Test Case 'SceneCarryTests.testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside' failed (24.686 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 14:39:48.464
+	 Executed 1 test, with 2 failures (0 unexpected) in 24.686 (24.686) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 14:39:48.464
+	 Executed 1 test, with 2 failures (0 unexpected) in 24.686 (24.686) seconds
