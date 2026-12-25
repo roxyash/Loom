@@ -2,6 +2,10 @@
 
 Branch `check-boxes-0` = f0481c48 on main bed25979. Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image `swift:6.2.3-noble` (/usr copied to /opt/swift), Rust 1.100.0.
 
+## 7a. With the calm commit, check-boxes-2 = a88fc05d (16080139 cherry-picked on check-boxes-1)
+
+Cherry-picked without a conflict, compiles. Rust library tests: 860 listed, 847 passed, 0 failed, 13 ignored. This run also has all of check-boxes-1 in it.
+
 ## 6. Correctness, check-boxes-1 = bab29742 (check-boxes-0 plus three commits)
 
 A defect was found and fixed (48c5fc8f): when the atlas has no room for a photo, `paint_image` returns an error and nothing is drawn. On main the box under it stays visible, on f0481c48 it was gone in every frame. Now a photo that failed counts as not opaque, so the box is back in the next painted frame. In the one frame where it fails for the first time the box is still missing; no redraw is asked for that. When this happens in life: the renderer can't allocate a texture (read in gpui, not seen in a run).
