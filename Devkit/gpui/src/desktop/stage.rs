@@ -891,8 +891,16 @@ fn clip_run_end(items: &[Item], start: usize) -> usize {
 }
 
 impl Scene {
-    pub fn paint(&self, window: &mut Window, cx: &mut gpui::App) {
+    pub fn points_like(&self, other: &Self) -> bool {
+        self.cursor == other.cursor
+    }
+
+    pub fn point(&self, window: &mut Window) {
         window.set_window_cursor_style(pointer::style(self.cursor));
+    }
+
+    pub fn paint(&self, window: &mut Window, cx: &mut gpui::App) {
+        self.point(window);
         let all = self.items();
         let items = self.frame.as_deref().map_or(all, |frame| visible_tail(all, frame.viewport, window.scale_factor()));
         let stops = self.stops();

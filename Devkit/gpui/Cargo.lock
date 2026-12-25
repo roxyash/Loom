@@ -3255,6 +3255,7 @@ dependencies = [
  "rustix",
  "safer-ffi",
  "serde",
+ "smallvec",
  "tiny-skia",
  "tiny-skia-path",
  "unicode-bidi",
