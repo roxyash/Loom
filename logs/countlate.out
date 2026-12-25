@@ -1,0 +1,13 @@
+late-chat-fling-live-AGAIN_1 rc 0, parts 890, 177 s, late 39928b99
+main-chat-fling-live rc 0, parts 890, 177 s, main e1558cb1
+main-chat-fling-live-AGAIN_1 rc 0, parts 890, 178 s, main e1558cb1
+late-chat-fling-live rc 0, parts 890, 181 s, late 39928b99
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-chat-fling-live                        8.263   7.507   15.65   29.43  136.65     240    8.26      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-chat-fling-live-AGAIN_1                8.265   7.502   15.65   29.42  136.68     240    8.27      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+late-chat-fling-live                        7.774   7.491   15.65   28.46   37.84     240    7.77      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+late-chat-fling-live-AGAIN_1                7.775   7.492   15.65   28.47   37.83     240    7.77      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

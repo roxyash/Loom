@@ -2,6 +2,13 @@
 
 Branch `check-send-0` = 202c13e5 on the zoom candidate e45ad74f. Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image `swift:6.2.3-noble` (/usr copied to /opt/swift), Rust 1.100.0. Below "base" is e45ad74f and "send" is the last commit of `check-send-N`.
 
+## In short (state of all points)
+
+- check-send-3 (the answer to section 7) compiles, its tests pass, costs nothing measurable in instructions or peak memory, and all pictures are equal. Every point of section 7 is closed.
+- Open before it is taken: large turned pictures have their pixels twice in memory, not measured (8d), and a picture stays until the next painting (8c).
+- check-late-0 does what it promises: the 137 M step in the chat is gone, the start is 79 M dearer.
+- Two SceneCarryTests fail on the zoom candidate e45ad74f itself on this machine (6).
+
 ## 8. The answer of the author: check-send-3 = 714606b8 (STATE 14:16 UTC, points a to e)
 
 ### a. Compiles without a fix
@@ -41,6 +48,22 @@ All inside the scatter of base against base. The 2 MB less that check-send-1 had
 Pictures: 240 of 240 steps equal, byte for byte, in all seven scenes of section 4, base again and send3.
 NOT measured: the doubled pixels of a LARGE turned picture. The pictures that turn in these scenes are small. From reading, `painter::image` clones the pixels, so a picture of N bytes costs N more as long as it is shown, up to the 33.5 MB the author names. No scene here shows that case, so this result does not clear it: a scene with a large turned layer is needed, or an image that shares the pixels (EffectContents takes a Vec today, and the gpui fork stays unchanged).
 Complete suite of Devkit/desktop with the host library of 714606b8 (`scripts/suite3.sh`, the marked one): 3559 run, 2 skipped, the same 2 SceneCarryTests fail with the same 13 messages as on the base, nothing else.
+
+### e. check-late-0 = 39928b99 beside main e1558cb1: as expected
+Compiles without a fix. Its test a_new_window_prepares_paths_in_its_first_frames_and_shows_nothing_of_it passes (only this test was run on the branch, not the whole library). `scripts/late.sh`, chat-fling-live, two runs each, main thread, M instructions:
+
+| | main | main again | late | late again |
+|---|---|---|---|---|
+| mean of 240 steps | 8.263 | 8.265 | 7.774 | 7.775 |
+| mean without step 5 | 7.725 | 7.728 | 7.718 | 7.719 |
+| median | 7.507 | 7.502 | 7.491 | 7.492 |
+| p99 | 29.43 | 29.42 | 28.46 | 28.47 |
+| max | 136.65 (step 5) | 136.68 (step 5) | 37.84 (step 1) | 37.83 (step 1) |
+| first part (start to second tick mark) | 677.9 | 677.8 | 756.3 | 756.4 |
+| first 30 parts | 719.1 | 719.0 | 798.5 | 798.5 |
+
+Step 5 costs [21.1, 21.09] M in the two late runs. The start is 79 M dearer, step 5 is cheaper by more than that. The other steps are the same. Pictures: 240 of 240 steps equal, main again and late. The driver is lavapipe, so how dear the pipeline is on a real GPU is not known from this.
+Also seen here: the same step of about 137 M is in step 5 of chat-fling-live on e45ad74f, check-send-1 and check-send-3.
 
 ## Summary of check-send-1 (all seven points done)
 
