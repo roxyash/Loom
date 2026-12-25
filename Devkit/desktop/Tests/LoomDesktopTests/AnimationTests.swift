@@ -1424,13 +1424,14 @@ final class AnimationTests: XCTestCase {
 
     func testOnlyViewsUnderShownParentsStartFromTheirLastPlace() throws {
         func row(_ id: String, _ hidden: Bool) -> String {
-            "ZStack { ZStack { HStack(spacing: 0) { Rect().frame(width: on ? 60 : 10, height: 10); Rect().frame(width: 20, height: 10).id(\"\(id)\"); Rect().frame(width: 20, height: 10).id(\"\(id)2\") } } }\(hidden ? ".hidden(!on)" : "")"
+            "ZStack { ZStack { HStack(spacing: 0) { Rect().frame(width: wide ? 60 : 10, height: 10); Rect().frame(width: 20, height: 10).id(\"\(id)\"); Rect().frame(width: 20, height: 10).id(\"\(id)2\") } } }\(hidden ? ".hidden(gone)" : "")"
         }
         for hidden in [[false, true, false, true], [true, false, true, false], [true, true, false, false]] {
-            let stage = try Stage(Self.turns + "VStack(spacing: 0, alignment: .leading) { \(hidden.enumerated().map { row("box\($0.offset)", $0.element) }.joined(separator: "\n")) }.fillWidth().fillHeight()")
+            let stage = try Stage("state wide = false\nstate gone = false\non back() { withAnimation(1) { wide = true; gone = false } }\nVStack(spacing: 0, alignment: .leading) { \(hidden.enumerated().map { row("box\($0.offset)", $0.element) }.joined(separator: "\n")) }.fillWidth().fillHeight()")
             stage.draw(0)
-            XCTAssertTrue(stage.session.runtime.handle("turn", []))
-            stage.draw(1)
+            stage.draw(1, ["gone": true])
+            XCTAssertTrue(stage.session.runtime.handle("back", []))
+            stage.draw(2)
             for (index, hidden) in hidden.enumerated() {
                 for (id, last, next) in [("box\(index)", 10.0, 60.0), ("box\(index)2", 30, 80)] {
                     let left = stage.painter.shown(try XCTUnwrap(stage.find(id))).look.frame.minX
