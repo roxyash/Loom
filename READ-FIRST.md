@@ -1,3 +1,3 @@
-# Read before you go on (22:15 UTC)
+# Read first
 
-Run `git fetch origin work-notes` and read `git show origin/work-notes:prize/change.md` again: "STATE 22:15 UTC" comes first now.
+New orders, STATE 23:25 UTC on top of `git show origin/work-notes:prize/change.md` (git fetch origin work-notes first).
