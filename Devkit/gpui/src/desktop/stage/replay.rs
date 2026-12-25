@@ -11,6 +11,7 @@ pub(super) struct Replay {
     open: Option<Open>,
     photos: Vec<LoomPhoto>,
     is_lost: bool,
+    was_lost: bool,
 }
 
 struct Open {
@@ -34,7 +35,7 @@ pub struct LoomStretch {
 impl Replay {
     pub(super) fn begin(&mut self) {
         self.number = self.number.wrapping_add(1);
-        (self.open, self.is_lost) = (None, false);
+        (self.open, self.was_lost, self.is_lost) = (None, self.is_lost, false);
     }
 
     pub(super) fn keep(&mut self, frame: Option<Rc<Frame>>) -> Option<Rc<Frame>> {
@@ -44,6 +45,10 @@ impl Replay {
 
     pub(super) fn is_lost(&self) -> bool {
         self.is_lost
+    }
+
+    pub(super) fn is_movable(&self) -> bool {
+        !self.was_lost && self.last.iter().flat_map(|last| last.items.iter().rev()).all(moves)
     }
 
     pub(super) fn record(&mut self, item: usize, photo: LoomPhoto) {

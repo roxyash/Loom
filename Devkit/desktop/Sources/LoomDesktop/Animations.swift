@@ -998,7 +998,11 @@ final class Animations {
 
     var isChanging: Bool { update != nil }
 
-    var awaitsChange: Bool { nextUpdate != nil }
+    private var movesPlaces: Bool { !left.isEmpty || !shifts.isEmpty }
+
+    var startsFlights: Bool { isChanging && movesPlaces }
+
+    var awaitsFlights: Bool { nextUpdate != nil && movesPlaces }
 
     func displaces(_ e: Element) -> Bool { lending && (!left.isEmpty && left[ObjectIdentifier(e)] != nil || moves(e)) }
 

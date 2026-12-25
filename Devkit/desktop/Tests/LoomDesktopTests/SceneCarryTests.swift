@@ -368,6 +368,17 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    func testAZoomUnderABlurredBarIsKeptOnceTheBarIsGone() throws {
+        let bar = "if shown { HStack { Text(\"Bar\").font(size: 14); Spacer() }.frame(height: 48).fillWidth().backdrop(blur: 24, saturation: 1.8).cornerRadius(24) }"
+        let zoomed = grid.replacingOccurrences(of: "state columns = 3\n", with: "").replacingOccurrences(of: ".background(.background)", with: "")
+        let source = "state columns = 3\nstate shown = true\nZStack(alignment: .bottom) {\n\(zoomed)\n\(bar)\n}.fillWidth().fillHeight().background(.background)"
+        try compare(3...44, of: source, carried: 20) { step, stage in
+            if step == 0 { stage.show(8) }
+            if step == 2 { stage.zoom(5, 0.3) }
+            if step == 10 { stage.screen.change(0) { $0.set("shown", .bool(false)) } }
+        }
+    }
+
     func testABarThatFadesDuringAZoomLooksLikeAPaintedOne() throws {
         try compare(5...46, carried: 24) { step, stage in
             if step == 0 { stage.show(8) }

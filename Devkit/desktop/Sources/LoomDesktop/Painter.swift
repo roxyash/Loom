@@ -46,7 +46,7 @@ final class Painter {
     let ownCarry = SceneCarry()
     var carry: SceneCarry
     var mayCarry = false
-    var changesInside = false
+    var startsInside = false
     let tilts: PointerTilts
     var bodies: ElementBodies? { didSet { tilts.bodies = bodies } }
     let cubes: Cubes
@@ -332,7 +332,7 @@ final class Painter {
         skipsContainers = reusesChildren && !holdsContent && !usesBlend && !pinsHeaders && transitions.isEmpty && rowMoves.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
         let outer = carry.owner
         if carry === ownCarry {
-            carry.begin(at: time, changes: animations.isChanging || changesInside, if: carries)
+            carry.begin(at: time, starts: animations.startsFlights || startsInside, if: carries)
         } else if !carries || animations.isChanging && !carry.isOpen {
             carry.interrupt()
         }

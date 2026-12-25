@@ -83,14 +83,9 @@ final class SceneCarry {
         }
     }
 
-    func begin(at time: Double, changes: Bool, if isPlain: Bool) {
-        isOpen = isPlain && (changes || flies || reopens)
-        hasOpened = isOpen
-        (self.time, flies, waits, awaited, restingWake, isBusy, reopens) = (time, false, false, nil, nil, !isPlain, false)
-        paces.removeAll(keepingCapacity: true)
-        open.removeAll(keepingCapacity: true)
-        guard isOpen else { return }
-        loom_carry_begin({ time in
+    func begin(at time: Double, starts: Bool, if isPlain: Bool) {
+        let isAsked = isPlain && (starts || flies || reopens)
+        isOpen = isAsked && loom_carry_begin({ time in
             RenderWindows.current.screen?.passes(at: time) ?? false
         }, { curve, elapsed in
             RenderWindows.current.screen?.painter.carry.progress(of: curve, after: elapsed) ?? 1
@@ -99,6 +94,10 @@ final class SceneCarry {
         }, { part in
             if let screen = RenderWindows.current.screen { screen.painter.carry.paint(part, at: screen.clock.advanced) }
         })
+        hasOpened = isOpen
+        (self.time, flies, waits, awaited, restingWake, isBusy, reopens) = (time, false, false, nil, nil, !isPlain || isAsked && !isOpen, false)
+        paces.removeAll(keepingCapacity: true)
+        open.removeAll(keepingCapacity: true)
     }
 
     func interrupt() {
@@ -277,7 +276,7 @@ final class SceneCarry {
 }
 
 extension Screen {
-    var awaitsChange: Bool { painter.animations.awaitsChange || nested.values.contains(where: \.awaitsChange) }
+    var awaitsFlights: Bool { painter.animations.awaitsFlights || nested.values.contains(where: \.awaitsFlights) }
 
     private func followClocks(_ time: Double) {
         clock.follow(time)

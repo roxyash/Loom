@@ -573,11 +573,14 @@ pub fn awaits(photo: u32) -> bool {
 }
 
 #[ffi_export]
-pub fn loom_carry_begin(pass: extern "C" fn(f64) -> bool, progress: extern "C" fn(u32, f64) -> f64, fly: extern "C" fn(), paint: extern "C" fn(u32)) {
+pub fn loom_carry_begin(pass: extern "C" fn(f64) -> bool, progress: extern "C" fn(u32, f64) -> f64, fly: extern "C" fn(), paint: extern "C" fn(u32)) -> bool {
     stage(|s| {
-        let view = s.frame.viewport;
-        s.carry.open(view, Calls { pass, progress, fly, paint }, window::staged_at());
-    });
+        let is_movable = s.replay.is_movable();
+        if is_movable {
+            s.carry.open(s.frame.viewport, Calls { pass, progress, fly, paint }, window::staged_at());
+        }
+        is_movable
+    })
 }
 
 #[ffi_export]
@@ -678,7 +681,7 @@ mod tests {
             Stage, begin, end, layer::{loom_fade_begin, loom_fade_end, loom_round_begin, loom_round_end}, loom_clip_pop, loom_clip_push, loom_gradient, loom_gradient_stop,
             loom_group_begin, loom_group_end, loom_path_begin, loom_path_close, loom_path_fill, loom_path_line, loom_path_move, loom_quad, loom_shadow, loom_text_paint,
             replay::{LoomStretch, loom_record_begin, loom_record_end, loom_record_photo, loom_replay, loom_replay_number}, rect, reset, soft::{loom_blur_begin, loom_blur_end,
-            loom_reveal_begin, loom_reveal_end, loom_shade_begin, loom_shade_end}, swap,
+            loom_reveal_begin, loom_reveal_end, loom_shade_begin, loom_shade_end}, LoomSpeck, loom_specks, swap,
         },
     };
     use std::cell::{Cell, RefCell};
@@ -1391,6 +1394,32 @@ mod tests {
         frame(0.2, Some(recorded), 0.);
         show_photo(photo, 4, 6);
         assert!(moved(0.21).is_none());
+        reset();
+    }
+
+    #[test]
+    fn a_frame_after_one_that_cannot_be_moved_is_not_kept() {
+        reset();
+        let opens = |paint: fn()| {
+            begin(rect(0., 0., 200., 200.), 2.);
+            let is_open = loom_carry_begin(pass, progress, fly, nothing);
+            assert_eq!(is_open, stage(|s| s.carry.is_open()));
+            quad(10., 40.);
+            paint();
+            quad(80., 40.);
+            end();
+            is_open
+        };
+        let paints: [fn(); 2] = [
+            || stage(|s| s.replay.lose()),
+            || loom_specks((&[LoomSpeck { x: 20., y: 20., w: 4., h: 4., color: 0xff0000ff }][..]).into()),
+        ];
+        for paint in paints {
+            assert!(opens(|| ()));
+            assert!(opens(paint));
+            assert!(!opens(|| ()));
+        }
+        assert!(opens(|| ()));
         reset();
     }
 
