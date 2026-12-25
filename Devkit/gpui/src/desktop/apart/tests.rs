@@ -20,6 +20,7 @@ struct Sheets {
     fitted: Vec<Size<DevicePixels>>,
     refuses: usize,
     is_held: bool,
+    is_broken: bool,
 }
 
 #[derive(Default)]
@@ -60,6 +61,7 @@ impl Easel for Painter {
         self.paper.change(|sheets| sheets.drawn.push((width, scene.polychrome_sprites.len())));
         let sheets = self.paper.sheets.lock().unwrap();
         let mut sheets = self.paper.changed.wait_while(sheets, |sheets| sheets.is_held).unwrap();
+        assert!(!std::mem::take(&mut sheets.is_broken), "broken painter");
         if sheets.refuses > 0 {
             sheets.refuses -= 1;
             return DrawOutcome::Deferred;
@@ -302,4 +304,23 @@ fn main_begins_a_frame_only_when_the_last_one_was_taken() {
     close(id);
     forget();
     surface::recycle();
+}
+
+#[test]
+fn a_painter_that_panics_gives_the_window_back_to_main() {
+    let _guard = exclusive();
+    let (paper, link) = painter();
+    show(&link, 1);
+    paper.sheets.lock().unwrap().is_broken = true;
+    link.send(sheet(2, &[]));
+    let began = Instant::now();
+    assert!(!link.slot.wait(2, LONGEST_FRAME));
+    assert!(began.elapsed() < LONGEST_FRAME);
+    assert!(link.slot.is_closed());
+    assert!(!link.send(sheet(3, &[])));
+    let id = WindowId::default();
+    keep(id, Some(link));
+    assert!(!is_running(id));
+    close(id);
+    stage::reset();
 }
