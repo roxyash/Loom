@@ -965,7 +965,7 @@ final class Animations {
 
     func displaces(_ e: Element) -> Bool { lending && (!left.isEmpty && left[ObjectIdentifier(e)] != nil || moves(e)) }
 
-    func moves(_ e: Element) -> Bool { found(e).map { $0.center.running || $0.size.running || $0.turn.running } ?? false }
+    func moves(_ e: Element) -> Bool { motions[ObjectIdentifier(e)].map { $0.center.running || $0.size.running || $0.turn.running } ?? false }
     func slid(_ e: Element) -> CGPoint {
         guard let motion = motion(of: e), motion.center.running || motion.size.running else { return .zero }
         let time = clock(e, at: time), center = motion.center.value(at: time), size = motion.size.value(at: time)
@@ -1130,9 +1130,9 @@ final class Animations {
             let playing = motion.frames?.apply(e, to: &output, palette: palette, at: time, host: host, ends: ends) == true
             return (Moving(output), playing || motion.settling != nil || running)
         }
-        let first = known.motion == nil ? model() : nil
-        guard let motion = known.motion ?? first.flatMap({ left(e, $0) }), !motion.lands else {
-            let look = first ?? model(), made = track(e, look)
+        let first = known.motion == nil ? KeptLook(model()) : nil
+        guard let motion = known.motion ?? first.flatMap({ left(e, $0.shown) }), !motion.lands else {
+            let look = first?.shown ?? model(), made = track(e, look)
             if known.motion?.lands == true { made.stamp = rest.stamp }
             return present(made, look, running: made.running)
         }
@@ -1161,7 +1161,7 @@ final class Animations {
             let shown = Moving(kept, frame)
             return motion.plays(rest) ? present(motion, shown.shown, running: moves) : (shown, moves)
         }
-        let look = first ?? model()
+        let look = first?.shown ?? model()
         var out = look
         out.frame = frame
         let dress = curves(s).dress
