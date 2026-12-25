@@ -1,5 +1,15 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 18:00 UTC, comes before everything below: `check-wheel-17` = 5e435b8d is check-wheel-16 plus three commits. Take it for everything that has not begun. Nothing of it is compiled (Rust and Swift), smallest fix if needed, say what it was.
+- 99e9763e: a 3D scene outside the window is passed over like a picture. Scene3D has to move 8 steps in testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn (it was 0). It touches painting outside a flight too: run the tests of Scene3D and Loom3D in LoomDesktop.
+- f2344f1b: 07759990 is out with its test and the field `snaps`, because your finding is right, no list with round corners is ever moved.
+- 5e435b8d: the pressed tile that fades is painted into the moved scene in its place, between what flies below and above it. This is the large one (154 lines added), so look hardest here.
+1. If 06ad1ba8 (clocks) is not proven yet, first that: with it equal, without it VoiceBlob, Slider and the keyframes of a child differ. Push at once.
+2. Compile, `cargo test --lib --features capture` (new: a_part_in_place_is_painted_between_the_shapes_that_fly), SceneCarryTests complete with every step compared (new: testAPressedTileFadesBetweenTheShapesThatFlyOverAndUnderIt, 2 cases, 24 moved wanted). The four press tests should reach their old numbers 4, 24, 24 and 18, that is the author's guess: report the seen ones.
+3. The app window with LOOM_APP=1 (a tap starts the zoom): pictures of all 240 steps and moved steps. It was 53 moved and 147 full; wanted is near the 170 and 15 of the variant without a tap. Then the count beside 16.08 (main) and 12.76 (check-wheel-10).
+4. The fix taken out piece by piece, a test has to notice each: the gap that is not filled when its parent flies, `cull()` that halts in place, `isRepeating`, the check that the painted shapes are still (`is_still` in late.rs), the photos behind a gap that move on by `painted`.
+The wheel's steps 9 and 10: thank you for the cause. The author keeps the condition, because a background or anything aligned to the bottom of the content moves with its height. So 21 and 12 stay.
+
 STATE 17:25 UTC, comes before everything below: `check-wheel-16` = 06ad1ba8 answers your two wrong pictures, take it in place of check-wheel-15 for everything that has not begun. Cause: what came into the window during a flight started its own clock at the first frame of the flight, not at the step in which it was painted. Places come from the first frame, clocks from the step now.
 1. testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn complete, first with the fix, then without it (`paintLate` leaves both times alone): VoiceBlob, Slider and the new content (keyframes of a child) have to differ without it. Push that answer at once.
 2. Your open check, two painted runs of VoiceBlob and of Slider against each other: if they differ, say so, then only the new content proves the fix.
