@@ -4,6 +4,99 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, Swift from the Docker image `swift:6.2.3-noble`, Rust 1.100.0.
 
+## Where this session stopped
+
+Proven (numbers below):
+- frame p99 is inside the scatter of off in all five scenes with the thread, with both ways of pacing (3, 3c) and with the final code (3e). Main thread 33 to 55 % less. Process time inside the scatter.
+- Pictures with check-thread-3: byte equal in all five scenes, but for the phase of the spoiler noise in 2 of 6 chat runs, which comes from the focus given by tools/hold: the control with the thread off shows the same steps (7).
+- The +36 MB of the zoom were atlas pages for photos the painter kept too long; about 5 are left (3d, 3e).
+- An uncovered window came back empty after the thread ended: fixed. The picture of a file drag was missing: fixed, tried on X11.
+
+Open, in this order:
+1. Stickers +11 MB (3e): give the list of a frame that is replaced in the box to the one that takes its place, and a wake with the list alone when main sends nothing (point 2 of STATE 23:55). Not begun.
+2. Main is not woken when the painter ends, closing has no limit, Deferred is tried again every 16 ms, the choice of the renderer is upside down, render_to_image is empty (6). Not begun.
+3. Counts are over the limit of KEY wall in chat, stickers and fling because the base e45ad74f is dearer, not because of the thread (5). Not measured on the newer zoom.
+4. No graphics card, no Wayland, no Windows, no Mac was tried here.
+
+Hashes: check-thread-0 92c876b0, check-thread-1 8cc6a644 (panic test, window that came back empty), check-thread-2 6f0a8442 (dropped pictures), check-thread-3 f1624707 (file drag, no overlap). Points 1 and 3 of STATE 23:55 are done in it, but render_to_image. No unfinished code. Next step: open point 1 on check-thread-3.
+
+## 3e. Times of check-thread-3, 5 rounds in turns, off twice
+
+`set3.sh`, with drawing: thread off (92c876b0), check-thread-3 on, thread off again, 92c876b0 on with tick 0. 100 runs, none failed. frame p95 and p99 of check-thread-3 are inside the scatter of off in all five scenes (p99: chat 2.93, fling 3.07, zoom 7.10, search 8.73, stickers 2.76; fling is lower than every run of off), shown median, p95 and p99 too. Main thread: chat 2.08 to 1.11 ms, fling 2.12 to 1.42, zoom 1.85 to 0.83, search 2.37 to 1.41, stickers 1.99 to 1.22.
+A first set of 3 rounds (logs/times-three.txt) had the zoom p99 (9.42, off at most 9.29) and the stickers p99 (3.23, off at most 3.12) just outside; the 5 rounds with off twice do not repeat it.
+Peak memory against off: zoom +5.5 (92c876b0: +34), chat +3.7, fling +3.8, search +1.8, stickers +11 (92c876b0: +3.9). So the list of dropped pictures costs the stickers and maybe the fling something. In 3d the chat was only 1 MB over off, that is not explained.
+
+
+#### Set 3, with drawing, chat-fling-live
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| on, check-thread-3 | 1.11 [0.99 to 1.15] | 15.31 [14.47 to 15.62] | 2.06 [1.99 to 2.14] | 2.93 [2.80 to 3.07] | 4512 [4384 to 4592] | 8.45 [8.05 to 9.16] | 17.11 [16.71 to 19.15] | 23.03 [22.45 to 24.01] | 248.43 [248.30 to 248.68] | 237 [237 to 237] | 5 |
+| off | 2.08 [1.97 to 2.27] | 14.70 [14.45 to 15.50] | 1.91 [1.78 to 2.17] | 2.96 [2.73 to 3.06] | 4432 [4368 to 4544] | 8.17 [7.97 to 8.83] | 16.35 [16.20 to 17.21] | 21.48 [20.97 to 22.11] | 244.75 [244.43 to 245.02] | 237 [237 to 237] | 5 |
+| off again | 2.23 [1.96 to 2.27] | 15.25 [14.43 to 15.37] | 2.00 [1.94 to 2.21] | 3.06 [2.80 to 3.29] | 4464 [4432 to 4512] | 8.57 [7.81 to 8.91] | 16.84 [16.58 to 17.31] | 22.07 [21.36 to 23.04] | 244.58 [244.47 to 244.89] | 237 [237 to 237] | 5 |
+| on, tick 0 | 1.08 [1.02 to 1.12] | 15.13 [14.72 to 15.37] | 2.01 [1.97 to 2.12] | 2.92 [2.89 to 3.05] | 4480 [4448 to 4592] | 8.66 [8.39 to 8.86] | 17.15 [16.61 to 18.59] | 21.86 [20.97 to 22.50] | 249.17 [248.36 to 249.77] | 237 [237 to 237] | 5 |
+
+#### Set 3, with drawing, media-grid-fling
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| on, check-thread-3 | 1.42 [1.33 to 1.54] | 25.37 [24.91 to 27.29] | 2.69 [2.59 to 2.81] | 3.07 [2.95 to 3.51] | 5680 [5632 to 5936] | 7.08 [6.96 to 7.87] | 34.52 [34.05 to 37.12] | 39.37 [37.51 to 42.38] | 283.74 [283.12 to 284.16] | 240 [240 to 240] | 5 |
+| off | 2.12 [2.08 to 2.27] | 25.70 [25.29 to 26.85] | 2.81 [2.70 to 2.91] | 3.41 [3.11 to 4.54] | 5856 [5792 to 5904] | 7.14 [7.04 to 7.59] | 34.62 [33.94 to 37.67] | 41.41 [40.35 to 49.67] | 279.93 [279.58 to 280.04] | 240 [240 to 240] | 5 |
+| off again | 2.07 [2.02 to 2.29] | 25.01 [24.94 to 27.16] | 2.64 [2.53 to 2.85] | 3.31 [3.10 to 3.51] | 5712 [5664 to 5888] | 6.96 [6.86 to 7.82] | 34.42 [33.83 to 35.42] | 39.18 [37.86 to 43.40] | 279.75 [279.33 to 279.93] | 240 [240 to 240] | 5 |
+| on, tick 0 | 1.40 [1.36 to 1.46] | 25.61 [25.01 to 26.42] | 2.70 [2.52 to 2.72] | 3.17 [2.97 to 3.39] | 5728 [5632 to 5840] | 7.13 [7.09 to 7.47] | 35.22 [33.90 to 36.07] | 39.35 [38.37 to 42.12] | 279.88 [279.63 to 280.09] | 240 [240 to 240] | 5 |
+
+#### Set 3, with drawing, media-grid-zoom
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| on, check-thread-3 | 0.83 [0.81 to 0.98] | 50.65 [49.49 to 56.36] | 3.81 [3.57 to 4.91] | 7.10 [6.53 to 8.28] | 8480 [8352 to 8832] | 23.68 [22.90 to 26.02] | 35.29 [32.32 to 40.98] | 41.08 [38.14 to 47.40] | 342.61 [340.86 to 346.27] | 238 [238 to 238] | 5 |
+| off | 1.85 [1.62 to 2.06] | 54.35 [49.65 to 57.75] | 4.27 [3.91 to 5.12] | 7.43 [6.93 to 9.86] | 8528 [8416 to 9088] | 25.50 [22.93 to 26.88] | 33.98 [33.44 to 39.04] | 40.85 [38.62 to 45.54] | 337.09 [334.86 to 339.34] | 238 [238 to 238] | 5 |
+| off again | 1.64 [1.57 to 1.90] | 50.29 [48.93 to 55.04] | 3.51 [3.31 to 4.36] | 7.09 [6.82 to 7.56] | 8384 [8368 to 8704] | 23.84 [22.91 to 25.53] | 33.20 [31.80 to 36.36] | 40.94 [38.66 to 45.09] | 337.42 [334.60 to 338.75] | 238 [238 to 238] | 5 |
+| on, tick 0 | 0.93 [0.90 to 0.97] | 53.40 [52.93 to 55.69] | 3.62 [3.19 to 4.10] | 7.79 [6.79 to 8.25] | 8816 [8560 to 9056] | 25.10 [23.51 to 26.29] | 36.20 [35.16 to 37.97] | 43.57 [40.10 to 45.72] | 371.06 [368.28 to 375.15] | 238 [238 to 238] | 5 |
+
+#### Set 3, with drawing, search-typing
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| on, check-thread-3 | 1.41 [1.39 to 1.48] | 8.28 [8.07 to 8.58] | 5.35 [5.00 to 5.70] | 8.73 [8.20 to 9.11] | 4208 [4192 to 4224] | 5.34 [5.11 to 5.68] | 13.02 [12.98 to 14.01] | 16.10 [15.96 to 16.62] | 207.04 [206.79 to 207.16] | 240 [240 to 240] | 5 |
+| off | 2.37 [2.31 to 2.58] | 8.29 [8.13 to 8.80] | 5.52 [5.02 to 6.05] | 9.02 [8.84 to 9.67] | 4192 [4176 to 4224] | 5.25 [5.11 to 5.69] | 12.92 [12.67 to 13.46] | 15.85 [15.32 to 16.59] | 205.27 [204.50 to 205.62] | 240 [240 to 240] | 5 |
+| off again | 2.28 [2.20 to 2.45] | 8.04 [7.85 to 8.49] | 4.89 [4.71 to 5.00] | 8.54 [8.09 to 9.28] | 4192 [4160 to 4208] | 4.96 [4.78 to 5.35] | 12.41 [12.22 to 12.91] | 15.48 [15.11 to 16.07] | 204.77 [204.35 to 206.74] | 240 [240 to 240] | 5 |
+| on, tick 0 | 1.40 [1.34 to 1.56] | 8.13 [7.86 to 8.71] | 5.31 [4.79 to 6.13] | 8.81 [8.13 to 10.94] | 4208 [4176 to 4256] | 5.28 [5.04 to 5.59] | 12.94 [12.25 to 13.67] | 16.03 [15.54 to 18.74] | 203.12 [203.04 to 203.57] | 240 [240 to 240] | 5 |
+
+#### Set 3, with drawing, sticker-grid-fling
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| on, check-thread-3 | 1.22 [1.17 to 1.44] | 8.22 [7.93 to 9.57] | 2.31 [2.13 to 2.68] | 2.76 [2.48 to 2.92] | 4160 [4160 to 4160] | 8.42 [8.24 to 9.67] | 9.54 [9.35 to 11.48] | 10.69 [10.02 to 12.09] | 261.67 [261.33 to 262.05] | 145 [145 to 145] | 5 |
+| off | 1.99 [1.88 to 2.23] | 8.58 [8.12 to 9.63] | 2.38 [2.26 to 2.72] | 2.69 [2.57 to 2.89] | 4160 [4160 to 4160] | 8.90 [8.35 to 9.84] | 9.99 [9.39 to 11.78] | 10.58 [9.58 to 12.88] | 250.62 [250.18 to 251.41] | 145 [145 to 145] | 5 |
+| off again | 1.90 [1.81 to 2.25] | 8.23 [7.97 to 9.70] | 2.32 [2.19 to 2.77] | 2.56 [2.54 to 3.22] | 4160 [4160 to 4160] | 8.42 [8.21 to 9.93] | 9.45 [8.96 to 11.85] | 9.84 [9.44 to 12.76] | 250.67 [250.22 to 251.29] | 145 [145 to 145] | 5 |
+| on, tick 0 | 1.26 [1.20 to 1.45] | 8.30 [8.25 to 10.18] | 2.32 [2.23 to 2.68] | 2.85 [2.56 to 2.95] | 4160 [4160 to 4160] | 8.58 [8.40 to 10.21] | 9.91 [9.13 to 12.34] | 10.94 [9.88 to 13.41] | 254.54 [253.95 to 254.86] | 145 [145 to 145] | 5 |
+
+## 7. check-thread-3, the state to go on with
+
+check-thread-3 = f1624707 = check-thread-2 plus two commits: the picture of a file drag is an item of the scene; main begins a frame only when the painter is idle (3c).
+
+- Rust: 881 of 894 pass, 0 failed, 13 ignored in the source; the 17 tests of apart ten times: 10 of 10. Swift: all 3559, the same 13 failures as the base (1c), nothing else.
+- Pictures against thread off of 92c876b0: with the thread off 240 of 240 equal in all five scenes. With the thread 240 of 240 in zoom, fling, search and stickers. Chat: 240 of 240 in 4 of 6 runs, 109 of 240 in 2 runs.
+- What those 2 runs are: only the noise over a hidden text (spoiler) stands at another phase. Its clock runs only while the window has the focus (Painter.swift 58), and here tools/hold gives the focus by asking every 200 ms. Control: thread OFF and hold started 2.2 s later: 109 of 240 equal, the same 131 steps, the same place. So it is the test, not a wrong picture. Why it came up only with check-thread-3 (0 of 9 runs with the two older branches): not looked at, my guess is that main withholds more ticks while the first frames are painted.
+- Main thread with the thread off, M per step: chat 8.229 (before 8.232), fling 6.371 (6.570): no cost. With the thread: chat 4.098 (4.130), zoom 2.650 (2.692).
+
+### File drag
+`drag.sh` of verify-system on demo/shelf.loom (row at 80,158, both files must exist), X11, pictures/drag-old_off-old_on-new_off-new_on.png (top: 92c876b0 off and on, below: check-thread-3 off and on). Old code with the thread: no picture. New code: the picture is there, the whole screen equal to thread off byte for byte while the button is held and after it; with the thread off the new code equals the old one byte for byte. One implementation for all systems, Wayland and Windows not tried. The view of gpui keeps the picture alive, the scene only looks at it, so it goes when the drag ends.
+
+## 3d. Where the 36 MB of the zoom come from
+
+`kinds.sh PKG SCENE ...` reads smaps every 50 ms and keeps the largest sample. MB, two runs each, 92c876b0 unless named.
+
+| media-grid-zoom | driver textures (memfd) | malloc, all arenas | files | sum |
+|---|---|---|---|---|
+| off | 76.6, 76.6 | 93.4, 91.5 | 168 | 340.4, 338.7 |
+| on | 111.4, 112.6 | 94.1, 95.2 | 168 | 376.2, 378.1 |
+| on, check-thread-2 (one run) | 78.6 | 94.2 | 166 | 341.5 |
+
+All of it is texture memory of the driver ("/memfd:allocation fd"): main dropped photos, the painter heard of it only after the next frame, so new photos needed atlas pages while the old ones were still full. Not a second atlas of main, not frames that wait, not malloc (massif: live heap at most 115.8 MB off, 116.6 on; MALLOC_ARENA_MAX=1 changes the sum by 2 to 7 MB on both sides). The smallest change that takes it back is the one of check-thread-2.
+Chat: 30.5 to 34.5 MB of textures, 30.5 again with check-thread-2, sum 240.1 off, 240.7 and 241.2 on. Stickers: textures 29.9 to 33.2 with the thread on both branches, and with check-thread-2 malloc 32.0 to 35.4 (pixels of the stickers that wait in the list for the next frame): +7 in all. That is open.
+
 ## 3c. A second set of 5 rounds: without overlap is as good or better, so the overlap is out (check-thread-3)
 
 `set2.sh`, 92c876b0, with drawing, order in every round: tick 0, off, on. 75 runs, none failed. Shown p99 with tick 0 against overlap: chat 23.52 to 27.79, zoom 35.79 to 38.82, fling 39.44 to 41.48, search 18.16 to 20.46, stickers 11.78 to 11.99: as good or better in all five, as in section 3. Main thread, process and frame p99 are inside each other's ranges. The one price: wallMs in the chat is 4480 against 4288 and in the search 4288 against 4160, that is the value of off, so the overlap only won time over off.
@@ -61,7 +154,7 @@ The search and sticker rows of this set are slower than in section 3 on ALL side
 | which way? | The one without overlap (LOOM_APART_TICK=0) is nowhere clearly worse here and shows frames a little earlier in the chat and the search. So the rule with the display tick can go, `is_busy` becomes "waits or is painted". Not known: a real graphics card, where present may block for a whole refresh; with no overlap main then waits with it. |
 | pictures | equal in all five scenes only with check-thread-2. check-thread-0 differs by one level in the zoom (234 of 240 steps) and in 2 steps of the chat. |
 
-Still open: the memory (zoom +9, stickers +7, chat +4 MB) and the limit of the counts, see 5.
+Still open: the memory of the stickers (3d) and the limit of the counts (5). Newest state: section 7.
 
 ## 6. The six commits, read as the strict maintainer
 

@@ -1,0 +1,31 @@
+17:25:45 chat-fling-live
+times chat-fling-live
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+thread-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TICK_0-LOOM_APART_TIMES_1   14.845 [14.483 to 15.526]    1.062 [0.986 to 1.134]    1.963 [1.885 to 2.083]    2.910 [2.801 to 3.231]   17.414 [17.165 to 17.568]   23.524 [22.322 to 24.163]  244.270 [244.008 to 244.445] 5 runs
+thread-LOOM_APART_TIMES_1                            14.810 [14.666 to 15.955]    2.038 [2.012 to 2.357]    1.974 [1.862 to 2.289]    3.050 [2.842 to 3.573]   16.500 [15.787 to 18.469]   21.889 [20.773 to 24.080]  239.887 [239.680 to 240.105] 5 runs
+thread-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TIMES_1   14.660 [13.913 to 15.985]    1.021 [0.936 to 1.204]    1.990 [1.802 to 2.142]    2.897 [2.619 to 3.462]   18.842 [17.960 to 20.968]   27.787 [25.442 to 36.711]  244.367 [244.309 to 245.695] 5 runs
+17:29:49 media-grid-zoom
+times media-grid-zoom
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+thread-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TICK_0-LOOM_APART_TIMES_1   47.774 [47.183 to 49.639]    0.759 [0.747 to 0.790]    3.185 [2.988 to 3.382]    6.499 [6.387 to 6.625]   31.093 [29.401 to 32.966]   35.792 [33.184 to 40.025]  367.398 [365.250 to 370.121] 5 runs
+thread-LOOM_APART_TIMES_1                            47.630 [46.893 to 52.338]    1.519 [1.485 to 1.693]    3.385 [3.197 to 3.725]    6.953 [6.349 to 8.291]   32.519 [30.701 to 36.783]   38.686 [37.587 to 43.960]  331.910 [330.406 to 334.453] 5 runs
+thread-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TIMES_1   48.555 [47.285 to 48.860]    0.778 [0.749 to 0.793]    3.292 [3.192 to 3.366]    6.567 [6.229 to 6.747]   32.074 [30.529 to 33.743]   38.821 [37.975 to 41.406]  368.043 [367.250 to 369.488] 5 runs
+17:34:53 media-grid-fling
+times media-grid-fling
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+thread-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TICK_0-LOOM_APART_TIMES_1   25.411 [24.545 to 26.923]    1.378 [1.268 to 1.502]    2.563 [2.430 to 2.770]    3.007 [2.940 to 3.208]   35.084 [33.964 to 37.413]   39.436 [39.002 to 43.824]  275.531 [274.879 to 275.746] 5 runs
+thread-LOOM_APART_TIMES_1                            25.404 [24.209 to 25.956]    2.059 [1.878 to 2.259]    2.657 [2.476 to 2.743]    3.034 [2.931 to 3.303]   35.025 [32.726 to 36.556]   39.354 [37.671 to 40.893]  275.355 [274.957 to 275.719] 5 runs
+thread-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TIMES_1   24.921 [23.634 to 26.040]    1.339 [1.201 to 1.441]    2.621 [2.396 to 2.815]    3.176 [2.957 to 3.319]   34.147 [33.084 to 38.235]   41.476 [37.427 to 41.878]  275.578 [275.363 to 277.574] 5 runs
+17:39:16 search-typing
+times search-typing
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+thread-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TICK_0-LOOM_APART_TIMES_1    9.111 [8.419 to 10.772]    1.625 [1.473 to 1.991]    5.845 [5.130 to 6.618]    9.873 [8.846 to 11.403]   14.992 [13.805 to 16.657]   18.160 [17.830 to 21.835]  198.570 [198.207 to 200.031] 5 runs
+thread-LOOM_APART_TIMES_1                             9.523 [8.381 to 10.434]    2.938 [2.345 to 3.099]    5.629 [5.033 to 7.708]   10.199 [8.248 to 11.886]   14.302 [12.814 to 16.419]   17.558 [15.579 to 20.577]  200.555 [200.059 to 200.660] 5 runs
+thread-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TIMES_1    9.735 [8.199 to 11.288]    1.764 [1.409 to 2.006]    6.164 [4.982 to 7.638]   10.205 [8.355 to 15.394]   15.427 [13.003 to 19.806]   20.461 [16.697 to 25.308]  198.703 [198.230 to 199.586] 5 runs
+17:43:16 sticker-grid-fling
+times sticker-grid-fling
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+thread-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TICK_0-LOOM_APART_TIMES_1    9.275 [8.983 to 10.708]    1.407 [1.364 to 1.653]    2.575 [2.529 to 3.097]    2.967 [2.842 to 3.840]   10.718 [10.187 to 13.521]   11.782 [10.884 to 14.651]  250.301 [250.223 to 250.758] 5 runs
+thread-LOOM_APART_TIMES_1                             9.723 [8.799 to 10.352]    2.315 [2.100 to 2.459]    2.809 [2.539 to 3.086]    3.050 [2.956 to 3.859]   11.917 [10.290 to 12.898]   13.014 [10.671 to 14.248]  246.844 [246.707 to 247.141] 5 runs
+thread-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_TIMES_1    9.143 [8.450 to 9.995]    1.369 [1.252 to 1.539]    2.560 [2.356 to 2.853]    3.022 [2.568 to 3.445]   10.657 [9.605 to 11.942]   11.992 [11.343 to 13.541]  250.555 [250.332 to 250.750] 5 runs
+ALLDONE

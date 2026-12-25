@@ -1,0 +1,19 @@
+chat-fling-live run t2 rc 0 pictures 240, jobs 0, last: , effect lines 0
+chat-fling-live run three rc 0 pictures 240, jobs 0, last: , effect lines 0
+chat-fling-live run d2-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_WAIT_1-LOOM_APART_STATS_1 rc 0 pictures 240, jobs 280, last: apart-job 280 presented 280 us 2759, effect lines 0
+chat-fling-live run h2 rc 0 pictures 240, jobs 0, last: , effect lines 0
+chat-fling-live run t1-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_WAIT_1-LOOM_APART_STATS_1 rc 0 pictures 240, jobs 280, last: apart-job 280 presented 280 us 2502, effect lines 0
+chat-fling-live run thread rc 0 pictures 240, jobs 0, last: , effect lines 0
+chat-fling-live run t1 rc 0 pictures 240, jobs 0, last: , effect lines 0
+== thread against t1: 240 of 240 steps equal, 0 missing, first other -1; other by one level only in 0 steps; most pixels 0, largest channel step 0
+  step:pixels/more than one level/largest[area]
+== thread against t2: 240 of 240 steps equal, 0 missing, first other -1; other by one level only in 0 steps; most pixels 0, largest channel step 0
+  step:pixels/more than one level/largest[area]
+== thread against three: 240 of 240 steps equal, 0 missing, first other -1; other by one level only in 0 steps; most pixels 0, largest channel step 0
+  step:pixels/more than one level/largest[area]
+== thread against h2: 240 of 240 steps equal, 0 missing, first other -1; other by one level only in 0 steps; most pixels 0, largest channel step 0
+  step:pixels/more than one level/largest[area]
+== thread against t1-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_WAIT_1-LOOM_APART_STATS_1: 238 of 240 steps equal, 0 missing, first other 121; other by one level only in 2 steps; most pixels 9, largest channel step 1
+  step:pixels/more than one level/largest[area] 121:1/0/1[220,1273-220,1273] 122:9/0/1[113,1149-339,1202]
+== thread against d2-LOOM_APART_1-GPUI_RENDERER_cpu-LOOM_APART_WAIT_1-LOOM_APART_STATS_1: 240 of 240 steps equal, 0 missing, first other -1; other by one level only in 0 steps; most pixels 0, largest channel step 0
+  step:pixels/more than one level/largest[area]

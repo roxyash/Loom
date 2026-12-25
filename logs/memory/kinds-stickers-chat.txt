@@ -1,0 +1,32 @@
+total 247.0 anon mmap: 1.9 files: 183.0 main arena: 29.2 shared: 29.9 stack: 0.2 thread arenas: 2.8
+   drop sticker-grid-fling A=1 peakMegabytes 246.8
+total 253.4 anon mmap: 2.0 files: 182.6 main arena: 14.9 shared: 33.2 stack: 0.2 thread arenas: 20.5
+   drop sticker-grid-fling LOOM_APART=1 GPUI_RENDERER=cpu peakMegabytes 253.1
+total 250.9 anon mmap: 2.0 files: 183.3 main arena: 11.5 shared: 33.2 stack: 0.2 thread arenas: 20.8
+   thread sticker-grid-fling LOOM_APART=1 GPUI_RENDERER=cpu peakMegabytes 250.7
+total 247.2 anon mmap: 1.9 files: 182.8 main arena: 29.5 shared: 29.9 stack: 0.2 thread arenas: 3.0
+   drop sticker-grid-fling A=1 peakMegabytes 247.0
+total 254.1 anon mmap: 2.0 files: 182.8 main arena: 15.0 shared: 33.2 stack: 0.2 thread arenas: 20.9
+   drop sticker-grid-fling LOOM_APART=1 GPUI_RENDERER=cpu peakMegabytes 253.9
+total 251.0 anon mmap: 2.0 files: 183.5 main arena: 11.5 shared: 33.2 stack: 0.2 thread arenas: 20.7
+   thread sticker-grid-fling LOOM_APART=1 GPUI_RENDERER=cpu peakMegabytes 250.7
+total 253.8 anon mmap: 2.0 files: 183.0 main arena: 35.4 shared: 33.2 stack: 0.2
+   drop sticker-grid-fling LOOM_APART=1 GPUI_RENDERER=cpu MALLOC_ARENA_MAX=1 peakMegabytes 253.6
+total 245.6 anon mmap: 1.9 files: 182.6 main arena: 31.0 shared: 29.9 stack: 0.2
+   drop sticker-grid-fling A=1 MALLOC_ARENA_MAX=1 peakMegabytes 245.4
+total 240.1 anon mmap: 2.2 files: 137.8 main arena: 61.8 shared: 30.5 stack: 0.4 thread arenas: 7.4
+   drop chat-fling-live A=1 peakMegabytes 239.9
+total 240.7 anon mmap: 2.3 files: 137.8 main arena: 35.3 shared: 30.5 stack: 0.4 thread arenas: 34.5
+   drop chat-fling-live LOOM_APART=1 GPUI_RENDERER=cpu peakMegabytes 240.5
+total 244.8 anon mmap: 2.3 files: 137.7 main arena: 35.3 shared: 34.5 stack: 0.4 thread arenas: 34.7
+   thread chat-fling-live LOOM_APART=1 GPUI_RENDERER=cpu peakMegabytes 244.7
+total 240.1 anon mmap: 2.2 files: 137.9 main arena: 61.8 shared: 30.5 stack: 0.4 thread arenas: 7.4
+   drop chat-fling-live A=1 peakMegabytes 239.9
+total 241.2 anon mmap: 2.3 files: 138.4 main arena: 35.3 shared: 30.4 stack: 0.4 thread arenas: 34.4
+   drop chat-fling-live LOOM_APART=1 GPUI_RENDERER=cpu peakMegabytes 240.6
+total 244.5 anon mmap: 2.3 files: 137.7 main arena: 35.3 shared: 34.5 stack: 0.4 thread arenas: 34.4
+   thread chat-fling-live LOOM_APART=1 GPUI_RENDERER=cpu peakMegabytes 244.3
+total 238.6 anon mmap: 2.3 files: 137.9 main arena: 67.6 shared: 30.5 stack: 0.4
+   drop chat-fling-live LOOM_APART=1 GPUI_RENDERER=cpu MALLOC_ARENA_MAX=1 peakMegabytes 238.4
+total 238.8 anon mmap: 2.2 files: 137.9 main arena: 67.8 shared: 30.5 stack: 0.4
+   drop chat-fling-live A=1 MALLOC_ARENA_MAX=1 peakMegabytes 238.6

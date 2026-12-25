@@ -1,0 +1,9 @@
+three-chat-fling-live rc 0, parts 890, 135 s, three f1624707cf779f9c90188eaf4b9b75ca4a858501
+three-media-grid-fling rc 0, parts 890, 152 s, three f1624707cf779f9c90188eaf4b9b75ca4a858501
+three-chat-fling-live-LOOM_APART_1-GPUI_RENDERER_cpu rc 0, parts 890, 128 s, three f1624707cf779f9c90188eaf4b9b75ca4a858501
+three-media-grid-zoom-LOOM_APART_1-GPUI_RENDERER_cpu rc 0, parts 890, 158 s, three f1624707cf779f9c90188eaf4b9b75ca4a858501
+three-chat-fling-live                       8.229   7.472   15.63   29.20  136.62     240    8.23      0   0.000     0  0.000
+three-media-grid-fling                      6.371   6.510   11.71   13.13   14.73     240    6.37      0   0.000     0  0.000
+three-chat-fling-live-LOOM_APART_1-GPUI_RENDERER_cpu    4.098   2.797   12.55   15.56   21.74     240    4.10      0   0.000     0  0.000
+three-media-grid-zoom-LOOM_APART_1-GPUI_RENDERER_cpu    2.650   0.804   14.93   36.38   40.79      17   23.00      0   0.000   223  1.098
+COUNTDONE

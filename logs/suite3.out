@@ -1,0 +1,9 @@
+tests 3559 bundle .build/debug/LoomDesktopPackageTests.xctest
+part /root/r/suite/thread3/n1.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 36.198 (36.198) seconds
+part /root/r/suite/thread3/n0.aa rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 55.784 (55.784) seconds
+part /root/r/suite/thread3/n1.ab rc 0 	 Executed 468 tests, with 0 failures (0 unexpected) in 27.161 (27.161) seconds
+part /root/r/suite/thread3/n2.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 91.994 (91.994) seconds
+part /root/r/suite/thread3/n0.ab rc 1 	 Executed 593 tests, with 13 failures (0 unexpected) in 109.804 (109.804) seconds
+part /root/r/suite/thread3/n2.ab rc 0 	 Executed 398 tests, with 0 failures (0 unexpected) in 114.03 (114.03) seconds
+      7 SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne
+      6 SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene
