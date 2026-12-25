@@ -256,11 +256,12 @@ final class KeptLook {
 @dynamicMemberLookup
 final class Moving {
     let frame: CGRect
+    let isKept: Bool
     private let look: KeptLook
 
-    init(_ look: KeptLook, _ frame: CGRect) { (self.look, self.frame) = (look, frame) }
+    init(_ look: KeptLook, _ frame: CGRect, isKept: Bool = true) { (self.look, self.frame, self.isKept) = (look, frame, isKept) }
 
-    convenience init(_ shown: Shown) { self.init(KeptLook(shown), shown.frame) }
+    convenience init(_ shown: Shown, isKept: Bool = false) { self.init(KeptLook(shown), shown.frame, isKept: isKept) }
 
     var shown: Shown {
         var out = look.shown
@@ -967,15 +968,14 @@ final class Animations {
 
     var onlyFlies: Bool { timed.isEmpty && matching.isEmpty }
 
-    func flies(_ e: Element) -> Bool {
-        guard lag == 0, tail == 0, let motion = motion(of: e) else { return false }
-        return !motion.dressing && motion.frames == nil && motion.settling == nil
+    func flies(_ e: Element, _ shown: Moving) -> Bool {
+        lag == 0 && tail == 0 && (shown.isKept || motion(of: e).map { !$0.dressing && $0.frames == nil && $0.settling == nil } == true)
     }
 
     func isSliding(_ e: Element) -> Bool { lag == 0 && tail == 0 && slides[ObjectIdentifier(e)]?.element === e }
 
     func flight(of e: Element) -> Flight? {
-        guard flies(e), let motion = motion(of: e) else { return nil }
+        guard lag == 0, tail == 0, let motion = motion(of: e), !motion.dressing, motion.frames == nil, motion.settling == nil else { return nil }
         return (motion.center.leg, motion.size.leg)
     }
 
@@ -1114,7 +1114,7 @@ final class Animations {
 
     func shown(_ e: Element, _ known: Known, _ rest: Rest, palette: Palette, reduced: Bool, _ model: () -> Shown) -> (look: Moving, running: Bool) {
         let s = e.style, now = self.time, time = clock(e, at: now), host = now - lag + mediaOffset, ends = lag == 0 && tail == 0
-        func present(_ motion: Motion, _ model: Shown, running: Bool) -> (Moving, Bool) {
+        func present(_ motion: Motion, _ model: Shown, running: Bool, isKept: Bool = false) -> (Moving, Bool) {
             guard !reduced else {
                 (motion.frames, motion.settling, motion.stamp) = (nil, nil, nil)
                 guard s.scrub == nil, let frames = s.keyframes else { return (Moving(model), running) }
@@ -1122,7 +1122,7 @@ final class Animations {
                 frames.hold(e, &held)
                 return (Moving(held), running)
             }
-            guard motion.plays(rest) else { return (Moving(model), running) }
+            guard motion.plays(rest) else { return (Moving(model, isKept: isKept), running) }
             var output = model
             if motion.settling?.apply(to: &output, at: time) == false { motion.settling = nil }
             if motion.stamp != rest.stamp, motion.frames?.source != s.keyframes || motion.frames?.movesMask == false && ElementMask.isPath(e) && s.keyframes?.movesShape == true {
@@ -1196,6 +1196,6 @@ final class Animations {
         }
         let dressing = motion.dressing
         motion.kept = dressing ? nil : (rest, KeptLook(out))
-        return present(motion, out, running: moves || dressing)
+        return present(motion, out, running: moves || dressing, isKept: !dressing)
     }
 }

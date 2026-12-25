@@ -917,7 +917,7 @@ final class Painter {
             let isCarrying = carry.isOpen && (look.clips || leaf)
             defer { if isCarrying { leave(e, canvas, visible) } }
             if look.clips || leaf {
-                let area = c.t.area(bounds), isSeen = carry.isLate || area.touches(visible, within: 60)
+                let area = c.t.area(bounds), isSeen = area.touches(visible, within: 60) || carry.isLate
                 if isCarrying { carry.enter(area, margin: 60, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty, isSeen: isSeen) }
                 if !isSeen { return postpone(e, canvas, visible) }
             }
@@ -996,8 +996,8 @@ final class Painter {
         }
         let blur = shown?.blur ?? look.blur
         let isBounded = (look.clips || leaf) && look.path == nil, cuts = look.clips || e.kind.isScroll, margin = 60 + 3 * blur * c.t.magnitude
-        let isSeen = !isBounded || carry.isLate || area.touches(visible, within: margin) || bend != nil && c.reaches(visible.wider(margin), bounds, bend)
-        if carry.isOpen, bend != nil || look.guarded || look.isFractional || !c.t.isEven || shown != nil && (!animations.flies(e) || c.t != canvas.t.moved(frame.origin.x.native, frame.origin.y.native)) { carry.halt() }
+        let isSeen = !isBounded || area.touches(visible, within: margin) || carry.isLate || bend != nil && c.reaches(visible.wider(margin), bounds, bend)
+        if carry.isOpen, bend != nil || look.guarded || look.isFractional || !c.t.isEven || shown.map({ !animations.flies(e, $0) || c.t != canvas.t.moved(frame.origin.x.native, frame.origin.y.native) }) == true { carry.halt() }
         let isCarrying = carry.isOpen && (shown != nil || isBounded || cuts)
         defer { if isCarrying { leave(e, canvas, visible) } }
         if isCarrying { carry.enter(area, flying: shown == nil ? nil : e, by: canvas.t.a, margin: isBounded ? margin : .infinity, cuts: cuts, snaps: !c.clips.isEmpty, isSeen: isSeen) }
@@ -1462,7 +1462,7 @@ final class Painter {
         animations.play(e, rest, opacity: shown.look.opacity)
         if shown.running, !animations.stands(e) {
             if deferringWake, animations.canSleepWhenCulled(e) { return (shown.look, true) }
-            fly(if: animations.flies(e))
+            fly(if: animations.flies(e, shown.look))
         }
         return (shown.look, false)
     }
