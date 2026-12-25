@@ -1,7 +1,8 @@
 use super::frame::{Record, Text, Texture, floats, scalar, word};
+use super::motion::Motion;
 use anyhow::{Context, Result, ensure};
 use gpui::{CornerCurve, DevicePixels, Size};
-use std::rc::Rc;
+use std::{ops::Range, rc::Rc};
 use tiny_skia::Transform;
 
 pub(super) type Area = [f32; 4];
@@ -33,6 +34,10 @@ impl Item {
         self.at + self.len as usize
     }
 
+    pub fn payload(&self) -> Range<usize> {
+        self.at + 8..self.byte_end()
+    }
+
     pub fn group_end(&self) -> Option<usize> {
         match self.content {
             Content::Group { end, .. } => Some(end),
@@ -59,6 +64,7 @@ pub(super) struct Run {
 #[derive(Default)]
 pub(super) struct List {
     pub sequence: u64,
+    pub motion: Option<Rc<Motion>>,
     pub items: Vec<Item>,
     pub casts: bool,
     pub reads_below: bool,
@@ -395,7 +401,17 @@ impl List {
         &self.bytes[item.at..item.byte_end()]
     }
 
+    pub fn replace(&mut self, i: usize, at: usize, value: f32) -> Result<()> {
+        ensure!(value.abs() <= 1e9, "invalid geometry");
+        self.bytes[at..at + 4].copy_from_slice(&value.to_le_bytes());
+        if let Content::Path { local, .. } = &mut self.items[i].content {
+            *local = None;
+        }
+        Ok(())
+    }
+
     pub fn clear(&mut self) {
+        self.motion = None;
         self.items.clear();
         self.bytes.clear();
         self.reads_below = false;

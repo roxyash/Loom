@@ -1,5 +1,6 @@
 use super::*;
 use list::{Content, List, Run};
+use motion::Motion;
 use gpui::{
     AtlasKey, AtlasTile, CornerCurve, FontId, GlyphId, Hsla, ImageId, Pixels, PlatformAtlas,
     RenderGlyphParams, RenderImageParams, rgba,
@@ -12,12 +13,14 @@ use std::{
 };
 
 pub(super) const KEEP: u32 = 32;
+pub(super) const MOTION: u32 = 33;
+pub(super) const PACES: u32 = 34;
 
 pub(super) fn word(bytes: &[u8], i: usize) -> u32 {
     u32::from_le_bytes(bytes[i..i + 4].try_into().unwrap())
 }
 
-fn wide(bytes: &[u8], i: usize) -> u64 {
+pub(super) fn wide(bytes: &[u8], i: usize) -> u64 {
     u64::from_le_bytes(bytes[i..i + 8].try_into().unwrap())
 }
 
@@ -722,6 +725,15 @@ pub(super) fn read(
             (KEEP, 16) => {
                 ensure!(list.sequence == wide(p, 0), "kept records of another frame");
                 runs.push(next.keep(list, word(p, 8) as usize, word(p, 12) as usize)?);
+                continue;
+            }
+            (MOTION, _) => {
+                next.motion = Some(Rc::new(Motion::read(p, list)?));
+                continue;
+            }
+            (PACES, _) => {
+                let motion = next.motion.take().or_else(|| list.motion.clone());
+                runs = motion.context("no motion")?.apply(p, list, next)?;
                 continue;
             }
             (3, 64) => {

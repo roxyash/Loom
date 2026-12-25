@@ -126,6 +126,12 @@ final class GPUIMirror {
     private var animates = false
     private var sequence: UInt64 = 0
     private var delay = 0.0
+    var flies = false
+    var hostTime = CACurrentMediaTime
+    private(set) var paces: GPUIPaces?
+    private var paced = 0
+    private var flight: GPUIFlight?
+    private var takeOffs = 0
     private var onlyChild: [ObjectIdentifier: CALayer?] = [:]
     private var kinds: [ObjectIdentifier: GPUIMirrorKind] = [:]
     private var glassContainers: [ObjectIdentifier: Bool] = [:]
@@ -158,6 +164,7 @@ final class GPUIMirror {
     }
 
     func encodeAgain() {
+        flight = nil
         isStill = false
         encodesInPlace = false
     }
@@ -167,14 +174,26 @@ final class GPUIMirror {
     }
 
     private func encoded(root: CALayer, size: CGSize, scale: CGFloat, time: Double) -> GPUIMirrorFrame {
+        let isQuiet = applyChanges()
+        if let flight {
+            if isQuiet, size == lastSize, max(1, scale) == lastScale, timing == currentTiming, let values = flight.values(at: hostTime()), !checkRoster() {
+                statistics = Statistics()
+                return GPUIMirrorFrame(parts: encoder.fly(flight.takeMotion(), to: values, sequence: sequence, time: time), natives: shownNatives, animates: true)
+            }
+            encodeAgain()
+        }
         guard needsWalk(root, size: size, scale: scale) else {
             statistics = Statistics()
             return GPUIMirrorFrame(parts: [], natives: shownNatives, animates: false, isUnchanged: true)
         }
+        if !isQuiet { takeOffs = 0 }
+        paces = flies && isQuiet && takeOffs < Self.takeOffLimit ? GPUIPaces() : nil
+        defer { paces = nil }
         let result = frame(root: root, size: size, scale: scale, time: time, sink: encoder)
         let taking = CACurrentMediaTime()
         let taken = encoder.take()
         statistics.uploadSeconds += CACurrentMediaTime() - taking
+        if let paces, result.animates { takeOff(root, size: size, with: paces) }
         return GPUIMirrorFrame(parts: taken, natives: result.natives, animates: result.animates, isUnchanged: !encoder.changes)
     }
 
@@ -185,35 +204,58 @@ final class GPUIMirror {
         return checkRoster()
     }
 
-    private func applyChanges() {
-        guard let changes = GPUIMirrorChanges.shared.take(self) else { return forgetTree() }
-        for change in changes { roster[change.id]?.expire(change.parts) }
-        for id in emitters.restarted() { roster[id]?.expire(.look) }
+    private var currentTiming: Int { GPUIMirrorChanges.shared.timing + adoptions }
+
+    @discardableResult
+    private func applyChanges() -> Bool {
+        guard let changes = GPUIMirrorChanges.shared.take(self) else {
+            forgetTree()
+            return false
+        }
+        var isQuiet = true
+        func expire(_ id: ObjectIdentifier, _ parts: GPUILayerParts) {
+            guard let state = roster[id] else { return }
+            state.expire(parts)
+            isQuiet = false
+        }
+        for change in changes { expire(change.id, change.parts) }
+        for id in emitters.restarted() { expire(id, .look) }
+        return isQuiet
+    }
+
+    private static let takeOffLimit = 3
+    private static let shortestFlight = 0.06
+
+    private func takeOff(_ root: CALayer, size: CGSize, with paces: GPUIPaces) {
+        takeOffs += 1
+        guard !paces.isRefused, !paces.found.isEmpty, volatile == paced, !resources.hasPendingWork, paces.last(until: now + Self.shortestFlight) else { return }
+        let rest = GPUIDisplayEncoder.wideWords(items), natives = natives
+        var trials: [ContiguousArray<GPUIWideWord>] = []
+        for trial in paces.found.indices.map({ GPUIPaces.Trial.one($0) }) + [.all] {
+            paces.trial = trial
+            beginWalk()
+            resources.edit.scope { walkRoot(root, size: size) }
+            guard !paces.isRefused, self.natives == natives else { return encodeAgain() }
+            trials.append(GPUIDisplayEncoder.wideWords(items))
+        }
+        encodeAgain()
+        let proof = trials.removeLast()
+        guard let motion = GPUIMotion(rest, trials: trials, proof: proof, paces: paces.found.map { ($0.value, $0.step) }) else { return }
+        flight = GPUIFlight(paces.found, motion)
     }
 
     func frame(root: CALayer, size: CGSize, scale: CGFloat, time: Double, sink: GPUIDisplaySink) -> (natives: [CGRect], animates: Bool) {
         let started = CACurrentMediaTime()
         applyChanges()
         self.time = time
-        now = CACurrentMediaTime()
-        timing = GPUIMirrorChanges.shared.timing + adoptions
+        now = hostTime()
+        timing = currentTiming
         self.scale = max(1, scale)
         lastSize = size
         lastScale = self.scale
-        sequence += 1
         statistics = Statistics()
-        swap(&items, &lastItems)
-        swap(&natives, &lastNatives)
-        change(\.items) { $0.removeAll(keepingCapacity: true) }
-        change(\.natives) { $0.removeAll(keepingCapacity: true) }
-        change(\.reuses, from: GPUIRepeats()) { $0.removeAll(keepingCapacity: true) }
-        change(\.emitted) { $0.removeAll(keepingCapacity: true) }
         animates = false
-        volatile = 0
-        extent = .null
-        isSnapped = false
-        delay = 0
-        change(\.onlyChild, from: [:]) { $0.removeAll(keepingCapacity: true) }
+        beginWalk()
         colors.trim()
         resources.beginFrame()
         videoFrames.beginFrame()
@@ -234,6 +276,22 @@ final class GPUIMirror {
         isStill = !continues && volatile == 0
         forgetDropped(all: !continues)
         return (shownNatives, continues)
+    }
+
+    private func beginWalk() {
+        sequence += 1
+        swap(&items, &lastItems)
+        swap(&natives, &lastNatives)
+        change(\.items) { $0.removeAll(keepingCapacity: true) }
+        change(\.natives) { $0.removeAll(keepingCapacity: true) }
+        change(\.reuses, from: GPUIRepeats()) { $0.removeAll(keepingCapacity: true) }
+        change(\.emitted) { $0.removeAll(keepingCapacity: true) }
+        volatile = 0
+        paced = 0
+        extent = .null
+        isSnapped = false
+        delay = 0
+        change(\.onlyChild, from: [:]) { $0.removeAll(keepingCapacity: true) }
     }
 
     private func draw(in sink: GPUIDisplaySink) {
@@ -351,7 +409,9 @@ final class GPUIMirror {
     private func refresh(_ state: GPUILayerState) {
         if state.isStale || state.isAnimated || state.isHostedGlass { state.read(in: self, delay: delay) }
         state.isDirty = false
-        if state.isAnimated { volatile += 1 }
+        guard state.isAnimated else { return }
+        volatile += 1
+        if state.isPaced { paced += 1 }
     }
 
     private func forgetReuse(from first: Int) {
@@ -716,7 +776,7 @@ final class GPUIMirror {
 
     private func visit(_ state: GPUILayerState, parent: GPUILayerState, space: GPUIMirrorSpace) {
         let clean = !state.isDirty
-        let before = volatile
+        let before = volatile, pacedBefore = paced
         let waits = state.isAnimated && !state.isStale && !state.isHostedGlass
         if !waits { refresh(state) }
         guard !state.isHidden else { return }
@@ -727,12 +787,17 @@ final class GPUIMirror {
             state.isDirty = false
             state.emitted = nil
             volatile = before
+            paced = pacedBefore
             return
         }
         if waits { refresh(state) }
         guard state.opacity > 0.001, state.kind != .backdrop else { return }
-        let placed = state.space(in: space, of: parent)
+        var placed = state.space(in: space, of: parent)
         guard !placed.facesAway else { return }
+        if paces != nil, state.isAnimated {
+            placed.space.clip = Self.everywhere
+            placed.space.isFree = true
+        }
         let redrawn = state.takeRedraw()
         if clean, !redrawn, state.opacity == state.emittedOpacity ? reuse(state, in: placed.space) || rewrap(state, in: placed.space) : rewrap(state, in: placed.space) { return }
         let start = items.count, native = natives.count

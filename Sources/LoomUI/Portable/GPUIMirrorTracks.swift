@@ -195,7 +195,7 @@ final class GPUILayerTracks {
         }
     }
 
-    struct Ease {
+    struct Ease: Equatable {
         let x1, y1, x2, y2: Double
         let isLinear: Bool
 
@@ -228,7 +228,7 @@ final class GPUILayerTracks {
         }
     }
 
-    struct Spring {
+    struct Spring: Equatable {
         let frequency: Double
         let damping: Double
         let velocity: Double
@@ -247,7 +247,7 @@ final class GPUILayerTracks {
         }
     }
 
-    struct Timing {
+    struct Timing: Equatable {
         let begin: Double
         let speed: Double
         let offset: Double
@@ -311,10 +311,12 @@ final class GPUILayerTracks {
         var isAdditive: Bool
 
         enum Sample { case rest, ended, value(SIMD4<Double>) }
+        private enum Place { case waits, rest, ended, at(Double, moves: Bool) }
 
-        func apply(_ now: Double, to shown: inout GPUIAnimated) -> Bool {
+        func apply(_ now: Double, to shown: inout GPUIAnimated, paces: GPUIPaces? = nil) -> Bool {
             let current = target.read(shown)
-            switch sample(at: now, over: current) {
+            if target == .rotation || target == .angle { paces?.refuse() }
+            switch sample(at: now, over: current, paces: paces) {
             case .rest: return true
             case .ended: return false
             case let .value(value):
@@ -333,32 +335,75 @@ final class GPUILayerTracks {
             }
         }
 
-        private func sample(at now: Double, over current: SIMD4<Double>) -> Sample {
-            var parent = now
+        private func place(at now: Double) -> Place {
+            var parent = now, moves = true
             if let group {
                 switch group.moment(now) {
-                case .inactive: return .rest
+                case .inactive: return .waits
                 case .over:
                     if group.ends { return .ended }
                     guard group.fillsAfter else { return .rest }
                     parent = groupEase(group.last / group.duration) * group.duration
+                    moves = false
                 case let .at(time): parent = groupEase(time / group.duration) * group.duration
                 }
             }
-            let time: Double
             switch timing.moment(parent) {
-            case .inactive: return .rest
+            case .inactive: return moves ? .waits : .rest
             case .over:
                 if group == nil, timing.ends { return .ended }
-                guard timing.fillsAfter else { return .rest }
-                time = timing.last
-            case let .at(moment): time = moment
+                return timing.fillsAfter ? .at(timing.last, moves: false) : .rest
+            case let .at(time): return .at(time, moves: moves)
             }
+        }
+
+        private func sample(at now: Double, over current: SIMD4<Double>, paces: GPUIPaces? = nil) -> Sample {
+            switch place(at: now) {
+            case .waits:
+                paces?.refuse()
+                return .rest
+            case .rest: return .rest
+            case .ended: return .ended
+            case let .at(time, moves): return .value(value(at: time, over: current, paces: moves ? paces : nil))
+            }
+        }
+
+        private func value(at time: Double, over current: SIMD4<Double>, paces: GPUIPaces?) -> SIMD4<Double> {
             switch curve {
-            case let .ease(ease, from, to): return .value(Self.mix(from ?? current, to ?? current, ease(time / timing.duration)))
-            case let .spring(spring, from, to): return .value(Self.mix(from ?? current, to ?? current, spring(time)))
-            case let .keys(ease, times, values, eases, isDiscrete):
-                return .value(Self.key(ease(time / timing.duration), times, values, eases, isDiscrete))
+            case let .ease(_, from, to), let .spring(_, from, to):
+                let part = part(at: time)
+                return Self.mix(from ?? current, to ?? current, paces?.moved(part, between: [0, 1], by: self) ?? part)
+            case let .keys(_, times, values, eases, isDiscrete):
+                var value = Self.key(part(at: time), times, values, eases, isDiscrete)
+                guard let paces else { return value }
+                for axis in 0 ..< (target.readsNumber ? 1 : 4) where values.contains(where: { $0[axis] != values[0][axis] }) {
+                    value[axis] = paces.moved(value[axis], between: values.map { $0[axis] }, by: self, axis: axis)
+                }
+                return value
+            }
+        }
+
+        private func part(at time: Double) -> Double {
+            switch curve {
+            case let .ease(ease, _, _), let .keys(ease, _, _, _, _): return ease(time / timing.duration)
+            case let .spring(spring, _, _): return spring(time)
+            }
+        }
+
+        func pace(at now: Double, axis: Int?) -> Double? {
+            guard case let .at(time, _) = place(at: now) else { return nil }
+            guard let axis else { return part(at: time) }
+            return value(at: time, over: .zero, paces: nil)[axis]
+        }
+
+        func keepsPace(with other: Track) -> Bool {
+            guard timing == other.timing, group == other.group, groupEase == other.groupEase else { return false }
+            switch (curve, other.curve) {
+            case let (.ease(own, _, _), .ease(known, _, _)): return own == known
+            case let (.spring(own, _, _), .spring(known, _, _)): return own == known
+            case let (.keys(own, times, values, eases, isDiscrete), .keys(known, knownTimes, knownValues, knownEases, wasDiscrete)):
+                return own == known && times == knownTimes && values == knownValues && eases == knownEases && isDiscrete == wasDiscrete
+            default: return false
             }
         }
 
@@ -439,8 +484,9 @@ final class GPUILayerTracks {
 
     var reach: LoomMotionReach { LoomMotionReach([tracks, looks].joined().lazy.map(\.reach)) }
 
-    func apply(at now: Double, to shown: inout GPUIAnimated) -> Bool {
-        for index in tracks.indices where !tracks[index].apply(now, to: &shown) { return false }
+    func apply(at now: Double, to shown: inout GPUIAnimated, paces: GPUIPaces? = nil) -> Bool {
+        if changesLook { paces?.refuse() }
+        for index in tracks.indices where !tracks[index].apply(now, to: &shown, paces: paces) { return false }
         return true
     }
 

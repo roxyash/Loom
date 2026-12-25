@@ -467,6 +467,125 @@ fn empty_pictures_keep_their_generation_without_an_atlas_tile() -> Result<()> {
     Ok(())
 }
 
+fn moving_tiles(shift: f32, side: f32) -> List {
+    let mut list = List::new();
+    list.push(7, &[0, 0, F(64.), F(64.), 0, 0, 0, 0]);
+    list.quad([4. + shift, 8., side, 16.], RED);
+    list.quad([40., 40., 8., 8.], BLUE);
+    list.push(11, &[F(1.), 0, 0, F(1.), F(shift), F(30.)]);
+    list.quad([2., 2., 10., 10.], GREEN);
+    list.push(12, &[]);
+    list.push(8, &[]);
+    list
+}
+
+fn doubles(values: &[f64]) -> Vec<u32> {
+    values
+        .iter()
+        .flat_map(|value| [value.to_bits() as u32, (value.to_bits() >> 32) as u32])
+        .collect()
+}
+
+fn moving_value(word: u32, base: f64, steps: &[f64]) -> Vec<u32> {
+    let mut value = vec![word, 0];
+    value.extend(doubles(&[base]));
+    value.extend(doubles(steps));
+    value
+}
+
+fn motion(values: &[Vec<u32>], paces: u32) -> Vec<u32> {
+    let mut words = vec![values.len() as u32, paces];
+    words.extend(values.iter().flatten());
+    words
+}
+
+#[test]
+fn paces_move_a_list_like_a_list_drawn_there() -> Result<()> {
+    let mut s = surface(64, 64);
+    s.read(&moving_tiles(0., 12.).finish())?;
+    let known = motion(
+        &[
+            moving_value(12, 4., &[1., 0.]),
+            moving_value(14, 12., &[0., 4.]),
+            moving_value(52, 0., &[1., 0.]),
+        ],
+        2,
+    );
+    for (frame, (shift, side)) in [(6., 12.), (6., 12.), (18.5, 20.), (0., 12.)]
+        .into_iter()
+        .enumerate()
+    {
+        let mut moved = List::new();
+        if frame == 0 {
+            moved.push(frame::MOTION, &known);
+        }
+        moved.push(
+            frame::PACES,
+            &doubles(&[shift as f64, (side as f64 - 12.) / 4.]),
+        );
+        let pixels = s.read(&moved.finish())?;
+        let mut fresh = surface(64, 64);
+        let expected = fresh.read(&moving_tiles(shift, side).finish())?;
+        assert_eq!(s.list.bytes(), fresh.list.bytes(), "frame {frame}");
+        assert!(pixels == expected, "frame {frame}");
+    }
+    let mut kept = List::new();
+    kept.push(frame::KEEP, &[1, 0, 0, 7]);
+    s.read(&kept.finish())?;
+    let mut stopped = List::new();
+    stopped.push(frame::PACES, &doubles(&[1., 1.]));
+    assert!(s.prepare(&[&stopped.finish()]).is_err());
+    Ok(())
+}
+
+#[test]
+fn a_frame_between_two_changes_redraws_what_moved() -> Result<()> {
+    let mut s = surface(64, 64);
+    s.read(&moving_tiles(0., 12.).finish())?;
+    let mut moved = List::new();
+    moved.push(frame::MOTION, &motion(&[moving_value(12, 4., &[1.])], 1));
+    moved.push(frame::PACES, &doubles(&[3.]));
+    s.stage(&[&moved.finish()])?;
+    let margin = damage::MARGIN_PX;
+    let expected = gpui::Bounds {
+        origin: gpui::point(DevicePixels(4 - margin), DevicePixels(8 - margin)),
+        size: size(DevicePixels(15 + 2 * margin), DevicePixels(16 + 2 * margin)),
+    };
+    assert_eq!(s.pending, damage::Damage::Rect(expected));
+    Ok(())
+}
+
+#[test]
+fn a_motion_that_does_not_fit_its_list_is_refused() -> Result<()> {
+    let one = |word: u32, base: f64| motion(&[moving_value(word, base, &[1.])], 1);
+    let refused = [
+        (one(10, 4.), vec![0.]),
+        (one(500, 4.), vec![0.]),
+        (one(12, 4.), vec![0., 0.]),
+        (one(12, 4.), vec![f64::NAN]),
+        (one(12, 4.), vec![1e12]),
+        (motion(&[], 0), vec![]),
+        (motion(&[], 17), vec![0.; 17]),
+        (
+            motion(
+                &[moving_value(13, 0., &[1.]), moving_value(12, 0., &[1.])],
+                1,
+            ),
+            vec![0.],
+        ),
+        (one(12, 4.)[..5].to_vec(), vec![0.]),
+    ];
+    for (index, (known, paces)) in refused.into_iter().enumerate() {
+        let mut s = surface(64, 64);
+        s.read(&moving_tiles(0., 12.).finish())?;
+        let mut moved = List::new();
+        moved.push(frame::MOTION, &known);
+        moved.push(frame::PACES, &doubles(&paces));
+        assert!(s.prepare(&[&moved.finish()]).is_err(), "motion {index}");
+    }
+    Ok(())
+}
+
 #[test]
 fn an_empty_mask_hides_its_content_until_the_picture_is_released() -> Result<()> {
     let mut s = surface(32, 32);

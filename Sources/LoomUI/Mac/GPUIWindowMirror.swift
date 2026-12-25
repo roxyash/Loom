@@ -68,6 +68,9 @@ final class GPUIWindowMirror: GPUIWindowBackend {
     private var isShown = false
     private var log = GPUIFrameLog()
     var submitSeconds = 0.0
+
+    init() { mirror.flies = true }
+
     var showsFrames: Bool { handle != nil }
 
     static func visibleTarget(for window: NSWindow) -> Target? {

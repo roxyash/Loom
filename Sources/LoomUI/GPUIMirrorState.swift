@@ -72,9 +72,7 @@ final class GPUILayerStyle {
 final class GPUILayerState {
     private struct Clock {
         var epoch: Int
-        var host: Double
-        var local: Double
-        var rate: Double
+        var reading: GPUIClock
     }
 
     private(set) var layers: GPUIMirrorLayers
@@ -132,6 +130,7 @@ final class GPUILayerState {
     var borderWidth: CGFloat { readStyle?.borderWidth ?? style.borderWidth }
     var border: UInt32 { style.border }
     var isStale: Bool { !stale.isEmpty }
+    var isPaced: Bool { tracks != nil }
     var shadow: GPUILayerShadow? { shadowOpacity > 0 ? style.shadow : nil }
 
     var filter: String? {
@@ -345,17 +344,19 @@ final class GPUILayerState {
         return true
     }
 
-    private func time(in mirror: GPUIMirror) -> Double {
-        if let clock, clock.epoch == mirror.timing { return GPUIMirrorStatePolicy.clockValue(local: clock.local, host: clock.host, rate: clock.rate, now: mirror.now) }
+    private func clock(in mirror: GPUIMirror) -> GPUIClock {
+        if let clock, clock.epoch == mirror.timing { return clock.reading }
         let sample = GPUIMirrorStatePolicy.sampleClock(now: mirror.now) { layer.convertTime($0, from: nil) }
-        clock = Clock(epoch: mirror.timing, host: mirror.now, local: sample.value, rate: sample.rate)
-        return sample.value
+        let reading = GPUIClock(host: mirror.now, local: sample.value, rate: sample.rate)
+        clock = Clock(epoch: mirror.timing, reading: reading)
+        return reading
     }
 
     private func animate(in mirror: GPUIMirror) -> Bool {
         guard let tracks, var sample = model else { return false }
-        let now = time(in: mirror)
-        guard tracks.apply(at: now, to: &sample), !tracks.changesLook || animateLook(by: tracks, at: now) else { return false }
+        let clock = clock(in: mirror), now = clock.time(at: mirror.now)
+        mirror.paces?.clock = clock
+        guard tracks.apply(at: now, to: &sample, paces: mirror.paces), !tracks.changesLook || animateLook(by: tracks, at: now) else { return false }
         mirror.keepAnimating()
         let changes = GPUIMirrorStatePolicy.animationChanges(
             boundsChanged: geometry.bounds != sample.bounds, cornerRadiusChanged: sample.cornerRadius != Double(cornerRadius),

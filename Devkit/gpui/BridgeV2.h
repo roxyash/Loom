@@ -19,7 +19,7 @@ enum LoomOpcode {
     LoomBegin = 1, LoomEnd = 2, LoomQuad = 3, LoomLinearGradient = 4, LoomImage = 5, LoomPath = 6,
     LoomPushClip = 7, LoomPopClip = 8, LoomPushOpacity = 9, LoomPopOpacity = 10,
     LoomPushTransform = 11, LoomPopTransform = 12, LoomRegisterImage = 13, LoomReleaseImage = 14,
-    LoomRegisterPath = 15, LoomReleasePath = 16, LoomKeep = 32
+    LoomRegisterPath = 15, LoomReleasePath = 16, LoomKeep = 32, LoomMotion = 33, LoomPaces = 34
 };
 
 #pragma pack(push, 1)
@@ -28,6 +28,8 @@ typedef struct { uint32_t major, minor; uint64_t sequence; double seconds; } Loo
 typedef struct { float x, y, width, height; } LoomRect;
 typedef struct { float topLeft, topRight, bottomRight, bottomLeft; } LoomRadii;
 typedef struct { uint64_t sequence; uint32_t first, count; } LoomKeepPayload;
+typedef struct { uint32_t valueCount, paceCount; } LoomMotionPayload;
+typedef struct { uint64_t word; double base, stepPerPace[]; } LoomMovingValue;
 enum LoomCornerCurve { LoomCircularCorners = 0, LoomContinuousCorners = 1 };
 typedef struct { uint32_t curve; } LoomOptionalTrailingCornerCurve;
 typedef struct { LoomRect rect; LoomRadii radii; } LoomClipPayload;

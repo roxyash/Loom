@@ -48,6 +48,7 @@ struct GPUIMirrorSpace {
     var clip: CGRect
     var flipped = true
     var projection: GPUIProjection?
+    var isFree = false
 
     var upright: CGAffineTransform {
         flipped ? local : CGAffineTransform(a: local.a, b: local.b, c: -local.c, d: -local.d, tx: local.tx, ty: local.ty)
@@ -78,7 +79,7 @@ struct GPUIMirrorSpace {
     }
 
     func child(_ bounds: CGRect, anchor: CGPoint, position: CGPoint, flips: Bool) -> GPUIMirrorSpace {
-        var next = GPUIMirrorSpace(local: local, surface: surface, clip: clip, flipped: flipped != flips)
+        var next = GPUIMirrorSpace(local: local, surface: surface, clip: clip, flipped: flipped != flips, isFree: isFree)
         let pivot = CGPoint(x: bounds.origin.x + anchor.x * bounds.size.width, y: bounds.origin.y + anchor.y * bounds.size.height)
         let dx = position.x - pivot.x, dy = position.y - pivot.y
         if flips {
@@ -100,7 +101,7 @@ struct GPUIMirrorSpace {
         let sublayersIdentity = parent.sublayerTransformIsIdentity
         let plain = sublayersIdentity && projection == nil && !transformLayer
         if plain, layer.transformIsIdentity { return (child(bounds, anchor: anchor, position: position, flips: flips), false) }
-        var next = GPUIMirrorSpace(local: local, surface: surface, clip: clip, flipped: flipped != flips)
+        var next = GPUIMirrorSpace(local: local, surface: surface, clip: clip, flipped: flipped != flips, isFree: isFree)
         let pivot = CGPoint(x: bounds.origin.x + anchor.x * bounds.size.width, y: bounds.origin.y + anchor.y * bounds.size.height)
         let transform = layer.transform
         let flip = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: 2 * bounds.origin.y + bounds.size.height)

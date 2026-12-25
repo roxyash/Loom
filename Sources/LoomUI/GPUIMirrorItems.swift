@@ -186,7 +186,7 @@ extension GPUIColor {
 }
 
 final class GPUIDisplayEncoder: GPUIDisplaySink {
-    private var writer = GPUIDisplayListWriter()
+    private var writer = GPUIDisplayListWriter<UInt32>()
     private var pixels: [(wordOffset: Int, data: NSData)] = []
     private var sequence: UInt64 = 0
     private var records = GPUIFrameRecords()
@@ -196,8 +196,8 @@ final class GPUIDisplayEncoder: GPUIDisplaySink {
     }
 
     @inline(__always)
-    private func write(_ edit: (inout GPUIDisplayListWriter) -> Void) {
-        var taken = GPUIDisplayListWriter()
+    private func write(_ edit: (inout GPUIDisplayListWriter<UInt32>) -> Void) {
+        var taken = GPUIDisplayListWriter<UInt32>()
         swap(&taken, &writer)
         edit(&taken)
         swap(&taken, &writer)
@@ -270,6 +270,22 @@ final class GPUIDisplayEncoder: GPUIDisplaySink {
         write { $0.end() }
     }
 
+    func fly(_ motion: GPUIMotion?, to values: [Double], sequence: UInt64, time: Double) -> [NSData] {
+        write {
+            $0.begin(sequence: sequence, time: time)
+            if let motion { $0.move(motion) }
+            $0.move(to: values)
+            $0.end()
+        }
+        return take()
+    }
+
+    static func wideWords(_ items: [GPUIItem]) -> ContiguousArray<GPUIWideWord> {
+        var writer = GPUIDisplayListWriter<GPUIWideWord>()
+        for item in items { writer.draw(item) }
+        return writer.words
+    }
+
     func take() -> [NSData] {
         let parts = GPUIDisplaySegments.segments(pixels, count: writer.count, isEmpty: { $0.length == 0 }) { writer.bytes($0) as NSData }
         pixels.removeAll()
@@ -277,29 +293,48 @@ final class GPUIDisplayEncoder: GPUIDisplaySink {
     }
 }
 
-private struct GPUIDisplayListWriter {
+private protocol GPUIDisplayWord {
+    init(exact: UInt32)
+    init(scalar: Double)
+}
+
+extension UInt32: GPUIDisplayWord {
+    fileprivate init(exact: UInt32) { self = exact }
+
+    fileprivate init(scalar: Double) {
+        let value = Float(scalar)
+        self = value.isFinite ? value.bitPattern : 0
+    }
+}
+
+extension GPUIWideWord: GPUIDisplayWord {
+    fileprivate init(exact: UInt32) { self = .exact(exact) }
+    fileprivate init(scalar: Double) { self = .scalar(scalar.isFinite ? scalar : 0) }
+}
+
+private struct GPUIDisplayListWriter<Word: GPUIDisplayWord> {
     private enum Opcode: UInt32 {
         case begin = 1, end, quad, linearGradient, image, path
         case pushClip, popClip, pushOpacity, popOpacity, pushTransform, popTransform
         case registerImage, releaseImage, registerPath, releasePath
         case registerGlyph, releaseGlyph, registerText, releaseText, text, registerColorGlyph
-        case keep = 32
+        case keep = 32, motion, paces
         case radialGradient = 64, sweepGradient, beginMask, maskContent, endMask
         case backdrop, beginShadow, endShadow, pushBlend, popBlend, pushLayer, popLayer
     }
 
-    private var words = ContiguousArray<UInt32>()
+    private(set) var words = ContiguousArray<Word>()
     var count: Int { words.count }
 
-    private mutating func word(_ value: UInt32) { words.append(value) }
+    private mutating func word(_ value: UInt32) { words.append(Word(exact: value)) }
 
     private mutating func wide(_ value: UInt64) {
         word(UInt32(truncatingIfNeeded: value))
         word(UInt32(truncatingIfNeeded: value >> 32))
     }
 
-    private mutating func scalar(_ value: Float) { word(value.isFinite ? value.bitPattern : 0) }
-    private mutating func scalar(_ value: CGFloat) { scalar(Float(value)) }
+    private mutating func scalar(_ value: Float) { words.append(Word(scalar: Double(value))) }
+    private mutating func scalar(_ value: CGFloat) { words.append(Word(scalar: Double(value))) }
 
     private mutating func point(_ value: CGPoint) {
         scalar(value.x)
@@ -350,7 +385,23 @@ private struct GPUIDisplayListWriter {
         word(UInt32(range.count))
     }
 
-    mutating func extendKeep(to count: Int) { words[words.count - 1] = UInt32(count) }
+    mutating func extendKeep(to count: Int) { words[words.count - 1] = Word(exact: UInt32(count)) }
+
+    mutating func move(_ motion: GPUIMotion) {
+        record(.motion, 8 + 8 * (2 * motion.words.count + motion.steps.count))
+        word(UInt32(motion.words.count))
+        word(UInt32(motion.paces))
+        for index in motion.words.indices {
+            wide(UInt64(motion.words[index]))
+            wide(motion.bases[index].bitPattern)
+            for step in motion.steps[index * motion.paces ..< (index + 1) * motion.paces] { wide(step.bitPattern) }
+        }
+    }
+
+    mutating func move(to values: [Double]) {
+        record(.paces, 8 * values.count)
+        for value in values { wide(value.bitPattern) }
+    }
 
     mutating func register(_ image: GPUIImageUpload) {
         record(.registerImage, 28 + image.bgra.length)
@@ -524,7 +575,9 @@ private struct GPUIDisplayListWriter {
     }
 
     mutating func end() { record(.end) }
+}
 
+extension GPUIDisplayListWriter where Word == UInt32 {
     func bytes(_ range: Range<Int>) -> Data {
         #if compiler(>=6.4) && _endian(little)
         if #available(macOS 10.14.4, *) {
