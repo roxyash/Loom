@@ -1285,7 +1285,7 @@ final class DesktopStage: LoomWindowSystem {
                     return picture
                 }
                 entry.awaited = nil
-                loom_host_redraw()
+                if let picture = entry.picture { loom_host_arrive(picture.id) } else { loom_host_redraw() }
             }
             if Thread.isMainThread { show() } else { DispatchQueue.main.async(execute: show) }
         }

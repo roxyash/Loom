@@ -90,7 +90,6 @@ thread_local! {
     static NEXT: RefCell<Option<Shown>> = const { RefCell::new(None) };
     static STAGING: Cell<bool> = const { Cell::new(false) };
     static ASKED: Cell<bool> = const { Cell::new(false) };
-    static ARRIVED: Cell<Option<bool>> = const { Cell::new(None) };
     static GENERATION: Cell<u64> = const { Cell::new(0) };
     static WOKEN: Cell<Option<f64>> = const { Cell::new(None) };
     static STAGED_AT: Cell<f64> = const { Cell::new(0.) };
@@ -129,7 +128,6 @@ pub struct Kept {
     next: Option<Shown>,
     staging: bool,
     asked: bool,
-    arrived: Option<bool>,
     generation: u64,
     woken: Option<f64>,
     staged_at: f64,
@@ -160,7 +158,6 @@ pub fn swap(kept: &mut Kept) {
     kept.active = ACTIVE.replace(kept.active);
     kept.staging = STAGING.replace(kept.staging);
     kept.asked = ASKED.replace(kept.asked);
-    kept.arrived = ARRIVED.replace(kept.arrived);
     kept.generation = GENERATION.replace(kept.generation);
     kept.woken = WOKEN.replace(kept.woken);
     kept.staged_at = STAGED_AT.replace(kept.staged_at);
@@ -189,7 +186,6 @@ fn stage_frame(bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) -> Opt
         let time = now();
         STAGED_AT.set(time);
         ASKED.set(false);
-        ARRIVED.set(None);
         WOKEN.set(None);
         PACED.set(None);
         #[cfg(feature = "capture")]
@@ -298,7 +294,6 @@ pub fn forget() {
     NEXT.set(None);
     STAGING.set(false);
     ASKED.set(false);
-    ARRIVED.set(None);
     WOKEN.set(None);
     PACED.set(None);
     FOLLOWING.set(false);
@@ -406,7 +401,6 @@ pub fn settle(window: &mut Window, cx: &mut App) {
     field::attend(window, cx);
     drag_out::settle(window);
     let pending = PENDING.take();
-    ARRIVED.set(None);
     panes::settle_others(cx);
     if let Some(text) = pending.copy {
         cx.write_clipboard(gpui::ClipboardKind::Standard, ClipboardItem::new_string(text));
@@ -1363,12 +1357,13 @@ pub fn retain_probe_text() {
 
 #[ffi_export]
 pub fn loom_host_redraw() {
-    let is_arrival = ARRIVED.take() == Some(true);
-    PENDING.with_borrow_mut(|p| if is_arrival { p.arrival = true } else { p.redraw = true });
+    PENDING.with_borrow_mut(|p| p.redraw = true);
 }
 
-pub fn arrive(photo: u32) {
-    ARRIVED.set(Some(ARRIVED.get() != Some(false) && stage::carry::awaits(photo)));
+#[ffi_export]
+pub fn loom_host_arrive(photo: u32) {
+    let is_awaited = stage::carry::awaits(photo);
+    PENDING.with_borrow_mut(|p| if is_awaited { p.arrival = true } else { p.redraw = true });
 }
 
 #[cfg(not(feature = "capture"))]
@@ -1851,21 +1846,25 @@ mod tests {
     }
 
     #[test]
-    fn a_redraw_that_only_announces_an_awaited_photo_leaves_the_flight_alone() {
+    fn an_awaited_photo_that_arrives_leaves_the_flight_alone() {
         const CARRIED: [(u32, u32); 8] = [(0, 1), (0, 1), (0, 1), (0, 1), (0, 1), (1, 1), (0, 0), (0, 0)];
         const PAINTED: [(u32, u32); 8] = [(0, 1), (0, 1), (1, 1), (0, 1), (0, 1), (1, 1), (0, 0), (0, 0)];
+        fn show(photo: u32) {
+            media::tests::show_photo(photo, 4, 4);
+            loom_host_arrive(photo);
+        }
         fn show_awaited() {
-            media::tests::show_photo(PHOTO.get(), 4, 4);
+            show(PHOTO.get());
         }
         fn show_other() {
-            media::tests::show_photo(media::tests::empty_photo(), 4, 4);
+            show(media::tests::empty_photo());
         }
         let asks: [(&[fn()], _, _); 6] = [
-            (&[show_awaited, redraw], CARRIED, 1),
-            (&[show_awaited, redraw, redraw], PAINTED, 0),
-            (&[redraw, show_awaited, redraw], PAINTED, 0),
-            (&[show_other, show_awaited, redraw], PAINTED, 0),
-            (&[show_awaited, show_other, redraw], PAINTED, 0),
+            (&[show_awaited], CARRIED, 1),
+            (&[show_awaited, redraw], PAINTED, 0),
+            (&[redraw, show_awaited], PAINTED, 0),
+            (&[show_other, show_awaited], PAINTED, 0),
+            (&[show_awaited, show_other], PAINTED, 0),
             (&[show_awaited, wake_at_once], PAINTED, 0),
         ];
         for ticks in [false, true] {
@@ -1878,8 +1877,7 @@ mod tests {
     #[test]
     fn a_photo_that_one_window_awaits_is_painted_by_the_others_too() {
         let mut other = Kept::default();
-        ARRIVED.set(Some(true));
-        loom_host_redraw();
+        PENDING.with_borrow_mut(|p| p.arrival = true);
         share(&mut other);
         assert!(other.pending.redraw && !PENDING.take().redraw);
     }
