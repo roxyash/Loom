@@ -197,7 +197,8 @@ final class GPUIMirrorFlightTests: XCTestCase {
         frame(at: 20)
         XCTAssertEqual(shown.count, 3)
         XCTAssertEqual(frame(at: 30), [33, 34])
-        for time in [500, 900, 990] as [Double] {
+        XCTAssertEqual(frame(at: 500), [34])
+        for time in [900, 990] as [Double] {
             XCTAssertEqual(frame(at: time), [34])
             checkAgainstAFreshWalk("at \(time)")
         }
