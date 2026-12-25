@@ -808,7 +808,8 @@ final class Animations {
     }
 
     private let nodes: [Bool]
-    private var motions: [ObjectIdentifier: Motion] = [:]
+    private var motions: [ObjectIdentifier: Motion] = [:] { didSet { latest = nil } }
+    private var latest: (id: ObjectIdentifier, motion: Motion?)?
     private var offsets: [ObjectIdentifier: CGPoint] = [:]
     private var lastOffsets: [ObjectIdentifier: CGPoint] = [:]
     private var paint = 0
@@ -845,7 +846,7 @@ final class Animations {
 
     private func owns(_ e: Element) -> Bool { nodes.indices.contains(Int(e.node)) && nodes[Int(e.node)] }
 
-    func covers(_ e: Element) -> Bool { owns(e) || lending && (motions[ObjectIdentifier(e)] != nil || left[ObjectIdentifier(e)] != nil) }
+    func covers(_ e: Element) -> Bool { owns(e) || lending && (found(e) != nil || left[ObjectIdentifier(e)] != nil) }
 
     func leaves(_ e: Element) -> Bool { !covers(e) && (timed.isEmpty || !timed.contains(e.node)) }
 
@@ -959,7 +960,7 @@ final class Animations {
         let time = clock(e, at: time), center = motion.center.value(at: time), size = motion.size.value(at: time)
         return CGPoint(x: center.x - size.width / 2, y: center.y - size.height / 2) - motion.origin
     }
-    func slides(_ e: Element) -> Bool { motions[ObjectIdentifier(e)]?.center.running == true }
+    func slides(_ e: Element) -> Bool { found(e)?.center.running == true }
 
     func forget(_ e: Element) {
         if motions.removeValue(forKey: ObjectIdentifier(e))?.paint == paint { painted -= 1 }
@@ -990,8 +991,16 @@ final class Animations {
         sequence(first: e, next: \.parent).dropFirst().prefix { !$0.kind.isScroll }.contains { carriers.contains(ObjectIdentifier($0)) }
     }
 
+    private func found(_ e: Element) -> Motion? {
+        let id = ObjectIdentifier(e)
+        if let latest, latest.id == id { return latest.motion }
+        let motion = motions[id]
+        latest = (id, motion)
+        return motion
+    }
+
     private func motion(of e: Element) -> Motion? {
-        guard let motion = motions[ObjectIdentifier(e)], motion.link === e.link, e.layoutParent == nil || motion.host == e.layoutParent.map(ObjectIdentifier.init) else { return nil }
+        guard let motion = found(e), motion.link === e.link, e.layoutParent == nil || motion.host == e.layoutParent.map(ObjectIdentifier.init) else { return nil }
         return motion
     }
 
@@ -999,6 +1008,7 @@ final class Animations {
         let made = Motion(e, look)
         keep(made)
         if let old = motions.updateValue(made, forKey: ObjectIdentifier(e)), old.paint == paint { painted -= 1 }
+        latest = (ObjectIdentifier(e), made)
         return made
     }
 
@@ -1031,7 +1041,7 @@ final class Animations {
     }
 
     func play(_ e: Element, _ rest: Rest, opacity: Double) {
-        guard let motion = motions[ObjectIdentifier(e)] else { return }
+        guard let motion = found(e) else { return }
         motion.played = rest
         if lag == 0 { motion.shownOpacity = opacity }
     }
@@ -1042,13 +1052,13 @@ final class Animations {
     }
 
     func canSleepWhenCulled(_ e: Element) -> Bool {
-        guard let motion = motions[ObjectIdentifier(e)], !motion.running, motion.settling == nil else { return false }
+        guard let motion = found(e), !motion.running, motion.settling == nil else { return false }
         return motion.frames?.onlyOpacityAndRectMask == true
     }
 
     func settle(_ e: Element, _ rest: Rest) {
         let id = ObjectIdentifier(e)
-        guard let motion = motions[id] else { return }
+        guard let motion = found(e) else { return }
         guard owns(e) else {
             motions[id] = nil
             painted -= 1
