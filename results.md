@@ -1,6 +1,8 @@
 # KEY table: the 12 conditions against GTK 4.20
 
-Newest first. **State 20:08 UTC: fling and zoom measured, the search runs now.** `all-on` = ce84d264 with the second thread, `allw-on` = the same with the photo worker of the bench replaced (scripts/worker.patch, code of the bench, columns of its own), `all-off` = ce84d264 without the thread, `main` = 5985f907.
+Newest first. **State 20:12 UTC: all three scenes measured. Left: the split of the fling's main thread.** `all-on` = ce84d264 with the second thread, `allw-on` = the same with the photo worker of the bench replaced (scripts/worker.patch, code of the bench, columns of its own), `all-off` = ce84d264 without the thread, `main` = 5985f907.
+
+**With the thread on `all` meets 10 of 12 and `allw` 11 of 12.** Not met by `all`: media-grid-zoom, time of all threads, mean by 4.51 ms per step (1.14) and p99 by 8.31 ms (1.14). Not met by `allw`: only the zoom's mean, by 3.74 ms per step (1.11, in 0 of 8 rounds).
 
 ## 1. The table
 Each cell: median of the rounds, then the ratio to GTK as median of the ratios of one round (least to greatest), and in how many rounds the condition is met. Met = median at or below 1.00.
@@ -15,8 +17,12 @@ Each cell: median of the rounds, then the ratio to GTK as median of the ratios o
 | media-grid-fling | all threads, p99, ms | 285.39 | 70.04: **0.25** (0.24 to 0.29), 8 of 8 met | 63.51: **0.22** (0.21 to 0.29), 8 of 8 met | 73.81: **0.26** (0.24 to 0.29), 8 of 8 met | 75.30: **0.27** (0.26 to 0.30), 8 of 8 met |
 | media-grid-fling | main thread, mean, ms | 1.42 | 1.17: **0.84** (0.71 to 0.95), 8 of 8 met | 1.20: **0.82** (0.68 to 0.92), 8 of 8 met | 2.17: **1.53** (1.32 to 1.71), 0 of 8 **NOT MET** | 2.82: **2.04** (1.78 to 2.28), 0 of 8 **NOT MET** |
 | media-grid-fling | peak memory, MB | 369.25 | 285.76: **0.77** (0.77 to 0.78), 8 of 8 met | 288.12: **0.78** (0.78 to 0.78), 8 of 8 met | 285.95: **0.77** (0.77 to 0.78), 8 of 8 met | 285.40: **0.77** (0.76 to 0.77), 8 of 8 met |
+| search-typing | all threads, mean, ms | 7.90 | 6.89: **0.87** (0.39 to 0.88), 5 of 5 met | 6.93: **0.86** (0.41 to 0.89), 5 of 5 met | 7.03: **0.87** (0.42 to 0.90), 5 of 5 met | 7.17: **0.89** (0.42 to 0.94), 5 of 5 met |
+| search-typing | all threads, p99, ms | 27.86 | 16.25: **0.59** (0.22 to 0.61), 5 of 5 met | 16.51: **0.59** (0.23 to 0.60), 5 of 5 met | 16.95: **0.59** (0.25 to 0.62), 5 of 5 met | 16.72: **0.60** (0.23 to 0.65), 5 of 5 met |
+| search-typing | main thread, mean, ms | 1.55 | 1.01: **0.64** (0.59 to 0.66), 5 of 5 met | 1.00: **0.63** (0.62 to 0.67), 5 of 5 met | 1.77: **1.16** (1.07 to 1.18), 0 of 5 **NOT MET** | 1.96: **1.24** (1.18 to 1.31), 0 of 5 **NOT MET** |
+| search-typing | peak memory, MB | 238.76 | 208.84: **0.87** (0.84 to 0.88), 5 of 5 met | 212.23: **0.89** (0.86 to 0.89), 5 of 5 met | 210.55: **0.88** (0.88 to 0.88), 5 of 5 met | 210.71: **0.88** (0.85 to 0.89), 5 of 5 met |
 
-Met: all-on 6 of 8, allw-on 7 of 8, all-off 4 of 8, main 4 of 8. Rounds used: media-grid-zoom 8 of 8, media-grid-fling 8 of 15.
+Met: all-on 10 of 12, allw-on 11 of 12, all-off 7 of 12, main 7 of 12. Rounds used: media-grid-zoom 8 of 8, media-grid-fling 8 of 15, search-typing 5 of 5.
 
 Not met, median of the differences of one round:
 - all-on: media-grid-zoom, all threads, mean, ms: +4.51 (ratio 1.138)
@@ -30,8 +36,24 @@ Not met, median of the differences of one round:
 - main: media-grid-zoom, main thread, mean, ms: +2.37 (ratio 4.608)
 - all-off: media-grid-fling, main thread, mean, ms: +0.75 (ratio 1.526)
 - main: media-grid-fling, main thread, mean, ms: +1.41 (ratio 2.036)
+- all-off: search-typing, main thread, mean, ms: +0.24 (ratio 1.156)
+- main: search-typing, main thread, mean, ms: +0.37 (ratio 1.239)
 
-Thread on = `env LOOM_APART=1 GPUI_RENDERER=cpu LOOM_APART_TICK=0`. Command: `scripts/clock.sh data/table SCENE 8 on wide off main gtk` (rounds.py in turns, cores 2 and 3, nothing else running). A round counts only if no play in it lost 1 % or more to the host. In the fling 7 of 15 rounds were left out by that rule. Raw: data/table.
+Thread on = `env LOOM_APART=1 GPUI_RENDERER=cpu LOOM_APART_TICK=0`. Command: `scripts/clock.sh data/table SCENE 8 on wide off main gtk` (rounds.py in turns, cores 2 and 3, nothing else running). A round counts only if no play in it lost 1 % or more to the host. In the fling 7 of 15 rounds were left out by that rule. Over all 15 rounds the main thread of the fling is at 0.84 for `all-on` and `allw-on`, the worst round 0.95, so the rule does not decide it. The search is `scripts/clock.sh data/table search-typing 5 on wide off main gtk`; its smallest ratios of all threads (0.39 to 0.42, 0.22 to 0.25) are one round in which GTK alone was twice as dear, the median does not lean on it. Raw: data/table.
+
+## 1b. The zoom by thread, ms per step, median of the 8 rounds
+| thread | allw-on | GTK 4.20 | difference | all-on |
+|---|---|---|---|---|
+| driver, the pixels (llvmpipe) | 31.36 | 28.37 | +2.98 | 30.37 |
+| driver, the queue of the window (WSI swapchain q) | 1.85 | 1.93 | -0.08 | 1.82 |
+| painting thread, its time started in the driver's library | 0.87 | 1.10 (named ld-linux-x86) | -0.23 | 0.84 |
+| painting thread, Loom's own (loom-render) | 0.66 | none | +0.66 | 0.65 |
+| photo worker | 0.59 | 0.75 | -0.16 | 2.51 |
+| main | 0.59 | 0.66 | -0.07 | 0.59 |
+| all threads (its own median, not the sum) | 35.91 | 32.88 | +3.03 | 36.75 |
+
+The rows are medians of their own, so they do not add up exactly; the median of the differences of one round is +3.74.
+What is left is the driver filling pixels. The new worker takes 1.92 ms off the photo worker, but the driver's pixel threads of `allw-on` measure 0.98 ms more than those of `all-on` although both draw the same pictures; why was not looked into.
 
 ## 2. Pictures
 `scripts/pictures.sh SCENE main all allw` (tools/window.sh), media-grid-zoom and media-grid-fling, 240 steps each: `all` and `allw`, each with the thread off and on, **240 of 240 equal to main byte for byte in both scenes**, main against main too (logs/pic-*.log). With the thread on they were taken with LOOM_APART_WAIT=1, as KEY clock did, and the clock runs without it. The pictures of the search were not compared.
