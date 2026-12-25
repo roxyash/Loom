@@ -1,5 +1,5 @@
 use super::{Aside, Carried, Carry, Late, Live, Part, Spot, is_kept};
-use crate::desktop::stage::{Frame, Item, Shape, Stage, Stop, replay, stage};
+use crate::desktop::stage::{Frame, Stage, Stop, replay, stage};
 use gpui::{Bounds, Pixels};
 use std::{iter::successors, mem::{replace, take}};
 
@@ -28,7 +28,12 @@ impl Carried {
         if self.gaps.is_empty() {
             return Some(self);
         }
-        stage(|s| s.layers.begin());
+        stage(|s| {
+            s.layers.begin();
+            s.text_scales.swap(0, 1);
+            s.text_scales[0].clear();
+            (s.is_painting, s.carry.fills) = (true, true);
+        });
         let mut added = 0;
         for Gap { part, at, clip } in take(&mut self.gaps) {
             let first = at + added;
@@ -39,15 +44,22 @@ impl Carried {
                 s.clips = clips;
                 replace(&mut s.frame, frame)
             });
-            let is_still = |item: &Item| is_kept(item) && !matches!(item.shape, Shape::Text(_, _, _, _, _, true, ..));
-            let painted = self.frame.items.get(first..).filter(|items| items.iter().all(is_still))?.len();
+            if !self.frame.items.get(first..).is_some_and(|items| items.iter().all(is_kept)) {
+                stage(|s| (s.is_painting, s.carry.fills) = (false, false));
+                return None;
+            }
+            let painted = self.frame.items.len() - first;
             for item in self.photos.iter_mut().filter_map(|(item, ..)| item.as_mut()).filter(|item| **item >= first) {
                 *item += painted;
             }
             self.frame.items.extend(above);
             added += painted;
         }
-        stage(|s| s.carry.kept.is_some() && !s.replay.is_lost()).then_some(self)
+        stage(|s| {
+            (s.is_painting, s.carry.fills) = (false, false);
+            s.carry.kept.is_some() && !s.replay.is_lost()
+        })
+        .then_some(self)
     }
 }
 

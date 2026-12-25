@@ -39,6 +39,11 @@ struct ShownChildren: Sequence, IteratorProtocol {
     }
 }
 
+enum Tries {
+    static let all = Set((ProcessInfo.processInfo.environment["TRY"] ?? "").split(separator: ",").map(String.init))
+    static let carry = all.contains("carry")
+}
+
 final class Painter {
     let type: Typesetter
     let images: Images
@@ -352,15 +357,15 @@ final class Painter {
         prepareExternalGlassPresses(in: root)
         replays = reusesRows && isCalm && swells.isEmpty && externalGlassPresses.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil && flights == nil
         (isMoving, leavesLast) = (!transitions.isEmpty, transitions.leavesLast)
-        if isMoving { again(1.0 / 60) }
         skipsContainers = reusesChildren && !holdsContent && !pinsHeaders && rowMoves.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
         let outer = carry.owner
         if carry === ownCarry {
-            carry.begin(at: time, starts: animations.startsFlights || startsInside, if: carries)
+            carry.begin(at: time, starts: animations.startsFlights || startsInside || isMoving, if: carries)
         } else if !carries || animations.isChanging && !carry.isOpen {
             carry.interrupt()
         }
         carry.join(self)
+        if isMoving, !carry.lasts(from: time, until: transitions.end) { again(1.0 / 60) }
         startRows()
         turnedSparks = TurnedSparks()
         mediaPlayers.inActiveWindow = glass.keyWindow()
@@ -397,7 +402,7 @@ final class Painter {
     }
 
     private var carries: Bool {
-        mayCarry && isSteady && swells.isEmpty && externalGlassPresses.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil && flights == nil && transitions.isEmpty
+        mayCarry && isSteady && swells.isEmpty && externalGlassPresses.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil && flights == nil && (transitions.isEmpty || Tries.carry)
             && !holdsRaised && !holdsContent && !isBetweenFrames && presented.isEmpty && exactFrames.isEmpty && !usesBlend && !reducesMotion && !isFixture && animations.onlyFlies
             && game == nil && confetti == nil && physicsLetters == nil && carriedRow == nil
     }
@@ -459,6 +464,7 @@ final class Painter {
 
     func paintLate(_ part: UInt32, at now: Double) {
         if time != now { (time, animations.stepTime) = (now, now) }
+        transitions.move(to: now)
         let outer = (wake, paced, replays, animations.scrolled)
         defer { (wake, paced, replays, animations.scrolled) = outer }
         if carry.repaint(part, at: now) { return }
@@ -976,7 +982,21 @@ final class Painter {
         guard !elements.isEmpty else { return }
         let outer = (goneForeground, drawsGone, isListing), scrolled = strips.count
         (goneForeground, drawsGone, isListing) = (host().flatMap(foreground), true, false)
-        for e in elements { draw(e, look(e), canvas, visible) }
+        if carry.isOpen {
+            let color = goneForeground
+            (goneForeground, drawsGone, isListing) = outer
+            for e in elements {
+                live(canvas.t.area(e.layerFrame), inPlace: true) { [unowned self] time in
+                    let outer = (goneForeground, drawsGone, isListing), scrolled = strips.count
+                    (goneForeground, drawsGone, isListing) = (color, true, false)
+                    animations.painting(at: time) { draw(e, look(e), canvas, visible) }
+                    (goneForeground, drawsGone, isListing) = outer
+                    strips.removeSubrange(scrolled...)
+                }
+            }
+        } else {
+            for e in elements { draw(e, look(e), canvas, visible) }
+        }
         (goneForeground, drawsGone, isListing) = outer
         strips.removeSubrange(scrolled...)
     }
@@ -1109,7 +1129,7 @@ final class Painter {
         if leavesOutProtected, e.style.preventsCapture { return }
         if !rowMoves.isEmpty, carried(e, canvas, { drawAfresh(e, look, $0, visible, raised: raised) }) { return }
         if swapSide?.element !== e, let swap = swap(e, look) { return drawSides(e, look, swap, canvas, visible, raised: raised) }
-        if carry.isOpen, fades.holds(e), !animations.isRepeating { return drawInPlace(e, look, canvas, visible, raised: raised) }
+        if carry.isOpen, fades.holds(e) || isMoving && transitions.pose(e) != nil, !animations.isRepeating { return drawInPlace(e, look, canvas, visible, raised: raised) }
         var canvas = look.isFractional && !canvas.isShifted ? shaken(e, canvas).anchored(above: e) : shaken(e, canvas), c = canvas
         if mayRest, swells.isEmpty, externalGlassPresses.isEmpty, isAtRest(e, look, canvas) { return drawAtRest(e, look, canvas, visible) }
         if !raised, let tabs, tabs.pickup === e { return }

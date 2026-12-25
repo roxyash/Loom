@@ -164,6 +164,13 @@ final class SceneCarry {
         return isKept
     }
 
+    func lasts(from time: Double, until end: Double) -> Bool {
+        guard isOpen, end > time else { return false }
+        flies = true
+        _ = curve(Pace(LoomCurve(kind: .timing("linear"), duration: end - time, delay: 0), from: time))
+        return true
+    }
+
     @discardableResult
     func enter(_ area: Area, flying element: Element? = nil, by scale: Double = 1, slides: Bool = false, margin: Double = .infinity, cuts: Bool = false,
                isSeen: Bool = true, isLive: Bool = false, isInPlace: Bool = false) -> UInt32 {

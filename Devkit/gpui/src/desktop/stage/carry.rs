@@ -155,6 +155,7 @@ pub(super) struct Carry {
     marks: Vec<Mark>,
     asides: Vec<Aside>,
     gap: Option<usize>,
+    fills: bool,
     photo: Option<LoomPhoto>,
     photos: Vec<LoomPhoto>,
     stops: Vec<Stop>,
@@ -219,6 +220,10 @@ impl Carry {
         self.open_parts.clear();
         self.open_cuts.clear();
         self.sent.clear();
+    }
+
+    pub(super) fn is_filling(&self) -> bool {
+        self.fills || self.gap.is_some()
     }
 
     pub(super) fn is_open(&self) -> bool {

@@ -56,6 +56,11 @@ final class Transitions {
             return opacity.moves(at: time) || scale.moves(at: time) || shifts.contains { $0.moves(at: time) }
         }
 
+        var end: Double {
+            if let exit { return exit.end }
+            return ([opacity.leg?.pace, scale.leg?.pace] + shifts.map { $0.leg?.pace }).reduce(0) { max($0, $1?.end ?? 0) }
+        }
+
         func pose(at time: Double) -> Pose {
             var offset = CGPoint.zero
             for shift in shifts {
@@ -96,6 +101,8 @@ final class Transitions {
     }
 
     var isEmpty: Bool { moving.isEmpty }
+    var end: Double { moving.values.reduce(0) { max($0, $1.end) } }
+    func move(to time: Double) { self.time = time }
     var leavesLast: Bool { !last.isEmpty }
 
     var awaitsChange: Bool { !arrived.isEmpty || !former.isEmpty }

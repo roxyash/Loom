@@ -1688,7 +1688,7 @@ pub fn loom_text_paint(id: u32, line: u32, x: f32, baseline: f32, scale: f32, op
         s.push(None, Shape::Text(id, line, finite(x), finite(baseline), scale, zooms, finite(opacity), ink));
         zooms
     });
-    if zooms {
+    if zooms && !stage(|s| s.carry.is_filling()) {
         loom_host_redraw();
     }
 }
