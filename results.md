@@ -2,7 +2,25 @@
 
 Base: check-mix-1 = cfdb4633 (zoom with boxes on main bed25979). Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image swift:6.2.3-noble, Rust 1.100.0, lavapipe of Mesa 25.2.8-0ubuntu0.24.04.5.
 
-- 17:34 UTC: the package of cfdb4633 is still building, since 17:18 (Rust library 333 s, finished; Swift at LoomCore). The Rust library with the switches of point 1 is finished too.
+- 17:45 UTC: package of cfdb4633 built (Swift 1451 s and library 333 s side by side), it plays. Linked without the lld flags of package.sh, the same Swift program is in every package here. Rust library tests of cfdb4633: 872 passed, 0 failed, 13 ignored. Point 1 is being measured.
+
+## 1a. Pixels of a painted step, media-grid-zoom, cfdb4633
+
+260 painted steps (240 and the 20 after them), `LOOM_PRICE=FILE`, `scripts/areas.py`. A list of what LoomDesktop hands to gpui, not what the driver counted.
+
+```
+260 painted frames, window 1800 x 1360 = 2.448 M pixels
+kind                draws  M pixels  windows  hidden by later opaque  draws wholly hidden
+text                 22.1    54.025   22.069                  51.0 %                  0.0
+back                  1.0     2.448    1.000                  85.8 %                  0.0
+photo               113.8     2.337    0.955                  12.0 %                  3.5
+box-dropped          94.5     2.336    0.954                 100.0 %                 94.5
+box                   1.8     0.050    0.021                   7.8 %                  0.0
+round                20.3     0.016    0.006                  23.7 %                  2.7
+photo pixels: stretched 87.6 %, one to one 12.4 %
+pixels of the window painted 0, 1, 2 ... 7+ times (letters not counted): 0.00 % 14.16 % 74.33 % 10.75 % 0.72 % 0.04 % 0.00 % 0.00 % mean 1.982
+photo cover per frame, windows: min 0.00 median 0.97 max 1.21
+```
 
 ## 2. How GTK 4.20 paints the zoom (read in the source of gtk4 4.20.1, gsk/gpu, and worked out, nothing measured)
 

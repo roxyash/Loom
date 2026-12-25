@@ -1,5 +1,5 @@
 # shards.sh TESTBINARY TAG N [FILTER] : every listed test, spread over N processes
-b=$1; o=~/r/rs/$2; n=$3; rm -rf $o; mkdir -p $o; cd ${DIR:-~/r/tree-test/Devkit/gpui}
+b=$1; o=~/r/rs/$2; n=$3; rm -rf $o; mkdir -p $o; cd ${DIR:-$HOME/r/tree-test/Devkit/gpui}
 $b --list 2>/dev/null | sed -n 's/: test$//p' | grep -E "${4:-.}" > $o/all
 awk -v n=$n -v o=$o '{print > (o "/n" NR%n)}' $o/all; s=$(date +%s)
 for ((i=0;i<n;i++)); do (mapfile -t t < $o/n$i; $b --exact --test-threads=2 "${t[@]}" > $o/log$i 2>&1; echo "rc $?" >> $o/log$i) & done; wait

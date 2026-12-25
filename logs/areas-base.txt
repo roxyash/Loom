@@ -1,0 +1,11 @@
+260 painted frames, window 1800 x 1360 = 2.448 M pixels
+kind                draws  M pixels  windows  hidden by later opaque  draws wholly hidden
+text                 22.1    54.025   22.069                  51.0 %                  0.0
+back                  1.0     2.448    1.000                  85.8 %                  0.0
+photo               113.8     2.337    0.955                  12.0 %                  3.5
+box-dropped          94.5     2.336    0.954                 100.0 %                 94.5
+box                   1.8     0.050    0.021                   7.8 %                  0.0
+round                20.3     0.016    0.006                  23.7 %                  2.7
+photo pixels: stretched 87.6 %, one to one 12.4 %
+pixels of the window painted 0, 1, 2 ... 7+ times (letters not counted): 0.00 % 14.16 % 74.33 % 10.75 % 0.72 % 0.04 % 0.00 % 0.00 % mean 1.982
+photo cover per frame, windows: min 0.00 median 0.97 max 1.21
