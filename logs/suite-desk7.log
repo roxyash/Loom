@@ -1,0 +1,16 @@
+tests 3576 bundle /root/r/bundle7/LoomDesktopPackageTests.xctest
+part /root/r/suite/desk7/n1.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 39.264 (39.264) seconds
+part /root/r/suite/desk7/n0.aa rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 112.963 (112.963) seconds
+part /root/r/suite/desk7/n0.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 149.463 (149.463) seconds
+part /root/r/suite/desk7/n0.ac rc 1 	 Executed 461 tests, with 2 failures (2 unexpected) in 31.473 (31.473) seconds
+part /root/r/suite/desk7/n1.ab rc 1 	 Executed 700 tests, with 12 failures (0 unexpected) in 409.321 (409.321) seconds
+part /root/r/suite/desk7/n1.ac rc 0 	 Executed 315 tests, with 0 failures (0 unexpected) in 60.187 (60.187) seconds
+      2 SceneCarryTests.testATapDuringAZoomIsShown
+      1 SceneCarryTests.testAThemeOrASizeThatChangesDuringAZoomIsShown
+      2 SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene
+      1 SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan
+      1 SceneCarryTests.testAZoomIsKeptAgainAfterATap
+      1 SceneCarryTests.testAZoomThatStartsWithATapInAViewIsKept
+      3 SceneCarryTests.testRowsThatAWheelBuildsWhileTheirListFliesAreShown
+      1 SceneCarryTests.testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList
+      2 ZoneDataTests.testTheProgramUsesTheFilesUnlessTheUserNamesAFolder

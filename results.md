@@ -2,6 +2,14 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0. Glibc 2.39.
 
+## 7. check-wheel-7 c066356e, and check-whole-3 70f66e6d = the same plus one fix (16:00 UTC)
+- Both compile (library, tests, Release) without a fix.
+- **Pictures of media-grid-zoom against main, all 240 steps (more than the asked ones): 240 of 240 equal on check-wheel-7, and on check-whole-3.** 191 moved in both.
+- **The wrong picture is found and fixed on check-whole-3.** testRowsThatAWheelBuildsWhileTheirListFliesAreShown: the last row was missing in the moved scene. `meetRows` took only rows without a render object for new ones. A row that was built before, released and built again is a used element and still has its Look, so it was not seen as new and was not painted. Now the rows that were added to the built range count as new. After it that test passes, and no picture differs in any of the SceneCarryTests.
+- Suite LoomDesktop on check-wheel-7, debug, 3576 run, 2 skipped: 9 tests failed. The 8 SceneCarryTests of section 6, and ZoneDataTests.testTheProgramUsesTheFilesUnlessTheUserNamesAFolder, which was my mistake: I ran a copy of the test program without LoomDesktop beside it. From the build folder ZoneDataTests passes, 4 of 4 (on check-whole-3).
+- SceneCarryTests on check-whole-3: seven tests fail, by the number of moved steps only, the same numbers as in section 6.
+- testATurnedPictureAndAFadeReachTheScreen, 10 times alone on check-whole-3 beside other work: 10 passed, 0 failed. On main: not run yet.
+
 ## 6. check-wheel-6 3dedac93: counts, and the experiment with loom_host_arrive (15:20 UTC)
 Commands: `count.sh six:media-grid-zoom main:media-grid-zoom:AGAIN=2`, `count.sh six-arrive:media-grid-zoom`. Million user instructions of the main thread. Moved is counted here in the callgrind run. The experiment is one line in BenchPictures.photo(), not on any branch.
 
