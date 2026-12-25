@@ -15,3 +15,8 @@ No picture differed, on neither commit. As written, 3 of 5 tests failed on both 
 - 7de3d2e9: expectations changed, pictures are compared as before. A changed size ends all flights (seen: 0 curves in that frame). A rounded clip needs a layer, and layers end the kept scene, so the rows are tested with a straight clip (25 moved frames) and with a rounded one (0). The random zooms need 60 moved frames in all 12 seeds together instead of 10 in each.
 - After that all 5 tests pass, built from a tree that still held the trace; the run without it follows.
 - Read from the trace, still painted in full: a text whose own box changes its size (131 of the failed moves in testAZoomInterrupted...), and a scroll during a flight with a row outside the window.
+
+### Complete LoomDesktop suite on check-carry-2 7de3d2e9, debug, 3 processes side by side (suite.sh)
+- SceneCarryTests without the trace: 5 of 5 pass.
+- Shard 0: 1182 tests, 2 skipped, 1 test failed: DesktopStageTests.testATurnedPictureAndAFadeReachTheScreen. Alone twice: failed once, passed once, so it is random here. Main not tried yet.
+- Shard 2: 1181 tests, 0 failures. Shard 1: still running.
