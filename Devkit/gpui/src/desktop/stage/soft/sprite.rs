@@ -1,10 +1,11 @@
 use super::{Group, Part, boundless, channels, emoji, overlay};
 use crate::desktop::{
+    bitmap::Bitmap,
     stage::{Shape, Stage},
-    turn::{self, Placement},
+    turn::Placement,
 };
-use gpui::{EffectContents, EffectFormat, EffectImage, EffectTexture, RenderGlyphParams, px};
-use std::{collections::HashMap, rc::Rc};
+use gpui::{RenderGlyphParams, px};
+use std::{collections::HashMap, sync::Arc};
 use tiny_skia::Pixmap;
 
 const SIZES_PER_DOUBLING: f32 = 8.;
@@ -13,8 +14,7 @@ const MAX_BYTES: usize = 4 << 20;
 const IDLE_FRAMES: u32 = 30;
 
 struct Sprite {
-    id: u64,
-    picture: Rc<EffectImage>,
+    picture: Arc<Bitmap>,
     origin: [i32; 2],
     idle: u32,
 }
@@ -25,8 +25,7 @@ pub(super) struct Sprites {
 }
 
 pub(super) struct Placed {
-    pub id: u64,
-    pub picture: Rc<EffectImage>,
+    pub picture: Arc<Bitmap>,
     pub place: Placement,
     pub alpha: f32,
 }
@@ -40,7 +39,7 @@ impl Sprites {
     }
 
     fn bytes(&self) -> usize {
-        self.kept.values().map(|sprite| sprite.picture.texture.size.iter().product::<u32>() as usize * 4).sum()
+        self.kept.values().map(|sprite| sprite.picture.size.iter().product::<u32>() as usize * 4).sum()
     }
 
     fn keep(&mut self, params: &RenderGlyphParams) -> Option<&Sprite> {
@@ -58,9 +57,8 @@ impl Sprites {
                     return None;
                 }
             }
-            let texture = EffectTexture { size: [map.width(), map.height()], format: EffectFormat::Rgba8Unorm, mip_levels: 1 };
-            let picture = Rc::new(EffectImage { texture, contents: EffectContents::Pixels(map.take()) });
-            self.kept.insert(params.clone(), Sprite { id: turn::next_id(), picture, origin: [place.origin.x.0, place.origin.y.0], idle: 0 });
+            let picture = Bitmap::new([map.width(), map.height()], map.take());
+            self.kept.insert(params.clone(), Sprite { picture, origin: [place.origin.x.0, place.origin.y.0], idle: 0 });
         }
         let sprite = self.kept.get_mut(params)?;
         sprite.idle = 0;
@@ -82,7 +80,7 @@ pub(super) fn zooming_emoji(s: &mut Stage, start: usize, group: &Group, turn: Pl
     let ratio = side / step;
     let [x, y] = [0, 1].map(|axis| origin[axis] + (sprite.origin[axis] - 1) as f32 * ratio / device);
     let place = turn.on_grid(x, y, device / ratio);
-    Some(Placed { id: sprite.id, picture: Rc::clone(&sprite.picture), place, alpha: channels(*color)[3] })
+    Some(Placed { picture: Arc::clone(&sprite.picture), place, alpha: channels(*color)[3] })
 }
 
 #[cfg(all(test, feature = "capture"))]
@@ -120,11 +118,11 @@ mod tests {
         assert!(loom_turn_end(cos, sin, -sin, cos, x, y, 1.));
     }
 
-    fn turned() -> Vec<Rc<Turned>> {
-        STAGE.with_borrow(|s| s.frame.items.iter().filter_map(|item| if let Shape::Turned(turned) = &item.shape { Some(Rc::clone(turned)) } else { None }).collect())
+    fn turned() -> Vec<Arc<Turned>> {
+        STAGE.with_borrow(|s| s.frame.items.iter().filter_map(|item| if let Shape::Turned(turned) = &item.shape { Some(Arc::clone(turned)) } else { None }).collect())
     }
 
-    fn shown(id: u32, size: f32, degrees: f32) -> Rc<Turned> {
+    fn shown(id: u32, size: f32, degrees: f32) -> Arc<Turned> {
         frame(id, size, degrees);
         STAGE.with_borrow_mut(|s| s.layers.sweep(drop));
         turned().pop().unwrap()
@@ -159,7 +157,7 @@ mod tests {
     fn a_wiggle_rasterises_the_emoji_once_for_each_size_step() {
         let _guard = exclusive();
         let id = start();
-        let play = || wiggle().into_iter().map(|(size, degrees)| shown(id, size, degrees).id).collect::<BTreeSet<_>>();
+        let play = || wiggle().into_iter().map(|(size, degrees)| shown(id, size, degrees).picture.key()).collect::<BTreeSet<_>>();
         let first = play();
         assert!((3..=8).contains(&first.len()), "{}", first.len());
         assert_eq!(play(), first);
@@ -199,8 +197,7 @@ mod tests {
         let first = shown(id, 1.2, 3.);
         for step in 1..8 {
             let next = shown(id, 1.2 + step as f32 * 0.001, 3. + step as f32 * 4.);
-            assert_eq!(next.id, first.id);
-            assert!(Rc::ptr_eq(&next.picture, &first.picture));
+            assert!(Arc::ptr_eq(&next.picture, &first.picture));
             assert!(next.place != first.place);
         }
         finish();
@@ -217,10 +214,9 @@ mod tests {
             expect_single_frame();
             shown(id, 1.25, 8.)
         };
-        assert_eq!(still.picture.texture.size, single.picture.texture.size);
-        let (EffectContents::Pixels(one), EffectContents::Pixels(other)) = (&still.picture.contents, &single.picture.contents) else { panic!() };
+        assert_eq!(still.picture.size, single.picture.size);
         assert!(still.place == single.place);
-        assert_eq!((one, kept().0), (other, 0));
+        assert_eq!((&still.picture.pixels, kept().0), (&single.picture.pixels, 0));
         finish();
     }
 
@@ -234,9 +230,8 @@ mod tests {
         expect_single_frame();
         let whole = shown(id, size, 0.3);
         let texels = |turned: &Turned| {
-            let EffectContents::Pixels(pixels) = &turned.picture.contents else { panic!() };
-            let [width, _] = turned.picture.texture.size;
-            pixels.as_chunks::<4>().0.iter().enumerate().filter(|(_, pixel)| pixel[3] != 0).map(|(at, pixel)| {
+            let [width, _] = turned.picture.size;
+            turned.picture.pixels.as_chunks::<4>().0.iter().enumerate().filter(|(_, pixel)| pixel[3] != 0).map(|(at, pixel)| {
                 let (x, y) = (at as u32 % width, at as u32 / width);
                 (turned.place.apply([x as f32 + 0.5, y as f32 + 0.5]).unwrap().map(|v| (v * 16.).round() as i32), *pixel)
             }).collect::<Vec<_>>()
@@ -311,9 +306,9 @@ mod tests {
             })
         };
         let first = pictured(1.2, 3.);
-        let kept_after_first = STAGE.with_borrow(|s| s.layers.sprites.kept.values().map(|sprite| sprite.id).collect::<Vec<_>>());
+        let kept_after_first = STAGE.with_borrow(|s| s.layers.sprites.kept.values().map(|sprite| sprite.picture.key()).collect::<Vec<_>>());
         assert_ne!(pictured(1.201, 40.), first);
-        assert_eq!(STAGE.with_borrow(|s| s.layers.sprites.kept.values().map(|sprite| sprite.id).collect::<Vec<_>>()), kept_after_first);
+        assert_eq!(STAGE.with_borrow(|s| s.layers.sprites.kept.values().map(|sprite| sprite.picture.key()).collect::<Vec<_>>()), kept_after_first);
         assert_eq!(kept_after_first.len(), 1);
         reset();
         expect_single_frame();

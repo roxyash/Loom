@@ -11,7 +11,7 @@ use super::{
     blend::{Blend, MAX_STOPS, Pattern, soft::Painted},
     glass::{Glass, loom_glass_supported},
     group::{self, Group},
-    media, pointer, shader, text,
+    media, painter, pointer, shader, text,
     turn::Turned,
     window::loom_host_redraw,
 };
@@ -26,8 +26,7 @@ use std::{
     collections::HashMap,
     hash::{BuildHasherDefault, Hasher},
     mem::take,
-    rc::Rc,
-    sync::Arc,
+    sync::{Arc, Mutex, PoisonError},
 };
 use text::finite;
 
@@ -103,13 +102,13 @@ enum Shape {
     Specks(Box<[LoomSpeck]>),
     Shadow(Bounds<Pixels>, Corners<Pixels>, BoxShadow),
     Path(Outline, Fill),
-    Text(u32, u32, f32, f32, f32, bool, f32, Option<Hsla>),
+    Text(Option<Arc<text::Block>>, u32, f32, f32, f32, bool, f32, Option<Hsla>),
     Image(media::Draw),
-    Glass(Glass),
+    Glass(Arc<Glass>),
     Blend(Blend, Bounds<Pixels>, Corners<Pixels>, Fill),
     Pattern(Box<Pattern>),
     Backdrop(Box<Backdrop>),
-    Turned(Rc<Turned>),
+    Turned(Arc<Turned>),
     Group(Group, Bounds<Pixels>),
 }
 
@@ -207,6 +206,23 @@ struct Frame {
     specks: usize,
 }
 
+const fn crosses_threads<T: Send + Sync>() {}
+
+const _: () = crosses_threads::<Scene>();
+
+#[derive(Clone, Default)]
+struct Returned(Arc<Mutex<Vec<Frame>>>);
+
+impl Returned {
+    fn put(&self, frame: Frame) {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner).push(frame);
+    }
+
+    fn take(&self) -> Option<Frame> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner).pop()
+    }
+}
+
 struct OpenGroup {
     bounds: Bounds<Pixels>,
     kept: usize,
@@ -221,6 +237,7 @@ pub struct Stage {
     scale: f32,
     frame: Frame,
     spares: Vec<Frame>,
+    returned: Returned,
     oversized_cap: usize,
     low_frames: u8,
     clips: Vec<Bounds<Pixels>>,
@@ -248,15 +265,16 @@ pub struct Stage {
 
 #[derive(Clone, Default)]
 pub struct Scene {
-    frame: Option<Rc<Frame>>,
+    frame: Option<Arc<Frame>>,
     cursor: u32,
+    home: Returned,
 }
 
 impl PartialEq for Scene {
     fn eq(&self, other: &Self) -> bool {
         self.cursor == other.cursor
             && match (&self.frame, &other.frame) {
-                (Some(a), Some(b)) if Rc::ptr_eq(a, b) => true,
+                (Some(a), Some(b)) if Arc::ptr_eq(a, b) => true,
                 _ => self.items() == other.items() && self.stops() == other.stops(),
             }
     }
@@ -264,19 +282,10 @@ impl PartialEq for Scene {
 
 impl Drop for Scene {
     fn drop(&mut self) {
-        let Some(rc) = self.frame.take() else { return };
-        let Ok(mut frame) = Rc::try_unwrap(rc) else { return };
-        if frame.items.capacity() == 0 && frame.stops.capacity() == 0 {
-            return;
-        }
+        let Some(mut frame) = self.frame.take().and_then(Arc::into_inner) else { return };
         frame.items.clear();
         frame.stops.clear();
-        frame.specks = 0;
-        let _ = STAGE.try_with(|stage| {
-            if let Ok(mut s) = stage.try_borrow_mut() {
-                s.recycle(frame);
-            }
-        });
+        self.home.put(frame);
     }
 }
 
@@ -301,6 +310,9 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
     STAGE.with_borrow_mut(|s| {
         s.scale = scale;
         s.layers.begin();
+        while let Some(frame) = s.returned.take() {
+            s.recycle(frame);
+        }
         s.frame.items.clear();
         s.frame.stops.clear();
         if s.frame.items.capacity() == 0
@@ -385,14 +397,14 @@ pub fn end() -> Scene {
         if s.replay.is_lost() {
             s.carry.lose();
         }
-        let frame = (!s.frame.items.is_empty()).then(|| Rc::new(take(&mut s.frame)));
+        let frame = (!s.frame.items.is_empty()).then(|| Arc::new(take(&mut s.frame)));
         s.carry.close(frame.as_ref());
-        if let Some(mut old) = s.replay.keep(frame.clone()).and_then(|old| Rc::try_unwrap(old).ok()) {
+        if let Some(mut old) = s.replay.keep(frame.clone()).and_then(Arc::into_inner) {
             old.items.clear();
             old.stops.clear();
             s.recycle(old);
         }
-        (Scene { frame, cursor: pointer::show(s.cursor) }, s.layers.asks_again())
+        (Scene { frame, cursor: pointer::show(s.cursor), home: s.returned.clone() }, s.layers.asks_again())
     });
     if moves {
         loom_host_redraw();
@@ -415,7 +427,7 @@ pub fn sweep(cx: &mut gpui::App, window: &mut Window) {
             if Arc::strong_count(&data) > 1 {
                 s.lingering.push(data);
             } else {
-                cx.drop_image(data, Some(window));
+                super::apart::drop_image(data, window, cx);
             }
         }
         s.sweep_long_paths();
@@ -877,13 +889,22 @@ fn clip_run_end(items: &[Item], start: usize) -> usize {
 }
 
 impl Scene {
-    pub fn paint(&self, window: &mut Window, cx: &mut gpui::App) {
+    pub fn points_like(&self, other: &Self) -> bool {
+        self.cursor == other.cursor
+    }
+
+    pub fn point(&self, window: &mut Window) {
         window.set_window_cursor_style(pointer::style(self.cursor));
+    }
+
+    pub fn paint(&self, window: &mut Window, cx: &mut gpui::App) {
+        self.point(window);
         let all = self.items();
         let items = self.frame.as_deref().map_or(all, |frame| visible_tail(all, frame.viewport, window.scale_factor()));
         let stops = self.stops();
         group::begin_frame();
-        let mut last_text: Option<(u32, Rc<text::Block>)> = None;
+        painter::sweep();
+        media::sweep_enlarged(window, cx);
         let mut letters = text::Letters::default();
         let mut i = 0;
         while i < items.len() {
@@ -893,8 +914,8 @@ impl Scene {
             window.with_content_mask(Some(ContentMask { bounds: clip }), |window| {
                 for (at, item) in (i..).zip(run).filter(|(_, item)| !item.is_outside()) {
                     let mut paint = |window: &mut Window| match item.curve {
-                        CornerCurve::Circular => item.shape.paint(stops, window, cx, &mut last_text, &mut letters),
-                        curve => window.with_corner_curve(curve, |window| item.shape.paint(stops, window, cx, &mut last_text, &mut letters)),
+                        CornerCurve::Circular => item.shape.paint(stops, window, cx, &mut letters),
+                        curve => window.with_corner_curve(curve, |window| item.shape.paint(stops, window, cx, &mut letters)),
                     };
                     match items.get(at + 1).and_then(|next| item.hidden_by(next, window.scale_factor())) {
                         Some(hidden) => hidden::around(clip, hidden).for_each(|bounds| window.with_content_mask(Some(ContentMask { bounds }), &mut paint)),
@@ -908,12 +929,12 @@ impl Scene {
 }
 
 impl Shape {
-    fn paint(&self, stops: &[Stop], window: &mut Window, cx: &mut gpui::App, last_text: &mut Option<(u32, Rc<text::Block>)>, letters: &mut text::Letters) {
+    fn paint(&self, stops: &[Stop], window: &mut Window, cx: &mut gpui::App, letters: &mut text::Letters) {
         match self {
             Shape::Masked(shape, bands) => {
                 let clip = window.content_mask().bounds;
                 for band in bands.iter().filter(|b| b.intersects(&clip)) {
-                    window.with_content_mask(Some(ContentMask { bounds: *band }), |window| shape.paint(stops, window, cx, last_text, letters));
+                    window.with_content_mask(Some(ContentMask { bounds: *band }), |window| shape.paint(stops, window, cx, letters));
                 }
             }
             Shape::Quad(bounds, radii, fill, edges, border) => {
@@ -957,16 +978,17 @@ impl Shape {
                     window.paint_path(outline.path.clone(), background);
                 });
             }
-            Shape::Text(id, line, x, baseline, scale, zooms, opacity, ink) => {
-                if last_text.as_ref().is_none_or(|(cached_id, _)| *cached_id != *id) {
-                    *last_text = text::block(*id).map(|block| (*id, block));
-                }
-                if let Some((_, block)) = last_text.as_ref() {
+            Shape::Text(block, line, x, baseline, scale, zooms, opacity, ink) => {
+                if let Some(block) = block {
                     block.paint_with(*line as usize, *x, *baseline, *scale, *zooms, *opacity, *ink, letters, window, cx);
                 }
             }
             Shape::Image(draw) => draw.paint(window),
-            Shape::Glass(glass) => window.paint_backdrop_effect(glass.effect.clone()),
+            Shape::Glass(glass) => {
+                if let Some(effect) = painter::effect(glass) {
+                    window.paint_backdrop_effect(effect);
+                }
+            }
             Shape::Pattern(pattern) => pattern.paint(window),
             Shape::Backdrop(backdrop) => backdrop.paint(window),
             Shape::Turned(turned) => turned.paint(window),
@@ -1075,7 +1097,7 @@ pub fn pattern(pattern: Pattern) -> bool {
     })
 }
 
-pub fn glass(glass: Glass) {
+pub fn glass(glass: Arc<Glass>) {
     stage(|s| s.push(None, Shape::Glass(glass)));
 }
 
@@ -1629,10 +1651,10 @@ pub fn loom_path_again(kept: u64, color: u32) -> bool {
 
 #[ffi_export]
 pub fn loom_text_paint(id: u32, line: u32, x: f32, baseline: f32, scale: f32, opacity: f32, tinted: bool, color: u32) {
-    let (scale, ink) = (finite(scale), tinted.then(|| rgba(color).into()));
+    let (block, scale, ink) = (text::block(id), finite(scale), tinted.then(|| rgba(color).into()));
     let zooms = stage(|s| {
         let zooms = s.zooms(scale);
-        s.push(None, Shape::Text(id, line, finite(x), finite(baseline), scale, zooms, finite(opacity), ink));
+        s.push(None, Shape::Text(block, line, finite(x), finite(baseline), scale, zooms, finite(opacity), ink));
         zooms
     });
     if zooms {
@@ -2372,6 +2394,7 @@ mod tests {
         drop(extra_a);
         drop(extra_b);
         drop(extra_c);
+        begin(viewport, 1.);
         STAGE.with_borrow(|s| {
             assert!(s.frame.items.capacity() >= 300);
             assert!(s.spares.len() <= SPARE_ITEM_BUFFERS);
@@ -2386,6 +2409,21 @@ mod tests {
             assert_eq!(s.low_frames, 0);
             assert_eq!(s.oversized_cap, 0);
         });
+    }
+
+    #[test]
+    fn a_scene_dropped_on_another_thread_gives_its_buffers_to_the_stage_that_made_it() {
+        reset();
+        let viewport = rect(0., 0., 800., 600.);
+        let buffers = |scene: &Scene| [scene.items().as_ptr() as usize, scene.stops().as_ptr() as usize];
+        let first = stage_sample_frame(viewport, 240, 60);
+        let known = buffers(&first);
+        let second = stage_sample_frame(viewport, 240, 60);
+        assert_ne!(buffers(&second), known);
+        std::thread::spawn(move || drop(first)).join().unwrap();
+        assert_eq!(buffers(&stage_sample_frame(viewport, 240, 60)), known);
+        drop(second);
+        reset();
     }
 
     #[test]
@@ -2469,6 +2507,7 @@ mod tests {
     #[test]
     fn two_stop_and_multi_stop_gradients_paint_expected_quad_layers() {
         use gpui::{AppContext, Context, IntoElement, Render, Styled, canvas};
+        use std::rc::Rc;
 
         type PaintedLayer = (Bounds<Pixels>, Background, bool);
 
@@ -2561,7 +2600,8 @@ mod tests {
 #[cfg(all(test, feature = "capture"))]
 mod speck_tests {
     use super::*;
-    use gpui::{AppContext, Context, IntoElement, Render, Styled, TestAppContext, canvas};
+    use gpui::{AppContext, Context, IntoElement, PlatformTextSystem, Render, Styled, TestAppContext, TextSystem, WindowTextSystem, canvas};
+    use std::{rc::Rc, thread};
 
     struct Shown(Scene);
 
@@ -2582,7 +2622,11 @@ mod speck_tests {
     }
 
     fn shot(stage: impl FnOnce() -> Scene) -> Vec<u8> {
-        let mut cx = TestAppContext::builder().with_text_system(gpui_platform::current_text_system()).with_renderer_factory(gpui_platform::current_headless_renderer).build();
+        shot_with(gpui_platform::current_text_system(), stage)
+    }
+
+    fn shot_with(platform: Arc<dyn PlatformTextSystem>, stage: impl FnOnce() -> Scene) -> Vec<u8> {
+        let mut cx = TestAppContext::builder().with_text_system(platform).with_renderer_factory(gpui_platform::current_headless_renderer).build();
         let window = cx
             .open_headless_window(size(px(80.), px(60.)), |window, cx| {
                 text::install(window.text_system().clone());
@@ -2639,6 +2683,36 @@ mod speck_tests {
         assert!(last(&[0.9, 0.9345], false) != exact);
         assert!(last(&[0.9, 0.9345, 0.9345], false) == exact);
         text::reset();
+    }
+
+    #[test]
+    fn a_text_is_painted_on_a_thread_that_has_not_recorded_it() {
+        let record = || {
+            text::loom_text_begin();
+            text::loom_text_span(c"Sent".into(), c".SystemUIFont".into(), 20., 400., 0, 0xffffffff, 0., 0.);
+            text::loom_text_line(0, u32::MAX, false, 0, 0);
+            let id = text::loom_text_end();
+            begin(rect(0., 0., 80., 60.), 1.);
+            loom_text_paint(id, 0, 4., 40., 1., 1., false, 0);
+            end()
+        };
+        text::reset();
+        reset();
+        let platform = gpui_platform::current_text_system();
+        let sender = platform.clone();
+        let sent = shot_with(platform.clone(), || {
+            thread::spawn(move || {
+                text::install(Rc::new(WindowTextSystem::new(Arc::new(TextSystem::new(sender)))));
+                record()
+            })
+            .join()
+            .unwrap()
+        });
+        assert_eq!(text::count(), 0);
+        assert!(sent == shot_with(platform.clone(), record));
+        assert!(sent != shot_with(platform, Scene::default));
+        text::reset();
+        reset();
     }
 
     #[test]

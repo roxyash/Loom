@@ -1,4 +1,4 @@
-use super::{access, drag_out, drops, field, glass, glide::{Glide, Momentum}, held_keys, media, panes, place, shield, stage, stages, surface, text};
+use super::{access, apart, drag_out, drops, field, glass, glide::{Glide, Momentum}, held_keys, media, panes, place, shield, stage, stages, surface, text};
 #[cfg(target_os = "linux")]
 use super::webkit;
 use gpui::{
@@ -177,7 +177,8 @@ pub fn share(kept: &mut Kept) {
 fn stage_frame(bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) -> Option<stage::Scene> {
     media::sweep(cx, window);
     text::install(window.text_system().clone());
-    glass::set_window_effects(window.supports_backdrop_effects() && glass::is_allowed());
+    apart::begin(bounds.size, window);
+    glass::set_window_effects(apart::draws_effects(window) && glass::is_allowed());
     stage::begin(bounds, window.scale_factor());
     let (w, h) = (f32::from(bounds.size.width), f32::from(bounds.size.height));
     surface::set_visible(window.is_visible());
@@ -258,14 +259,22 @@ fn follow(window: &mut Window) {
 #[cfg(feature = "capture")]
 fn idles() -> bool {
     let Some(tick) = TICK.get() else { return false };
+    let began = Instant::now();
     let time = tick();
     TICK_TIME.set(Some(time));
     let (asked, arrived) = PENDING.with_borrow_mut(|p| (std::mem::take(&mut p.redraw), std::mem::take(&mut p.arrival)));
     ASKED.set(ASKED.get() || asked || DUE.get().is_some_and(|due| time >= due));
-    !FLIES.take() && !arrived && !ASKED.get()
+    let idles = !FLIES.take() && !arrived && !ASKED.get();
+    if !idles {
+        apart::ticked(time, began);
+    }
+    idles
 }
 
 fn advance(window: &mut Window, cx: &mut App) {
+    if apart::is_busy(window, cx) {
+        return queue_frame(window);
+    }
     let _stage = stages::enter(stages::Stage::Frame);
     #[cfg(feature = "capture")]
     if idles() {
@@ -278,8 +287,13 @@ fn advance(window: &mut Window, cx: &mut App) {
         return window.refresh();
     };
     let Some(scene) = carried_frame(window, cx).or_else(|| stage_frame(shown.bounds, window, cx)) else { return };
-    if scene == shown.scene && !field::moved() && !access::changed() {
+    let is_still = || !field::moved() && !access::changed();
+    if scene == shown.scene && is_still() {
         surface::unchanged();
+        settle(window, cx);
+    } else if scene.points_like(&shown.scene) && is_still() && apart::send(&scene, shown.bounds.size, window) {
+        surface::painted(scene.len());
+        SHOWN.set(Some(Shown { scene, ..shown }));
         settle(window, cx);
     } else {
         NEXT.set(Some(Shown { scene, ..shown }));
@@ -627,9 +641,9 @@ impl Render for Screen {
                         SHOWN.set(Some(Shown { window: handle, bounds, scale, scene: scene.clone() }));
                         scene
                     },
-                    |_, scene, window, cx| {
+                    |bounds, scene, window, cx| {
                         panes::enter(window);
-                        scene.paint(window, cx);
+                        apart::paint(&scene, bounds.size, window, cx);
                         listen(window);
                         drops::listen(window);
                         drag_out::listen(window, cx);
@@ -1022,7 +1036,7 @@ pub fn loom_host_run(
     std::panic::catch_unwind(|| {
         let platform = gpui_platform::current_platform(false);
         text::install_platform(platform.text_system());
-        let app = gpui::Application::with_platform(platform).with_quit_mode(gpui::QuitMode::LastWindowClosed);
+        let app = gpui::Application::with_platform(apart::platform(platform)).with_quit_mode(gpui::QuitMode::LastWindowClosed);
         app.run(move |cx: &mut App| {
             load_fonts(cx);
             #[cfg(target_os = "windows")]

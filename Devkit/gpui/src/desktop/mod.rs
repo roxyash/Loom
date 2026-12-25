@@ -3,6 +3,7 @@ mod access;
 mod address;
 #[cfg(target_os = "linux")]
 mod activation;
+mod apart;
 mod audio;
 #[cfg(any(target_os = "linux", target_os = "windows"))]
 mod camera;
@@ -23,6 +24,7 @@ mod dialogs;
 #[cfg(target_os = "windows")]
 mod displays;
 mod backdrop;
+mod bitmap;
 mod blend;
 mod drag_out;
 mod drops;
@@ -59,6 +61,7 @@ mod monitors;
 mod movies;
 #[cfg(target_os = "windows")]
 mod network;
+mod painter;
 mod panes;
 #[cfg(target_os = "linux")]
 mod parent;
