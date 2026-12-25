@@ -4,7 +4,11 @@ Branch `check-cheap-2` = 2b57fd69 on main e1558cb1. Ubuntu 24.04 x86_64, 4 cores
 
 ## 1. Compile
 
-- All Swift sources of `Devkit/desktop` compile in debug, no compiler error, no warning in Animations, BoxLook, Look and Painter (`scripts/debug.sh`). The first link stopped because the Rust host library is still being built. AnimationTests has not run yet.
+- 2b57fd69 compiles and links in debug with all tests of `Devkit/desktop` (`scripts/debug.sh`, `Build complete`), no compiler error, no warning in Animations, BoxLook, Look, Painter and AnimationTests. The host library is Devkit/gpui of the same commit, release, feature capture, no patch (`scripts/rustplain.sh`).
+
+## 1b. AnimationTests alone, 2b57fd69
+
+123 run, 0 failed, 8.5 s (`scripts/suite.sh ~/r/tree-test/Devkit/desktop anim 1 '^LoomDesktopTests\.AnimationTests/'`). The two new tests are among them and pass (1.78 s and 0.02 s). A debug build of the root suite ran beside it.
 
 ## 5. Unsafe code
 
