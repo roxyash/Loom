@@ -1,3 +1,5 @@
+**25 December, 17:42 UTC: the owner closes the round and saves the budget. READ-FIRST.md on your verify branch says what your last piece is, or that your session ends now. It comes before every STATE in this folder. Nobody starts a new session or a new idea.**
+
 # Work on issue #1384: LoomDesktop on Linux against native apps
 
 Goal of the issue: in media-grid-zoom, media-grid-fling and search-typing frame time, p99, main-thread CPU and peak memory at or below a native app, with no regression in other scenes. "Frame time" in tools/arena is process CPU per frame of ALL threads. A change that makes a step cheaper has to keep every picture byte for byte.
