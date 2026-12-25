@@ -1,5 +1,8 @@
 # search: which switch makes search-typing cheap?
 
+## F. check-search-1 on main 7b555569 (e31b8079)
+Rebased without a conflict onto 7b555569, which has ebdf3cb2. Four commits: the change, the flag per frame, the guard that no test noticed taken out, tests. **LoomDesktop suite: 296 classes, 3669 tests, 0 failures** (`suite.sh`, list in suite-final.txt). The state that A was measured on is kept as check-search-0 (c180e10b). Release package: running.
+
 ## A. check-search-1 (c180e10b) against main 56fd92cd
 The second commit asks for a running transition once per frame instead of at every view. The GPUI library is the same file in both packages.
 `JOBS=3 count.sh SIDE:search-typing SIDE:chat-fling-live SIDE:sticker-grid-fling SIDE:media-grid-zoom SIDE:media-grid-fling`, main and flag (= c180e10b), and `pair.sh SCENE - main main+ flag`
@@ -108,7 +111,7 @@ Compared and right: neighbours that slide (structuralAnimation), a transition in
 
 Not from this change: under a parent with `.rotation(4)` replayed rows are not byte for byte the painted ones in 5 of 12 compared steps. With the behaviour of main (switch m of the throwaway build) the same 5 steps differ, and with row replay off none does. That case is not in the tests.
 
-**Whole LoomDesktop suite on check-search-1 (ce0ca7ca): 294 classes, 3647 tests, 0 failures, 2 skipped.** `suite.sh OUT`, a debug build, every class in its own process under Xvfb with lavapipe, 5 minutes. The list is in suite-clean.txt.
+**Whole LoomDesktop suite on check-search-1 (ce0ca7ca): 294 classes, 3647 tests, 0 failures, 2 skipped.** `suite.sh OUT`, a debug build, every class in its own process under Xvfb with lavapipe, 5 minutes. That list was replaced by the one of F.
 
 ## Step 4: pictures on 279864ed (done)
 `pair.sh search-typing - now now+ now:TRY=calm,away now:TRY=unseen,calm,away`, the same for chat-fling-live. Raw sums in shots/.
