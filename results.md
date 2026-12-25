@@ -2,6 +2,23 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0, valgrind 3.22.0.
 
+## 3. Idea C: the same change in the GTK program (only read)
+GTK = origin/native-linux-final, Benchmarks/NativeBaseline/Gtk4/src. Loom = 3dedac93, Devkit/desktop/Sources/LoomDesktop.
+
+| GTK | what it leaves out | what LoomDesktop does there |
+|---|---|---|
+| ZoomGrid.cpp:58-84 setColumns | A change writes `from` and `to` (three numbers each) into the tiles on screen. One start time and one share for all tiles, one radius for all (66-67). | One Motion object per element with 13 tracks (Animations.swift:746 init, :1147 shown), a model of 24 fields first (Painter.swift:1500). |
+| ZoomGrid.cpp:44-45 | The start place is a sum from the index, for tiles that were not on screen as well. No old layout is kept. | LayoutSession hands over the old frame of every element that moved, Painter.follow puts each into a dictionary, `left` (:1072) takes it out. |
+| ZoomGrid.cpp:103-122 populate | Tiles outside the window do not exist. Flying ones that leave are erased (107). | Rows are built half a window ahead and kept 1.5 windows, each has a view tree, a layout, a Look, and a motion when it moves (step 26: 274 passed over). |
+| ZoomGrid.cpp:96-101 load | Which rows would be built ahead is an index range, no tile is made. | They are made in the change step. |
+| ZoomGrid.cpp:126-154 draw | A tile is one object: photo or colour, badge, round clip. | Tile, Photo, Rect, Image, badge, symbol, text: up to 8 elements, each walked by drawAfresh (Painter.swift:915), most with an own motion. |
+| ZoomGrid.cpp:139-143 | The colour is only drawn when there is no photo. | Both are drawn, as the scene says. |
+| ZoomGrid.cpp:124, 144-150 | One texture per duration, made once. | Box, symbol and text per tile, the text of a new tile is laid out in the change step (2.62 M in step 26). |
+| ZoomGrid.cpp:129 | Places on whole pixels, no size of the text or the padding is computed. | Layout with fractions of all elements. |
+| Pictures.cpp:32-38, 40-49 | A texture stays as long as it is in the cache (by bytes), so going back to an old size uploads nothing. | The atlas gives up a picture that is not shown, coming back costs the upload again (6.19 M in step 50, 3.38 M in step 218). |
+
+GTK does nothing in the change step that LoomDesktop does not do, it only has less of everything: no element tree, no layout, no style.
+
 ## 2. Idea A: the picture of a change step is NOT the picture of the step before
 Command: `raw.sh media-grid-zoom ... main`, `near.py FOLDER main 1 25 ...`. The picture tool's label t is step t + 1, so the pair for step 26 is label 24 and 25. Raw: tables/near-main.txt.
 
