@@ -801,9 +801,9 @@ final class Animations {
 
         var running: Bool { center.running || size.running || dressing }
 
-        var dressing: Bool {
-            opacity.running || turn.running || radii.running || fill.running || border.running || edge.running || blur.running || path.running || stroke.running || sides.running || shadow.running
-        }
+        var dressing: Bool { opacity.running || turn.running || radii.running || blur.running || recoloring }
+
+        var recoloring: Bool { fill.running || border.running || edge.running || path.running || stroke.running || sides.running || shadow.running }
     }
 
     private final class Timing {
@@ -1057,16 +1057,16 @@ final class Animations {
         if lastOffsets[ObjectIdentifier(e)] != nil { lastOffsets[ObjectIdentifier(e)] = offset }
     }
 
-    func course(_ e: Element, _ number: (Pace) -> UInt32) -> Course {
+    func course(_ e: Element, isBare: Bool, _ number: (Pace) -> UInt32) -> Course {
         guard let motion = found(e) else { return Course() }
-        return Course(center: motion.center.leg(number), size: motion.size.leg(number), style: Self.style(motion))
+        return Course(center: motion.center.leg(number), size: motion.size.leg(number), style: Self.style(motion, isBare: isBare))
     }
 
-    private static func style(_ motion: Motion) -> Int {
+    private static func style(_ motion: Motion, isBare: Bool) -> Int {
         if motion.frames != nil || motion.settling != nil { return 2 }
         if motion.kept != nil { return 0 }
         if motion.opacity.running || motion.turn.running || motion.blur.running { return 2 }
-        return motion.dressing ? 1 : 0
+        return (isBare ? motion.recoloring : motion.dressing) ? 1 : 0
     }
 
     func known(_ e: Element) -> Known { Known(motion: motion(of: e)) }

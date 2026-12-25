@@ -1015,7 +1015,7 @@ final class Painter {
 
     private func enter(_ e: Element, _ look: Look, _ shown: Moving?, _ c: Canvas, _ bounds: CGRect, within margin: Double?) -> Bool {
         guard let places else { return false }
-        let course = shown == nil ? Animations.Course() : animations.course(e, places.number)
+        let course = shown == nil ? Animations.Course() : animations.course(e, isBare: look.isFrameOnly, places.number)
         return places.enter(c.t, bounds, shown?.frame ?? e.layerFrame, course, of: e, within: margin, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty)
     }
 
