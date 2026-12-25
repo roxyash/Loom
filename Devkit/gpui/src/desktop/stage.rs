@@ -385,6 +385,9 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
         s.layering.clear();
         s.text_scales.swap(0, 1);
         s.text_scales[0].clear();
+        if crate::desktop::window::tries("scales") {
+            eprintln!("Z begin");
+        }
         s.replay.begin();
         s.carry.begin();
     });
@@ -585,6 +588,9 @@ impl Stage {
         let [now, before] = &mut self.text_scales;
         now.push(scale);
         let zooms = !self.is_single && before.get(now.len() - 1) != Some(&scale);
+        if crate::desktop::window::tries("scales") {
+            eprintln!("Z {} {scale} before {:?} single {} zooms {zooms} fills {}", now.len() - 1, before.get(now.len() - 1), self.is_single, self.carry.is_filling());
+        }
         if zooms && !loom_glass_supported() && self.is_layered() {
             self.replay.lose();
             self.carry.lose();

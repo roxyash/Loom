@@ -325,7 +325,7 @@ fn advance(window: &mut Window, cx: &mut App) {
     restage(window, cx);
 }
 
-fn tries(name: &str) -> bool {
+pub fn tries(name: &str) -> bool {
     static TRY: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| std::env::var("TRY").unwrap_or_default());
     TRY.split(',').any(|known| known == name)
 }
