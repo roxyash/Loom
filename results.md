@@ -3,9 +3,26 @@
 Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
 ## check-wheel-20 dc387e29
-**Compiles: host library, all Swift sources and all tests, debug. No fix needed.** QuietPointerTests: 11 of 11 pass.
+- **Compiles: host library, all Swift sources and all tests, debug. No fix needed.**
+- `cargo test --lib --locked --features capture`: 869 passed, 0 failed, 13 ignored. QuietPointerTests: 11 of 11 pass.
+- **SceneCarryTests, every step, each in its own process: no picture differs. 37 of 38 pass.** The one that fails: testAWheelDuringAZoomMovesTheKeptScene, wheel -30, 13 moved steps, 14 are wanted.
+- The app window, the counts and the complete suite were run on check-wheel-18, not on this one.
 
-SceneCarryTests, every step: no picture differs so far. **testAWheelDuringAZoomMovesTheKeptScene moves 13 steps with wheel -30, 14 are wanted**; -6 and -14 reach their 16 and 23. The steps follow.
+Seen moved steps:
+| test | seen | wanted |
+|---|---|---|
+| testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside, wheel -8, -14, -30 | 31, 31, 30 of 38 | 16 |
+| testAWheelDuringAZoomMovesTheKeptScene, wheel -6, -14 with a change, -30 | 16, 23, **13** of 32 | 16, 23, 14 |
+| testAPointerThatOnlyChangesTheCursorDuringAZoomAsksForNoFrame, wheel, move | 8, 8 of 14 | 8 |
+
+### Taken out one by one (scripts/mut20.py, mutrun20.sh, all steps)
+| taken out | the Swift tests | Rust, `stage::` (251 tests) |
+|---|---|---|
+| the ancestor clip that is kept (`clip` in late.rs, the whole view in its place) | the two wheel tests: same numbers, all equal, **not noticed** | **not noticed** |
+| the place in the order (`seat`, the end in its place) | photos of the kept tiles: differs after step 11 (-8), 10 (-14), 9 (-30) | a_part_that_is_painted_again_keeps_its_place fails |
+| `is_alone` | same numbers, all equal, **not noticed** | **not noticed** |
+| the photo asked for in the same step | differs after step 10 (-8), 9 (-14), 8 (-30) | Swift only |
+| `showsCursor` | the cursor test fails, 6 moved, 8 wanted, wheel and move | Swift only |
 
 ## check-wheel-18 6f11c377
 - Compiles, debug with all tests, no fix needed.

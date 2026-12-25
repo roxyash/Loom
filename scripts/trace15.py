@@ -6,7 +6,7 @@ def edit(f, pairs):
     open(p,"w").write(s)
 S="Devkit/desktop/Sources/LoomDesktop/"
 edit(S+"SceneCarry.swift",[
- ("    func halt() {\n        guard isOpen else { return }\n","    func halt(_ f: StaticString = #fileID, _ l: UInt = #line) {\n        guard isOpen else { return }\n        fputs(\"T halt \\(f):\\(l)\\n\", stderr)\n"),
+ ("    func halt() {\n        guard isOpen || isInPlace else { return }\n","    func halt(_ f: StaticString = #fileID, _ l: UInt = #line) {\n        guard isOpen || isInPlace else { return }\n        fputs(\"T halt \\(f):\\(l)\\n\", stderr)\n"),
  ("    func interrupt() {\n","    func interrupt() {\n        fputs(\"T interrupt\\n\", stderr)\n"),
  ("        hasOpened = isOpen\n","        hasOpened = isOpen\n        fputs(\"T begin open \\(isOpen) plain \\(isPlain) starts \\(starts) flies \\(flies) reopens \\(reopens)\\n\", stderr)\n"),
 ])

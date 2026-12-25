@@ -1,0 +1,69 @@
+==> /root/r/log/dbg-mut20.log <==
+rc 0 16:11:04
+
+==> /root/r/log/plain-mut20.log <==
+rc 0 16:11:41
+out 'none' testAWheelDuringAZoomMovesTheKeptScene: with 1 failure (0 unexp
+      C moved 16 of 32, wanted 16: wheel -6.0, change false
+      C moved 23 of 32, wanted 23: wheel -14.0, change true
+      C moved 13 of 32, wanted 14: wheel -30.0, change false
+      XCTAssertGreaterThanOrEqual failed: ("13") is less than ("14") - wheel -30.0, change false
+out 'clip' testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside: with 0 failures (0 unexp
+      C moved 31 of 38, wanted 16: wheel -8.0
+      C moved 31 of 38, wanted 16: wheel -14.0
+      C moved 30 of 38, wanted 16: wheel -30.0
+out 'none' testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside: with 0 failures (0 unexp
+      C moved 31 of 38, wanted 16: wheel -8.0
+      C moved 31 of 38, wanted 16: wheel -14.0
+      C moved 30 of 38, wanted 16: wheel -30.0
+out 'seat' testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside: with 3 failures (0 unexp
+      failed - wheel -8.0 differs after step 11
+      failed - wheel -14.0 differs after step 10
+      failed - wheel -30.0 differs after step 9
+out 'clip' testAWheelDuringAZoomMovesTheKeptScene: with 1 failure (0 unexp
+      C moved 16 of 32, wanted 16: wheel -6.0, change false
+      C moved 23 of 32, wanted 23: wheel -14.0, change true
+      C moved 13 of 32, wanted 14: wheel -30.0, change false
+      XCTAssertGreaterThanOrEqual failed: ("13") is less than ("14") - wheel -30.0, change false
+out 'seat' testAWheelDuringAZoomMovesTheKeptScene: with 1 failure (0 unexp
+      C moved 16 of 32, wanted 16: wheel -6.0, change false
+      C moved 23 of 32, wanted 23: wheel -14.0, change true
+      C moved 13 of 32, wanted 14: wheel -30.0, change false
+      XCTAssertGreaterThanOrEqual failed: ("13") is less than ("14") - wheel -30.0, change false
+out 'photostep' testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside: with 3 failures (0 unexp
+      failed - wheel -8.0 differs after step 10
+      failed - wheel -14.0 differs after step 9
+      failed - wheel -30.0 differs after step 8
+out 'alone' testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside: with 0 failures (0 unexp
+      C moved 31 of 38, wanted 16: wheel -8.0
+      C moved 31 of 38, wanted 16: wheel -14.0
+      C moved 30 of 38, wanted 16: wheel -30.0
+out 'none' testAPointerThatOnlyChangesTheCursorDuringAZoomAsksForNoFrame: with 0 failures (0 unexp
+      C moved 8 of 14, wanted 8: wheel
+      C moved 8 of 14, wanted 8: move
+out 'alone' testAWheelDuringAZoomMovesTheKeptScene: with 1 failure (0 unexp
+      C moved 16 of 32, wanted 16: wheel -6.0, change false
+      C moved 23 of 32, wanted 23: wheel -14.0, change true
+      C moved 13 of 32, wanted 14: wheel -30.0, change false
+      XCTAssertGreaterThanOrEqual failed: ("13") is less than ("14") - wheel -30.0, change false
+out 'cursor' testAPointerThatOnlyChangesTheCursorDuringAZoomAsksForNoFrame: with 2 failures (0 unexp
+      C moved 6 of 14, wanted 8: wheel
+      XCTAssertGreaterThanOrEqual failed: ("6") is less than ("8") - wheel
+      C moved 6 of 14, wanted 8: move
+      XCTAssertGreaterThanOrEqual failed: ("6") is less than ("8") - move
+out 'photostep' testAWheelDuringAZoomMovesTheKeptScene: with 1 failure (0 unexp
+      C moved 16 of 32, wanted 16: wheel -6.0, change false
+      C moved 23 of 32, wanted 23: wheel -14.0, change true
+      C moved 13 of 32, wanted 14: wheel -30.0, change false
+      XCTAssertGreaterThanOrEqual failed: ("13") is less than ("14") - wheel -30.0, change false
+swift done
+== rust none
+test result: ok. 251 passed; 0 failed; 0 ignored; 0 measured; 631 filtered out; finished in 62.14s
+== rust clip
+test result: ok. 251 passed; 0 failed; 0 ignored; 0 measured; 631 filtered out; finished in 62.57s
+== rust seat
+test desktop::stage::carry::tests::a_part_that_is_painted_again_keeps_its_place ... FAILED
+test result: FAILED. 250 passed; 1 failed; 0 ignored; 0 measured; 631 filtered out; finished in 69.19s
+== rust alone
+test result: ok. 251 passed; 0 failed; 0 ignored; 0 measured; 631 filtered out; finished in 68.32s
+all done
