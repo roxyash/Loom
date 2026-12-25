@@ -1,0 +1,11 @@
+media-grid-zoom run newmain rc 0 115 s, newmain 5985f90707ef070957537444d1c074b5c867bd3f
+media-grid-zoom run newmain+ rc 0 110 s, newmain 5985f90707ef070957537444d1c074b5c867bd3f
+media-grid-zoom run base2 rc 0 109 s, base2 3486d6c45fbf322bea60157a2ddaebdf5497b01a
+newmain: 240 of 240 steps, 30 before them, 240 different pictures, size ['1800', '1360']
+  kinds ifffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+== newmain+ against newmain: equal in 240 of 240, others []
+  kinds ifffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'i': 1, 'f': 239}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== base2 against newmain: equal in 240 of 240, others []
+  kinds iammmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmcmmmmmmmmmammmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmcmmmmmmmmmammmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmmm {'i': 1, 'a': 10, 'm': 227, 'c': 2}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
