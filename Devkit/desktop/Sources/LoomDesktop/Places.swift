@@ -68,6 +68,7 @@ final class Places {
 
     func leave() {
         isInside.removeLast()
+        isPending = false
         loom_flight_leave(loom_flight_count())
     }
 
