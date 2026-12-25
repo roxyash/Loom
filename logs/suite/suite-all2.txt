@@ -1,0 +1,5 @@
+LoomDesktopTests.RowReplayTests rc 0 Executed 41 tests, with 0 failures (0 unexpected) in 146.939 (146.939) seconds
+LoomDesktopTests.TransitionTests rc 0 Executed 38 tests, with 0 failures (0 unexpected) in 0.207 (0.207) seconds
+LoomDesktopTests.MatchedGeometryTests rc 0 Executed 24 tests, with 0 failures (0 unexpected) in 0.709 (0.709) seconds
+LoomDesktopTests.RestingPaintTests rc 0 Executed 8 tests, with 0 failures (0 unexpected) in 0.827 (0.827) seconds
+LoomDesktopTests.AnimationTests rc 0 Executed 125 tests, with 0 failures (0 unexpected) in 8.765 (8.765) seconds

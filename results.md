@@ -40,6 +40,20 @@ M user instructions of the main thread per step, all 240 steps (`scripts/counts.
 **894f50af and be5ba68b took nothing of the gain of search: 13 % are left, far over the limit of 3 %.** The other scenes are running.
 The first two plays of main in search-typing lost their parts to a collector that a stopped count had left behind. One came out complete (890 parts, 9.816). verify-search has 9.817 to 8.524, -13.17 %, for the same change on b4c0e82a, so main was not played again.
 
+## All threads together
+callgrind over the whole run, all threads, lavapipe draws, `JOBS=3 tools/total.sh PKG:SCENE`, raw-total/. M user instructions of the whole run, with the start and the steps before and after the 240, one play each. `all` is the first form (4ab9f1eb), before the repair of search.
+
+| scene | | all threads | to main | main thread |
+|---|---|---|---|---|
+| media-grid-zoom | main | 90189 | | 4645 |
+| | boxes | 80656 | **-10.6 %** | 4552 (-2.0 %) |
+| | all | 80854 | **-10.4 %** | 4520 (-2.7 %) |
+| media-grid-fling | main | 41234 | | 2538 |
+| | boxes | 36739 | **-10.9 %** | 2477 (-2.4 %) |
+| | all | 36630 | **-11.2 %** | 2478 (-2.3 %) |
+
+This is the work of a software driver. On a real graphics card the filled pixels are on the card.
+
 ## Pictures
 Steps of 240 whose picture is that of main b692297d, byte for byte (`scripts/pairs.sh`, it runs `tools/pair.sh SCENE - main main+ boxes search all`, wgpu on lavapipe):
 
