@@ -1,5 +1,9 @@
 # KEY ready: the small finished pieces of #1384 as clean branches on the newest main, and all of them together
 
+STATE 20:20 UTC, comes before everything below: point 2 is half done by KEY search itself. `check-search-1` = f5e11a70 stands on b4c0e82a now (100 commits newer than before, with 894f50af and be5ba68b in it), two commits: 4bdce13a the code (the pose check is in isAtRest, which both short ways ask) and f5e11a70 the tests. It merges with b692297d without a conflict. Suite 313 classes, 3874 tests, no failure from the branch; guards taken out one by one, each is noticed (verify-search 002aca0d, section F).
+So for `check-ready-search`: cherry-pick these two onto b692297d, compile, run RowReplayTests, TransitionTests, MatchedGeometryTests and RestingPaintTests. Not the complete suite again, not the guards again.
+What is still missing is the gain on the new main: 894f50af and be5ba68b may have taken a part of the 12 %. KEY search has two packages of b4c0e82a in work (count-later.log): look into verify-search before you count. If the numbers of search-typing and chat-fling-live are there, take them and count only sticker-grid-fling, media-grid-zoom and media-grid-fling (six plays on each side) on b692297d; if not, count all five. The rule of 3 % stays.
+
 Speed work waits in TelegramMessenger/Loom until after the launch (#3576), so nothing is opened now. On the day it opens again three branches have to be ready without another day of work: each on the newest main, few commits, true to the last number. You make them so. Newest main when this was written: b692297d. Take it as the base for everything here and stay on it, also when main moves on.
 
 Read results.md of `verify-boxes`, `verify-search` and `verify-cheap` first. They hold the measurements, the tools and the texts. Don't repeat what they prove, only what the new base can change.
