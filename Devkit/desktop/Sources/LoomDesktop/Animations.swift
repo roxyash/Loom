@@ -726,7 +726,49 @@ final class Animations {
 
     typealias Flight = (center: Leg<CGPoint>?, size: Leg<CGSize>?)
 
+    fileprivate struct Dress {
+        var opacity: Track<Double>, turn: Track<Turn>
+        var radii: Track<Radii>, fill: Track<Tone>, border: Track<Double>, edge: Track<Tone>, blur: Track<Double>
+        var path: MorphingPath, stroke: Track<StrokeTrim>, sides: Track<[CGRect]>, shadow: MovingShadow
+
+        init(_ s: ElementStyle, blur: Double, _ look: Shown, radii: Radii, size: CGSize) {
+            opacity = Track(look.opacity)
+            turn = Track(look.turn)
+            self.radii = Track(radii)
+            fill = Track(look.fill)
+            border = Track(look.border)
+            edge = Track(look.edge)
+            self.blur = Track(blur)
+            path = MorphingPath(s.pathData)
+            stroke = Track(StrokeTrim(s.stroke))
+            sides = Track(Insets(borderSides: s.borderSides).borderRects(in: size))
+            shadow = MovingShadow(look.shadow)
+        }
+
+        init(plain look: Shown, radii: Radii, blur: Double, stroke: Value) {
+            opacity = Track(look.opacity)
+            turn = Track(look.turn)
+            self.radii = Track(radii)
+            fill = Track(look.fill)
+            border = Track(look.border)
+            edge = Track(look.edge)
+            self.blur = Track(blur)
+            path = MorphingPath("")
+            self.stroke = Track(StrokeTrim(stroke))
+            sides = Track([])
+            shadow = MovingShadow(look.shadow)
+        }
+
+        var recoloring: Bool {
+            opacity.running || turn.running || fill.running || border.running || edge.running || blur.running || path.running || stroke.running || sides.running || shadow.running
+        }
+    }
+
     fileprivate final class Motion {
+        private struct Plain {
+            let look: KeptLook, radii: Radii, size: CGSize, blur: Double, stroke: Value
+        }
+
         let link: ElementLink
         let host: ObjectIdentifier?
         var frames: DesktopKeyframes?
@@ -739,27 +781,34 @@ final class Animations {
         var played: Rest?
         var shownOpacity: Double?
         var arrival: Int?
-        var center: Track<CGPoint>, size: Track<CGSize>, opacity: Track<Double>, turn: Track<Turn>
-        var radii: Track<Radii>, fill: Track<Tone>, border: Track<Double>, edge: Track<Tone>, blur: Track<Double>
-        var path: MorphingPath, stroke: Track<StrokeTrim>, sides: Track<[CGRect]>, shadow: MovingShadow
+        var center: Track<CGPoint>, size: Track<CGSize>
+        private var plain: Plain?
+        var worn: Dress!
 
-        init(_ e: Element, _ look: Shown) {
+        init(_ e: Element, _ look: KeptLook, from frame: CGRect, _ radii: Radii) {
+            let s = e.style
             link = e.link
             host = e.layoutParent.map(ObjectIdentifier.init)
-            center = Track(CGPoint(x: look.frame.midX, y: look.frame.midY))
-            size = Track(look.frame.size)
-            opacity = Track(look.opacity)
-            turn = Track(look.turn)
-            radii = Track(look.radii)
-            fill = Track(look.fill)
-            border = Track(look.border)
-            edge = Track(look.edge)
-            blur = Track(Look.blur(e))
-            path = MorphingPath(e.style.pathData)
-            stroke = Track(StrokeTrim(e.style.stroke))
-            sides = Track(Insets(borderSides: e.style.borderSides).borderRects(in: look.frame.size))
-            shadow = MovingShadow(look.shadow)
+            center = Track(CGPoint(x: frame.midX, y: frame.midY))
+            size = Track(frame.size)
+            if Self.isPlain(e, s) {
+                plain = Plain(look: look, radii: radii, size: frame.size, blur: Look.blur(e), stroke: s.stroke)
+            } else {
+                worn = Dress(s, blur: Look.blur(e), look.shown, radii: radii, size: frame.size)
+            }
         }
+
+        static func isPlain(_ e: Element, _ s: ElementStyle) -> Bool { s.pathData.isEmpty && s.borderSides.isNull && e.kind != .svg }
+
+        func wear() {
+            guard let plain else { return }
+            worn = Dress(plain: plain.look.shown, radii: plain.radii, blur: plain.blur, stroke: plain.stroke)
+            self.plain = nil
+        }
+
+        var radii: Radii { worn?.radii.target ?? plain!.radii }
+
+        var isPlain: Bool { plain != nil }
 
         var origin: CGPoint { CGPoint(x: center.target.x - size.target.width / 2, y: center.target.y - size.target.height / 2) }
 
@@ -769,26 +818,28 @@ final class Animations {
                 let size = size.value(at: time), middle = center.value(at: time)
                 out.frame = CGRect(x: middle.x - size.width / 2, y: middle.y - size.height / 2, width: size.width, height: size.height)
             }
-            out.opacity = max(0, min(1, opacity.value(at: time)))
-            out.turn = turn.value(at: time)
-            out.radii = radii.value(at: time)
-            out.fill = fill.value(at: time)
-            out.border = max(0, border.value(at: time))
-            out.edge = edge.value(at: time)
-            if blur.running { out.blur = max(0, blur.value(at: time)) }
-            out.pathFrame = path.value(at: time)
-            if sides.running { out.sides = sides.value(at: time) }
-            out.shadow = shadow.value(at: time)
-            if stroke.running { out.pathStroke = stroke.value(at: time) }
+            wear()
+            guard let dress = worn else { return out }
+            out.opacity = max(0, min(1, dress.opacity.value(at: time)))
+            out.turn = dress.turn.value(at: time)
+            out.radii = dress.radii.value(at: time)
+            out.fill = dress.fill.value(at: time)
+            out.border = max(0, dress.border.value(at: time))
+            out.edge = dress.edge.value(at: time)
+            if dress.blur.running { out.blur = max(0, dress.blur.value(at: time)) }
+            out.pathFrame = dress.path.value(at: time)
+            if dress.sides.running { out.sides = dress.sides.value(at: time) }
+            out.shadow = dress.shadow.value(at: time)
+            if dress.stroke.running { out.pathStroke = dress.stroke.value(at: time) }
             return out
         }
 
         func look(for rest: Rest) -> KeptLook? { kept.flatMap { $0.rest.looks(like: rest) ? $0.look : nil } }
 
         func look(of e: Element, resizedTo rest: Rest) -> KeptLook? {
-            guard let kept, kept.rest.dresses(like: rest), sides.target.isEmpty, e.kind != .svg else { return nil }
+            guard let kept, kept.rest.dresses(like: rest) else { return nil }
             let s = e.style
-            guard s.pathData.isEmpty, s.borderSides.isNull, Radii(s, rest.frame.size) == kept.look.shown.radii else { return nil }
+            guard isPlain || Self.isPlain(e, s) && worn.sides.target.isEmpty, Radii(s, rest.frame.size) == kept.look.shown.radii else { return nil }
             self.kept = (rest, kept.look)
             return kept.look
         }
@@ -797,13 +848,11 @@ final class Animations {
 
         var running: Bool { center.running || size.running || dressing }
 
-        var dressing: Bool { radii.running || recoloring }
+        var dressing: Bool { worn.map { $0.radii.running || $0.recoloring } ?? false }
 
-        private var recoloring: Bool {
-            opacity.running || turn.running || fill.running || border.running || edge.running || blur.running || path.running || stroke.running || sides.running || shadow.running
-        }
+        var turns: Bool { worn?.turn.running == true }
 
-        func onlyMoves(_ e: Element) -> Bool { frames == nil && settling == nil && !recoloring && (!radii.running || Animations.isHollow(e)) }
+        func onlyMoves(_ e: Element) -> Bool { frames == nil && settling == nil && (worn.map { !$0.recoloring && (!$0.radii.running || Animations.isHollow(e)) } ?? true) }
     }
 
     private final class Timing {
@@ -888,7 +937,7 @@ final class Animations {
     }
 
     func record(_ e: Element, _ look: Shown) {
-        let motion = motion(of: e) ?? left(e, look) ?? track(e, look)
+        let motion = motion(of: e) ?? left(e, KeptLook(look)) ?? track(e, look)
         guard !owns(e) else { return }
         (motion.lent, lending) = (true, true)
     }
@@ -1013,7 +1062,7 @@ final class Animations {
 
     func displaces(_ e: Element) -> Bool { lending && (!left.isEmpty && left[ObjectIdentifier(e)] != nil || moves(e)) }
 
-    func moves(_ e: Element) -> Bool { found(e).map { $0.center.running || $0.size.running || $0.turn.running } ?? false }
+    func moves(_ e: Element) -> Bool { found(e).map { $0.center.running || $0.size.running || $0.turns } ?? false }
     func slid(_ e: Element) -> CGPoint {
         guard let motion = motion(of: e), motion.center.running || motion.size.running else { return .zero }
         let time = clock(e, at: time), center = motion.center.value(at: time), size = motion.size.value(at: time)
@@ -1072,19 +1121,19 @@ final class Animations {
         return motion
     }
 
-    private func track(_ e: Element, _ look: Shown) -> Motion {
-        let made = Motion(e, look)
+    private func track(_ e: Element, _ look: Shown) -> Motion { track(e, KeptLook(look), from: look.frame, look.radii) }
+
+    private func track(_ e: Element, _ look: KeptLook, from frame: CGRect, _ radii: Radii) -> Motion {
+        let made = Motion(e, look, from: frame, radii)
         keep(made)
         if let old = motions.updateValue(made, forKey: ObjectIdentifier(e)), old.paint == paint { painted -= 1 }
         latest = (ObjectIdentifier(e), made)
         return made
     }
 
-    private func left(_ e: Element, _ look: Shown) -> Motion? {
+    private func left(_ e: Element, _ look: @autoclosure () -> KeptLook) -> Motion? {
         guard let place = left[ObjectIdentifier(e)] else { return nil }
-        var old = look
-        (old.frame, old.radii) = (place.frame, Radii(e.style, place.frame.size))
-        let made = track(e, old)
+        let made = track(e, look(), from: place.frame, Radii(e.style, place.frame.size))
         made.lent = true
         return made
     }
@@ -1181,10 +1230,10 @@ final class Animations {
             let playing = motion.frames?.apply(e, to: &output, palette: palette, at: time, host: host, ends: ends) == true
             return (Moving(output, isKept: isKept && motion.frames == nil && motion.settling == nil), playing || motion.settling != nil || running)
         }
-        let first = known.motion == nil ? model() : nil
+        let first = known.motion == nil ? KeptLook(model()) : nil
         guard let motion = known.motion ?? first.flatMap({ left(e, $0) }) else {
-            let look = first ?? model(), made = track(e, look)
-            return present(made, look, running: made.running)
+            let look = first ?? KeptLook(model()), made = track(e, look, from: look.shown.frame, look.shown.radii)
+            return present(made, look.shown, running: made.running)
         }
         keep(motion)
         motion.rest = nil
@@ -1211,39 +1260,47 @@ final class Animations {
             let shown = Moving(kept, frame)
             return motion.plays(rest) ? present(motion, shown.shown, running: moves) : (shown, moves)
         }
-        let look = first ?? model()
+        let dress = curves(s).dress
+        if let first, !reduced, first.shown.shadow == nil, motion.isPlain, first.shown.opacity >= 0, first.shown.opacity <= 1, first.shown.border >= 0, motion.radii == first.shown.radii {
+            motion.kept = (rest, first)
+            guard s.keyframes == nil else { return present(motion, Moving(first, frame).shown, running: moves, isKept: true) }
+            motion.stamp = rest.stamp
+            return (Moving(first, frame), moves)
+        }
+        let look = first?.shown ?? model()
         var out = look
         out.frame = frame
-        let dress = curves(s).dress
-        if first != nil, look.shadow == nil, s.pathData.isEmpty, s.borderSides.isNull, e.kind != .svg {
+        let isPlain = motion.isPlain
+        motion.wear()
+        if first != nil, look.shadow == nil, isPlain {
             (out.opacity, out.border) = (max(0, min(1, look.opacity)), max(0, look.border))
-            out.radii = motion.radii.aim(look.radii, arrives ? curve : dress, at: time, keeps: keeps, tail: tail)
-            let dressing = motion.radii.running
+            out.radii = motion.worn.radii.aim(look.radii, arrives ? curve : dress, at: time, keeps: keeps, tail: tail)
+            let dressing = motion.worn.radii.running
             motion.kept = dressing ? nil : (rest, KeptLook(out))
             return present(motion, out, running: moves || dressing, isKept: !dressing)
         }
         let recolor = lands ? nil : s.colorCurve ?? dress
-        let state = look.fill.state || motion.fill.target.state
+        let state = look.fill.state || motion.worn.fill.target.state
         let hover = still || s.animation <= 0 ? nil : LoomCurve(kind: .timing("easeOut"), duration: s.animation, delay: 0)
-        out.opacity = max(0, min(1, motion.opacity.aim(look.opacity, dress, at: time, keeps: keeps, tail: tail)))
-        if motion.turn.running || motion.turn.target != look.turn { out.turn = motion.turn.aim(look.turn, dress, at: time, keeps: keeps, tail: tail) }
-        out.radii = motion.radii.aim(look.radii, arrives ? curve : dress, at: time, keeps: keeps, tail: tail)
-        out.fill = motion.fill.aim(look.fill, state ? hover : recolor, at: time, keeps: keeps, tail: tail)
-        out.border = max(0, motion.border.aim(look.border, dress, at: time, keeps: keeps, tail: tail))
-        out.edge = motion.edge.aim(look.edge, recolor, at: time, keeps: keeps, tail: tail)
-        let blur = motion.blur.aim(Look.blur(e), dress, at: time, keeps: keeps, tail: tail)
-        if motion.blur.running { out.blur = max(0, blur) }
-        out.pathFrame = motion.path.aim(s.pathData, fits: s.contentMode != "original", in: out.frame.size, dress, at: time, keeps: keeps, tail: tail)
-        if !s.borderSides.isNull || !motion.sides.target.isEmpty {
+        out.opacity = max(0, min(1, motion.worn.opacity.aim(look.opacity, dress, at: time, keeps: keeps, tail: tail)))
+        if motion.worn.turn.running || motion.worn.turn.target != look.turn { out.turn = motion.worn.turn.aim(look.turn, dress, at: time, keeps: keeps, tail: tail) }
+        out.radii = motion.worn.radii.aim(look.radii, arrives ? curve : dress, at: time, keeps: keeps, tail: tail)
+        out.fill = motion.worn.fill.aim(look.fill, state ? hover : recolor, at: time, keeps: keeps, tail: tail)
+        out.border = max(0, motion.worn.border.aim(look.border, dress, at: time, keeps: keeps, tail: tail))
+        out.edge = motion.worn.edge.aim(look.edge, recolor, at: time, keeps: keeps, tail: tail)
+        let blur = motion.worn.blur.aim(Look.blur(e), dress, at: time, keeps: keeps, tail: tail)
+        if motion.worn.blur.running { out.blur = max(0, blur) }
+        out.pathFrame = motion.worn.path.aim(s.pathData, fits: s.contentMode != "original", in: out.frame.size, dress, at: time, keeps: keeps, tail: tail)
+        if !s.borderSides.isNull || !motion.worn.sides.target.isEmpty {
             let sides = Insets(borderSides: s.borderSides).borderRects(in: look.frame.size)
-            let morphs = LoomPathMorph.start(from: motion.sides.target, to: sides, commands: \.count) != nil
-            let moved = motion.sides.aim(sides, morphs ? dress : nil, at: time, keeps: keeps && morphs, tail: tail)
-            if motion.sides.running { out.sides = moved }
+            let morphs = LoomPathMorph.start(from: motion.worn.sides.target, to: sides, commands: \.count) != nil
+            let moved = motion.worn.sides.aim(sides, morphs ? dress : nil, at: time, keeps: keeps && morphs, tail: tail)
+            if motion.worn.sides.running { out.sides = moved }
         }
-        out.shadow = motion.shadow.aim(look.shadow, dress, fading: recolor, at: time, keeps: keeps, tail: tail)
+        out.shadow = motion.worn.shadow.aim(look.shadow, dress, fading: recolor, at: time, keeps: keeps, tail: tail)
         if e.kind == .svg || !s.pathData.isEmpty {
-            let trim = motion.stroke.aim(StrokeTrim(s.stroke), dress, at: time, keeps: keeps, tail: tail)
-            if motion.stroke.running { out.pathStroke = trim }
+            let trim = motion.worn.stroke.aim(StrokeTrim(s.stroke), dress, at: time, keeps: keeps, tail: tail)
+            if motion.worn.stroke.running { out.pathStroke = trim }
         }
         let dressing = motion.dressing
         motion.kept = dressing ? nil : (rest, KeptLook(out))
