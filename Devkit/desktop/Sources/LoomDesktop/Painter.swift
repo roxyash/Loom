@@ -282,6 +282,12 @@ final class Painter {
         wake = min(wake ?? seconds, seconds)
     }
 
+    private func rest(_ seconds: Double) {
+        spoilRecording()
+        wake = min(wake ?? seconds, seconds)
+        carry.last(for: seconds)
+    }
+
     func pace(_ seconds: Double) {
         spoil()
         expect(seconds)
@@ -2473,7 +2479,7 @@ final class Painter {
             knob = CGRect(x: knob.minX - wider, y: knob.minY, width: knob.width + wider, height: knob.height)
         } else if let scrolled {
             let age = time - scrolled.at
-            again(age < LoomScroller.hold ? LoomScroller.hold - age : 1.0 / 60)
+            if age < LoomScroller.hold { rest(LoomScroller.hold - age) } else { again(1.0 / 60) }
         }
         c.fill(knob, Radii(Double(knob.width) / 2), ink)
     }
