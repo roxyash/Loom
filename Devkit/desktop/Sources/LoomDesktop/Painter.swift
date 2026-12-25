@@ -2371,6 +2371,7 @@ final class Painter {
         if embed != nil {
             spoilRecording()
             if carry.isLate { return carry.halt() }
+            if !paintsAlone { carry.halt() }
         }
         if embed?(name, e, c, rect, radii) == true { return }
         let tint = palette.ink(e.style.tint) ?? (mediaPlayers.source(name)?.flags.contains("tint") == true ? palette.ink(e.style.foreground) : nil)
