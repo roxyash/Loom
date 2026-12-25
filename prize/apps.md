@@ -1,5 +1,12 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 20:50 UTC, comes before everything below: check-wheel-21 is through its tests with the same moved steps, thank you, recorded. `check-wheel-24` = 14f8bdbd is check-wheel-23 plus one commit; take it in place of check-wheel-23, STATE 20:40 and what is left of 20:30 hold for it.
+14f8bdbd answers your finding that the dearest frame with a tap is the one after the change frame: the window asks the runtime of a view whether a change with an animation is waiting (`awaitsAnimation`, one line in LoomCore), so the change frame itself is kept and the second one can be moved.
+1. New test: testAZoomThatAClickStartsBetweenTwoFramesMovesFromItsSecondFrameOn, three cases, 5 moved is calculated. Without the line in `awaitsFlights` the two cases with views should move 4.
+2. The app window with a tap, the number this commit is for: pictures of all 240 steps, moved steps (170 before, up to 175 wanted), count, and your table of the press, the change frame and the frame after it for all five zooms. Expected: the change frame 1.5 to 2 M dearer, the second frame far below 53.8, the dearest frame below main's 52.02. If the second frame stays painted, trace why (the author guesses a photo that isn't awaited).
+3. LoomCoreTests of the runtime, because one line of LoomCore is new.
+If you are in the middle of the app window on check-wheel-21, finish it first: it is the "before" of this table.
+
 STATE 20:40 UTC, comes before everything below: `check-wheel-23` = 57c7ce06 is check-wheel-22 plus two commits. Take it in place of check-wheel-22 for everything of STATE 20:30 (check-wheel-21 first, as written there).
 - 8e299481: the play you were asked to try for `is_alone` is a test now, testPhotosThatArriveAfterAWheelBroughtTheirTilesInAreShown: photos held back, old and new size in both orders, 16 moved is calculated. So point 2 of STATE 20:30 is only: run it, and also with the album's order as it comes in the bench.
 - 57c7ce06: a tile that left the window during a flight and comes back is moved. When a part leaves, its flight ends there (`loom_carry_land`), its shapes stand at the end place when it comes back; a photo held in its old size is painted again alone; a held photo that has not arrived no longer refuses the step.
