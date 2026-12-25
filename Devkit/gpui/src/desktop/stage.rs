@@ -128,7 +128,7 @@ struct Outline {
     bounds: Bounds<Pixels>,
     area: Bounds<Pixels>,
     key: u64,
-    steps: Option<Rc<(PathStyleKey, Vec<Step>)>>,
+    steps: Option<Arc<(PathStyleKey, Vec<Step>)>>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -229,7 +229,7 @@ impl Outline {
         });
         let path = contours(&steps, builder)?;
         let by = point(px(across as f32), px(down as f32));
-        Some(Self { path, bounds: self.bounds + by, area: self.area + by, key: path_key(*style, &[], &steps), steps: Some(Rc::new((*style, steps))) })
+        Some(Self { path, bounds: self.bounds + by, area: self.area + by, key: path_key(*style, &[], &steps), steps: Some(Arc::new((*style, steps))) })
     }
 }
 
@@ -1820,7 +1820,7 @@ fn build(s: &mut Stage, style: PathStyleKey, builder: impl FnOnce(PathBuilder, &
         PathStyleKey::Stroke { width, join, miter, .. } => (f32::from_bits(width), if join == 0 { point_reach(&s.steps, f32::from_bits(miter)) } else { STROKE_REACH }),
     };
     let bounds = extent(&s.steps, width / 2.);
-    let steps = (super::places::binds() && s.dash.is_empty()).then(|| Rc::new((style, s.steps.clone())));
+    let steps = (super::places::binds() && s.dash.is_empty()).then(|| Arc::new((style, s.steps.clone())));
     let outline = Outline { path, bounds, area: bounds.dilate(px(reach * width / 2. + 1.)), key, steps };
     if let Some(index) = set {
         if s.paths.is_empty() {
