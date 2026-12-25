@@ -13,7 +13,8 @@ Building since 16:36: Release package of main 5985f907, then check-base-2 and ch
 - The early exit that the zoom branch adds at the top of drawMoving (a pressed tile that fades, `fades.holds`) needs no condition of its own in drawAfresh: `isAtRest` asks isCalm, and that is false as long as any fade runs. The two checks added by this port (a swap, tiles) are behind `look.changes == nil` and `look.children == nil`, or below the paint.
 - New in the 56 commits and looked at: native views that move with rows, transitions and keyframes (55de70e1, 88437cb8, 5ab79dc9, c1434d8f) and layers that play (2fce3712) ask for a redraw in every frame they move (LoomHostMotion.isRunning), so these frames are painted. Content over media (7d4298f3) spoils. Views left out of captures (25b9efc1) are in isSettled. Read, no test.
 - `lost.py b692297d HEAD bed25979 dc387e29` was read line by line, every missing line of main has its reason above or in 2b.
-- Tests so far (before the row fix): AnimationTests, RestingPaintTests, BlendReachTests and all SceneCarryTests pass except the one above. `cargo test --lib --features capture` ran on check-base-1 with check-wheel-20, on 2700c9db: 907 passed, 0 failed, 18 ignored.
+- **Complete LoomDesktop suite on 3486d6c4: 3907 run, 3 skipped, 0 failed** (`suite.sh Devkit/desktop port2 3`, debug, 3 processes beside a Release build). In it all 41 SceneCarryTests, AnimationTests, RestingPaintTests and BlendReachTests. No test failed, so there is nothing to repeat on main.
+- `cargo test --lib --features capture` on 3486d6c4 is running. On check-base-1 with check-wheel-20, on 2700c9db: 907 passed, 0 failed, 18 ignored.
 
 ## 3. Tests on the port, check-base-1 (debug, main 2700c9db + 226f33dd + check-wheel-15)
 - Compiles, library and tests. `cargo test --locked --lib --features capture` in Devkit/gpui: 905 passed, 0 failed, 18 ignored.
