@@ -785,6 +785,14 @@ final class Animations {
 
         func look(for rest: Rest) -> KeptLook? { kept.flatMap { $0.rest.looks(like: rest) ? $0.look : nil } }
 
+        func look(of e: Element, resizedTo rest: Rest) -> KeptLook? {
+            guard let kept, kept.rest.dresses(like: rest), sides.target.isEmpty, e.kind != .svg else { return nil }
+            let s = e.style
+            guard s.pathData.isEmpty, s.borderSides.isNull, Radii(s, rest.frame.size) == kept.look.shown.radii else { return nil }
+            self.kept = (rest, kept.look)
+            return kept.look
+        }
+
         func plays(_ rest: Rest) -> Bool { frames != nil || settling != nil || stamp != rest.stamp }
 
         var running: Bool { center.running || size.running || dressing }
@@ -819,8 +827,11 @@ final class Animations {
         let frame: CGRect, stamp: UInt32, palette: Int, pressed: Bool, hovered: Bool, rightToLeft: Bool, mirrored: Bool
 
         func looks(like other: Rest) -> Bool {
-            stamp == other.stamp && frame.size == other.frame.size && palette == other.palette && pressed == other.pressed && hovered == other.hovered
-                && rightToLeft == other.rightToLeft && mirrored == other.mirrored
+            frame.size == other.frame.size && dresses(like: other)
+        }
+
+        func dresses(like other: Rest) -> Bool {
+            stamp == other.stamp && palette == other.palette && pressed == other.pressed && hovered == other.hovered && rightToLeft == other.rightToLeft && mirrored == other.mirrored
         }
     }
 
@@ -1196,7 +1207,7 @@ final class Animations {
         let size = motion.size.aim(rest.frame.size, pace: pace(slide, from: time), at: time, keeps: keeps, tail: tail), middle = motion.center.aim(center, pace: pace(slide, from: time), at: time, keeps: keeps, tail: tail)
         let moves = motion.size.running || motion.center.running
         let frame = moves ? CGRect(x: middle.x - size.width / 2, y: middle.y - size.height / 2, width: size.width, height: size.height) : rest.frame
-        if let kept = motion.look(for: rest) {
+        if let kept = motion.look(for: rest) ?? motion.look(of: e, resizedTo: rest) {
             let shown = Moving(kept, frame)
             return motion.plays(rest) ? present(motion, shown.shown, running: moves) : (shown, moves)
         }
