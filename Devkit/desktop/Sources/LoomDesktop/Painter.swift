@@ -1232,14 +1232,34 @@ final class Painter {
         session.runtime.willChange = { [weak self] in self?.record($0) }
         session.onAnimatedUpdate = { [weak self] update in
             guard let self else { return }
-            for place in update.places where binding == nil && wasShown(place.element) { animations.leave(place.element, place.element.layerFrame(in: place.frame)) }
+            var parent: Element?, isParentShown = true
+            for place in update.places where binding == nil && isOwnShown(place.element) {
+                let above = place.element.parent
+                if above !== parent { (parent, isParentShown) = (above, areShown(from: above)) }
+                if isParentShown { animations.leave(place.element, place.element.layerFrame(in: place.frame)) }
+            }
             for scroll in update.scrolls { animations.shift(scroll.element, carried: scroll.carried, slid: scroll.slid) }
             animations.lend(update.curve, onlyMoves: update.onlyMoves)
         }
     }
 
     private func wasShown(_ e: Element) -> Bool {
-        e.renderObject != nil && !((e.renderObject as? Look).map(Places.isUnseen) ?? false) && sequence(first: e, next: \.parent).allSatisfy { ($0.renderObject as? Look)?.hidden != true }
+        isOwnShown(e) && areShown(from: e.parent)
+    }
+
+    private func isOwnShown(_ e: Element) -> Bool {
+        guard let kept = e.renderObject else { return false }
+        guard let look = kept as? Look else { return true }
+        return !look.hidden && !Places.isUnseen(look)
+    }
+
+    private func areShown(from e: Element?) -> Bool {
+        var node = e
+        while let x = node {
+            if (x.renderObject as? Look)?.hidden == true { return false }
+            node = x.parent
+        }
+        return true
     }
 
     private func record(_ e: Element) {
