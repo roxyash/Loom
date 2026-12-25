@@ -4,7 +4,7 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image 
 
 ## 7. Lifetime, and the tests with views repeated with a photo that is really shown (check-apps-2, on 62e6fad5)
 check-apps-2: 7f8f4aa0 makes the photo of `play` after the text is prepared. The commit after it adds two tests. No expectation was changed.
-- The 8 tests with views, every step compared: **no picture differs, also with photos.** 6 pass. 2 fail, only for the press fade: pressed 5/24, tap starts the zoom 0/18. (The bundle held the trace, that only writes to stderr.)
+- The 7 tests with views, every step compared: **no picture differs, also with photos.** 5 pass. 2 fail, only for the press fade: pressed 5/24, tap starts the zoom 0/18. (The bundle held the trace, that only writes to stderr.)
 - New: testAViewThatIsLetGoWhileItFliesIsGone (the flying view is removed and nothing holds it any more; two steps later the Screen is really freed) passes, steps 5 to 24 equal.
 - New: testAViewThatIsReplacedWhileItFliesShowsTheNewOne (another LoomView takes the place of the flying one, once at rest, once with a zoom of its own) passes, steps 5 to 28 equal.
 - Read, a view that goes: SceneCarry holds the painters weak, `hand` and `paint` end the kept scene when one is gone, `finish` clears elements, closures and canvases at the next painted frame. The closures of `live` hold the painter unowned, but they are only called after the weak one was found.
