@@ -1,5 +1,14 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 20:30 UTC, comes before everything below: `check-wheel-22` = a2d9be31 is check-wheel-21 plus one commit, the answer to your lists of pieces that no test notices. Finish the tests and the app window on check-wheel-21 first and push them.
+Then on check-wheel-22 (compile, `cargo test --lib --features capture`, SceneCarryTests complete):
+1. Three pieces have tests now. Take each out again, its test has to fail:
+   - `is_still` in late.rs: a_shape_in_place_that_cannot_be_moved_ends_the_kept_scene (Rust) and testATextOfAnotherSizeInAPressedTileIsShown (Swift, 6 moved is calculated)
+   - the photos behind a gap that move on by `painted`: a_part_in_place_is_painted_between_the_shapes_that_fly, noticed only in its run without groups
+   - `cull()` that halts in place: testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack (24 moved is calculated)
+2. Three pieces are gone because the author found nothing that reaches them: `isRepeating`, the ancestor clip in `repaint`, `is_alone`. Try to prove the author wrong for `is_alone`: a tile whose old photo has not arrived yet (the album holds it back), a zoom, a wheel that brings the tile's end place into the window, then the photos arrive, the old size first and the new size first. Compare every step with the painted run. If a picture differs, push it at once.
+3. Report the seen moved steps where the author only calculated.
+
 STATE 20:05 UTC, comes before everything below: 4.859 against 16.079 in the app window and the table of the pieces: thank you, both recorded. `check-wheel-21` = b51c5128 is check-wheel-20 plus five commits that make the change frames cheaper (76487af2 whether an element only moves is worked out once with its look, 2339e29f one look on the heap for motion and painter, 862eee4f the look changed in place, 49f9ca53 no canvas copied for enter and leave, b51c5128 a moved step asks for the parts that just left). Nothing of it is compiled.
 1. Finish SceneCarryTests on check-wheel-20 (seen numbers, the steps of the 13 with wheel -30) and push. The rest of STATE 19:10 on check-wheel-21.
 2. Compile check-wheel-21, push the first error and its smallest fix at once: KEY whole waits for it.
