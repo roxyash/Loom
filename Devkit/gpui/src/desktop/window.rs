@@ -58,6 +58,7 @@ struct Signals {
 static SIGNALS: Mutex<Signals> = Mutex::new(Signals { waiting: false, send: None });
 
 const EARLY: f64 = 0.004;
+const FRAMES_OF_A_NEW_WINDOW: u32 = 3;
 
 #[derive(Clone, Copy)]
 enum GlideFrame {
@@ -487,6 +488,7 @@ pub fn settle(window: &mut Window, cx: &mut App) {
 pub struct Screen {
     pane: u32,
     focus: FocusHandle,
+    frames: u32,
     _visibility: Subscription,
     _activation: Subscription,
     _bounds: Subscription,
@@ -552,6 +554,8 @@ fn canonical(stroke: &Keystroke) -> (&str, Modifiers) {
 impl Render for Screen {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         panes::enter(window);
+        let is_new = self.frames < FRAMES_OF_A_NEW_WINDOW;
+        self.frames += u32::from(is_new);
         drops::accept(div())
             .size_full()
             .track_focus(&self.focus)
@@ -618,9 +622,12 @@ impl Render for Screen {
                         SHOWN.set(Some(Shown { window: handle, bounds, scale, scene: scene.clone() }));
                         scene
                     },
-                    |_, scene, window, cx| {
+                    move |_, scene, window, cx| {
                         panes::enter(window);
                         scene.paint(window, cx);
+                        if is_new {
+                            stage::prepare_paths(window);
+                        }
                         listen(window);
                         drops::listen(window);
                         drag_out::listen(window, cx);
@@ -904,7 +911,7 @@ pub(super) fn pane_view(pane: u32, window: &mut Window, cx: &mut Context<Screen>
         super::web::moved();
     });
     report_presence(window);
-    Screen { pane, focus, _visibility: visibility, _activation: activation, _bounds: bounds }
+    Screen { pane, focus, frames: 0, _visibility: visibility, _activation: activation, _bounds: bounds }
 }
 
 fn signals() -> futures::channel::mpsc::UnboundedReceiver<()> {
@@ -1493,7 +1500,9 @@ pub mod x11_tests;
 #[cfg(all(test, feature = "capture"))]
 mod tests {
     use super::*;
-    use gpui::{TestAppContext, TestBackgroundExecutorExt as _};
+    use gpui::{BgraImage, DevicePixels, PlatformAtlas, PlatformHeadlessRenderer, Scene, TestAppContext, TestBackgroundExecutorExt as _};
+    use gpui_renderer_cpu::CpuHeadlessRenderer;
+    use std::rc::Rc;
 
     #[derive(Clone, Copy, Debug, PartialEq)]
     enum Received {
@@ -1535,6 +1544,53 @@ mod tests {
                 RECEIVED.take()
             })
             .collect()
+    }
+
+    struct CountedPaths {
+        renderer: CpuHeadlessRenderer,
+        counts: Rc<RefCell<Vec<usize>>>,
+    }
+
+    impl PlatformHeadlessRenderer for CountedPaths {
+        fn render_scene_to_image(&mut self, scene: &Scene, size: gpui::Size<DevicePixels>) -> gpui::Result<BgraImage> {
+            self.counts.borrow_mut().push(scene.paths.len());
+            self.renderer.render_scene_to_image(scene, size)
+        }
+
+        fn render_scene(&mut self, scene: &Scene, size: gpui::Size<DevicePixels>) -> gpui::Result<()> {
+            self.renderer.render_scene(scene, size)
+        }
+
+        fn sprite_atlas(&self) -> Rc<dyn PlatformAtlas> {
+            self.renderer.sprite_atlas()
+        }
+
+        fn supports_backdrop_effects(&self) -> bool {
+            self.renderer.supports_backdrop_effects()
+        }
+    }
+
+    #[test]
+    fn a_new_window_prepares_paths_in_its_first_frames_and_shows_nothing_of_it() {
+        let _guard = media::tests::exclusive();
+        install_hooks(frame, mouse, scroll, key);
+        let counts = Rc::<RefCell<Vec<usize>>>::default();
+        let seen = Rc::clone(&counts);
+        let mut cx = TestAppContext::builder()
+            .with_text_system(gpui_platform::current_text_system())
+            .with_renderer_factory(move || Ok(Some(Box::new(CountedPaths { renderer: CpuHeadlessRenderer::new(), counts: Rc::clone(&seen) }))))
+            .build();
+        let window = cx.open_headless_window(size(px(40.), px(30.)), screen).unwrap();
+        let images = [(); 4].map(|_| {
+            cx.update_window(window.into(), |_, window, cx| {
+                window.refresh();
+                window.draw(cx).clear(cx);
+                window.render_to_image().unwrap().into_bytes()
+            })
+            .unwrap()
+        });
+        assert_eq!(counts.take(), [1, 1, 0, 0]);
+        assert!(images.iter().all(|image| *image == images[3]));
     }
 
     #[test]

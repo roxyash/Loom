@@ -1023,6 +1023,14 @@ pub fn pattern(pattern: Pattern) -> bool {
     })
 }
 
+pub fn prepare_paths(window: &mut Window) {
+    let mut dot = PathBuilder::fill();
+    dot.add_polygon(&[(0., 0.), (1., 0.), (1., 1.), (0., 1.)].map(|(x, y)| point(px(x), px(y))), true);
+    if let Ok(dot) = dot.build() {
+        window.paint_path(dot, rgba(0));
+    }
+}
+
 pub fn glass(glass: Glass) {
     stage(|s| s.push(None, Shape::Glass(glass)));
 }
