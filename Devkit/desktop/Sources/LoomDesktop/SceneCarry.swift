@@ -21,6 +21,8 @@ final class SceneCarry {
     private(set) var isOpen = false
     private(set) var flies = false
     private(set) var isResuming = false
+    private var lifts = false
+    private var lifted = false
     private var waits = false
     private var awaited: (part: UInt32, photo: UInt32)?
     private var time = 0.0
@@ -45,6 +47,7 @@ final class SceneCarry {
     func begin(at time: Double, changes: Bool, if isPlain: Bool) {
         isOpen = isPlain && (changes || flies)
         (self.time, flies, waits, awaited, parts) = (time, false, false, nil, 0)
+        (lifted, lifts) = (lifts, false)
         paces.removeAll(keepingCapacity: true)
         open.removeAll(keepingCapacity: true)
         aloft.removeAll(keepingCapacity: true)
@@ -101,7 +104,10 @@ final class SceneCarry {
         } else {
             if let element { flying.append(Flying(part: parts, element: element, scale: scale, slides: slides)) }
             open.append(parts)
-            if element != nil, !slides { aloft.append(open.count) }
+            if element != nil, !slides {
+                aloft.append(open.count)
+                lifts = true
+            }
             parts += 1
         }
         loom_carry_enter(LoomPart(x: area.left, y: area.top, width: area.width, height: area.height, margin: margin, cuts: cuts, snaps: snaps, is_seen: isSeen))
@@ -113,6 +119,8 @@ final class SceneCarry {
         open.removeLast()
         loom_carry_leave()
     }
+
+    var movesPictures: Bool { isOpen && (lifts || lifted) }
 
     var isAloft: Bool { isOpen && !aloft.isEmpty }
 

@@ -151,6 +151,7 @@ extension Painter {
         row.notes.forEach(images.keep)
         row.blocks.forEach(type.keep)
         row.changes.forEach { $0.keep(turn: turn) }
+        if !row.pictures.isEmpty { carry.halt() }
         return true
     }
 
