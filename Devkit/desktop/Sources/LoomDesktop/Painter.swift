@@ -420,15 +420,15 @@ final class Painter {
     }
 
     private func enter(_ e: Element, _ look: Look, _ shown: Moving?, _ canvas: Canvas, _ c: Canvas, _ area: Area, margin: Double, isBent: Bool, isSeen: Bool) -> Bool {
-        if isBent || look.guarded || look.isFractional || !c.t.isEven || shown.map({ fliesPlainly(e, $0, c.t, from: canvas.t) }) == false { carry.halt() }
+        if isBent || look.guarded || look.isFractional || !c.t.isEven || shown.map({ fliesPlainly($0, c.t, from: canvas.t) }) == false { carry.halt() }
         let cuts = look.clips || e.kind.isScroll
         guard carry.isOpen, shown != nil || cuts || margin < .infinity else { return false }
         carry.enter(area, flying: shown == nil ? nil : e, by: canvas.t.a, margin: margin, cuts: cuts, isSeen: isSeen)
         return true
     }
 
-    private func fliesPlainly(_ e: Element, _ shown: Moving, _ place: Affine, from outer: Affine) -> Bool {
-        animations.flies(e, shown) && place == outer.moved(shown.frame.origin.x.native, shown.frame.origin.y.native)
+    private func fliesPlainly(_ shown: Moving, _ place: Affine, from outer: Affine) -> Bool {
+        animations.flies(shown) && place == outer.moved(shown.frame.origin.x.native, shown.frame.origin.y.native)
     }
 
     private func fly(if isFlight: @autoclosure () -> Bool) {
@@ -1524,7 +1524,7 @@ final class Painter {
         animations.play(e, rest, opacity: shown.look.opacity)
         if shown.running, !animations.stands(e) {
             if deferringWake, animations.canSleepWhenCulled(e) { return (shown.look, true) }
-            fly(if: animations.flies(e, shown.look))
+            fly(if: animations.flies(shown.look))
         }
         return (shown.look, false)
     }
