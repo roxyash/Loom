@@ -2580,7 +2580,9 @@ final class Painter {
 
     func slides(_ e: Element) -> Bool { carry.flies && carry.slide(e) }
 
-    func newRowsStayOutside(in e: Element) -> Bool { carry.newRows.isEmpty || !carry.isFlying(above: e) && carry.newRows.allSatisfy(endsOutside) }
+    func newRowsStayOutside(in e: Element) -> Bool { carry.newRows.isEmpty || !carry.isFlying(above: e) && carry.newRows.allSatisfy(contentEndsOutside) }
+
+    private func contentEndsOutside(_ e: Element) -> Bool { e.kind.isTransparent ? e.children.allSatisfy(contentEndsOutside) : endsOutside(e) }
 
     func repaintKeptPhotos() -> Bool { carry.repaintPhotos { !endsOutside($0) } }
 
