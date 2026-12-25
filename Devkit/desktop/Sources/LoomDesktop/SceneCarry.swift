@@ -55,6 +55,7 @@ final class SceneCarry {
     private var slid: (element: Element, offset: CGPoint, owner: Int)?
     private var owners: [Owner] = []
     var owner = 0
+    private(set) var keptPhotos: [Element] = []
     var newRows: [Element] = []
     var restingWake: Double?
 
@@ -70,6 +71,7 @@ final class SceneCarry {
         lives.removeAll(keepingCapacity: true)
         settings.removeAll(keepingCapacity: true)
         scrolls.removeAll(keepingCapacity: true)
+        keptPhotos.removeAll(keepingCapacity: true)
         newRows.removeAll(keepingCapacity: true)
         owners.removeAll(keepingCapacity: true)
     }
@@ -239,9 +241,11 @@ final class SceneCarry {
         return missing.photo
     }
 
-    func last(until end: Double?) {
+    func keepPhoto(of e: Element, until end: Double?) {
         guard isOpen else { return }
-        if let end { loom_carry_until(end - time) } else { halt() }
+        guard let end else { return halt() }
+        keptPhotos.append(e)
+        loom_carry_until(end - time)
     }
 
     func postpone(row e: Element, _ area: Area, _ canvas: Canvas, _ visible: Area) {
@@ -295,7 +299,7 @@ extension Screen {
         relayout()
         guard scroll.contentSize == content, scroll.scrollOffset == offset, built.allSatisfy({ Self.holds($0.rows, $0.span) }) else { return false }
         if generation != session.rowGeneration { painter.meetRows(in: runtime.lazyForEaches) }
-        guard painter.newRowsStayOutside(in: scroll), !session.runAppearanceHandlers(), !runtime.publishGeometry(feedback: .heldUntilSettled) else { return false }
+        guard painter.newRowsStayOutside(in: scroll), painter.keptPhotosStayOutside(), !session.runAppearanceHandlers(), !runtime.publishGeometry(feedback: .heldUntilSettled) else { return false }
         loadMore.check(runtime) { _ = runtime.handle("loadMore", [.string($0)]) }
         return !runtime.hasPendingChanges
     }

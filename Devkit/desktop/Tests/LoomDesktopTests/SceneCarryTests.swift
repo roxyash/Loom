@@ -27,10 +27,37 @@ final class SceneCarryTests: XCTestCase {
         let step: (Int) -> Bool
     }
 
+    private final class Album {
+        private var photos: [String: UInt32] = [:]
+        private var waiting: [(photo: UInt32, side: Int, name: String)] = []
+
+        func picture(_ name: String, _ size: CGSize) -> HostPicture {
+            let side = Int(max(size.width, size.height).rounded()), key = "\(name):\(side)"
+            if let known = photos[key] { return HostPicture(id: known) }
+            let photo = loom_image_create()
+            photos[key] = photo
+            waiting.append((photo, side, name))
+            return HostPicture(id: photo)
+        }
+
+        func deliver() {
+            for (photo, side, name) in waiting {
+                let pixel = [UInt8(truncatingIfNeeded: side &* 53), UInt8(truncatingIfNeeded: name.utf8.reduce(0) { $0 &* 31 &+ Int($1) }), 90, 255]
+                let pixels = [pixel, pixel, pixel, pixel].flatMap { $0 }
+                XCTAssertTrue(loom_image_show(photo, 2, 2, pixels, pixels.count))
+                loom_host_arrive(photo)
+            }
+            waiting.removeAll()
+        }
+
+        func close() { photos.values.forEach(loom_image_close) }
+    }
+
     private final class Stage {
         let root: Screen
         let screens: [Screen]
         let photo = loom_image_create()
+        let album = Album()
         var size: CGSize
         var ahead = 0.0
         var screen: Screen { screens[0] }
@@ -109,12 +136,15 @@ final class SceneCarryTests: XCTestCase {
     }
 
     private func play(_ open: Opening, _ steps: Int, carries: Bool, _ act: (Int, Stage) -> Void) throws -> Shown {
-        let size = CGSize(width: 240, height: 320), stage = try open(size), screen = stage.root, photo = stage.photo
-        defer { loom_image_close(photo) }
+        let size = CGSize(width: 240, height: 320), stage = try open(size), screen = stage.root, photo = stage.photo, album = stage.album
+        defer {
+            loom_image_close(photo)
+            album.close()
+        }
         var time = 0.0, painted = 0
         for shown in stage.screens {
             let host = shown.images.host
-            shown.images.host = { name, size in name == "photo" ? HostPicture(id: photo) : name == "film" ? HostPicture(id: photo, next: 1.0 / 30) : host?(name, size) }
+            shown.images.host = { name, size in name == "photo" ? HostPicture(id: photo) : name == "film" ? HostPicture(id: photo, next: 1.0 / 30) : name.hasPrefix("album:") ? album.picture(name, size) : host?(name, size) }
             shown.clock.uptime = { time }
         }
         screen.clock.uptime = { time }
@@ -132,6 +162,7 @@ final class SceneCarryTests: XCTestCase {
                 guard step < steps else { return false }
                 time = Double(step + 1) / 120 + stage.ahead
                 if step == 0 { stage.screens.forEach { $0.finishOpening() } }
+                album.deliver()
                 act(step, stage)
                 if !carries { RenderWindows.current.redraw() }
                 loom_host_send_frame(time)
@@ -156,7 +187,7 @@ final class SceneCarryTests: XCTestCase {
         return (carried, painted)
     }
 
-    private func wheel(_ stage: Stage, _ dy: Double) { stage.screen.scroll(CGPoint(x: 100, y: 100), dx: 0, dy: dy, precise: true) }
+    private func wheel(_ stage: Stage, _ dy: Double, at y: Double = 100) { stage.screen.scroll(CGPoint(x: 100, y: y), dx: 0, dy: dy, precise: true) }
 
     func testACarriedZoomLooksLikeAPaintedOne() throws {
         for (from, to) in [(3, 5), (5, 3), (4, 2)] {
@@ -222,44 +253,74 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
-    func testAWheelInTheMiddleOfAListShowsTheRowsItBuilds() throws {
-        for (from, to, dy) in [(3, 5, -40.0), (5, 3, -40), (3, 5, 40), (5, 3, 40)] {
-            try compare(1...30, carried: 6, "\(from) to \(to), wheel \(dy)") { step, stage in
-                if step == 0 {
-                    stage.show(8)
-                    stage.zoom(from, 0)
-                }
-                if step == 1 { wheel(stage, -500) }
-                if step == 5 { stage.zoom(to) }
-                if step >= 8, step < 14 { wheel(stage, dy) }
+    func testRowsThatAWheelBuildsWhileTheirListFliesAreShown() throws {
+        let source = """
+        state columns = 3
+        VStack(spacing: 0) {
+            Rect().fill("red").fillWidth().frame(height: columns == 3 ? 10 : 160)
+            ScrollView {
+                LazyGrid(columns: 3, spacing: 2, cellHeight: 22) { for n in range(300) key n { Rect().fill(n % 2 == 0 ? "accent" : "red").fillWidth().fillHeight() } }
+            }.fillWidth().fillHeight()
+        }.fillWidth().fillHeight()
+        """
+        for dy in [-12.0, -15, -18] {
+            try compare(4...24, of: source, carried: 6, "wheel \(dy)") { step, stage in
+                if step == 2 { wheel(stage, -1, at: 250) }
+                if step == 4 { stage.zoom(5, 0.3) }
+                if step >= 5, step < 15 { wheel(stage, step < 8 ? -60 : dy, at: 250) }
             }
         }
     }
 
-    func testATileThatLeavesAndIsInterruptedFliesFromItsPlace() throws {
-        let source = tiles("Circle().fill(.white).frame(width: columns * 6, height: 9)")
-        for turn in 6...16 {
-            for dy in [-60.0, 60] {
-                try compare(turn + 1...turn + 6, of: source, carried: 0, "turn \(turn), wheel \(dy)") { step, stage in
-                    if step == 1 { wheel(stage, -300) }
-                    if step == 4 { stage.zoom(5) }
-                    if step == turn {
-                        wheel(stage, dy)
-                        stage.zoom(3)
-                    }
-                }
+    func testAPartOfATileThatLeftTheWindowFliesWhenTheTileComesBack() throws {
+        for turn in [8, 12, 16, 20] {
+            try compare(turn + 1...turn + 20, of: tiles(""), carried: 14, "turn \(turn)") { step, stage in
+                if step == 0 { stage.zoom(5, 0) }
+                if step == 2 { stage.zoom(3, 0.3) }
+                if step == turn { stage.zoom(5, 0.2) }
+            }
+        }
+    }
+
+    func testPhotosAreAskedForInTheSameStepAsInAPaintedZoom() throws {
+        let source = tiles("Image(\"album:\\(n)\").contentMode(\"fill\").fillWidth().fillHeight()")
+        for (from, to) in [(3, 5), (5, 3), (2, 5)] {
+            try compare(1...36, of: source, carried: 20, "\(from) to \(to)") { step, stage in
+                if step == 0 { stage.zoom(from, 0) }
+                if step == 3 { stage.zoom(to, 0.3) }
+            }
+        }
+    }
+
+    func testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside() throws {
+        let source = tiles("Image(\"album:\\(n)\").contentMode(\"fill\").fillWidth().fillHeight()")
+        for dy in [-8.0, -14, -30] {
+            try compare(1...36, of: source, carried: 16, "wheel \(dy)") { step, stage in
+                if step == 0 { stage.zoom(5, 0) }
+                if step == 3 { stage.zoom(3, 0.3) }
+                if step >= 7, step < 14 { wheel(stage, dy) }
             }
         }
     }
 
     func testAPictureThatWaitsOutsideTheWindowIsShownWhenItComesIn() throws {
         let size = ".fillWidth().fillHeight()"
+        func tiles(_ content: String) -> String {
+            """
+            state columns = 3
+            ScrollView {
+                LazyGrid(columns: columns, spacing: 2) { for n in range(60) key n { ZStack { \(content) }.frame(width: "100%").aspect(1) } }
+            }.fillWidth().fillHeight().background(.background)
+            """
+        }
+        let empty = try play(alone(tiles("")), 22, carries: false) { step, stage in if step == 2 { stage.zoom(5) } }
         for content in ["MetalView(\"gradient\")", "MetalView(\"blob\", \"red\", [7], animated: true)", "Rect().fill(\"red\").alphaMorphology(radius: 2, color: \"#0000FF\")",
                         "VoiceBlob(level: 0.5, animated: true)", "Particles(engine: \"spritekit\", size: 12, velocity: 0, lifetime: 100, birthRate: 40)",
                         "Slider(0.5, min: 0, max: 1, lineWidth: 8).linear([:]).playback([\"duration\": 1])", "Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target: [0, 0, 0])) { Mesh(.box) }"] {
-            try compare(1...22, of: tiles("if n == 12 { \(content)\(size) }"), carried: 0, content) { step, stage in
+            let shown = try compare(1...22, of: tiles("if n == 12 { \(content)\(size) }"), carried: 0, content) { step, stage in
                 if step == 2 { stage.zoom(5) }
             }
+            XCTAssertNotEqual(shown.painted.picture, empty.picture, content)
         }
     }
 
