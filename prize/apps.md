@@ -1,9 +1,11 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
-Branch `check-wheel-3` = 3ebe28bb: the zoom candidate e45ad74f (session `whole` checks that one with all its suites, counts and pictures, don't repeat it) plus two commits that nobody has compiled yet:
+Branch `check-wheel-4` = c2f5b6a5 (START WITH THIS ONE, it contains check-wheel-3 = 3ebe28bb): the zoom candidate e45ad74f (session `whole` checks that one with all its suites, counts and pictures, don't repeat it) plus four commits that nobody has compiled yet:
 - 8911dd04: a flight that a press or a fade interrupted is kept again after it.
 - 3ebe28bb: the views of a window (every LoomView in a DesktopStage is a nested screen) share the carry of the window's screen. Before, a zoom inside an app was painted in full like on main.
-A branch `check-wheel-4` may appear with a commit for the caret: a blinking caret beside a flight is painted again alone. Look for it before every step and take it.
+- e990c36e: a caret that blinks does not end a flight beside it, it is painted again alone.
+- c2f5b6a5: a photo of a view (LoomImageSource) that arrives during a flight is painted into the kept scene.
+A higher check-wheel-N may appear later. Look for it before every step and take it.
 
 Terms: "carry" = a frame that only brings a later time moves the finished scene instead of building it. "moved step" = such a frame. The rule: a moved step looks byte for byte like the painted one.
 
