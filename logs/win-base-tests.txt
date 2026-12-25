@@ -1,0 +1,11 @@
+      1 warning: `loom-gpui` (lib test) generated 8 warnings (2 duplicates) (run `cargo fix --lib -p loom-gpui --tests` to apply 4 suggestions)
+      1 warning: `loom-gpui` (lib) generated 5 warnings (run `cargo fix --lib -p loom-gpui` to apply 3 suggestions)
+      1 warning: `loom_media` (lib) generated 1 warning (run `cargo fix --lib -p loom_media` to apply 1 suggestion)
+      1 warning: method `block` is never used
+      1 warning: method `paint` is never used
+      1 warning: unused import: `loom_glass_supported`
+      1 warning: unused import: `prelude`
+      1 warning: unused import: `size`
+      1 warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+      1 warning: value assigned to `shown` is never read
+      5 warning: variable does not need to be mutable
