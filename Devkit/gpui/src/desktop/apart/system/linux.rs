@@ -1,7 +1,7 @@
 mod wayland;
 mod x11;
 
-use super::{Easel, Open, Place};
+use super::{Easel, Open, Place, Repaint};
 use gpui::{DevicePixels, DrawOutcome, GpuSpecs, PlatformAtlas, Scene, Size, Window};
 use gpui_renderer_wgpu::{GpuContext, WgpuRenderer, WgpuSurfaceConfig, wgpu::PresentMode};
 use loom_linux_surface::Surface;
@@ -47,11 +47,11 @@ impl Easel for Canvas {
     }
 }
 
-pub fn open(window: &Window) -> Option<Place> {
+pub fn open(window: &Window, size: Size<DevicePixels>, repaint: Repaint) -> Option<Place> {
     let handle = HasWindowHandle::window_handle(window).ok()?;
     let (mount, surface) = match handle.as_raw() {
         RawWindowHandle::Wayland(_) => wayland::mount(HasDisplayHandle::display_handle(window).ok()?, handle)?,
-        RawWindowHandle::Xcb(handle) => x11::mount(handle, window)?,
+        RawWindowHandle::Xcb(handle) => x11::mount(handle, size, repaint)?,
         _ => return None,
     };
     let open: Open = Box::new(move |size| {

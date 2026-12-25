@@ -2,7 +2,7 @@
 mod linux;
 
 use gpui::{DevicePixels, DrawOutcome, GpuSpecs, Pixels, PlatformAtlas, Scene, Size};
-use std::rc::Rc;
+use std::{rc::Rc, sync::Arc};
 
 #[cfg(target_os = "linux")]
 pub use linux::open;
@@ -25,6 +25,7 @@ pub trait Mount {
 }
 
 pub type Open = Box<dyn FnOnce(Size<DevicePixels>) -> gpui::Result<Rc<dyn Easel>> + Send>;
+pub type Repaint = Arc<dyn Fn() + Send + Sync>;
 
 pub struct Place {
     pub mount: Box<dyn Mount>,
@@ -32,6 +33,6 @@ pub struct Place {
 }
 
 #[cfg(not(target_os = "linux"))]
-pub fn open(_: &gpui::Window) -> Option<Place> {
+pub fn open(_: &gpui::Window, _: Size<DevicePixels>, _: Repaint) -> Option<Place> {
     None
 }

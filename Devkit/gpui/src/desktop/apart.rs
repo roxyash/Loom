@@ -20,7 +20,7 @@ use std::{
     thread::{self, JoinHandle},
     time::Duration,
 };
-use system::{Mount, Place};
+use system::{Mount, Place, Repaint};
 
 const TICK: Duration = Duration::from_micros(16_667);
 const LONGEST_RESIZE: Duration = Duration::from_millis(100);
@@ -59,9 +59,10 @@ struct Link {
 }
 
 impl Link {
-    fn start(place: Place, size: Size<Pixels>, scale: f32, fonts: Arc<dyn PlatformTextSystem>) -> Option<Self> {
-        let Place { mount, open } = place;
+    fn start(place: impl FnOnce(Repaint) -> Option<Place>, size: Size<Pixels>, scale: f32, fonts: Arc<dyn PlatformTextSystem>) -> Option<Self> {
         let slot = Arc::<Slot>::default();
+        let again = Arc::clone(&slot);
+        let Place { mount, open } = place(Arc::new(move || again.repaint()))?;
         let (tell, told) = mpsc::channel();
         let thread = thread::Builder::new().name("loom-render".into()).spawn({
             let slot = Arc::clone(&slot);
@@ -171,7 +172,9 @@ pub fn begin(size: Size<Pixels>, window: &Window) {
     if !SETTINGS.is_wanted || LINKS.with_borrow(|links| links.contains_key(&id)) {
         return;
     }
-    let link = text::platform().zip(system::open(window)).and_then(|(fonts, place)| Link::start(place, size, window.scale_factor(), fonts));
+    let scale = window.scale_factor();
+    let place = |repaint| system::open(window, size.to_device_pixels(scale), repaint);
+    let link = text::platform().and_then(|fonts| Link::start(place, size, scale, fonts));
     if link.is_none() {
         eprintln!("Loom render thread: the main thread paints this window");
     }

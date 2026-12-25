@@ -118,7 +118,7 @@ impl Mount for Rc<Below> {
 }
 
 fn start(mount: Box<dyn Mount>, open: Open) -> Option<Link> {
-    Link::start(Place { mount, open }, extent(), 1., Arc::new(NoopTextSystem))
+    Link::start(|_| Some(Place { mount, open }), extent(), 1., Arc::new(NoopTextSystem))
 }
 
 fn painter_above(below: &Rc<Below>) -> Link {
