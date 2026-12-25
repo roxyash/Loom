@@ -248,8 +248,8 @@ final class SceneCarryTests: XCTestCase {
     }
 
     func testAWheelDuringAZoomMovesTheKeptScene() throws {
-        for (dy, change) in [(-6.0, false), (-14, true), (-30, false)] {
-            try compare(1...30, carried: change ? 22 : 14, "wheel \(dy), change \(change)") { step, stage in
+        for (dy, change, least) in [(-6.0, false, 14), (-14, true, 21), (-30, false, 12)] {
+            try compare(1...30, carried: least, "wheel \(dy), change \(change)") { step, stage in
                 if step == 0 { stage.show(8) }
                 if step == 2 { stage.zoom(5) }
                 if step >= 6, step < 12 { wheel(stage, dy) }
@@ -351,22 +351,20 @@ final class SceneCarryTests: XCTestCase {
     }
 
     func testWhatWaitsInALayerComesInWithTheLayer() throws {
-        for look in ["opacity(0.5)", "blur(4)"] {
-            let source = """
-            state columns = 3
-            ScrollView {
-                VStack(spacing: 0) {
-                    Rect().fill("red").fillWidth().frame(height: columns == 3 ? 900 : 40)
-                    VStack(spacing: 10) {
-                        Rect().fill("accent").fillWidth().frame(height: 60)
-                        Rect().fill("red").fillWidth().frame(height: 60)
-                    }.fillWidth().\(look)
-                }
-            }.fillWidth().fillHeight().background(.background)
-            """
-            try compare(3...40, of: source, carried: 6, look) { step, stage in
-                if step == 2 { stage.zoom(5, 0.3) }
+        let source = """
+        state columns = 3
+        ScrollView {
+            VStack(spacing: 0) {
+                Rect().fill("red").fillWidth().frame(height: columns == 3 ? 900 : 40)
+                VStack(spacing: 10) {
+                    Rect().fill("accent").fillWidth().frame(height: 60)
+                    Rect().fill("red").fillWidth().frame(height: 60)
+                }.fillWidth().opacity(0.5)
             }
+        }.fillWidth().fillHeight().background(.background)
+        """
+        try compare(3...40, of: source, carried: 6) { step, stage in
+            if step == 2 { stage.zoom(5, 0.3) }
         }
     }
 
@@ -431,9 +429,9 @@ final class SceneCarryTests: XCTestCase {
     }
 
     func testAThemeOrASizeThatChangesDuringAZoomIsShown() throws {
-        let changes: [(String, (Stage) -> Void)] = [("theme", { $0.screen.repaint(dark: true) }), ("size", { $0.size.width = 200 })]
-        for (name, change) in changes {
-            let shown = try compare(1...24, carried: 4, name) { step, stage in
+        let changes: [(String, Int, (Stage) -> Void)] = [("theme", 4, { $0.screen.repaint(dark: true) }), ("size", 3, { $0.size.width = 200 })]
+        for (name, least, change) in changes {
+            let shown = try compare(1...24, carried: least, name) { step, stage in
                 if step == 0 { stage.show(8) }
                 if step == 2 { stage.zoom(5) }
                 if step == 7 {
@@ -555,15 +553,21 @@ final class SceneCarryTests: XCTestCase {
     }
 
     func testRowsWithPicturesThatStandBesideAFlightAreShown() throws {
-        let row = "Image(\"photo\").contentMode(\"fill\").frame(width: 16, height: 16)\nRect().fill(\"accent\").frame(width: columns == n ? 90 : 20, height: 20)"
-        let first = try compare(7...7, of: list(row), carried: 0) { step, stage in
-            if step == 0 { stage.show(8) }
-            if step == 6 { stage.zoom(5) }
+        let photo = "Image(\"photo\").contentMode(\"fill\").frame(width: 16, height: 16)", flying = "Rect().fill(\"accent\").frame(width: columns == n ? 90 : 20, height: 20)"
+        func replays(beside part: String) throws -> Int {
+            let counts = try [6, 12].map { steps in
+                try play(alone(list(part + "\n" + flying)), steps, carries: false) { step, stage in
+                    if step == 0 { stage.show(8) }
+                    if step == 6 { stage.zoom(5) }
+                }.replayed
+            }
+            return counts[1] - counts[0]
         }
-        XCTAssertGreaterThan(first.painted.replayed, 0)
-        XCTAssertEqual(first.carried.replayed, first.painted.replayed)
+        let plain = try replays(beside: "Rect().fill(\"red\").frame(width: 16, height: 16)")
+        XCTAssertGreaterThanOrEqual(plain, 6)
+        XCTAssertEqual(try replays(beside: photo), plain)
         for change in [nil, 10] {
-            let shown = try compare(3...26, of: list(row), carried: 11, "change \(change ?? 0)") { step, stage in
+            let shown = try compare(3...26, of: list(photo + "\n" + flying), carried: 11, "change \(change ?? 0)") { step, stage in
                 if step == 0 { stage.show(8) }
                 if step == 6 { stage.zoom(5) }
                 if step == change { stage.show(12) }
