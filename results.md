@@ -6,7 +6,7 @@ Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image swift:6.2.3-nobl
 - Package of main b692297d: building since 16:09. The Rust library is done, Swift is running.
 - **main b692297d does not compile on Linux**: LayerHostSlot.swift of LoomUI uses LoomLayerHost.contentSlot, which the portable host does not have. 5985f907, the commit right after it in main, adds the one line. All build trees here get that line as a throwaway patch (tools/linux-build-5985f907.patch), the same on every side; the branches stay on b692297d without it.
 - The mark patch did not apply to window.rs of b692297d any more: tools/mark-b69.patch does the same.
-- Nothing is counted yet.
+- The package of main b692297d is done (17:09 UTC), boxes is made of the same program with the library of the branch. Counts and pictures are running since then.
 
 ## 4. All together: check-ready-all = 4ab9f1eb
 Boxes, search and the repair, six commits, no conflict. AnimationTests, RowReplayTests, TransitionTests, MatchedGeometryTests and RestingPaintTests pass with the library of boxes (logs/suite/suite-all.txt). The complete suite did not run on it, it ran on boxes here and on search in verify-search.
