@@ -81,8 +81,25 @@ enum RenderWindows {
     static var current: LoomRenderWindow = Unopened()
     static var drawsFrames = false
     static var ahead = 0.0
+    static var news = 0
+    static var isQuiet = false
+
+    static func quietly<T>(_ isQuiet: Bool = true, _ work: () throws -> T) rethrows -> T {
+        let outer = self.isQuiet
+        self.isQuiet = isQuiet
+        defer { self.isQuiet = outer }
+        return try work()
+    }
 
     static func holding(_ screen: Screen) -> LoomRenderWindow { all.first { $0.shown.contains { $0 === screen } } ?? current }
 }
 
-func loom_host_redraw() { RenderWindows.current.redraw() }
+func loom_host_redraw() {
+    if !RenderWindows.isQuiet { RenderWindows.news &+= 1 }
+    RenderWindows.current.redraw()
+}
+
+func loom_host_redraw_window(_ id: UInt32) {
+    if !RenderWindows.isQuiet { RenderWindows.news &+= 1 }
+    CLoomHost.loom_host_redraw_window(id)
+}

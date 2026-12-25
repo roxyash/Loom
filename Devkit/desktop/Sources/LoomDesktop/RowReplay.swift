@@ -9,6 +9,7 @@ final class RowRecording {
         let hosted: (name: String, size: CGSize)?
         var isHeld = false
         var isPending = false
+        var next = false
     }
 
     struct Setting: Equatable {
@@ -37,6 +38,9 @@ final class RowRecording {
     var last: CGPoint?
     var visible = Area.nowhere
     var isCut = false
+    var stays = false
+    var isSimple = true
+    var isRenewed = false
     var number: UInt32 = 0
     var record = LoomStretch()
     var age = 0
@@ -51,12 +55,21 @@ final class RowRecording {
     var rests = 0
 
     init(_ element: Element) { self.element = element }
+
+    func marksNext() {
+        if !pictures.isEmpty { pictures[pictures.count - 1].next = true }
+    }
 }
 
 extension Painter {
     func startRows() {
-        if rowsShown < rows.count { rows = rows.filter { $0.value.turn == turn - 1 } }
+        if !bands.isEmpty, bands.contains(where: { $0.value.turn != turn - 1 }) { bands = bands.filter { $0.value.turn == turn - 1 } }
+        if rowsShown < rows.count {
+            let held = Set(bands.values.flatMap { $0.entries.compactMap { $0.row.map(ObjectIdentifier.init) } })
+            rows = rows.filter { $0.value.turn == turn - 1 || held.contains(ObjectIdentifier($0.value)) }
+        }
         rowsShown = 0
+        openBand = nil
         lively.removeAll(keepingCapacity: true)
         for var element in [hoverColored, hoverContent, selection?.element] + layers.values.map(\.element) + overMedia.values.map(Optional.some) {
             while let e = element {
@@ -92,21 +105,26 @@ extension Painter {
         return made
     }
 
+    func forgetRows() {
+        rows.removeAll()
+        bands.removeAll()
+    }
+
     private func show(_ row: RowRecording) {
         guard row.turn != turn else { return }
         row.turn = turn
         rowsShown += 1
     }
 
-    func setting(of e: Element, on c: Canvas) -> RowRecording.Setting? {
+    func setting(of e: Element, in parent: Element?, on c: Canvas) -> RowRecording.Setting? {
         guard c.clips.isEmpty, c.blend == nil, c.frame == nil, c.mixing == nil, lively.isEmpty || !lively.contains(ObjectIdentifier(e)) else { return nil }
-        let ancestry = ancestry(of: e)
+        let ancestry = ancestry(in: parent)
         guard !ancestry.isHovered else { return nil }
         return RowRecording.Setting(place: Affine(a: c.t.a, d: c.t.d), alpha: c.alpha, fade: c.fade, scale: c.scale, palette: type.generation, icons: images.generation, foreground: ancestry.foreground, reducesMotion: reducesMotion)
     }
 
-    private func ancestry(of e: Element) -> (isHovered: Bool, foreground: ColorRef?) {
-        guard let parent = e.parent else { return (false, nil) }
+    private func ancestry(in parent: Element?) -> (isHovered: Bool, foreground: ColorRef?) {
+        guard let parent else { return (false, nil) }
         let id = ObjectIdentifier(parent)
         if let ancestry, ancestry.parent == id, ancestry.turn == turn { return (ancestry.isHovered, ancestry.foreground) }
         let isHovered = hoverContent != nil && below(hoverContent, parent), foreground = parent.effectiveForeground
@@ -162,13 +180,13 @@ extension Painter {
         row.wait = min(32, row.wait * 2)
     }
 
-    func record(_ row: RowRecording, _ setting: RowRecording.Setting, at origin: CGPoint, on c: Canvas, _ visible: Area, _ paint: () -> Void) {
+    func record(_ row: RowRecording, _ setting: RowRecording.Setting, at origin: CGPoint, on c: Canvas, _ visible: Area, isUncut: Bool = false, _ paint: () -> Void) {
         let before = (spoils, culls)
         (row.setting, row.age, row.pictures, row.emoji) = (nil, 0, [], [])
         recording = row
         images.recorded = []
         type.recorded = []
-        loom_record_begin()
+        if isUncut { loom_record_begin_uncut() } else { loom_record_begin() }
         paint()
         row.record = loom_record_end()
         recording = nil
@@ -182,7 +200,8 @@ extension Painter {
         row.setting = setting
         row.origin = origin
         row.visible = visible
-        row.isCut = row.record.cut || culls != before.1 || !c.t.area(row.element.frame).isInside(visible)
+        row.isCut = row.record.cut || culls != before.1 || !isUncut && !c.t.area(row.element.frame).isInside(visible)
+        row.stays = row.record.stays
         row.number = loom_replay_number()
     }
 
@@ -215,6 +234,7 @@ extension Painter {
             return
         }
         let children = e.children
+        if row.isSimple { row.isSimple = look.isPlain && look.repeats && look.children == nil && look.changes == nil && (!look.clips || look.radii(e, e.frame.size).isZero) }
         if row.fits { row.fits = look.repeats && look.children == nil && Self.repeats(e.kind) && e.renderObject === look && (children.isEmpty || showsAll(e)) }
         if let changes = look.changes { row.changes.append(changes) }
         if !animations.leaves(e) || transitions.changes(e) { row.animated.append(e) }

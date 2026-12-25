@@ -76,7 +76,7 @@ final class Painter {
                 }
             }
         }
-        if hidden != wasHidden { rows.removeAll() }
+        if hidden != wasHidden { forgetRows() }
     }
     func canPressGlass(_ element: Element, in root: Element) -> Bool {
         guard !element.kind.isTransparent, element.kind != .segments, !element.frame.isEmpty,
@@ -170,7 +170,11 @@ final class Painter {
     private(set) var rested = 0
     var rows: [ObjectIdentifier: RowRecording] = [:]
     var recording: RowRecording?
+    var bands: [ObjectIdentifier: RowBand] = [:]
+    var openBand: RowBand?
     var framePins: [ObjectIdentifier: PinnedRow?]?
+    var news = 0
+    var pictureNews = 0
     var spoils = 0
     var culls = 0
     var replayed = 0
@@ -331,7 +335,7 @@ final class Painter {
         cubes.begin(at: time)
         animations.reordered = reorder.flatMap { $0.drag.isActive ? $0.container : nil }
         let exact = followed?.hostRules.fractionalFrameIDs ?? []
-        if exact != exactFrames { rows.removeAll() }
+        if exact != exactFrames { forgetRows() }
         exactFrames = exact
         watch?.begin(at: time)
         defer { watch?.end() }
@@ -345,6 +349,7 @@ final class Painter {
             again(1.0 / 60)
         }
         skipsContainers = reusesChildren && !holdsContent && !pinsHeaders && transitions.isEmpty && rowMoves.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
+        news = RenderWindows.news
         framePins = [:]
         defer { framePins = nil }
         startRows()
@@ -374,6 +379,7 @@ final class Painter {
         awaitsRaised = !held.isEmpty || !presented.isEmpty
         glass.end(keepingLast: oldestTurn < turn)
         if flights == nil, !awaitsRaised, lifted.isEmpty { animations.end() }
+        pictureNews = news
         return wake
     }
 
@@ -429,7 +435,7 @@ final class Painter {
         let next = Set(presentedElements?().map(ObjectIdentifier.init) ?? [])
         guard next != presented else { return }
         presented = next
-        rows.removeAll()
+        forgetRows()
     }
 
     func isPresented(_ e: Element) -> Bool { presented.contains(ObjectIdentifier(e)) }
@@ -826,6 +832,7 @@ final class Painter {
         chains(in: e, canvas)
         defer { confetti?(e, canvas) }
         if isCalm, showsPlainly(e), !mayHoldCut(e) {
+            if drawsBand(e, canvas, visible) { return }
             for child in e.children {
                 let look = look(child)
                 if !look.skipped { draw(child, look, canvas, visible) }
@@ -846,6 +853,7 @@ final class Painter {
         guard mayHoldCut(e), holdsCut(e) else {
             let isListed = isListing
             defer { isListing = isListed }
+            if drawsBand(e, canvas, visible) { return }
             for (child, look) in shownChildren(e) {
                 if replays, let own = child.parent { isListing = isListed || own !== e && isLooped(own, in: e) }
                 draw(child, look, canvas, visible)
@@ -871,6 +879,15 @@ final class Painter {
         guard !grouped else { return }
         rewind(seen, scrolled)
         paint(cutting: false)
+    }
+
+    private func drawsBand(_ e: Element, _ canvas: Canvas, _ visible: Area) -> Bool {
+        guard e.kind == .forEach, e.layoutParentKind != .fits, showsInOrder(e) else { return false }
+        let pinned = pin(around: e)
+        return drawBand(e, canvas, visible) { child in
+            let look = look(child)
+            if pinned?.moves(child) != true, look.isShown(cutting: false) { draw(child, look, canvas, visible) }
+        }
     }
 
     private func holdsCut(_ e: Element) -> Bool {
@@ -915,7 +932,9 @@ final class Painter {
     private var maskOwner: Element?
     private var isCopying = false
 
-    private var takesRows: Bool { replays && recording == nil && !isCopying && bendCapture == .idle && blurDepth == 0 && maskOwner == nil && shaded == nil && !isGuarded && !hidesDividers }
+    var drawsAsideOfBand: Bool { drawsGone || swapSide != nil }
+
+    var takesRows: Bool { replays && recording == nil && !isCopying && bendCapture == .idle && blurDepth == 0 && maskOwner == nil && shaded == nil && !isGuarded && !hidesDividers }
 
     func draw(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool = false) {
         if hidesDividers, e.kind == .divider { return }
@@ -934,8 +953,12 @@ final class Painter {
         defer { watch?.leave() }
         isListing = false
         guard isListed, e.hasChildren, takesRows, canvas.t.isEven, let row = row(e) else { return drawAfresh(e, look, canvas, visible, raised: raised) }
-        if isAway(row, on: canvas, visible) { return }
-        guard row.fits, let setting = setting(of: e, on: canvas) else { return drawAfresh(e, look, canvas, visible) }
+        if let openBand { openBand.row = row }
+        if isAway(row, on: canvas, visible) {
+            openBand?.isAway = true
+            return
+        }
+        guard row.fits, let setting = setting(of: e, in: e.parent, on: canvas) else { return drawAfresh(e, look, canvas, visible) }
         guard stands(row) else {
             isListing = true
             return drawAfresh(e, look, canvas, visible)
@@ -945,7 +968,11 @@ final class Painter {
         if row.setting != nil, row.age == 0 { postpone(row) }
         let isStill = row.last == origin
         row.last = origin
-        guard row.resumes <= turn, isStill || canvas.t.area(e.frame).isInside(visible) else { return drawAfresh(e, look, canvas, visible) }
+        let area = canvas.t.area(e.frame)
+        if openBand != nil, row.resumes <= turn, row.isSimple, !area.isInside(visible), !area.shared(visible).isEmpty, area.height < visible.height / 2, area.width <= visible.width {
+            return record(row, setting, at: origin, on: canvas, visible, isUncut: true) { drawAfresh(e, look, canvas, visible.wider(60 + area.width + area.height)) }
+        }
+        guard row.resumes <= turn, isStill || area.isInside(visible) else { return drawAfresh(e, look, canvas, visible) }
         record(row, setting, at: origin, on: canvas, visible) { drawAfresh(e, look, canvas, visible) }
     }
 
@@ -2395,7 +2422,10 @@ final class Painter {
         recordPicture(id, hosted: (name, asked), isHeld: held != nil)
         let size = shown.size
         if size.width > 0 { _ = c.image(id, rect, picture: (LoomImagePlacement(mode) ?? .fit).rect(of: size, in: rect), radii, time: time, tint: tint) }
-        if let next = picture?.next { expect(next) }
+        if let next = picture?.next {
+            expect(next)
+            recording?.marksNext()
+        }
         return true
     }
 

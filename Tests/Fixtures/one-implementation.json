@@ -94,6 +94,7 @@
     "Pose.swift": "place and opacity of a moving part",
     "RenderWindow.swift": "what the drawing needs from its window",
     "RoundedClip.swift": "rounded clips",
+    "RowBand.swift": "replays the drawn rows of a list together",
     "RowReplay.swift": "replays drawn rows",
     "SampledImages.swift": "nearest and scaled sampling",
     "SceneGlyphs.swift": "text in a 3D scene",
