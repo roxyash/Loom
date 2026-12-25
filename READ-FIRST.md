@@ -1,6 +1,5 @@
-# Read first: the round ends, your last piece
+# Read first: the owner has decided to go on
 
-The owner closes the round and saves the budget. This comes before every order in work-notes. Start nothing beside the piece named here. At the end one block "Where this session stopped" on top of results.md (what is proven, what is open, the next step, the hashes), then end your work.
+The first full table (verify-clock, section 5) has 9 of the 12 conditions with the second thread. Three are left, and only what closes these three goes on: media-grid-fling main thread (1.01 of GTK), media-grid-zoom time of all threads, mean (1.16) and p99 (1.19). This replaces the closing note of 17:41 UTC and comes before every order in work-notes.
 
-Your last piece:
-check-all-2 (boxes, search, second thread, check-fling-5 = a531f009, the zoom check-proof-2 = f6a1e743): compile, pictures of media-grid-zoom, media-grid-fling and search-typing, their counts, push the hash. If the fling can't be joined in a reasonable time, push the branch without it and say so.
+**Yours stays check-all-2** (boxes, search, second thread, check-fling-5 = a531f009, the zoom check-proof-2 = f6a1e743), and now the fling is a must: with the thread alone it stands at 1.01 of GTK, and the fling's own commits take 1.64 to 1.22 without the thread. Both together close the condition, nobody has measured it yet. If the whole join takes long, push first `check-all-1f` = check-all-1 plus only the two Swift commits and the band of check-fling-5, that is enough for KEY clock to measure the fling. Then the complete one. Pictures with the thread off and on. The hash to the top of results.md at once.
