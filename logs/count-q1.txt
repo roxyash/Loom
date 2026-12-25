@@ -1,0 +1,19 @@
+again-media-grid-zoom-QUIET_1 rc 0, parts 890, 218 s, again 226f33dd04a34da0acf9cda6c1835eeef6eb4b8b
+newmain-media-grid-zoom-QUIET_1 rc 0, parts 890, 218 s, newmain 5985f90707ef070957537444d1c074b5c867bd3f
+main-media-grid-zoom-QUIET_1 rc 0, parts 890, 220 s, main 2700c9db208d72ee97a96e8833e21c14e8cbe990
+base2-media-grid-zoom-QUIET_1 rc 0, parts 890, 187 s, base2 3486d6c45fbf322bea60157a2ddaebdf5497b01a
+main-media-grid-zoom-QUIET_2 rc 0, parts 890, 216 s, main 2700c9db208d72ee97a96e8833e21c14e8cbe990
+again-media-grid-zoom-QUIET_2 rc 0, parts 890, 217 s, again 226f33dd04a34da0acf9cda6c1835eeef6eb4b8b
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-media-grid-zoom-QUIET_1               13.195  12.955   20.41   39.85   46.20     238   13.30      0   0.000     2  0.347
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+again-media-grid-zoom-QUIET_1              13.069  12.700   20.40   39.81   45.83     238   13.18      0   0.000     2  0.347
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+newmain-media-grid-zoom-QUIET_1            13.163  12.985   20.16   39.81   47.14     238   13.27      0   0.000     2  0.347
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+base2-media-grid-zoom-QUIET_1               4.140   2.741    7.90   41.22   48.46      12   29.59    226   2.822     2  0.346
+    sspmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmpmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmpmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmm
+main-media-grid-zoom-QUIET_2               13.196  12.790   20.47   39.88   46.22     238   13.30      0   0.000     2  0.347
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+again-media-grid-zoom-QUIET_2              13.061  12.652   20.26   39.81   45.90     238   13.17      0   0.000     2  0.346
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

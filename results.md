@@ -2,8 +2,8 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift, swift.org is blocked here), Rust 1.100.0.
 
-## State 17:13 UTC (clock of this machine)
-All packages wanted so far are built (main 2700c9db, 226f33dd, main 5985f907, check-base-2 3486d6c4). Pictures of media-grid-zoom are running, then the counts, about 25 minutes, with nothing else on the machine. After that the complete suite of check-base-3, its package, and the other four scenes.
+## State 17:37 UTC (clock of this machine)
+Counts of 226f33dd and check-base-2 are done (sections 1 and 4). Next: Release package of check-base-3 since 17:37, its complete suite, then the other four scenes.
 
 ## 5. check-base-3 a45148bb = check-base-2 and check-wheel-27 ec5dc487 (main 5985f907)
 - Conflicts: Animations.swift, Painter.swift, stage.rs. Kept: the look on the heap and in place of the branch (`Moving(look, onlyMoves:)`, `var out`), but **`first` stays a KeptLook as in 226f33dd**, the branch still has it as an optional of the large struct, which is what 226f33dd repairs; `lands` of main; the short way without the guards for path and svg, as on main; `zooms` false outside a painted frame as main and 33504e56 have it, the own rule of this port is gone; the branch's version of `contentEndsOutside`; `drawAtRest` of main with `paintKept` in it.
@@ -19,6 +19,25 @@ All packages wanted so far are built (main 2700c9db, 226f33dd, main 5985f907, ch
 - New in the 56 commits and looked at: native views that move with rows, transitions and keyframes (55de70e1, 88437cb8, 5ab79dc9, c1434d8f) and layers that play (2fce3712) ask for a redraw in every frame they move (LoomHostMotion.isRunning), so these frames are painted. Content over media (7d4298f3) spoils. Views left out of captures (25b9efc1) are in isSettled. Read, no test.
 - `lost.py b692297d HEAD bed25979 dc387e29` was read line by line, every missing line of main has its reason above or in 2b.
 - **Pictures of media-grid-zoom, main 5985f907 against check-base-2: 240 of 240 steps equal, byte for byte. 227 steps moved**, 12 painted: the ten changes of the columns, and 2 (steps 63 and 183 of the picture run) because the kept scene could not. One step is idle. Main against itself 240 of 240. `ONE=1 tools/pair.sh media-grid-zoom - newmain newmain+ base2`.
+- **Counts, main 5985f907 against check-base-2, nothing else running**, media-grid-zoom:
+
+| | mean of 240 | 10 change frames | p99 (third largest) | max | moved | change frames 2, 26 ... 218 |
+|---|---|---|---|---|---|---|
+| newmain-media-grid-zoom, run 1 | 13.163 (+0.00 %) | 31.397 (+0.00 %) | 39.81 | 47.14 | 0 | 24.5 39.8 47.1 24.6 15.6 30.8 37.7 19.4 29.2 45.1 |
+| newmain-media-grid-zoom, run 2 | 13.160 (-0.02 %) | 31.397 (+0.00 %) | 39.82 | 47.06 | 0 | 24.6 39.8 47.1 24.6 15.6 30.8 37.7 19.5 29.2 45.1 |
+| base2-media-grid-zoom, run 1 | 4.140 (-68.55 %) | 32.703 (+4.16 %) | 41.22 | 48.46 | 226 | 25.6 41.2 48.5 25.7 16.7 32.3 39.5 20.4 30.3 46.8 |
+| base2-media-grid-zoom, run 2 | 4.098 (-68.87 %) | 32.681 (+4.09 %) | 41.25 | 48.35 | 226 | 25.6 41.2 48.3 25.7 16.7 32.3 39.4 20.4 30.3 46.9 |
+
+media-grid-fling:
+
+| | mean of 240 | 10 change frames | p99 (third largest) | max | moved | change frames 2, 26 ... 218 |
+|---|---|---|---|---|---|---|
+| newmain-media-grid-fling, run 1 | 5.079 (+0.00 %) | 5.192 (+0.00 %) | 9.99 | 13.38 | 0 | 6.4 3.9 8.6 4.0 8.7 4.2 4.1 4.0 3.9 4.2 |
+| newmain-media-grid-fling, run 2 | 5.076 (-0.05 %) | 5.188 (-0.07 %) | 10.36 | 13.37 | 0 | 6.4 3.9 8.5 4.0 8.7 4.2 4.1 4.0 3.9 4.2 |
+| base2-media-grid-fling, run 1 | 5.078 (-0.01 %) | 5.107 (-1.64 %) | 10.64 | 13.46 | 0 | 5.6 3.8 8.6 4.0 8.7 4.2 4.1 4.0 3.9 4.2 |
+| base2-media-grid-fling, run 2 | 5.076 (-0.06 %) | 5.191 (-0.02 %) | 9.95 | 13.46 | 0 | 6.4 3.8 8.6 4.0 8.7 4.2 4.1 4.0 3.9 4.2 |
+
+  **media-grid-zoom 13.16 to 4.12, 69 % less in the mean, 226 steps moved. Not met: the change frames are 4.1 % ABOVE main (31.40 to 32.69), all ten of them, max 47.1 to 48.4, p99 39.8 to 41.2.** On bed25979 with check-wheel-10 it was 1.9 % above. media-grid-fling is equal to main, 0.0 % in the mean, no step moved.
 - **Complete LoomDesktop suite on 3486d6c4: 3907 run, 3 skipped, 0 failed** (`suite.sh Devkit/desktop port2 3`, debug, 3 processes beside a Release build). In it all 41 SceneCarryTests, AnimationTests, RestingPaintTests and BlendReachTests. No test failed, so there is nothing to repeat on main.
 - `cargo test --lib --features capture` on 3486d6c4: 933 passed, 0 failed, 18 ignored. On check-base-1 with check-wheel-20, on 2700c9db: 907 passed, 0 failed, 18 ignored.
 
@@ -72,4 +91,24 @@ A merge commit (check-again-0 with check-wheel-15), then six small commits.
 
 ## 1. main 2700c9db and 226f33dd
 Release packages of both are built (`prepare.sh 226f33dd again`, `prepare.sh 2700c9db main`), no compiler error, nothing had to be fixed. 226f33dd compiles.
-**Pictures: 226f33dd is equal to main in 240 of 240 steps, byte for byte, in media-grid-zoom and in media-grid-fling.** Main against itself 240 of 240 in both. `ONE=1 tools/pair.sh SCENE - main main+ again`. Counts are running.
+**Pictures: 226f33dd is equal to main in 240 of 240 steps, byte for byte, in media-grid-zoom and in media-grid-fling.** Main against itself 240 of 240 in both. `ONE=1 tools/pair.sh SCENE - main main+ again`. 
+
+**Counts, nothing else running** (callgrind, user instructions of the main thread, M per step; `JOBS=3 tools/count.sh PKG:SCENE:QUIET=1 ...`, `scripts/base.py`; in brackets against the first run of main):
+
+| | mean of 240 | 10 change frames | p99 (third largest) | max | moved | change frames 2, 26 ... 218 |
+|---|---|---|---|---|---|---|
+| main-media-grid-zoom, run 1 | 13.195 (+0.00 %) | 31.145 (+0.00 %) | 39.85 | 46.20 | 0 | 25.1 39.9 46.2 24.2 15.3 30.7 37.1 19.1 29.1 44.8 |
+| main-media-grid-zoom, run 2 | 13.196 (+0.00 %) | 31.156 (+0.04 %) | 39.88 | 46.22 | 0 | 25.1 39.9 46.2 24.2 15.3 30.7 37.1 19.1 29.1 44.8 |
+| again-media-grid-zoom, run 1 | 13.069 (-0.96 %) | 30.968 (-0.57 %) | 39.81 | 45.83 | 0 | 25.2 39.8 45.8 23.9 15.0 30.5 36.7 18.8 29.3 44.7 |
+| again-media-grid-zoom, run 2 | 13.061 (-1.02 %) | 30.950 (-0.63 %) | 39.81 | 45.90 | 0 | 25.2 39.8 45.9 23.9 15.1 30.5 36.7 18.8 28.9 44.6 |
+
+media-grid-fling:
+
+| | mean of 240 | 10 change frames | p99 (third largest) | max | moved | change frames 2, 26 ... 218 |
+|---|---|---|---|---|---|---|
+| main-media-grid-fling, run 1 | 5.315 (+0.00 %) | 5.454 (+0.00 %) | 10.43 | 14.22 | 0 | 6.8 4.0 9.3 4.1 9.2 4.4 4.3 4.1 4.0 4.3 |
+| main-media-grid-fling, run 2 | 5.323 (+0.14 %) | 5.400 (-1.00 %) | 10.38 | 14.21 | 0 | 6.8 4.0 9.1 4.1 8.9 4.4 4.3 4.1 4.0 4.3 |
+| again-media-grid-fling, run 1 | 5.309 (-0.12 %) | 5.443 (-0.21 %) | 10.37 | 14.21 | 0 | 6.8 4.0 9.4 4.1 9.1 4.4 4.3 4.1 4.0 4.3 |
+| again-media-grid-fling, run 2 | 5.308 (-0.14 %) | 5.426 (-0.51 %) | 10.38 | 14.21 | 0 | 6.8 4.0 9.1 4.1 9.2 4.4 4.3 4.1 4.0 4.3 |
+
+**226f33dd: media-grid-zoom 1.0 % less in the mean, 0.6 % less in the change frames** (expected were 1.1 % and 0.7 %), max 0.7 % less. media-grid-fling 0.05 to 0.28 % less, main against itself differs by 0.14 %, so inside or just outside the scatter, and not dearer.

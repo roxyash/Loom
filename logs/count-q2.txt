@@ -1,0 +1,19 @@
+newmain-media-grid-fling-QUIET_1 rc 0, parts 890, 163 s, newmain 5985f90707ef070957537444d1c074b5c867bd3f
+main-media-grid-fling-QUIET_1 rc 0, parts 890, 163 s, main 2700c9db208d72ee97a96e8833e21c14e8cbe990
+again-media-grid-fling-QUIET_1 rc 0, parts 890, 164 s, again 226f33dd04a34da0acf9cda6c1835eeef6eb4b8b
+base2-media-grid-fling-QUIET_1 rc 0, parts 890, 164 s, base2 3486d6c45fbf322bea60157a2ddaebdf5497b01a
+again-media-grid-fling-QUIET_2 rc 0, parts 890, 164 s, again 226f33dd04a34da0acf9cda6c1835eeef6eb4b8b
+main-media-grid-fling-QUIET_2 rc 0, parts 890, 164 s, main 2700c9db208d72ee97a96e8833e21c14e8cbe990
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-media-grid-fling-QUIET_1               5.315   4.251    9.40   10.43   14.22     240    5.32      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+again-media-grid-fling-QUIET_1              5.309   4.264    9.57   10.37   14.21     240    5.31      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+newmain-media-grid-fling-QUIET_1            5.079   4.109    9.07    9.99   13.38     240    5.08      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+base2-media-grid-fling-QUIET_1              5.078   4.099    9.02   10.64   13.46     240    5.08      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-media-grid-fling-QUIET_2               5.323   4.261    9.52   10.38   14.21     240    5.32      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+again-media-grid-fling-QUIET_2              5.308   4.248    9.54   10.38   14.21     240    5.31      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
