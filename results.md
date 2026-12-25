@@ -24,6 +24,47 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
   - Six other SceneCarryTests, only by the number of moved steps: testAChangeThatComesWithNewPhotosIsShown 3 for 8, testATapDuringAZoomIsShown 2 for 4, testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan 5 for 24, testAZoomIsKeptAgainAfterATap 5 for 24, testAZoomThatStartsWithATapInAViewIsKept 0 for 18, testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList 0 for 12.
   - PageTests.testSelectedTextKeepsTheKeyboardFromTheSearch: fails alone 3 of 3, and on main bed25979 with main's library also 3 of 3. So it is not from this branch. It passed on this machine about half an hour earlier in the suite of check-wheel-10. Cause not known.
 
+## 13. check-wheel-28 1d37845e, media-grid-zoom: the last number, takes the place of section 12
+- Library, tests and Release compile, nothing had to be fixed.
+- Pictures against main bed25979: 240 of 240 byte for byte equal, 229 moved in that run. Photos: all 560 at the same step, in the same size, with the same pixels.
+- `count.sh twentyeight:media-grid-zoom main:media-grid-zoom:AGAIN=8`, nothing else running, million user instructions of the main thread:
+
+| media-grid-zoom | mean of 240 | 10 change frames | step after each | p99 (third largest) | max | moved |
+|---|---|---|---|---|---|---|
+| main bed25979 | 12.71 | 31.77 | 14.80 | 39.87 | 46.54 | 0 |
+| main, run before | 12.72 | 31.76 | 14.84 | 39.85 | 46.55 | 0 |
+| check-wheel-25 | 3.90 | 31.01 | 5.15 | 37.99 | 44.92 | 228 |
+| check-wheel-28 | 3.90 | 31.02 | 5.18 | 38.00 | 44.94 | 228 |
+
+- Painted steps: [2, 26, 50, 74, 98, 122, 146, 170, 194, 218], only the changes of the column count.
+- Change frames, main / check-wheel-28: 2: 24.5 / 24.4, 26: 39.9 / 38.0, 50: 46.5 / 44.4, 74: 24.5 / 24.0, 98: 16.6 / 17.0, 122: 31.9 / 31.6, 146: 37.3 / 35.6, 170: 19.2 / 19.4, 194: 30.8 / 30.9, 218: 46.5 / 44.9. Dearer than main by more than 1 %: [(98, 16.6, 17.0), (170, 19.2, 19.4)].
+- Suites, debug: LoomDesktop 3587 run, 2 skipped, 1 test failed: testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn, 3 moved steps for 4, no picture differs. 31106895, after check-wheel-28, changes that number to three (read only). `cargo test --locked --lib --features capture`: 871 passed, 0 failed, 13 ignored. Root suite: run on check-wheel-25 (9995 run, 0 failed), not again, nothing outside Devkit changed since.
+
+## 14. For the text of a pull request (step 7)
+Before and after, media-grid-zoom, 240 steps, user instructions of the main thread in millions (callgrind, Linux x86_64, Release, main bed25979 against 1d37845e):
+
+| | main | after | |
+|---|---|---|---|
+| mean of all steps | 12.71 | 3.9 | -69.3 % |
+| the 10 steps in which the column count changes | 31.77 | 31.02 | -2.3 % |
+| p99, third largest step | 39.87 | 38.0 | -4.7 % |
+| largest step | 46.54 | 44.94 | -3.4 % |
+| steps that Swift paints | 238 | 10 | |
+
+What ran:
+- Pictures of all 240 steps of media-grid-zoom at 1800 x 1360, byte for byte equal to main, photos asked for at the same steps and sizes.
+- LoomDesktop suite, root suite and the Rust tests of Devkit/gpui, with the results of section 13.
+- By KEY carry, on earlier states of the same work (check-wheel-14, memory also on check-wheel-9): media-grid-fling, search-typing, sticker-grid-fling, chat-fling-live and chat-stream-burst, pictures equal, cost within 0.4 % of main. **sticker-grid-fling was +0.36 % and is not settled here.** Memory of media-grid-zoom and chat-fling-live: no difference beyond the spread of main.
+
+What was not checked:
+- macOS and Windows: nothing compiled, nothing run.
+- Time on a clock, frame rate, CPU of the other threads, and a real graphics driver. Everything here is instruction counts of the main thread, and the driver is lavapipe.
+- media-grid-zoom against a native app, which the issue asks for in the end.
+- The other five scenes and the memory on 1d37845e itself.
+- A screen reader during a flight, in a running app.
+- The newest main. Everything is measured against bed25979, main has moved on since.
+- Known limits, read in the tests: a rounded clip whose content reaches out of it needs a layer and ends the kept scene, so such a flight costs what it costs on main.
+
 ## 12. check-wheel-25 486396af, media-grid-zoom: the last number
 - Library, tests and Release compile, nothing had to be fixed.
 - Pictures against main bed25979: 240 of 240 byte for byte equal, 229 moved in that run. Photos: all 560 at the same step, in the same size, with the same pixels.

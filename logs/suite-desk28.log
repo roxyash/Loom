@@ -1,0 +1,8 @@
+tests 3587 bundle .build/debug/LoomDesktopPackageTests.xctest
+part /root/r/suite/desk28/n1.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 52.394 (52.394) seconds
+part /root/r/suite/desk28/n0.aa rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 58.517 (58.517) seconds
+part /root/r/suite/desk28/n2.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 97.908 (97.908) seconds
+part /root/r/suite/desk28/n1.ab rc 0 	 Executed 477 tests, with 0 failures (0 unexpected) in 75.26 (75.26) seconds
+part /root/r/suite/desk28/n2.ab rc 0 	 Executed 404 tests, with 0 failures (0 unexpected) in 71.689 (71.689) seconds
+part /root/r/suite/desk28/n0.ab rc 1 	 Executed 606 tests, with 1 failure (0 unexpected) in 416.899 (416.899) seconds
+      1 SceneCarryTests.testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn
