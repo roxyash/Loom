@@ -3,6 +3,30 @@
 Base: check-mix-1 = cfdb4633 (zoom with boxes on main bed25979). Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image swift:6.2.3-noble, Rust 1.100.0, lavapipe of Mesa 25.2.8-0ubuntu0.24.04.5.
 
 - 17:45 UTC: package of cfdb4633 built (Swift 1451 s and library 333 s side by side), it plays. Linked without the lld flags of package.sh, the same Swift program is in every package here. Rust library tests of cfdb4633: 872 passed, 0 failed, 13 ignored. Point 1 is being measured.
+- 17:58 UTC: the counted table of point 1 is running (callgrind over all threads, 4 at a time), since 17:58.
+
+## 1b. First prices, by the clock (to look at, the counted table follows)
+
+Processor time of all threads per step, `scripts/clock.sh media-grid-zoom 3 ...`, three rounds in turns, one program at a time. The library was compiled beside the third round, so single values jump by up to 10 %. Middle of the three ratios (least to greatest):
+
+```
+try                                            40.27 ms    +0.0 %  (+0.0 to +0.0)
+try:A=1                                        39.93 ms    -0.8 %  (-1.4 to -0.7)
+try:LOOM_LEAVE=photo                           16.08 ms   -60.1 %  (-61.1 to -59.7)
+try:LOOM_LEAVE=back                            37.27 ms    -7.4 %  (-8.2 to -2.4)
+try:LOOM_LEAVE=round+path+text+shadow          39.35 ms    -2.3 %  (-6.0 to +5.4)
+try:LOOM_LEAVE=photo+box+round+path+text+shadow+back    3.05 ms   -92.4 %  (-92.6 to -91.7)
+try:LP_NO_RAST=1                                7.55 ms   -81.4 %  (-83.5 to -80.2)
+try:LP_PERF=no_depth                           39.28 ms    -2.5 %  (-6.0 to -1.1)
+try:LP_PERF=no_blend                           38.21 ms    -4.4 %  (-10.0 to -1.7)
+try:LP_PERF=no_tex                             40.31 ms    +0.7 %  (-0.7 to +10.5)
+try:LOOM_TRY=under                             40.72 ms    +1.4 %  (-4.1 to +1.9)
+try:LOOM_TRY=trim                              39.63 ms    -0.8 %  (-1.6 to +2.6)
+try:LOOM_TRY=back                              38.73 ms    -3.8 %  (-8.1 to -1.7)
+try:LOOM_TRY=trim+back                         40.18 ms    -1.0 %  (-1.0 to +1.0)
+```
+
+LOOM_LEAVE leaves one kind of draw out, LOOM_TRY is an idea: trim = a photo is cut where one side of it is covered, back = the background only between the photos. The photos are 60 % of everything, the background 7 %, round boxes, paths and letters together 2 % or less. LP_PERF=no_tex changed nothing, so it is not taken as a price of the filter.
 
 ## 1a. Pixels of a painted step, media-grid-zoom, cfdb4633
 
