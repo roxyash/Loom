@@ -2,6 +2,24 @@
 
 Newest first. Machine: x86_64, 4 cores, Ubuntu 24.04, Swift 6.2.3 of the image swift:6.2.3-noble, Rust 1.100.0.
 
+## 6. Step by step to check-notes-5 (6553ab36)
+All `count.sh`, media-grid-zoom, M instructions, the same main run for all:
+
+| package | commit | mean | median | changes | next | p99 | max |
+|---|---|---|---|---|---|---|---|
+| main | 82acdb12 | 12.662 | 11.976 | 32.371 | 16.106 | 39.85 | 46.52 |
+| notes | 20bb57fd | 12.373 | 11.256 | 31.552 | 13.328 | 40.05 | 50.94 |
+| notes2 | 856c043f, radius | 11.183 | 10.435 | 32.884 | 14.505 | 42.40 | 50.56 |
+| notes3 | fddb3b4c, late parts | 10.480 | 10.017 | 32.903 | 15.132 | 42.51 | 50.69 |
+| notes4 | fdf518e6, cheaper questions | 10.592 | 10.123 | 31.933 | 13.862 | 41.35 | 48.44 |
+
+- Pictures of notes3, `pair.sh media-grid-zoom 28,30,32,34,36,74,98 main main+ notes3`: main+ and notes3 both equal in 240 of 240 steps, 98 moved. This confirms the cause of section 4.
+- Split of step 50, main against notes2 (tools/split.py, tools/callers.py): 4.0 M more, most of it `Motion.changesInk`, asked 2592 times, each time copying nine tracks with an exclusivity check (+1.6 M for `swift_beginAccess` below it), and a second look into the dictionary of motions. 1221e14f stores the answer once per element and frame: step 50 goes from 50.56 to 48.44.
+- What is left in step 50 (+1.9 M, +4 %) has no single owner: memcpy 0.3, exclusivity 0.25, retain and release 0.26, SceneCarry.enter and leave 0.19, and smaller ones. `@exclusivity(unchecked)` would remove a part, but the repository counts it as unsafe, so it is not used. The next cheap place is the motion of an element in a change frame, which is what KEY cheap works on (same functions), so it is not done here a second time.
+- media-grid-fling: notes was 6.7 % dearer because a scroll that slides counts as a flight, and then every row with pictures was painted instead of replayed (from f50a95b7 of check-carry-2, so check-carry-2 should have it too, not measured). fdf518e6 does that only while tiles fly: main 17.203, main2 17.258, notes4 17.259. p99 22.54 / 22.56 / 23.92: still 6 % above main.
+- Two last reasons for lost flights, found with the trace in 240 steps: a row outside the window under a scroll that slides (7dd4824f), and a photo that is waited for in a part that was painted late a second time (6553ab36). With both the trace shows no lost flight in 240 steps and 150 moved. Package notes5 is being built.
+- SceneCarryTests: 6 of 6 pass on fddb3b4c and on fdf518e6. `cargo test carry`: 14 of 14 on 6553ab36.
+
 ## 4. After the radius fix (check-notes-2, 856c043f, package notes2)
 `count.sh notes2:media-grid-zoom main:media-grid-zoom`, M instructions:
 
