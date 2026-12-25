@@ -1,0 +1,12 @@
+tests 3995
+part n3.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 75.14 (75.14) seconds
+part n3.ab rc 0 	 Executed 298 tests, with 0 failures (0 unexpected) in 19.887 (19.887) seconds
+part n0.aa rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 97.428 (97.428) seconds
+part n1.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 102.602 (102.602) seconds
+part n0.ab rc 0 	 Executed 299 tests, with 2 failures (2 unexpected) in 34.192 (34.192) seconds
+part n2.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 159.931 (159.931) seconds
+part n2.ab rc 0 	 Executed 299 tests, with 1 test skipped and 0 failures (0 unexpected) in 41.057 (41.057) seconds
+part n1.ab rc 0 	 Executed 299 tests, with 0 failures (0 unexpected) in 118.657 (118.657) seconds
+failing:
+      2 ZoneDataTests.testTheProgramUsesTheFilesUnlessTheUserNamesAFolder
+rc done
