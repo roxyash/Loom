@@ -2,7 +2,7 @@ use super::{Fill, Frame, Item, Scene, Shape, Stage, Stop, rect, replay, stage};
 use crate::desktop::{media::{self, Draw, Photo}, pointer, window};
 use gpui::{Bounds, Corners, Pixels, Point, Size};
 use safer_ffi::prelude::*;
-use std::{mem::{replace, take}, rc::Rc, sync::Arc};
+use std::{iter::successors, mem::{replace, take}, rc::Rc, sync::Arc};
 
 const STEP: f64 = 1. / 256.;
 const EARLY: f64 = 1e-6;
@@ -383,7 +383,7 @@ impl Carry {
                 Step::Uncut => {
                     self.open_cuts.pop();
                 }
-                Step::Rest => return !self.open_parts.iter().any(|&part| self.parts[part].flies()),
+                Step::Rest => return self.rests(),
                 Step::Postpone(photo, clip) => return self.postpone(photo, note, clip),
             }
             self.mark(note.first);
@@ -395,6 +395,10 @@ impl Carry {
         self.notes.clear();
         self.flights.clear();
         is_whole && self.asides.iter().all(|aside| replay::moves(&aside.item))
+    }
+
+    fn rests(&self) -> bool {
+        successors(self.open_parts.last().copied(), |&part| self.parts[part].parent).all(|part| !self.parts[part].flies())
     }
 
     fn settle_asides(&mut self, from: usize, note: usize) -> usize {
@@ -1080,6 +1084,10 @@ mod tests {
         assert!(flown(false, 60., |part| part, |x, width| {
             quad(x, width);
             loom_carry_halt();
+        }).is_none());
+        assert!(flown(false, 60., |part| part, |x, width| {
+            quad(x, width);
+            loom_carry_rest();
         }).is_none());
     }
 
