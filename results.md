@@ -2,6 +2,27 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0, valgrind 3.22.0.
 
+## 7. What a painted tile costs (STATE 22:15, point 4; a list, no code)
+main bed25979, step 51: everything is painted, nothing changes. 20.92 M for 196 tiles, 107000 for one tile. Commands: `split.py keep-82`, `inside.py keep-82 . 60` (tables/inside-main-step-51.txt). Self cost, helpers given to their callers by share, so a few percent uncertain.
+
+| what | calls in the step | per tile | M |
+|---|---|---|---|
+| walk of the elements, all | 840 elements | 4.3 elements, 47000 | 9.30 |
+| - of it drawAfresh itself | 840 | 13800 | 2.70 |
+| - the closure that draws the content, and paint | 702, 787 | 7800 | 1.52 |
+| - draw, shaken, RowMoves.isEmpty | 840 each | 4900 | 0.96 |
+| motions, value of each at this time | 738 | 3.8, 17700 | 3.46 |
+| boxes, symbols | 702 | 3.6, 14700 | 2.89 |
+| - of it Painter.box itself | 702 | 5400 | 1.06 |
+
+What could be less:
+1. 702 elements go through box, 206 rectangles come out (loom_quad). So about 500 elements a step, 2.5 for each tile, take the whole way and paint nothing: stacks that only hold others. By the self cost of box, the closure and paint (1512 + 1225 + 833) that is about 1.8 M, with their part of drawAfresh (3217) 3.4 M. The upper end only if such an element could be passed as cheaply as a frame-only one that has no motion (drawAfresh has that way for elements without a motion).
+2. drawAfresh asks for swipe, tab, pin, tilt, press, card pose, cube and glass for every element, although the frame knows once that there are none (`isCalm` says it for most). Part of its 2.70 M, not split further.
+3. RowMoves.isEmpty is asked 842 times, 0.25 M, the answer is one for the frame.
+4. Animations.covers 1578 times and motion(of:) 738 times for 738 elements, 0.65 M: covers is asked twice for each.
+5. The name of a photo is split into its parts by the bench for each of the 196 pictures (Collection.split, String), about 0.3 M. That is the bench, not the app.
+Points 1 to 4 together are at most about 4.5 M of 20.92. So the painting of all tiles stays above 16 M with this way of working. Estimates from counts, nothing of it is built.
+
 ## 6. On the newest zoom, check-wheel-26 7ffb3b47: idea 3 repaired, check-change-4 ba29b7d5 (STATE 22:15)
 check-change-3 as it was picked does NOT compile (meetRows has another form there). check-change-4 = check-change-3 + dea5e349 (nested views) + 140b104c (compiles) + 4c7e7581 (three wrong pictures, below) + tests.
 Commands as in section 1 and 4: `count.sh PKG:media-grid-zoom`, `raw.sh media-grid-zoom - PKG`, `steps.py`. M, change step / the step after:

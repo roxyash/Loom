@@ -1,0 +1,83 @@
+inside 20.92 of 20.92
+   2.70 M     840 calls     3217 each  Painter.drawAfresh(_:_:_:_:raised:)
+   1.06 M     702 calls     1512 each  Painter.box(_:_:_:_:_:_:resting:in:blurred:)
+   0.86 M     702 calls     1225 each  closure #8 in Painter.drawAfresh(_:_:_:_:raised:)
+   0.84 M    1476 calls      571 each  specialized Animations.shown(_:_:_:palette:reduced:_:)
+   0.66 M     787 calls      833 each  Painter.paint(_:_:_:_:_:_:resting:_:)
+   0.47 M     840 calls      558 each  Painter.draw(_:_:_:_:raised:)
+   0.36 M    1578 calls      229 each  Animations.covers(_:)
+   0.30 M     738 calls      402 each  Painter.animated(_:deferringWake:)
+   0.29 M     738 calls      396 each  Animations.motion(of:)
+   0.25 M     842 calls      296 each  RowMoves.isEmpty.getter
+   0.24 M     840 calls      291 each  Painter.shaken(_:cell:_:)
+   0.22 M    1535 calls      142 each  <gpui::geometry::Bounds<gpui::geometry::Pixels>>::intersect
+   0.22 M     738 calls      296 each  Animations.play(_:_:opacity:)
+   0.21 M       1 calls   214952 each  <gpui::scene::damage::FrameDamage>::advance
+   0.20 M     196 calls     1039 each  Painter.image(_:_:_:_:_:blur:first:)
+   0.20 M     702 calls      288 each  Painter.glassLook(_:)
+   0.20 M     410 calls      477 each  <gpui::scene::bounds_tree::BoundsTree>::insert_indexed
+   0.19 M    1038 calls      182 each  0x0000000015cea620
+   0.16 M     396 calls      400 each  Painter.drawOnce(_:_:_:)
+   0.16 M    1346 calls      116 each  0x0000000015ceb2e0
+   0.15 M     738 calls      199 each  closure #1 in Painter.follow(_:)
+   0.15 M      75 calls     1941 each  <alloc::raw_vec::RawVecInner>::finish_grow
+   0.13 M      13 calls    10356 each  specialized _NativeDictionary.extractDictionary(using:count:)
+   0.13 M     380 calls      350 each  LoomAnimationTiming.progress(at:)
+   0.13 M    1846 calls       72 each  Element.layoutParent.getter
+   0.13 M    1108 calls      119 each  Turn.pose(_:)
+   0.13 M    2106 calls       61 each  ElementStyle.backdrop.getter
+   0.13 M    2106 calls       61 each  ElementStyle.gradient.getter
+   0.13 M     386 calls      328 each  _findStringSwitchCase(cases:string:)
+   0.12 M    1221 calls      102 each  Painter.look(_:)
+   0.12 M     238 calls      516 each  Painter.content(_:_:_:_:_:_:_:_:blurred:)
+   0.12 M    1656 calls       73 each  String._uncheckedIndex(after:)
+   0.12 M    1404 calls       85 each  specialized BoxShadow.init(_:_:opacity:)
+   0.11 M     196 calls      556 each  specialized Collection.split(maxSplits:omittingEmptySubsequences:whereSeparator:)
+   0.11 M     513 calls      212 each  _ContiguousArrayStorage.__deallocating_deinit
+   0.11 M    2006 calls       54 each  String.subscript.getter
+   0.11 M     840 calls      128 each  0x0000000001883c60
+   0.11 M     738 calls      143 each  Moving.__deallocating_deinit
+   0.10 M     308 calls      339 each  Animations.canSleepWhenCulled(_:)
+   0.10 M     738 calls      133 each  Painter.externalGlassPose(_:size:)
+   0.10 M     370 calls      264 each  specialized Turn.init(_:)
+   0.10 M    1656 calls       58 each  specialized static String._uncheckedFromUTF8(_:isASCII:)
+   0.09 M     370 calls      256 each  specialized _ContiguousArrayBuffer._consumeAndCreateNew(bufferIsUnique:minimumCapacity:growForAppend:)
+   0.09 M    1668 calls       55 each  Affine.area(_:)
+   0.09 M     702 calls      129 each  specialized Shimmer.init(_:_:_:)
+   0.09 M     702 calls      128 each  specialized BoxEdge.init(_:_:)
+   0.09 M     738 calls      120 each  Painter.pose(_:_:_:)
+   0.09 M     566 calls      156 each  loom_gpui::desktop::stage::settled
+   0.09 M     702 calls      123 each  Painter.draw(_:_:_:_:_:_:resting:_:)
+   0.08 M     188 calls      452 each  <gpui::window::Window>::paint_image
+   0.08 M     738 calls      114 each  0x0000000001883ce0
+   0.08 M     280 calls      299 each  specialized Sequence.allSatisfy(_:)
+   0.08 M     189 calls      439 each  <gpui::window::Window>::paint_quad
+   0.08 M     704 calls      115 each  Canvas.fill(_:_:_:gradient:border:borderInk:dash:)
+   0.08 M     702 calls      114 each  0x0000000001883de0
+   0.08 M     196 calls      401 each  specialized Painter.draw(_:_:_:_:mode:current:tint:blur:gray:sampling:first:symbol:)
+   0.08 M       1 calls    76536 each  Painter.startRows()
+   0.08 M     196 calls      388 each  BenchPictures.picture(_:_:)
+   0.08 M    3600 calls       21 each  _stringCompareWithSmolCheck(_:_:expecting:)
+   0.07 M     738 calls      100 each  Animations.Motion.plays(_:)
+   0.07 M     513 calls      143 each  <gpui::scene::Scene>::try_insert_primitive_owned
+   0.07 M     366 calls      197 each  <gpui::scene::bounds_tree::BoundsTree>::store
+   0.07 M    1476 calls       49 each  ElementStyle.animation.getter
+   0.07 M     518 calls      138 each  String.hash(into:)
+   0.07 M       2 calls    35455 each  _DictionaryStorage.deinit
+   0.07 M     738 calls       96 each  Transitions.pose(_:)
+   0.07 M     738 calls       94 each  Painter.dim(_:_:)
+   0.07 M     738 calls       93 each  RowSwipes.swipe(_:)
+   0.07 M     702 calls       97 each  specialized Wallpaper.init(_:_:)
+   0.07 M     238 calls      281 each  Element.effectiveForeground.getter
+   0.07 M     738 calls       89 each  LoomLayoutSession.holdsRowContent(_:)
+   0.07 M     738 calls       89 each  Painter.pulsed(_:)
+   0.06 M     190 calls      342 each  Animations.moves(_:)
+   0.06 M     738 calls       87 each  Animations.curves(_:)
+   0.06 M       1 calls    63487 each  <gpui_renderer_wgpu::wgpu_renderer::WgpuRendererCore>::write_instances_with_paths
+   0.06 M     702 calls       90 each  $defer #5 () in Painter.drawAfresh(_:_:_:_:raised:)
+   0.06 M       1 calls    63011 each  <gpui::scene::painted_frame::PaintedFrame>::record
+   0.06 M    1656 calls       38 each  _StringGuts.validateScalarIndex(_:)
+   0.06 M    1656 calls       38 each  _StringGuts.validateCharacterIndex(_:)
+   0.06 M    1405 calls       45 each  specialized static GlassSetting.active.getter
+   0.06 M     702 calls       86 each  RowMoves.isLifted(_:)
+   0.06 M     154 calls      391 each  BenchPictures.photo(_:width:)
