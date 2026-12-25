@@ -117,6 +117,32 @@ media-grid-fling, repeated (main 5 runs, 06d98061 4 runs):
 
 The p99 is scatter: the bench hands over a photo one step earlier or later (its tick moves between neighbouring steps, in main against main as well). The mean is about 0.14 % higher, 7 to 13 thousand instructions a step, just outside the scatter of main. Split of four equal steps by function: `Animations.moves`, `found`, retain and release. The scene has no motions, main asks an empty dictionary, 06d98061 also writes `latest`. Commit 4 of check-cheap-1 leaves early when there are no motions.
 
+## 4. media-grid-zoom after each commit, and a cost in 06d98061 that has to go
+
+Two runs of each package on the otherwise idle machine, three at a time, `scripts/change.py -RUN_11 -RUN_12`. Change frames = steps 2, 26, 50 ... 218. M instructions. one = c7b984c0, two = c2798858, three = d369741e, last = 06d98061, cheap1 = 938e08b5, cheap2 = f38beb01 (check-cheap-5~2).
+
+| run | mean 240 | 10 change frames | p99 | max | tick | stage_frame |
+|---|---|---|---|---|---|---|
+| main-RUN_11 | 12.706 | 31.739 | 39.841 | 46.501 | 0.282 | 10.750 |
+| main-RUN_12 | 12.716 | 31.750 | 39.853 | 46.519 | 0.282 | 10.756 |
+| one-RUN_11 | 12.522 | 31.564 | 39.655 | 46.164 | 0.282 | 10.568 |
+| one-RUN_12 | 12.522 | 31.555 | 39.650 | 46.179 | 0.282 | 10.570 |
+| two-RUN_11 | 12.509 | 31.326 | 39.482 | 45.859 | 0.282 | 10.555 |
+| two-RUN_12 | 12.514 | 31.330 | 39.473 | 45.871 | 0.282 | 10.556 |
+| three-RUN_11 | 12.472 | 31.057 | 39.005 | 45.673 | 0.282 | 10.519 |
+| three-RUN_12 | 12.477 | 31.069 | 39.025 | 45.697 | 0.282 | 10.518 |
+| last-RUN_11 | 12.675 | 30.988 | 38.178 | 45.076 | 0.282 | 10.717 |
+| last-RUN_12 | 12.665 | 30.984 | 38.171 | 45.082 | 0.282 | 10.712 |
+| cheap1-RUN_11 | 12.753 | 31.024 | 38.198 | 45.128 | 0.282 | 10.798 |
+| cheap1-RUN_12 | 12.755 | 31.035 | 38.208 | 45.133 | 0.282 | 10.798 |
+| cheap2-RUN_11 | 12.516 | 30.747 | 38.063 | 44.879 | 0.282 | 10.560 |
+| cheap2-RUN_12 | 12.513 | 30.747 | 38.069 | 44.864 | 0.282 | 10.559 |
+
+The first runs of one, two and three in section 3 of the raw files ran beside a build and are not used.
+
+06d98061 makes the change frames cheaper but every other animated frame about 0.19 M dearer (mean 12.47 to 12.67). Split of equal steps by function (`scripts/split.py`): `let first = known.motion == nil ? model() : nil` is an optional of the large struct Shown, it is cleared and copied (memset, memcpy) in each frame of a motion that is known already. Fix: f38beb01 on check-cheap-5, the look is passed on in a KeptLook, so the optional is one pointer. The same line is in check-cheap-2, 3 and 4 (pushed by somebody else, not touched here), so they have the same cost by reading, not counted.
+938e08b5 (no lookup without motions) was a mistake: it costs 0.08 M a step here and media-grid-fling does have motions. It is taken out again on check-cheap-5.
+
 ## 5. Pictures
 
 - media-grid-zoom, all 240 steps, `tools/pair.sh media-grid-zoom 2,26,50,51,74,122,146,194,218,234 main main+ last`: main again equal in 240 of 240, 06d98061 equal in 240 of 240, byte for byte. 240 different pictures, 239 painted steps.
