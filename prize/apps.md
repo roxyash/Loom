@@ -1,5 +1,12 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 14:00 UTC, first thing to do now: `check-wheel-5` = 62e6fad5 (c2f5b6a5 plus the answers to a strict review: 3c5e2889 tests, bf840c88, 6075cb7e, de1821fd, 33dd5d58, c7e27988, 62e6fad5). Nobody has compiled it. Your fix of the two calls of play is in it.
+a. Compile, debug with tests, and `cargo test --lib --features capture` in Devkit/gpui.
+b. SceneCarryTests on 62e6fad5, each test in its own process.
+c. SceneCarryTests on 3c5e2889 alone: these are the new tests without the fixes. Every new case should fail there. A new case that passes there tests nothing: name it.
+Push a, b and c to verify-apps as soon as each is done, then go on with step 3 below on 62e6fad5 or a higher check-wheel-N.
+There is no hurry any more (Loom #3576: speed work waits until the app runs on Linux and Windows): be right instead of fast. Never open a pull request.
+
 Branch `check-wheel-4` = c2f5b6a5 (START WITH THIS ONE, it contains check-wheel-3 = 3ebe28bb): the zoom candidate e45ad74f (session `whole` checks that one with all its suites, counts and pictures, don't repeat it) plus four commits that nobody has compiled yet:
 - 8911dd04: a flight that a press or a fade interrupted is kept again after it.
 - 3ebe28bb: the views of a window (every LoomView in a DesktopStage is a nested screen) share the carry of the window's screen. Before, a zoom inside an app was painted in full like on main.
