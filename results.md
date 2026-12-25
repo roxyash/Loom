@@ -10,9 +10,10 @@ Commands as in section 1 and 4: `count.sh PKG:media-grid-zoom`, `raw.sh media-gr
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | main | 24.5/10.3 | 39.9/18.6 | 46.5/20.9 | 24.5/12.6 | 16.6/9.0 | 31.9/16.9 | 37.3/20.1 | 19.2/12.6 | 30.8/9.6 | 46.4/17.6 | 12.72 | 39.86 | 46.54 |
 | 7ffb3b47 | 24.3/4.8 | 38.0/7.8 | 44.4/6.0 | 24.0/4.2 | 17.0/2.8 | 31.6/7.9 | 35.6/6.8 | 19.4/5.7 | 30.9/2.1 | 44.9/4.2 | 3.90 | 37.99 | 44.93 |
-| + idea 3, ba29b7d5 | 20.0/9.7 | 31.5/15.0 | 44.7/6.0 | 24.3/4.2 | 16.6/11.6 | 25.6/25.9 | 36.2/6.8 | 19.8/5.7 | 27.2/15.8 | 36.7/30.2 | 4.10 | 36.20 | 44.69 |
+| + idea 3, WITHOUT the third repair below, no commit | 20.0/9.7 | 31.5/15.0 | 44.7/6.0 | 24.3/4.2 | 16.6/11.6 | 25.6/25.9 | 36.2/6.8 | 19.8/5.7 | 27.2/15.8 | 36.7/30.2 | 4.10 | 36.20 | 44.69 |
 
-- Pictures against main: 7ffb3b47 240 of 240 equal (229 moved), ba29b7d5 240 of 240 equal (225 moved).
+- Pictures against main: 7ffb3b47 240 of 240 equal (229 moved), this row 240 of 240 equal (225 moved).
+- Correction (20:20 UTC): this row was first labelled ba29b7d5. It was built from the sources before the third repair (the list that slides). With that repair the steps 122, 194 and 218 fall back to 30.7, 30.3 and 44.4 (ba29b7d5 plus idea 1), because the list slides there. A better form is being built.
 - The third dearest step is now 146, where no row is new. Idea 3 can't help there and in 50.
 - Not good yet: the steps 99, 123, 195 and 219 are painted in full with idea 3, on 7ffb3b47 they are moved. That is why 123 costs 25.9 and 219 30.2, and why the mean is 0.2 higher. The cause is being looked for.
 
