@@ -1147,7 +1147,7 @@ final class Animations {
         var out = look
         out.frame = frame
         let dress = curves(s).dress
-        if first != nil, look.shadow == nil, s.pathData.isEmpty, s.borderSides.isNull, e.kind != .svg {
+        if first != nil, look.shadow == nil, s.borderSides.isNull {
             (out.opacity, out.border) = (max(0, min(1, look.opacity)), max(0, look.border))
             out.radii = motion.radii.aim(look.radii, arrives ? curve : dress, at: time, keeps: keeps, tail: tail)
             let dressing = motion.radii.running
