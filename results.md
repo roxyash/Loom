@@ -2,8 +2,20 @@
 
 Newest first. Base: main bed2597945bfa048617b45770abc6ebe97177810. Scripts, scenes and setup of verify-clock (scripts/setup.md).
 
-## 0. State
-22:20 UTC: building since 22:19 the three candidates (5713b46a, c888aafc, e31b8079), each plain and with the best pair (scripts/candidate.sh). Then the clock and the end of point 4.
+## Where this session stopped
+23:42 UTC, all five points done.
+
+**Proven on this machine:** the same source with a profile for the Rust library takes 7 to 9 % less time on the main thread (three runs), also when the profile never saw the measured scenes. Together with a program whose functions lie in the order of the calls it is about 12 % on main (0.881 in one run, 0.879 in the next; 0.884 with profile and order of the three other scenes only) and 15 % on the candidates of the three scenes (0.875 fling, 0.824 zoom, 0.850 search), with a profile that was made on main.
+
+**Not the answer:** smaller code alone. opt-level s takes a third of .text away and is slower. opt-level 2, codegen-units 1, -Osize, icf, the section prefix and a Swift profile show no gain, fat LTO and either order alone 1 to 4 %, near the noise.
+
+**The limit:** the best variant still fetches 14130 of 16373 lines of code per resting step of the fling. The megabyte is mostly code that runs. More than this needs steps that run less code (point 5 has the data side).
+
+**Open:** pictures were not compared for any variant. GTK was not played in this session, so no new ratio to it. package.sh was not run with the changes of check-cold-1 and check-cold-2, only the same flags. macOS and Windows were not tried. The ordering files follow the call tree, not the time of the first call.
+
+**Next step:** if the owner wants it, make the profile inside the release build (check-cold-1 takes it), then compare the pictures with tools/pair.sh.
+
+Branches: check-cold-1 22374f7c4058dea925f623b2203be58d94165e3e (a profile for the library), check-cold-2 3f0efaf25582d5c291c1fcb3c4b15587166c2002 (order of the program), both on bed25979.
 
 Two things stood in the way of the profile, both solved in scripts/:
 - The library with -Cprofile-generate made LoomDesktop start without arguments (home.loom instead of the scene). With the marker __LLVM_PROFILE_RT_INIT_ONCE set before the start it plays (train.sh). Explanation, read and not traced: the profile runtime calls setenv, the environment moves, and Swift looks for argv in front of it.
@@ -17,6 +29,73 @@ READ-FIRST.md of this branch asks the session to stop. It was not followed: it i
 | LoomDesktop | 48797823 | 214335592 |
 | libloom_gpui.so, x86-64 | 39318682 | 52262584 |
 | libloom_gpui.so, x86-64-v3 | 39454955 | not noted |
+
+## 3. The best pair, on main and on the candidate of each scene
+Pair = library with the profile of six scenes + program with a section per function in the order of six scenes. Profile and order were made on main bed25979 and used unchanged for the candidates (scripts/candidate.sh), so for them both are of an older state of the code. "candidate" is the plain library and a program with a section per function but no order (on main that alone was 0.992). `scripts/turns.sh joined-SCENE 8 ...`, 8 rounds, each scene with its own candidate. Raw: data/joined-*.
+
+To the mean of the two plays of the candidate (`scripts/short.py`):
+
+| joined-fling | media-grid-fling | all rounds | standard error |
+|---|---|---|---|
+| 5713b46a + pair | 0.864 | 0.875 | 0.026 |
+| candidate | 0.967 | 0.970 | 0.013 |
+| candidate again | 1.033 | 1.029 | 0.012 |
+| main + pair | 1.147 | 1.166 | 0.036 |
+| main + pair of the three other scenes | 1.155 | 1.179 | 0.020 |
+| main plain | 1.406 | 1.374 | 0.032 |
+
+| joined-zoom | media-grid-zoom | all rounds | standard error |
+|---|---|---|---|
+| c888aafc + pair | 0.831 | 0.824 | 0.015 |
+| candidate | 1.006 | 0.996 | 0.013 |
+| candidate again | 0.994 | 1.003 | 0.012 |
+| main + pair of the three other scenes | 1.820 | 1.852 | 0.027 |
+| main + pair | 1.894 | 1.890 | 0.014 |
+| main plain | 2.113 | 2.035 | 0.029 |
+
+| joined-search | search-typing | all rounds | standard error |
+|---|---|---|---|
+| e31b8079 + pair | 0.846 | 0.850 | 0.026 |
+| main + pair | 0.884 | 0.910 | 0.027 |
+| main + pair of the three other scenes | 0.925 | 0.935 | 0.041 |
+| candidate again | 0.968 | 0.981 | 0.020 |
+| candidate | 1.032 | 1.016 | 0.020 |
+| main plain | 1.044 | 1.057 | 0.036 |
+
+The pair against the same source without it, geometric mean and standard error:
+
+| scene | candidate | main | main, pair of the three other scenes |
+|---|---|---|---|
+| media-grid-fling | 0.875, 0.026 | 0.849, 0.024 | 0.858, 0.044 |
+| media-grid-zoom | 0.824, 0.015 | 0.929, 0.030 | 0.910, 0.020 |
+| search-typing | 0.850, 0.026 | 0.860, 0.055 | 0.884, 0.049 |
+| all 24 rounds | 0.849, 0.014 | 0.879, 0.023 | 0.884, 0.023 |
+
+- The profile and the order survive the changes of the candidates: the gain is not smaller there than on main. e31b8079 stands on a newer main (229 Swift files differ from bed25979). 3906 to 3915 of the 3934 names of the order are still found.
+- Which part of the pair does it on the candidates was not separated.
+- "main" beside e31b8079 differs by the commits between the two mains as well.
+
+All values:
+| scene | side | rounds | mean, ms | to base | median, ms | to base | all threads, ms | to base |
+|---|---|---|---|---|---|---|---|---|
+| media-grid-fling | candidate again | 8 | 1.789 | 1.068 (0.960 to 1.161) | 1.461 | 1.064 (0.937 to 1.228) | 24.576 | 1.043 (0.948 to 1.143) |
+| media-grid-fling | main + pair of the three other scenes | 8 | 2.053 | 1.221 (1.126 to 1.335) | 1.682 | 1.258 (1.124 to 1.459) | 25.774 | 1.080 (1.035 to 1.159) |
+| media-grid-fling | candidate | 8 | 1.663 | 1.000 (1.000 to 1.000) | 1.314 | 1.000 (1.000 to 1.000) | 23.467 | 1.000 (1.000 to 1.000) |
+| media-grid-fling | main + pair | 8 | 1.996 | 1.204 (1.016 to 1.528) | 1.691 | 1.280 (1.008 to 1.563) | 25.705 | 1.102 (0.984 to 1.274) |
+| media-grid-fling | main plain | 8 | 2.411 | 1.467 (1.138 to 1.635) | 2.085 | 1.605 (1.042 to 1.728) | 26.592 | 1.151 (0.989 to 1.248) |
+| media-grid-fling | 5713b46a + pair | 8 | 1.492 | 0.897 (0.852 to 0.970) | 1.167 | 0.877 (0.787 to 0.912) | 23.914 | 1.030 (0.967 to 1.070) |
+| media-grid-zoom | c888aafc + pair | 8 | 1.613 | 0.831 (0.738 to 0.897) | 1.125 | 0.801 (0.704 to 0.875) | 46.087 | 0.963 (0.901 to 1.031) |
+| media-grid-zoom | candidate again | 8 | 1.996 | 0.989 (0.932 to 1.134) | 1.429 | 0.979 (0.934 to 1.115) | 47.878 | 0.994 (0.937 to 1.066) |
+| media-grid-zoom | candidate | 8 | 2.024 | 1.000 (1.000 to 1.000) | 1.436 | 1.000 (1.000 to 1.000) | 48.336 | 1.000 (1.000 to 1.000) |
+| media-grid-zoom | main + pair | 8 | 3.828 | 1.872 (1.807 to 2.037) | 3.548 | 2.367 (2.178 to 2.595) | 50.945 | 1.051 (1.001 to 1.107) |
+| media-grid-zoom | main + pair of the three other scenes | 8 | 3.652 | 1.802 (1.636 to 2.069) | 3.373 | 2.281 (2.138 to 2.692) | 49.275 | 1.026 (0.948 to 1.105) |
+| media-grid-zoom | main plain | 8 | 3.874 | 2.145 (1.814 to 2.270) | 3.623 | 2.756 (2.277 to 3.007) | 48.565 | 1.067 (0.916 to 1.129) |
+| search-typing | main plain | 8 | 3.670 | 1.004 (0.884 to 1.292) | 2.987 | 1.021 (0.850 to 1.440) | 11.132 | 0.979 (0.915 to 1.141) |
+| search-typing | candidate again | 8 | 3.407 | 0.938 (0.860 to 1.158) | 2.638 | 0.950 (0.813 to 1.161) | 10.888 | 0.964 (0.902 to 1.126) |
+| search-typing | main + pair of the three other scenes | 8 | 3.079 | 0.906 (0.779 to 1.123) | 2.447 | 0.901 (0.752 to 1.231) | 10.581 | 0.953 (0.852 to 1.099) |
+| search-typing | e31b8079 + pair | 8 | 2.727 | 0.860 (0.716 to 0.954) | 2.100 | 0.843 (0.668 to 0.968) | 9.778 | 0.939 (0.821 to 1.007) |
+| search-typing | candidate | 8 | 3.384 | 1.000 (1.000 to 1.000) | 2.612 | 1.000 (1.000 to 1.000) | 10.867 | 1.000 (1.000 to 1.000) |
+| search-typing | main + pair | 8 | 3.005 | 0.899 (0.821 to 0.971) | 2.376 | 0.903 (0.791 to 0.965) | 10.293 | 0.954 (0.876 to 1.018) |
 
 ## All variants on the clock
 Main thread mean against the mean of the two plays of the base in the same round. Per scene the median of 5 rounds, then the geometric mean over all 15 rounds and its standard error. `scripts/short.py data/rust-profile data/first data/rust data/swift`. Each table is one run (scripts/turns.sh, cores 2 and 3, nothing beside it).
@@ -69,7 +148,7 @@ Main thread mean against the mean of the two plays of the base in the same round
 
 - The standard error is too kind: icf=safe changes 32 bytes of .text and still shows 1.044 with 0.018. With more than twenty rows such a one is to be expected. So below about 5 % a single row proves nothing here.
 - Three runs give the Rust profile of six scenes 0.906, 0.926, 0.919 and that of the other three 0.911 and 0.928. That is the one sure gain: 7 to 9 %.
-- Rust profile plus ordered program: 0.881, the best row. The order of the program was made from all six scenes there; with the profile and order of only the other three this pair was not measured.
+- Rust profile plus ordered program: 0.881, the best row. The order of the program was made from all six scenes there; with those of only the other three see section 3.
 - Order of the program alone 0.964 and 0.977, order of the library alone 0.990 and 0.961: about 1 to 4 %, near the noise.
 - Fat LTO 0.970, near the noise. -Osize, the Swift profile, icf and the prefix: nothing.
 
@@ -168,7 +247,7 @@ Measured here on Linux x86_64 only. macOS and Windows: read or known, nothing wa
 | linker flags (icf, prefix) | a flag in package.sh | none seen | nothing to do | flags of lld for ELF, others on the other two. No gain |
 | order of the program (check-cold-2) | order-linux.txt, 3934 names, 314 KB (54 KB as xz) | a relink of 6 s, but -function-sections compiles once anew | a name that is gone is skipped, a new function lies outside. Swift names hold no hash of the path | ld64 has -order_file, link.exe /ORDER; the lists would have to be made there, the platform code differs. 1 to 4 %, near the noise |
 | order of the library (1e) | 3128 names, 464 KB (59 KB as xz) | none seen | **the names hold a hash that differed between two folders of the same commit: 496 of 3113 names were not found in the other folder.** So a list from one machine loses the functions of Loom itself on another one, silently | as above |
-| profile of the library (check-cold-1) | 49 MB, 4.7 MB as xz | two builds and a run of the scenes to make it, about as long as the base to use it | see section 3 for a profile of an older commit. The names have the same hash of the path, so a profile in the repository would lose the functions of Loom in another folder. Making it in the release build itself avoids both | rustc has it on all three, the runtime comes with it. The setenv trouble with Swift (scripts/train.sh) was only seen on Linux |
+| profile of the library (check-cold-1) | 49 MB, 4.7 MB as xz | two builds and a run of the scenes to make it, about as long as the base to use it | a profile made on main worked on the three candidates, up to 229 changed Swift files and 32 changed files of the Rust side later (section 3). The names have the same hash of the path, so a profile in the repository would lose the functions of Loom in another folder. Making it in the release build itself avoids both | rustc has it on all three, the runtime comes with it. The setenv trouble with Swift (scripts/train.sh) was only seen on Linux |
 | profile of the program | 13 MB | 2253 s, then 1817 to 2560 s | not tried | no gain shown, and swift-frontend 6.2.3 needs a changed profile (scripts/weigh.py), so not worth it |
 
 The profile stays a bound first of all. If anything of this is wanted in the repository, it is check-cold-1: one line that takes a profile, made in the release run. check-cold-2 is small and gains little. Of both branches only the flags were built here, package.sh itself was not run again with the change.
