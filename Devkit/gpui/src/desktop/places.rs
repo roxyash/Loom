@@ -667,6 +667,11 @@ pub fn loom_flight_slide(owner: u32, by: f64, knob: u32, knob_by: f64, at: f64) 
 }
 
 #[ffi_export]
+pub fn loom_flight_shift(owner: u32, by: f64) {
+    BOOK.with_borrow_mut(|book| book.owners[owner as usize].shift[1] += by);
+}
+
+#[ffi_export]
 pub fn loom_flight_slid() -> u32 {
     BOOK.with_borrow(|book| if book.owners.is_empty() { book.slid_before } else { book.slid })
 }

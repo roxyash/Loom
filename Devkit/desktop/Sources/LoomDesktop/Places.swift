@@ -26,6 +26,8 @@ private func loom_flight_until(_ time: Double)
 private func loom_flight_hold(_ why: UInt32)
 @_silgen_name("loom_flight_refuse")
 private func loom_flight_refuse(_ why: UInt32)
+@_silgen_name("loom_flight_shift")
+private func loom_flight_shift(_ owner: UInt32, _ by: Double)
 @_silgen_name("loom_flight_postpone")
 private func loom_flight_postpone(_ count: UInt32)
 @_silgen_name("loom_flight_late")
@@ -66,6 +68,14 @@ final class Places {
         let first: CGPoint
         var offset: CGPoint
         var knob: Knob?
+        var pins: [Pin] = []
+        var list: (() -> [PinnedRow])?
+    }
+    private struct Pin {
+        let owner: UInt32
+        let row: Element
+        let scale: Double
+        var dy: CGFloat
     }
     private struct Knob {
         let owner: UInt32
@@ -75,6 +85,7 @@ final class Places {
         var rect: CGRect
     }
     private var slopes: [ObjectIdentifier: Slope] = [:]
+    var scroll: ObjectIdentifier?
     private var turns: [(element: Element, offset: CGPoint)] = []
     private var heading: (element: ObjectIdentifier, up: Double, down: Double, turn: Int)?
     private var time = 0.0
@@ -100,6 +111,7 @@ final class Places {
         postponed.removeAll(keepingCapacity: true)
         turns.removeAll(keepingCapacity: true)
         slopes.removeAll(keepingCapacity: true)
+        scroll = nil
         for tile in early where Self.came(tile.owner) { tile.look.asked = tile.size }
         for one in flying where loom_flight_fate(one.owner) & 2 != 0 { animations.land(one.element) }
         for one in unseen { one.look.ahead = Self.came(one.owner) ? nil : .max }
@@ -154,6 +166,12 @@ final class Places {
         guard abs(Double(e.scrollOffset.y - slope.first.y)) <= limit else { return refuse("4") }
         guard var knob = slope.knob else { return refuse("2") }
         guard let rect = Painter.scrollIndicator(e), rect.minX == knob.rect.minX, rect.size == knob.rect.size, e.scrollOffset.x == slope.offset.x else { return refuse("3") }
+        let pins = slope.list?() ?? []
+        guard pins.count == slope.pins.count, zip(pins, slope.pins).allSatisfy({ $0.row === $1.row }) else { return refuse("P") }
+        for (index, pin) in pins.enumerated() where pin.dy != slope.pins[index].dy {
+            loom_flight_shift(slope.pins[index].owner, Double(pin.dy - slope.pins[index].dy) * slope.pins[index].scale)
+            slopes[id]?.pins[index].dy = pin.dy
+        }
         func top(_ offset: CGPoint) -> Double { slope.canvas.scrolled(offset, slid: .zero).ty }
         func top(_ rect: CGRect) -> Double { Double(knob.canvas.t.apply(rect.origin).y) }
         loom_flight_slide(slope.owner, top(e.scrollOffset) - top(slope.offset), knob.owner, top(rect) - top(knob.rect), at)
@@ -165,6 +183,16 @@ final class Places {
         turns.append((e, e.scrollOffset))
         heading?.turn = turns.count
         return true
+    }
+
+    func pins(_ pin: PinnedRow, _ c: Canvas) {
+        if let scroll { slopes[scroll]?.pins.append(Pin(owner: entered, row: pin.row, scale: c.t.magnitude, dy: pin.dy)) }
+        _ = enter(c.t, .zero, .zero, nil, lasts: true)
+    }
+
+    func pinned(in list: Element, _ pins: @escaping () -> [PinnedRow]) {
+        guard let scroll else { return }
+        slopes[scroll]?.list = pins
     }
 
     func bar(_ e: Element, _ c: Canvas, _ rect: CGRect, at: Double, _ ink: @escaping (Double, Double) -> Ink, _ draw: () -> Void) {
@@ -181,6 +209,7 @@ final class Places {
             loom_flight_reach(heading.up, heading.down)
             self.heading = nil
         }
+        scroll = id
         slopes[id] = slopes[id] == nil ? Slope(element: e, owner: entered, canvas: outer, first: e.scrollOffset, offset: e.scrollOffset) : nil
         enter(inner, slid: slid)
     }

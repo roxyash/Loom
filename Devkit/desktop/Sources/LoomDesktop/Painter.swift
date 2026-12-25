@@ -575,7 +575,14 @@ final class Painter {
             if e === reorder.loop { return drawRows(reorder, canvas, visible) }
         }
         defer {
-            for pin in pins(in: e) { draw(pin.row, look(pin.row), pin.canvas(canvas, slid: animations.scrolled.slide.y), visible) }
+            let pins = pins(in: e)
+            for pin in pins {
+                let own = pin.canvas(canvas, slid: animations.scrolled.slide.y)
+                places?.pins(pin, own)
+                draw(pin.row, look(pin.row), own, visible)
+                places?.leave()
+            }
+            if !pins.isEmpty { places?.pinned(in: e) { [weak self] in self?.pins(in: e) ?? [] } }
             if let tab = tabs?.pickup, tab.layoutParent === e { draw(tab, look(tab), canvas, visible, raised: true) }
         }
         defer { drawLeaving(transitions.leaving(lastIn: e), of: e, canvas, visible) }
@@ -1012,14 +1019,17 @@ final class Painter {
                 let area = c.t.area(bounds)
                 func descend(_ clipped: Canvas, _ area: Area, source: Bool = false) {
                     var inner = clipped
-                    let outer = animations.scrolled
+                    let outer = animations.scrolled, scroll = places?.scroll
                     if scrolls {
                         if animations.enter(e) { moves(in: 1.0 / 60) }
                         let slide = animations.scrolled.slide
                         (inner.t, inner.viewport) = (clipped.scrolled(e.scrollOffset, slid: slide), c.place)
                         places?.enter(e, clipped, inner.t, slid: animations.slideLeg(e))
                     }
-                    defer { if scrolls { places?.leave() } }
+                    defer {
+                        if scrolls { places?.leave() }
+                        places?.scroll = scroll
+                    }
                     drawChildren(e, look, inner, bounds, radii, source ? area : places == nil ? visible.shared(area) : visible)
                     animations.scrolled = outer
                 }
