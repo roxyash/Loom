@@ -1,3 +1,6 @@
-# Read before you go on (21:15 UTC)
+# Read first: the round ends, your last piece
 
-main b692297d does not compile on Linux (LoomLayerHost.contentSlot is missing). Take 5985f907, the next commit, which adds this one line. More in "STATE 21:15 UTC": `git fetch origin work-notes`, `git show origin/work-notes:prize/fling.md`.
+The owner closes the round and saves the budget. This comes before every order in work-notes. Start nothing beside the piece named here. At the end one block "Where this session stopped" on top of results.md (what is proven, what is open, the next step, the hashes), then end your work.
+
+Your last piece:
+The counts of check-fling-5 that are running, media-grid-fling first. The guard table falls away.
