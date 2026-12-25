@@ -1,0 +1,25 @@
+fixedx-media-grid-fling rc 0, parts 890, 236 s, fixed bab29742333746c4a8bb01b539773b5492025b6f
+calmx-media-grid-fling rc 0, parts 890, 238 s, calm a88fc05d82082c892267e85454a421e2e3af22e2
+fixedx-media-grid-zoom rc 0, parts 890, 309 s, fixed bab29742333746c4a8bb01b539773b5492025b6f
+calmx-media-grid-zoom rc 0, parts 890, 310 s, calm a88fc05d82082c892267e85454a421e2e3af22e2
+fixedy-media-grid-fling rc 0, parts 890, 270 s, fixed bab29742333746c4a8bb01b539773b5492025b6f
+fixedy-media-grid-zoom rc 0, parts 890, 326 s, fixed bab29742333746c4a8bb01b539773b5492025b6f
+calmy-media-grid-fling rc 0, parts 890, 254 s, calm a88fc05d82082c892267e85454a421e2e3af22e2
+calmy-media-grid-zoom rc 0, parts 890, 299 s, calm a88fc05d82082c892267e85454a421e2e3af22e2
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+fixedx-media-grid-zoom                     12.453  11.882   19.24   39.82   46.12     238   12.55      0   0.000     2  0.345
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+fixedx-media-grid-fling                     5.210   4.326    8.80    9.86   14.47     240    5.21      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+calmx-media-grid-zoom                      12.383  11.792   19.24   39.83   46.07     238   12.48      0   0.000     2  0.345
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+calmx-media-grid-fling                      5.144   4.232    8.82    9.83   14.46     240    5.14      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+fixedy-media-grid-zoom                     12.464  11.839   19.09   39.84   46.15     238   12.57      0   0.000     2  0.345
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+fixedy-media-grid-fling                     5.235   4.315    9.14    9.89   14.48     240    5.24      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+calmy-media-grid-zoom                      12.406  11.796   19.00   39.81   46.04     238   12.51      0   0.000     2  0.345
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+calmy-media-grid-fling                      5.156   4.197    9.15   11.29   14.46     240    5.16      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

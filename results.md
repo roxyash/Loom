@@ -2,6 +2,35 @@
 
 Branch `check-boxes-0` = f0481c48 on main bed25979. Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image `swift:6.2.3-noble` (/usr copied to /opt/swift), Rust 1.100.0.
 
+## 8. For the text of a pull request
+
+One sentence per commit:
+- c19339f8: Whether a picture is opaque is asked of whole blocks of 1024 pixels, which costs 0.83 M instead of 5.5 M instructions for 1280 x 720.
+- a03b77df: A box is not drawn when the next item is an opaque photo without radius that covers all of its device pixels under the same clip.
+- f0481c48: A photo is searched for clear pixels only when it is shown a second time. (Can go: no gain in any scene, see section 4 for the one case it is good for. 48c5fc8f and the tests are written on top of it, without it they need a small change, that was not tried.)
+- b18294d0: Test that the box comes back when the photo goes, moves or is replaced, with only the damaged area repainted.
+- 48c5fc8f: A photo that finds no place in the atlas hides nothing. (Belongs into a03b77df.)
+- bab29742: Tests for a photo that is cut and for a box thinner than a pixel.
+- a88fc05d, only if calm is part of it: The walk over all photos after a frame does less for those that rest.
+
+Before and after, main bed25979 and f0481c48, lavapipe, instructions, not times:
+
+| | main | f0481c48 | |
+|---|---|---|---|
+| media-grid-zoom, main thread per step, mean | 12.676 M | 12.464 M | -1.7 % |
+| media-grid-zoom, p99 | 39.86 M | 39.84 M | same |
+| media-grid-zoom, all threads, whole run | 90.8 G | 81.5 G | -10.2 % |
+| media-grid-fling, main thread per step, mean | 5.337 M | 5.214 M | -2.3 % |
+| media-grid-fling, p99 | 10.28 M | 10.06 M | inside the noise |
+| media-grid-fling, all threads, whole run | 41.1 G | 36.7 G | -10.6 % |
+| chat-fling-live, sticker-grid-fling, search-typing, chat-stream-burst, mean | | | at most +0.06 % |
+
+Pictures: equal byte for byte in all 240 steps of six scenes, and of the two media scenes with the processor renderer.
+
+Tests that ran: Rust library tests on f0481c48 and on a88fc05d, the LoomDesktop suite on f0481c48 (no failure) and on a88fc05d (one failure that main has too, section 7a), 13 mutations.
+
+Not checked: macOS, Windows, a real graphics card, wall time, peak memory, HostInputTests and LinuxPortalTests, the full test runs on bab29742 without the calm commit (only the tests of `stage::hidden` and the pictures ran on it), scenes at a fractional scale in the whole program (only in tests of the Rust library).
+
 ## First answer
 
 - f0481c48 compiles without a fix. Rust library tests: 845 passed, 0 failed, 13 ignored. LoomDesktop suite: 3543 run, 2 skipped, 0 failed.
@@ -128,9 +157,27 @@ callgrind over the whole run from the first connection to the X server to the en
 | | main again | 41078 (-0.01 %) | 2584 | 31797 |
 | | f0481c48 | 36731 (-10.6 %) | 2543 (-1.6 %) | 27591 (-13.2 %) |
 
-The four threads with nearly the same number each are taken for the drawing threads of lavapipe, by their size, the driver has no symbols. The gain is nearly all in them: the pixels of the boxes. A third fewer filled pixels, as expected in the task, was not measured as such. On a real graphics card this work is on the card, this 10 % is only true for a machine that draws in software, as the benchmark container does.
+The four threads with nearly the same number each are taken for the drawing threads of lavapipe, by their size, not by a name. The gain is nearly all in them: the pixels of the boxes. A third fewer filled pixels, as expected in the task, was not measured as such. On a real graphics card this work is on the card, so this 10 % is only true for a machine that draws in software.
 
 A first try (`RAST=1 tools/count.sh`, tags rast-*) counted the main thread only, because callgrind writes a part only for the thread that asks for it. Its column "all" says nothing and is not used.
+
+## 7b. Counts of the calm commit
+
+M per step of the main thread, `scripts/calm.sh` and `scripts/more.sh`.
+
+media-grid-zoom
+
+| | runs | mean | means of the runs | difference | p99 | max |
+|---|---|---|---|---|---|---|
+| without calm, bab29742 | 3 | 12.461 | 12.453 to 12.465 | +0.00 % | 39.83 | 46.13 |
+| with calm, a88fc05d | 3 | 12.389 | 12.380 to 12.406 | -0.57 % | 39.82 | 46.04 |
+
+media-grid-fling
+
+| | runs | mean | means of the runs | difference | p99 | max |
+|---|---|---|---|---|---|---|
+| without calm, bab29742 | 3 | 5.221 | 5.210 to 5.235 | +0.00 % | 10.18 | 14.47 |
+| with calm, a88fc05d | 3 | 5.159 | 5.144 to 5.178 | -1.18 % | 10.35 | 14.46 |
 
 ## 7a. With the calm commit, check-boxes-2 = a88fc05d (16080139 cherry-picked on check-boxes-1)
 
