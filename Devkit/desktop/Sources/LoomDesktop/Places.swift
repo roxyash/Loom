@@ -5,17 +5,17 @@ import LoomCore
 @_silgen_name("loom_flight_pace")
 private func loom_flight_pace(_ samples: UnsafePointer<Double>?, _ size: Int)
 @_silgen_name("loom_flight_enter")
-private func loom_flight_enter(_ x: Double, _ y: Double, _ across: Double, _ down: Double, _ wide: Double, _ high: Double, _ margin: Double, _ flags: UInt32, _ count: UInt32) -> UInt32
+private func loom_flight_enter(_ x: Double, _ y: Double, _ across: Double, _ down: Double, _ wide: Double, _ high: Double, _ margin: Double, _ flags: UInt32) -> UInt32
 @_silgen_name("loom_flight_fly")
 private func loom_flight_fly(_ x: Double, _ y: Double, _ across: Double, _ down: Double, _ toAcross: Double, _ toDown: Double, _ wide: Double, _ high: Double, _ toWide: Double, _ toHigh: Double, _ margin: Double,
-                             _ center: UInt32, _ size: UInt32, _ flags: UInt32, _ count: UInt32) -> UInt32
+                             _ center: UInt32, _ size: UInt32, _ flags: UInt32) -> UInt32
 @_silgen_name("loom_flight_await")
 private func loom_flight_await(_ id: UInt32, _ wish: UInt32, _ later: UInt32, _ placed: Bool, _ x: Float, _ y: Float, _ w: Float, _ h: Float, _ a: Float, _ b: Float, _ c: Float, _ d: Float, _ opacity: Float, _ grows: Float,
                                _ fills: Bool, _ tint: UInt32, _ count: UInt32)
 @_silgen_name("loom_flight_ask")
 private func loom_flight_ask(_ ask: @convention(c) (UInt32) -> UInt32)
 @_silgen_name("loom_flight_leave")
-private func loom_flight_leave(_ count: UInt32)
+private func loom_flight_leave()
 @_silgen_name("loom_flight_count")
 private func loom_flight_count() -> UInt32
 @_silgen_name("loom_flight_fate")
@@ -76,7 +76,9 @@ final class Places {
     private static var callers: Set<Int> = []
     private static let splices = ProcessInfo.processInfo.environment["LOOM_FLIGHT_SPLICE"] != nil
     private static var paces: [Pace] = []
-    private var latest: (pace: Pace, number: UInt32)?
+    private static var rounds = 0
+    private var round = 0
+    private let repaints = Places.repaints
     private static var wishes: [(name: String, size: CGSize, look: Look?)] = []
     private var later: (look: Look, size: CGSize)?
     private static var host: ((String, CGSize) -> HostPicture?)?
@@ -112,15 +114,18 @@ final class Places {
     private var turns: [(element: Element, offset: CGPoint)] = []
     private var heading: (element: ObjectIdentifier, up: Double, down: Double, turn: Int)?
     private var time = 0.0
-    private var isInside: [Bool] = []
-    private var isPending = false
-    private var entered: UInt32 = 0
-    private var open: [UInt32] = []
+    private struct Open {
+        let owner: UInt32
+        let isInside: Bool
+        var isPending: Bool
+    }
+    private var open: [Open] = []
+    private var entered: UInt32 { loom_flight_owners() }
     private var early: [(owner: UInt32, look: Look, size: CGSize)] = []
     private var flying: [(owner: UInt32, element: Element)] = []
     private var unseen: [(owner: UInt32, look: Look)] = []
 
-    var isAhead: Bool { isInside.last == false }
+    var isAhead: Bool { open.last?.isInside == false }
 
     private static func came(_ owner: UInt32) -> Bool { loom_flight_fate(owner) & 1 != 0 }
 
@@ -140,18 +145,17 @@ final class Places {
         early.removeAll(keepingCapacity: true)
         flying.removeAll(keepingCapacity: true)
         unseen.removeAll(keepingCapacity: true)
-        (isInside, isPending, entered, open) = ([], false, 0, [])
+        open.removeAll(keepingCapacity: true)
         Self.paces.removeAll(keepingCapacity: true)
-        latest = nil
+        Self.rounds += 1
+        round = Self.rounds
         Self.wishes.removeAll(keepingCapacity: true)
         Self.fades.removeAll(keepingCapacity: true)
     }
 
-    private func number(_ pace: Pace) -> UInt32 {
-        if let latest, latest.pace === pace { return latest.number }
-        let number = UInt32(index(pace)) + 1
-        latest = (pace, number)
-        return number
+    func number(_ pace: Pace) -> UInt32 {
+        if pace.entry.round != round { pace.entry = (round, UInt32(index(pace)) + 1) }
+        return pace.entry.number
     }
 
     private func index(_ pace: Pace) -> Int {
@@ -178,8 +182,6 @@ final class Places {
 
     var notes: Int { early.count + flying.count + unseen.count }
 
-    func copied() { entered = loom_flight_owners() }
-
     func postpone() -> Bool {
         guard !open.isEmpty else { return false }
         loom_flight_postpone(loom_flight_count())
@@ -189,8 +191,7 @@ final class Places {
     func resume(_ owner: UInt32, isRow: Bool, _ draw: () -> Void) {
         isResuming = true
         if isRow {
-            isInside.append(false)
-            open.append(owner)
+            open.append(Open(owner: owner, isInside: false, isPending: false))
             draw()
             leave()
         } else {
@@ -264,7 +265,7 @@ final class Places {
 
     func pins(_ pin: PinnedRow, _ c: Canvas) {
         if let scroll { slopes[scroll]?.pins.append(Pin(owner: entered, row: pin.row, scale: c.t.magnitude, dy: pin.dy)) }
-        _ = enter(c.t, .zero, .zero, nil, lasts: true)
+        _ = enter(c.t, .zero, .zero, lasts: true)
     }
 
     func pinned(in list: Element, _ pins: @escaping () -> [PinnedRow]) {
@@ -274,7 +275,7 @@ final class Places {
 
     func bar(_ e: Element, _ c: Canvas, _ rect: CGRect, at: Double, _ ink: @escaping (Double, Double) -> Ink, _ draw: () -> Void) {
         let owner = entered, fade = Self.fades.count
-        _ = enter(Affine.translation(rect.minX.native, rect.minY.native).then(c.t), CGRect(origin: .zero, size: rect.size), rect, nil, lasts: true)
+        _ = enter(Affine.translation(rect.minX.native, rect.minY.native).then(c.t), CGRect(origin: .zero, size: rect.size), rect, lasts: true)
         fades(from: at + 0.9, to: at + 1.2, { ink(at, $0) }, draw)
         leave()
         if Self.fades.count > fade { slopes[ObjectIdentifier(e)]?.knob = Knob(owner: owner, canvas: c, fade: fade, ink: ink, rect: rect) }
@@ -293,52 +294,43 @@ final class Places {
 
     func enter(_ inner: Affine, slid: (from: CGPoint, to: CGPoint, pace: Pace)?) {
         func turned(_ point: CGPoint) -> CGPoint { CGPoint(x: -point.x, y: -point.y) }
-        _ = enter(inner, .zero, .zero, (center: slid.map { (from: turned($0.from), to: turned($0.to), pace: $0.pace) }, size: nil), lasts: true)
+        _ = enter(inner, .zero, .zero, Animations.Course(center: slid.map { (from: turned($0.from), to: turned($0.to), pace: number($0.pace)) }), lasts: true)
     }
 
-    func enter(_ t: Affine, _ bounds: CGRect, _ frame: CGRect, _ legs: Animations.Legs?, of element: Element? = nil, within margin: Double? = nil, cuts: Bool = false, snaps: Bool = false, lasts: Bool = false, style: Int = 0) -> Bool {
+    func enter(_ t: Affine, _ bounds: CGRect, _ frame: CGRect, _ course: Animations.Course = Animations.Course(), of element: Element? = nil, within margin: Double? = nil, cuts: Bool = false, snaps: Bool = false, lasts: Bool = false) -> Bool {
         if let owner = resumed {
             resumed = nil
-            isInside.append(false)
-            open.append(owner)
-            isPending = margin != nil
+            open.append(Open(owner: owner, isInside: false, isPending: margin != nil))
             return true
         }
-        var legs = legs, style = style
-        if Self.repaints, style != 0 || Self.isRepainting {
+        var flies = course.center != nil || course.size != nil, style = course.style
+        if repaints, style != 0 || Self.isRepainting {
             moves(style != 0)
-            (legs, style) = (nil, 0)
+            (flies, style) = (false, 0)
         }
-        let flags = UInt32((cuts ? 1 : 0) + (snaps ? 2 : 0) + (lasts ? 4 : 0) + style * 8)
+        let flags = UInt32((cuts ? 1 : 0) + (snaps ? 2 : 0) + (lasts ? 4 : 0) + style * 8), x = frame.midX, y = frame.midY
         let answer: UInt32
-        if let legs, legs.center != nil || legs.size != nil {
-            let middle = CGPoint(x: frame.midX, y: frame.midY)
-            var center: (from: CGPoint, to: CGPoint, pace: UInt32) = (middle, middle, 0), size: (from: CGSize, to: CGSize, pace: UInt32) = (bounds.size, bounds.size, 0)
-            if let leg = legs.center { center = (leg.from, leg.to, number(leg.pace)) }
-            if let leg = legs.size { size = (leg.from, leg.to, number(leg.pace)) }
+        if flies {
+            let center = course.center ?? (CGPoint(x: x, y: y), CGPoint(x: x, y: y), 0), size = course.size ?? (bounds.size, bounds.size, 0)
             answer = loom_flight_fly(t.tx, t.ty, center.from.x.native, center.from.y.native, center.to.x.native, center.to.y.native, size.from.width.native, size.from.height.native, size.to.width.native, size.to.height.native,
-                                     margin ?? -1, center.pace, size.pace, flags, loom_flight_count())
+                                     margin ?? -1, center.pace, size.pace, flags)
+            if let element { flying.append((answer >> 2, element)) }
         } else {
-            answer = loom_flight_enter(t.tx, t.ty, frame.midX.native, frame.midY.native, bounds.width.native, bounds.height.native, margin ?? -1, flags, loom_flight_count())
+            answer = loom_flight_enter(t.tx, t.ty, x.native, y.native, bounds.width.native, bounds.height.native, margin ?? -1, flags)
         }
-        if let element, legs != nil { flying.append((entered, element)) }
-        isInside.append(answer & 2 != 0)
-        open.append(entered)
-        entered += 1
-        isPending = margin != nil
+        open.append(Open(owner: answer >> 2, isInside: answer & 2 != 0, isPending: margin != nil))
         return answer & 1 != 0
     }
 
     func take() -> Bool {
-        defer { isPending = false }
-        return isPending
+        guard let last = open.indices.last, open[last].isPending else { return false }
+        open[last].isPending = false
+        return true
     }
 
     func leave() {
-        isInside.removeLast()
         open.removeLast()
-        isPending = false
-        loom_flight_leave(loom_flight_count())
+        loom_flight_leave()
     }
 
     func expects(_ id: UInt32, _ c: Canvas, _ rect: CGRect, _ radii: Radii, fills: Bool, tint: Ink?, wish: UInt32 = 0, later: UInt32 = 0, placed: Bool = false) {
@@ -380,7 +372,7 @@ final class Places {
 
     func asksEarly(_ look: Look, _ size: CGSize) {
         if Self.isEarly { return look.asked = size }
-        if let owner = open.last { early.append((owner, look, size)) }
+        if let owner = open.last?.owner { early.append((owner, look, size)) }
     }
 
     func fades(from starts: Double, to ends: Double, _ ink: @escaping (Double) -> Ink, _ draw: () -> Void) {
@@ -394,7 +386,7 @@ final class Places {
     func asksAgain() { loom_flight_asks() }
 
     func hides(_ look: Look) {
-        guard isAhead, let owner = open.last else { return look.ahead = nil }
+        guard isAhead, let owner = open.last?.owner else { return look.ahead = nil }
         look.ahead = owner
         unseen.append((owner, look))
     }

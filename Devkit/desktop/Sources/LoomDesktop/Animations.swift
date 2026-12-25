@@ -134,6 +134,7 @@ private extension CGPoint {
 final class Pace {
     let curve: LoomCurve
     let start: Double
+    var entry: (round: Int, number: UInt32) = (0, 0)
     private var latest: (time: Double, progress: Double)?
 
     init(_ curve: LoomCurve, from start: Double) { (self.curve, self.start) = (curve, start) }
@@ -181,6 +182,11 @@ struct Track<Value: Blended> {
     mutating func land() { start = nil }
 
     var leg: (from: Value, to: Value, pace: Pace)? { start.map { ($0.value, target, $0.pace) } }
+
+    func leg(_ number: (Pace) -> UInt32) -> (from: Value, to: Value, pace: UInt32)? {
+        guard let start else { return nil }
+        return (start.value, target, number(start.pace))
+    }
 }
 
 extension Track where Value == CGPoint {
@@ -1037,7 +1043,11 @@ final class Animations {
         motion.paint = paint
     }
 
-    typealias Legs = (center: (from: CGPoint, to: CGPoint, pace: Pace)?, size: (from: CGSize, to: CGSize, pace: Pace)?)
+    struct Course {
+        var center: (from: CGPoint, to: CGPoint, pace: UInt32)?
+        var size: (from: CGSize, to: CGSize, pace: UInt32)?
+        var style = 0
+    }
 
     func land(_ e: Element) { motion(of: e)?.land() }
 
@@ -1047,12 +1057,15 @@ final class Animations {
         if lastOffsets[ObjectIdentifier(e)] != nil { lastOffsets[ObjectIdentifier(e)] = offset }
     }
 
-    func course(_ e: Element) -> (legs: Legs, style: Int)? {
-        motion(of: e).map { (($0.center.leg, $0.size.leg), Self.style($0)) }
+    func course(_ e: Element, _ number: (Pace) -> UInt32) -> Course {
+        guard let motion = found(e) else { return Course() }
+        return Course(center: motion.center.leg(number), size: motion.size.leg(number), style: Self.style(motion))
     }
 
     private static func style(_ motion: Motion) -> Int {
-        if motion.opacity.running || motion.turn.running || motion.blur.running || motion.frames != nil || motion.settling != nil { return 2 }
+        if motion.frames != nil || motion.settling != nil { return 2 }
+        if motion.kept != nil { return 0 }
+        if motion.opacity.running || motion.turn.running || motion.blur.running { return 2 }
         return motion.dressing ? 1 : 0
     }
 

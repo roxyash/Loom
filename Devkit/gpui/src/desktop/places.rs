@@ -606,12 +606,15 @@ pub fn loom_flight_pace(samples: c_slice::Ref<'_, f64>) {
     });
 }
 
-fn enter(at: [f64; 2], center: Leg, size: Leg, margin: f64, flags: u32, count: u32) -> u32 {
+fn enter(at: [f64; 2], center: Leg, size: Leg, margin: f64, flags: u32) -> u32 {
+    let count = stage::count() as usize;
     BOOK.with_borrow_mut(|book| {
         let parent = book.open.last().copied();
+        let from = parent.map_or_else(|| book.root(), |parent| book.spots[parent]);
+        let ([x, y], [w, h]) = (center.at(&book.samples[0], false), size.at(&book.samples[0], false));
         let mut owner = Owner {
             parent,
-            shift: [0.; 2],
+            shift: [at[0] - (from.edges[0] + (x - w / 2.)), at[1] - (from.edges[1] + (y - h / 2.))],
             center,
             size,
             margin: (margin >= 0.).then_some(margin),
@@ -627,12 +630,9 @@ fn enter(at: [f64; 2], center: Leg, size: Leg, margin: f64, flags: u32, count: u
             later: None,
         };
         book.is_styled |= owner.style > 0;
-        let reach = REACH.take();
-        let from = parent.map_or_else(|| book.root(), |parent| book.spots[parent]);
-        let [left, top, ..] = owner.spot(from, &book.samples[0]).edges;
-        owner.shift = [at[0] - left, at[1] - top];
         let now = owner.spot(from, &book.samples[0]);
         if !is_late() {
+            let reach = REACH.take();
             let trail = match now.inside && reach == [0.; 2] && is_lazy() {
                 true => Vec::new(),
                 false => book.trace(&owner, now, reach),
@@ -643,26 +643,26 @@ fn enter(at: [f64; 2], center: Leg, size: Leg, margin: f64, flags: u32, count: u
         owner.painted |= book.is_part || now.inside;
         owner.ahead = !now.visited;
         (owner.gone, owner.came) = (owner.ahead, now.inside);
-        let answer = u32::from(owner.painted) | u32::from(now.inside) << 1;
+        let answer = u32::from(owner.painted) | u32::from(now.inside) << 1 | (book.owners.len() as u32) << 2;
         book.owners.push(owner);
         book.spots.push(now);
         book.open.push(book.owners.len() - 1);
-        book.note(count as usize);
+        book.note(count);
         answer
     })
 }
 
 #[ffi_export]
-pub fn loom_flight_enter(x: f64, y: f64, across: f64, down: f64, wide: f64, high: f64, margin: f64, flags: u32, count: u32) -> u32 {
-    enter([x, y], Leg::new([across, down], [across, down], 0), Leg::new([wide, high], [wide, high], 0), margin, flags, count)
+pub fn loom_flight_enter(x: f64, y: f64, across: f64, down: f64, wide: f64, high: f64, margin: f64, flags: u32) -> u32 {
+    enter([x, y], Leg::new([across, down], [across, down], 0), Leg::new([wide, high], [wide, high], 0), margin, flags)
 }
 
 #[ffi_export]
 pub fn loom_flight_fly(
     x: f64, y: f64, across: f64, down: f64, to_across: f64, to_down: f64, wide: f64, high: f64, to_wide: f64, to_high: f64, margin: f64,
-    center: u32, size: u32, flags: u32, count: u32,
+    center: u32, size: u32, flags: u32,
 ) -> u32 {
-    enter([x, y], Leg::new([across, down], [to_across, to_down], center), Leg::new([wide, high], [to_wide, to_high], size), margin, flags, count)
+    enter([x, y], Leg::new([across, down], [to_across, to_down], center), Leg::new([wide, high], [to_wide, to_high], size), margin, flags)
 }
 
 #[ffi_export]
@@ -817,10 +817,11 @@ pub fn loom_flight_count() -> u32 {
 }
 
 #[ffi_export]
-pub fn loom_flight_leave(count: u32) {
+pub fn loom_flight_leave() {
+    let count = stage::count() as usize;
     BOOK.with_borrow_mut(|book| {
         book.open.pop();
-        book.note(count as usize);
+        book.note(count);
     });
 }
 

@@ -128,7 +128,6 @@ extension Painter {
         }
         let record = loom_replay(row.number, row.record.start, row.record.end, Float(dx.rounded() / c.scale), Float(dy.rounded() / c.scale))
         guard record.whole else { return false }
-        places?.copied()
         if !row.postponed.isEmpty { postponed.append(contentsOf: row.postponed) }
         row.record = record
         row.number = loom_replay_number()
