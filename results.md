@@ -2,8 +2,8 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift, swift.org is blocked here), Rust 1.100.0.
 
-## State 17:37 UTC (clock of this machine)
-Counts of 226f33dd and check-base-2 are done (sections 1 and 4). Next: Release package of check-base-3 since 17:37, its complete suite, then the other four scenes.
+## State 17:35 UTC (clock of this machine)
+Counts of 226f33dd and check-base-2 are done (sections 1 and 4). Next: Release package of check-base-3 since 17:35, its complete suite, then the other four scenes.
 
 ## 5. check-base-3 a45148bb = check-base-2 and check-wheel-27 ec5dc487 (main 5985f907)
 - Conflicts: Animations.swift, Painter.swift, stage.rs. Kept: the look on the heap and in place of the branch (`Moving(look, onlyMoves:)`, `var out`), but **`first` stays a KeptLook as in 226f33dd**, the branch still has it as an optional of the large struct, which is what 226f33dd repairs; `lands` of main; the short way without the guards for path and svg, as on main; `zooms` false outside a painted frame as main and 33504e56 have it, the own rule of this port is gone; the branch's version of `contentEndsOutside`; `drawAtRest` of main with `paintKept` in it.
