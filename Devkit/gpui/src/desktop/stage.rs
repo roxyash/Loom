@@ -383,7 +383,7 @@ pub fn end() -> Scene {
             }
         }
         let frame = (!s.frame.items.is_empty()).then(|| Rc::new(take(&mut s.frame)));
-        if let Some(mut old) = s.replay.keep(frame.clone()).and_then(|old| Rc::try_unwrap(old).ok()) {
+        if let Some(mut old) = s.replay.keep(frame.clone().filter(|_| !super::places::binds())).and_then(|old| Rc::try_unwrap(old).ok()) {
             old.items.clear();
             old.stops.clear();
             s.recycle(old);
@@ -909,6 +909,17 @@ impl Scene {
     pub fn insert(&mut self, at: usize, draw: media::Draw) -> bool {
         let frame = self.frame.as_mut().and_then(Rc::get_mut);
         frame.map(|frame| frame.items.insert(at, Item { clip: draw.bounds, shape: Shape::Image(draw), curve: CornerCurve::Circular })).is_some()
+    }
+
+    pub fn remove(&mut self, at: usize) -> bool {
+        let frame = self.frame.as_mut().and_then(Rc::get_mut);
+        frame.is_some_and(|frame| {
+            let is_image = matches!(frame.items.get(at), Some(Item { shape: Shape::Image(_), .. }));
+            if is_image {
+                frame.items.remove(at);
+            }
+            is_image
+        })
     }
 
     pub fn numbers(&self) -> Vec<(u64, [f32; 18])> {

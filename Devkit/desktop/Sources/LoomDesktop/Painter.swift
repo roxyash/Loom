@@ -1914,17 +1914,16 @@ final class Painter {
     private func asking(_ e: Element, _ look: Look, shown: CGSize, _ draw: () -> Void) {
         let size = e.layerFrame.size
         if let places, places.isAhead {
-            let settles = look.asked == nil || shown == size || !endsOutside(e)
+            let settles = look.asked == nil || shown == size || !places.splicesPhotos && !endsOutside(e)
             restingSize = settles ? size : look.asked
-            draw()
+            places.asking(look, settling: settles || !places.splicesPhotos ? nil : size, draw)
             restingSize = nil
             if settles { places.asksEarly(look, size) }
             return
         }
         if look.asked != size, look.asked == nil || shown == size || !endsOutside(e) { look.asked = size }
-        if look.asked != size { places?.asksAgain() }
         restingSize = look.asked
-        draw()
+        if let places { places.asking(look, settling: look.asked == size ? nil : size, draw) } else { draw() }
         restingSize = nil
     }
 
@@ -1944,10 +1943,10 @@ final class Painter {
         let id = shown.id
         recordPicture(id, hosted: (name, asked), isHeld: held != nil)
         let size = CGSize(width: Double(loom_image_width(id)) / shown.scale, height: Double(loom_image_height(id)) / shown.scale)
-        if size.width > 0 {
-            _ = c.image(id, rect, picture: (LoomImagePlacement(mode) ?? .fit).rect(of: size, in: rect), radii, time: time, tint: tint)
-        } else if let places {
-            places.expects(id, c, rect, radii, fills: LoomImagePlacement(mode) == .fill, tint: tint)
+        let count = places?.count ?? 0
+        if size.width > 0 { _ = c.image(id, rect, picture: (LoomImagePlacement(mode) ?? .fit).rect(of: size, in: rect), radii, time: time, tint: tint) }
+        if let places, case let isPlaced = places.count == count + 1, isPlaced || size.width == 0 {
+            places.swaps(id, name, from: images.host, c, rect, radii, fills: LoomImagePlacement(mode) == .fill, tint: tint, placed: isPlaced)
         }
         if let next = picture?.next { expect(next) }
         return true

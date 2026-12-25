@@ -95,11 +95,20 @@ struct Mark {
 struct Wait {
     id: u32,
     wish: u32,
+    later: u32,
+    placed: bool,
     owner: Option<usize>,
     at: usize,
     after: usize,
     numbers: [f32; 11],
     tint: u32,
+}
+
+#[derive(Clone, Copy)]
+struct Ask {
+    wait: usize,
+    wish: u32,
+    grows: bool,
 }
 
 #[derive(Default)]
@@ -129,12 +138,12 @@ struct Book {
 }
 
 type Progress = extern "C" fn(f64, *mut f64, u32) -> bool;
-type Ask = extern "C" fn(u32) -> u32;
+type Asking = extern "C" fn(u32) -> u32;
 
 thread_local! {
     static BOOK: RefCell<Book> = RefCell::default();
     static PROGRESS: Cell<Option<Progress>> = const { Cell::new(None) };
-    static ASK: Cell<Option<Ask>> = const { Cell::new(None) };
+    static ASK: Cell<Option<Asking>> = const { Cell::new(None) };
     static BINDS: Cell<bool> = const { Cell::new(false) };
     static TICK: Cell<i32> = const { Cell::new(-WARM) };
     static SHOTS: RefCell<Option<Shots>> = const { RefCell::new(None) };
@@ -205,18 +214,55 @@ impl Book {
             return Err('u');
         }
         self.marks[after + 1..].iter_mut().for_each(|mark| mark.first += 1);
-        self.waits[index].id = 0;
+        (self.waits[index].id, self.waits[index].placed) = (0, true);
         self.fades.iter_mut().filter(|item| **item >= at).for_each(|item| *item += 1);
         self.waits[index + 1..].iter_mut().for_each(|wait| wait.at += 1);
         Ok(())
     }
 
-    fn coming(&self, spots: &[Spot]) -> Vec<usize> {
-        let comes = |wait: &Wait| wait.wish > 0 && wait.owner.is_some_and(|owner| spots[owner].inside);
-        self.waits.iter().enumerate().filter(|(_, wait)| comes(wait)).map(|(index, _)| index).collect()
+    fn end(&self, index: usize) -> Edges {
+        let owner = &self.owners[index];
+        let from = owner.parent.map_or([0.; 4], |parent| self.end(parent));
+        let ([x, y], [w, h]) = (owner.center.to, owner.size.to);
+        let (left, top) = (from[0] + owner.shift[0] + (x - w / 2.), from[1] + owner.shift[1] + (y - h / 2.));
+        [left, top, left + w, top + h]
     }
 
-    fn meet(&mut self, index: usize, id: u32, time: f64) -> Result<(), char> {
+    fn settles(&self, index: usize, progress: &[f64]) -> bool {
+        let owner = &self.owners[index];
+        owner.size.at(progress, owner.gone && !owner.lasts) == owner.size.to || touches(self.end(index), sides(&self.view), 60.)
+    }
+
+    fn coming(&self, spots: &[Spot], progress: &[f64]) -> Vec<Ask> {
+        let asks = self.waits.iter().enumerate().filter_map(|(wait, Wait { wish, later, owner, .. })| {
+            let owner = owner.filter(|&owner| spots[owner].inside)?;
+            let grows = *later > 0 && self.settles(owner, progress);
+            let wish = if grows { *later } else { *wish };
+            (wish > 0).then_some(Ask { wait, wish, grows })
+        });
+        asks.collect()
+    }
+
+    fn drop_photo(&mut self, index: usize) -> Result<(), char> {
+        let Wait { owner, at, after, .. } = self.waits[index];
+        if !self.base.remove(at) {
+            return Err('u');
+        }
+        self.photos.retain(|(of, _)| Some(*of) != owner);
+        self.marks[after + 1..].iter_mut().filter(|mark| mark.first > at).for_each(|mark| mark.first -= 1);
+        self.fades.iter_mut().filter(|item| **item > at).for_each(|item| *item -= 1);
+        self.waits[index + 1..].iter_mut().for_each(|wait| wait.at -= 1);
+        self.waits[index].placed = false;
+        Ok(())
+    }
+
+    fn meet(&mut self, Ask { wait: index, grows, .. }: Ask, id: u32, time: f64) -> Result<(), char> {
+        if grows {
+            if self.waits[index].placed {
+                self.drop_photo(index)?;
+            }
+            self.waits[index].later = 0;
+        }
         (self.waits[index].id, self.waits[index].wish) = (id, 0);
         if media::sides(id) == (0, 0) { Ok(()) } else { self.put(index, time) }
     }
@@ -358,10 +404,10 @@ pub fn loom_flight_enter(numbers: c_slice::Ref<'_, f64>, count: u32) -> u32 {
 }
 
 #[ffi_export]
-pub fn loom_flight_await(id: u32, wish: u32, numbers: c_slice::Ref<'_, f32>, tint: u32, count: u32) {
+pub fn loom_flight_await(id: u32, wish: u32, later: u32, placed: bool, numbers: c_slice::Ref<'_, f32>, tint: u32, count: u32) {
     BOOK.with_borrow_mut(|book| {
         let after = book.marks.len().saturating_sub(1);
-        book.waits.push(Wait { id, wish, owner: book.open.last().copied(), at: count as usize, after, numbers: std::array::from_fn(|i| numbers[i]), tint });
+        book.waits.push(Wait { id, wish, later, placed, owner: book.open.last().copied(), at: count as usize, after, numbers: std::array::from_fn(|i| numbers[i]), tint });
     });
 }
 
@@ -583,13 +629,13 @@ fn moves(time: f64, progress: Progress) -> Result<stage::Scene, char> {
         }
         let inks = now.split_off(book.paces);
         let spots = book.spots(&now)?;
-        let coming = book.coming(&spots).into_iter().map(|index| (index, book.waits[index].wish)).collect::<Vec<_>>();
+        let coming = book.coming(&spots, &now);
         Ok((spots, inks, coming))
     })?;
     if let Some(ask) = ASK.get() {
-        for (index, wish) in coming {
-            let id = ask(wish);
-            BOOK.with_borrow_mut(|book| book.meet(index, id, time))?;
+        for one in coming {
+            let id = ask(one.wish);
+            BOOK.with_borrow_mut(|book| book.meet(one, id, time))?;
         }
         FRESH.take();
         JUST.set(false);

@@ -7,7 +7,7 @@ private func loom_flight_pace(_ samples: UnsafePointer<Double>?, _ size: Int)
 @_silgen_name("loom_flight_enter")
 private func loom_flight_enter(_ numbers: UnsafePointer<Double>?, _ size: Int, _ count: UInt32) -> UInt32
 @_silgen_name("loom_flight_await")
-private func loom_flight_await(_ id: UInt32, _ wish: UInt32, _ numbers: UnsafePointer<Float>?, _ size: Int, _ tint: UInt32, _ count: UInt32)
+private func loom_flight_await(_ id: UInt32, _ wish: UInt32, _ later: UInt32, _ placed: Bool, _ numbers: UnsafePointer<Float>?, _ size: Int, _ tint: UInt32, _ count: UInt32)
 @_silgen_name("loom_flight_ask")
 private func loom_flight_ask(_ ask: @convention(c) (UInt32) -> UInt32)
 @_silgen_name("loom_flight_leave")
@@ -40,7 +40,8 @@ final class Places {
     private static var callers: Set<Int> = []
     private static let splices = ProcessInfo.processInfo.environment["LOOM_FLIGHT_SPLICE"] != nil
     private static var paces: [Pace] = []
-    private static var wishes: [(name: String, size: CGSize)] = []
+    private static var wishes: [(name: String, size: CGSize, look: Look?)] = []
+    private var later: (look: Look, size: CGSize)?
     private static var host: ((String, CGSize) -> HostPicture?)?
     var sends: (String) -> Bool = { _ in false }
     private static var fades: [(starts: Double, ends: Double, ink: (Double) -> Ink)] = []
@@ -107,6 +108,10 @@ final class Places {
     }
 
     var movesScrolls: Bool { Self.slides }
+
+    var splicesPhotos: Bool { Self.splices }
+
+    var count: UInt32 { loom_flight_count() }
 
     var hasSlid: Bool { !turns.isEmpty && loom_flight_slid() > 0 }
 
@@ -189,19 +194,41 @@ final class Places {
         loom_flight_leave(loom_flight_count())
     }
 
-    func expects(_ id: UInt32, _ c: Canvas, _ rect: CGRect, _ radii: Radii, fills: Bool, tint: Ink?, wish: UInt32 = 0) {
+    func expects(_ id: UInt32, _ c: Canvas, _ rect: CGRect, _ radii: Radii, fills: Bool, tint: Ink?, wish: UInt32 = 0, later: UInt32 = 0, placed: Bool = false) {
         let (r, round) = c.shaped(rect, radii)
         guard r.width > 0, r.height > 0 else { return }
         let numbers = [r.left, r.top, r.width, r.height, round.tl, round.tr, round.br, round.bl, c.alpha, max(1, 1 / c.t.magnitude), fills ? 1 : 0].map { Float($0) }
-        numbers.withUnsafeBufferPointer { loom_flight_await(id, wish, $0.baseAddress, $0.count, tint?.packed ?? 0, loom_flight_count()) }
+        numbers.withUnsafeBufferPointer { loom_flight_await(id, wish, later, placed, $0.baseAddress, $0.count, tint?.packed ?? 0, loom_flight_count() - (placed ? 1 : 0)) }
     }
 
     func postpones(_ name: String, _ size: CGSize, from host: ((String, CGSize) -> HostPicture?)?, _ c: Canvas, _ rect: CGRect, _ radii: Radii, fills: Bool, tint: Ink?) -> Bool {
         guard Self.splices, isAhead, fills, sends(name) else { return false }
         Self.host = host
-        Self.wishes.append((name, size))
-        expects(0, c, rect, radii, fills: fills, tint: tint, wish: UInt32(Self.wishes.count))
+        Self.wishes.append((name, size, nil))
+        let wish = UInt32(Self.wishes.count)
+        expects(0, c, rect, radii, fills: fills, tint: tint, wish: wish, later: grown(name))
         return true
+    }
+
+    private func grown(_ name: String) -> UInt32 {
+        guard let later else { return 0 }
+        self.later = nil
+        Self.wishes.append((name, later.size, later.look))
+        return UInt32(Self.wishes.count)
+    }
+
+    func swaps(_ id: UInt32, _ name: String, from host: ((String, CGSize) -> HostPicture?)?, _ c: Canvas, _ rect: CGRect, _ radii: Radii, fills: Bool, tint: Ink?, placed: Bool) {
+        let isOurs = Self.splices && fills && sends(name)
+        if isOurs { Self.host = host }
+        let later = isOurs ? grown(name) : 0
+        if !placed || later > 0 { expects(placed ? 0 : id, c, rect, radii, fills: fills, tint: tint, later: later, placed: placed) }
+    }
+
+    func asking(_ look: Look, settling size: CGSize?, _ draw: () -> Void) {
+        later = size.map { (look, $0) }
+        draw()
+        if later != nil { asksAgain() }
+        later = nil
     }
 
     func asksEarly(_ look: Look, _ size: CGSize) {
@@ -235,6 +262,7 @@ final class Places {
     func finish() {
         loom_flight_ask { wish in
             let wanted = Places.wishes[Int(wish) - 1]
+            wanted.look?.asked = wanted.size
             return Places.host?(wanted.name, wanted.size)?.id ?? 0
         }
         loom_flight_close { time, out, count in
