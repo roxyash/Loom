@@ -106,8 +106,17 @@ chat-stream-burst, 10 dearest steps of main: [0, 56, 82, 104, 170, 184, 194, 200
 | main again | 13.278 (-0.00 %) | 34.823 (-0.01 %) | 12.342 (+0.00 %) | 24.751 (-0.03 %) | 128.806 (-0.03 %) |
 | last | 13.279 (+0.01 %) | 34.819 (-0.02 %) | 12.343 (+0.01 %) | 24.754 (-0.02 %) | 128.790 (-0.04 %) |
 
-media-grid-fling: the p99 of last is 7.9 % above main in this pair of runs. The difference lies in single steps next to each other (99 against 98, 230 against 229, 233 against 232) and mostly in the tick of the bench, which hands over a photo that has arrived. Main against main shows the same shift (11 and 12, 98 and 99). Repeats run to check this.
+media-grid-fling, repeated (main 5 runs, 06d98061 4 runs):
+
+| | mean 240 | p99 |
+|---|---|---|
+| main | 5.246, 5.251, 5.249, 5.243, 5.244 | 10.30, 10.22, 10.85, 10.22, 10.22 |
+| 06d98061 | 5.257, 5.254, 5.252, 5.252 | 11.12, 10.60, 10.21, 10.21 |
+
+The p99 is scatter: the bench hands over a photo one step earlier or later (its tick moves between neighbouring steps, in main against main as well). The mean is about 0.14 % higher, 7 to 13 thousand instructions a step, just outside the scatter of main. Split of four equal steps by function: `Animations.moves`, `found`, retain and release. The scene has no motions, main asks an empty dictionary, 06d98061 also writes `latest`. Commit 4 of check-cheap-1 leaves early when there are no motions.
 
 ## 5. Pictures
 
 - media-grid-zoom, all 240 steps, `tools/pair.sh media-grid-zoom 2,26,50,51,74,122,146,194,218,234 main main+ last`: main again equal in 240 of 240, 06d98061 equal in 240 of 240, byte for byte. 240 different pictures, 239 painted steps.
+- media-grid-fling, search-typing, chat-fling-live, chat-stream-burst, all 240 steps, `tools/pair.sh SCENE - main main+ last`: main again equal in 240 of 240, 06d98061 equal in 240 of 240, byte for byte, in each.
+- sticker-grid-fling: two series of pictures exist, main shows both. The second one is the first one step later (239 of 239 steps). 06d98061 gave the second series twice, main gave the first series three times and the second once, and 06d98061 equals that run of main in 240 of 240, byte for byte. So the difference is when the stickers begin, not how they look.
