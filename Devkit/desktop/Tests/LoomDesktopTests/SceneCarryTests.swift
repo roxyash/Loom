@@ -156,6 +156,7 @@ final class SceneCarryTests: XCTestCase {
         #if LOOM_PORTABLE
         LoomHostMotion.now = { time }
         #endif
+        _ = Desktop.main
         let outer = RenderWindows.current
         RenderWindows.current = Window(screen)
         defer { RenderWindows.current = outer }
@@ -542,6 +543,40 @@ final class SceneCarryTests: XCTestCase {
     func testAVideoInATileKeepsPlayingDuringAZoom() throws {
         try disturb(tiles("if n % 2 == 0 { Image(\"film\").contentMode(\"fill\").fillWidth().fillHeight() }"), "video") { step, stage in
             if step % 4 == 0 { stage.show(UInt32(4 + step / 4)) }
+        }
+    }
+
+    func testASpinnerTurnsBesideAZoom() throws {
+        let spinner = "Spinner().frame(width: 24, height: 24)", places = [("in a tile", tiles("if n % 3 == 0 { \(spinner) }")), ("above", tiles("", above: spinner)), ("in the last tiles", tiles("if n > 20 { \(spinner) }"))]
+        for (name, source) in places {
+            try compare(1...40, of: source, carried: 0, name) { step, stage in
+                if step == 2 { stage.zoom(5, 0.3) }
+            }
+        }
+    }
+
+    func testTextsPagesAndViewsThatChangeDuringAZoomAreShown() throws {
+        let page = "ZStack { if shown { Rect().fill(\"red\").frame(width: 30, height: 20).id(\"old\") } else { Rect().fill(.white).frame(width: 30, height: 20).id(\"new\") } }"
+        let contents = ["Text(shown ? \"One\" : \"Two\").font(size: 9).contentTransition(\"push\")", "Text(shown ? \"One\" : \"Two\").font(size: 9).contentTransition(\"fade\")", "Text(shown ? \"1\" : \"25\").font(size: 9).counter()",
+                        page + ".contentTransition(\"push\")", page + ".contentTransition(\"fade\")", "if shown { Circle().fill(.white).frame(width: 20, height: 20) }",
+                        "if !shown { Circle().fill(.white).frame(width: 20, height: 20).transition(\"opacity\") }"]
+        for content in contents {
+            for animation in [0, 0.1] {
+                try compare(7...34, of: tiles(content), carried: 0, "\(content) \(animation)") { step, stage in
+                    if step == 2 { stage.zoom(5, 0.3) }
+                    if step == 7 { stage.screen.change(animation) { $0.set("shown", .bool(false)) } }
+                }
+            }
+        }
+    }
+
+    func testRowsWithATransitionThatAWheelBuildsDuringAZoomEnterInTheSameStep() throws {
+        for modifier in ["", ".transition(\"opacity\")"] {
+            let source = tiles("Text(\"\\(n)\").font(size: 9)").replacingOccurrences(of: ".onTap { picked = n }", with: modifier)
+            try compare(6...30, of: source, carried: 0, modifier) { step, stage in
+                if step == 2 { stage.zoom(5, 0.3) }
+                if step >= 6, step < 14 { wheel(stage, -40) }
+            }
         }
     }
 
