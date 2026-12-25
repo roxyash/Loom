@@ -34,6 +34,8 @@ Compared and right: neighbours that slide (structuralAnimation), a transition in
 
 Not from this change: under a parent with `.rotation(4)` replayed rows are not byte for byte the painted ones in 5 of 12 compared steps. With the behaviour of main (switch m of the throwaway build) the same 5 steps differ, and with row replay off none does. That case is not in the tests.
 
+**Whole LoomDesktop suite on check-search-1 (ce0ca7ca): 294 classes, 3647 tests, 0 failures, 2 skipped.** `suite.sh OUT`, a debug build, every class in its own process under Xvfb with lavapipe, 5 minutes. The list is in suite-clean.txt.
+
 ## Step 4: pictures on 279864ed (done)
 `pair.sh search-typing - now now+ now:TRY=calm,away now:TRY=unseen,calm,away`, the same for chat-fling-live. Raw sums in shots/.
 
