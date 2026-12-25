@@ -115,6 +115,23 @@ The gain is the same in both commits: 0.21 to 0.23 M in media-grid-zoom, 0.12 M 
 
 Does f0481c48 bring anything over a03b77df? No: in the repeats it is 0.014 M dearer in zoom and equal in fling, no scene gains 0.3 %. By this measure it can go. What it is good for is in no scene: a page or a game that makes a new picture for every frame over a box. There a03b77df would search every new picture, 0.83 M for 1280 x 720 (c19339f8; 5.5 M with the search of main, `scripts/scan.rs`, both under callgrind), to save a box of about 0.003 M (0.22 M for 81 boxes).
 
+## 5. All threads together
+
+callgrind over the whole run from the first connection to the X server to the end, software driver draws, `JOBS=3 tools/total.sh main:SCENE main2:SCENE boxes:SCENE`, raw-total/. perf stat has no hardware counters on this machine (perf_event_open says ENOENT). M user instructions of the whole run, so start, 31 steps before and the steps after the 240 are in it; not per step.
+
+| scene | | all threads | main thread | the four drawing threads |
+|---|---|---|---|---|
+| media-grid-zoom | main | 90831 | 4541 | 76431 |
+| | main again | 90881 (+0.05 %) | 4542 | 76483 |
+| | f0481c48 | 81543 (-10.2 %) | 4466 (-1.7 %) | 67659 (-11.5 %) |
+| media-grid-fling | main | 41082 | 2584 | 31797 |
+| | main again | 41078 (-0.01 %) | 2584 | 31797 |
+| | f0481c48 | 36731 (-10.6 %) | 2543 (-1.6 %) | 27591 (-13.2 %) |
+
+The four threads with nearly the same number each are taken for the drawing threads of lavapipe, by their size, the driver has no symbols. The gain is nearly all in them: the pixels of the boxes. A third fewer filled pixels, as expected in the task, was not measured as such. On a real graphics card this work is on the card, this 10 % is only true for a machine that draws in software, as the benchmark container does.
+
+A first try (`RAST=1 tools/count.sh`, tags rast-*) counted the main thread only, because callgrind writes a part only for the thread that asks for it. Its column "all" says nothing and is not used.
+
 ## 7a. With the calm commit, check-boxes-2 = a88fc05d (16080139 cherry-picked on check-boxes-1)
 
 Cherry-picked without a conflict, compiles. Rust library tests: 860 listed, 847 passed, 0 failed, 13 ignored. This run also has all of check-boxes-1 in it.

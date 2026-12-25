@@ -1,0 +1,6 @@
+threads 29, all 81542.5, main thread 4466.2, others 77076.4 M boxes:media-grid-zoom rc 0 748 s
+threads 28, all 90830.7, main thread 4541.2, others 86289.6 M main:media-grid-zoom rc 0 761 s
+threads 30, all 90880.5, main thread 4542.1, others 86338.4 M main2:media-grid-zoom rc 0 764 s
+threads 28, all 36730.7, main thread 2543.4, others 34187.3 M boxes:media-grid-fling rc 0 372 s
+threads 29, all 41082.2, main thread 2583.8, others 38498.4 M main:media-grid-fling rc 0 397 s
+threads 28, all 41077.8, main thread 2583.5, others 38494.2 M main2:media-grid-fling rc 0 397 s
