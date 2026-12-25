@@ -1,0 +1,291 @@
+diff --git a/Devkit/desktop/Sources/LoomDesktop/Animations.swift b/Devkit/desktop/Sources/LoomDesktop/Animations.swift
+index bc37c387..3a22ff32 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/Animations.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/Animations.swift
+@@ -967,8 +967,11 @@ final class Animations {
+         if painted < motions.count { motions = motions.filter { $0.value.paint == paint } }
+     }
+ 
++    var why = ""
+     var onlyFlies: Bool { timed.isEmpty && matching.isEmpty }
+ 
++    func reason(_ e: Element) -> String { "lag \(lag) tail \(tail) " + (motion(of: e).map { "radii \($0.radii.running) ink \($0.changesInk) frames \($0.frames != nil) settling \($0.settling != nil)" } ?? "no motion") }
++    func track(_ e: Element) -> String { motion(of: e).map { m in m.size.leg.map { "from \($0.from.width) at \(Int(($0.pace.start * 120).rounded()) - 31)" } ?? "still" } ?? "none" }
+     func flies(_ e: Element) -> Bool {
+         guard lag == 0, tail == 0, let motion = motion(of: e) else { return false }
+         guard motion.frames == nil, motion.settling == nil, !motion.changesInk else { return false }
+diff --git a/Devkit/desktop/Sources/LoomDesktop/Bench.swift b/Devkit/desktop/Sources/LoomDesktop/Bench.swift
+index af99ca12..60fc25f4 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/Bench.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/Bench.swift
+@@ -98,6 +98,7 @@ final class Bench: SceneStage {
+ 
+     func tick() -> Double {
+         index += 1
++        print("Q step", index)
+         ticked = true
+         StageTimes.current.start(frame: index)
+         if index == 0 { (usage, began) = (Usage(), .now) }
+diff --git a/Devkit/desktop/Sources/LoomDesktop/BenchPictures.swift b/Devkit/desktop/Sources/LoomDesktop/BenchPictures.swift
+index d7d4646d..c87c1334 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/BenchPictures.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/BenchPictures.swift
+@@ -130,12 +130,14 @@ final class BenchPictures {
+         if let id = ready[key] { return id }
+         let id = loom_image_create(), originals = originals
+         ready[key] = id
++        print("Q ask", frame, key)
+         #if os(Linux)
+         let didDeliver = { [weak self] in self?.delivered += 1 }
+         #endif
+         queue.async {
+             let made = originals[number % Self.photos].resized(to: width)
+             DispatchQueue.main.async {
++                print("Q show", key)
+                 _ = Self.show(made, as: id)
+                 #if os(Linux)
+                 didDeliver()
+diff --git a/Devkit/desktop/Sources/LoomDesktop/Flights.swift b/Devkit/desktop/Sources/LoomDesktop/Flights.swift
+index 45f12e3b..ca91812d 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/Flights.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/Flights.swift
+@@ -270,7 +270,7 @@ final class Flights {
+             lifting = element
+             screen.painter.lift(element, on: surroundings, Area(CGRect(origin: .zero, size: window.size)), isStretched: screen.stretches(element))
+             lifting = nil
+-            screen.painter.wake.map(painter.again)
++            screen.painter.wake.map({ painter.again($0) })
+             screen.painter.paced.map(painter.pace)
+         }
+     }
+diff --git a/Devkit/desktop/Sources/LoomDesktop/Painter.swift b/Devkit/desktop/Sources/LoomDesktop/Painter.swift
+index 054a57a1..f271daa6 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/Painter.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/Painter.swift
+@@ -277,8 +277,8 @@ final class Painter {
+         portableFills = PortableFills(document)
+     }
+ 
+-    func again(_ seconds: Double) {
+-        spoil()
++    func again(_ seconds: Double, line: Int = #line) {
++        spoil(line)
+         wake = min(wake ?? seconds, seconds)
+     }
+ 
+@@ -311,6 +311,7 @@ final class Painter {
+         pulses.removeSettled(at: time)
+         rowMoves.removeSettled(at: time)
+         carry.settle(animations)
++        let hadFlies = carry.flies
+         animations.match(in: root, leaving: !transitions.isEmpty)
+         if !beganAhead {
+             beginAnimations(in: size)
+@@ -333,7 +334,8 @@ final class Painter {
+             again(1.0 / 60)
+         }
+         skipsContainers = reusesChildren && !holdsContent && !usesBlend && !pinsHeaders && transitions.isEmpty && rowMoves.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
+-        carry.begin(at: time, changes: animations.isChanging, if: carries)
++        carry.begin(at: time, changes: animations.isChanging, if: carries && getenv("NOCARRY") == nil)
++        print("T begin", time, "open", carry.isOpen, "plain", carries, "changing", animations.isChanging, "flies", hadFlies)
+         startRows()
+         turnedSparks = TurnedSparks()
+         mediaPlayers.inActiveWindow = glass.keyWindow()
+@@ -385,7 +387,10 @@ final class Painter {
+     }
+ 
+     private func fly(if isFlight: @autoclosure () -> Bool) {
+-        guard carry.follows(isFlight()) else { return again(1.0 / 60) }
++        guard carry.follows(isFlight()) else {
++            if carry.isOpen { print("T nofly", animations.why) }
++            return again(1.0 / 60)
++        }
+         spoilRecording()
+     }
+ 
+@@ -1002,6 +1007,9 @@ final class Painter {
+             spoil()
+             animations.note(e, c.place.bounds(bounds), e.kind == .circle ? look.radii(e, frame.size) : shown?.radii.clamped(frame.size) ?? look.radii(e, frame.size))
+         }
++        if getenv("PLACES") != nil, e.kind == .image || e.kind == .rect, area.bottom > 1240, area.top < 1420 {
++            print("P", Int((time * 120).rounded()) - 31, e.kind, Int(e.node), ObjectIdentifier(e).hashValue & 0xffffff, "x", (area.left * 1000).rounded() / 1000, "y", (area.top * 1000).rounded() / 1000, "w", (area.width * 1000).rounded() / 1000, "target", e.layerFrame.width, animations.track(e), carry.isLate ? "late" : "")
++        }
+         let blur = shown?.blur ?? look.blur
+         let isBounded = (look.clips || leaf) && look.path == nil, cuts = look.clips || e.kind.isScroll, margin = 60 + 3 * blur * c.t.magnitude
+         let isSeen = !isBounded || carry.isLate || area.touches(visible, within: margin) || bend != nil && c.reaches(visible.wider(margin), bounds, bend)
+@@ -1283,7 +1291,7 @@ final class Painter {
+                     defer { if carriesContent { carry.leave() } }
+                     if scrolls {
+                         let slides = animations.enter(e)
+-                        if slides { fly(if: animations.isSliding(e)) }
++                        if slides { animations.why = "slide"; fly(if: animations.isSliding(e)) }
+                         let slide = animations.scrolled.slide
+                         (inner.t, inner.viewport) = (clipped.scrolled(e.scrollOffset, slid: slide), c.place)
+                         carriesContent = slides && carry.isOpen
+@@ -1470,6 +1478,7 @@ final class Painter {
+         animations.play(e, rest, opacity: shown.look.opacity)
+         if shown.running, !animations.stands(e) {
+             if deferringWake, animations.canSleepWhenCulled(e) { return (shown.look, true) }
++            animations.why = "\(e.kind) \(animations.reason(e)) \(e.frame)"
+             fly(if: animations.flies(e))
+         }
+         return (shown.look, false)
+diff --git a/Devkit/desktop/Sources/LoomDesktop/RowReplay.swift b/Devkit/desktop/Sources/LoomDesktop/RowReplay.swift
+index 17989fe5..9830793f 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/RowReplay.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/RowReplay.swift
+@@ -184,9 +184,9 @@ extension Painter {
+         row.number = loom_replay_number()
+     }
+ 
+-    func spoil() {
++    func spoil(_ line: Int = #line) {
+         spoilRecording()
+-        carry.halt()
++        carry.halt(line)
+     }
+ 
+     func spoilRecording() { if recording != nil { spoils &+= 1 } }
+diff --git a/Devkit/desktop/Sources/LoomDesktop/SceneCarry.swift b/Devkit/desktop/Sources/LoomDesktop/SceneCarry.swift
+index 1f989686..6a611833 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/SceneCarry.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/SceneCarry.swift
+@@ -113,8 +113,9 @@ final class SceneCarry {
+ 
+     func rest() { if isOpen { loom_carry_rest() } }
+ 
+-    func halt() {
++    func halt(_ line: Int = #line, _ file: String = #fileID) {
+         guard isOpen else { return }
++        print("T halt", file, line)
+         isOpen = false
+         loom_carry_halt()
+     }
+diff --git a/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift b/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift
+index 28ab81ad..3b947a2d 100644
+--- a/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift
++++ b/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift
+@@ -138,9 +138,10 @@ final class SceneCarryTests: XCTestCase {
+     func testARadiusThatNothingShowsMovesWithAZoom() throws {
+         let rounded = grid.replacingOccurrences(of: ".aspect(1).cornerRadius(6)", with: ".aspect(1).cornerRadius(columns < 5 ? 8 : 2)")
+         XCTAssertNotEqual(rounded, grid)
+-        for (source, moves) in [(rounded, true), (rounded.replacingOccurrences(of: "columns < 5 ? 8 : 2)", with: "columns < 5 ? 8 : 2).background(\"surface\")"), false)] {
++        for (source, moves) in [(grid, true), (rounded, true), (rounded.replacingOccurrences(of: "columns < 5 ? 8 : 2)", with: "columns < 5 ? 8 : 2).background(\"surface\")"), false)] {
+             for steps in [4, 12, 29, 42] {
+-                try compare(steps, of: source, carried: moves ? min(steps, 19) - 5 : 0, "moves \(moves)") { step, stage in
++                print("T case", source == grid, steps)
++                try compare(steps, of: source, carried: moves ? min(steps, 38) - 5 : 0, "moves \(moves)") { step, stage in
+                     if step == 0 { stage.show(8) }
+                     if step == 2 { stage.zoom(5) }
+                     if step == 20 { stage.zoom(6) }
+@@ -149,6 +150,22 @@ final class SceneCarryTests: XCTestCase {
+         }
+     }
+ 
++    func testZoomsThatInterruptEachOtherLookLikePaintedOnes() throws {
++        let bare = grid.replacingOccurrences(of: "if n % 3 == 0", with: "if n < 0")
++        XCTAssertNotEqual(bare, grid)
++        let changes = [2: 6, 26: 8, 50: 6, 74: 4, 98: 5, 122: 7]
++        for (first, steps) in [(3, 20), (3, 28), (3, 32), (3, 36), (3, 44), (3, 58), (3, 80), (3, 108), (3, 132)] {
++            print("T case", steps)
++            try compare(steps, of: bare, carried: 0) { step, stage in
++                if step == 0 {
++                    stage.show(8)
++                    stage.zoom(first, 0)
++                }
++                if let columns = changes[step] { stage.zoom(columns) }
++            }
++        }
++    }
++
+     func testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne() throws {
+         var carried = 0
+         for seed in 1...12 {
+diff --git a/Devkit/gpui/src/desktop/stage/carry.rs b/Devkit/gpui/src/desktop/stage/carry.rs
+index c0faa448..49ae3dd8 100644
+--- a/Devkit/gpui/src/desktop/stage/carry.rs
++++ b/Devkit/gpui/src/desktop/stage/carry.rs
+@@ -282,7 +282,9 @@ impl Carry {
+         self.is_open
+     }
+ 
++    #[track_caller]
+     pub(super) fn lose(&mut self) {
++        if self.kept.is_some() || self.is_open { println!("T lose {}", std::panic::Location::caller()); }
+         (self.is_open, self.lasts, self.kept) = (false, false, None);
+     }
+ 
+@@ -378,13 +380,14 @@ impl Carry {
+                 Step::Uncut => {
+                     self.open_cuts.pop();
+                 }
+-                Step::Rest => return !self.open_parts.iter().any(|&part| self.parts[part].flies()),
++                Step::Rest => { let ok = !self.open_parts.iter().any(|&part| self.parts[part].flies()); if !ok { println!("T rest inside a flight"); } return ok; }
+                 Step::Postpone(photo, clip) => return self.postpone(photo, note, clip),
+             }
+             self.mark(note.first);
+             true
+         });
+         self.settle_asides(seat, notes.len());
++        println!("T place notes {is_whole} left {:?} resumed {:?} open {open:?} {:?} asides {}", flying.peek().map(|f| f.part), self.resumed, (self.open_parts.len(), self.open_cuts.len()), self.asides.iter().all(|aside| replay::moves(&aside.item)));
+         let is_whole = is_whole && flying.next().is_none() && self.resumed.is_none() && open == (self.open_parts.len(), self.open_cuts.len());
+         (self.notes, self.flights) = (notes, flights);
+         self.notes.clear();
+@@ -432,12 +435,16 @@ impl Carry {
+         let (known, Note { first, seat, .. }) = (&self.parts[part], *note);
+         let is_alone = part + 1 == self.parts.len() && known.first == first && known.seat == seat;
+         self.late.push(Late { part, photo, first, seat, cut: self.open_cuts.last().copied(), clip });
++        if photo.is_some() && !is_alone { println!("T postponed photo not alone"); }
+         photo.is_none() || is_alone
+     }
+ 
+     fn settle(&mut self) {
+         let is_whole = self.kept.as_ref().is_some_and(|whole| whole.items.iter().all(replay::moves));
+-        if !(is_whole && self.place() && !self.ends.is_empty()) {
++        let count = self.kept.as_ref().map_or(0, |whole| whole.items.iter().filter(|item| !replay::moves(item)).count());
++        let placed = is_whole && self.place();
++        if !(placed && !self.ends.is_empty()) {
++            println!("T settle whole {is_whole} unmoving {count} placed {placed} ends {}", self.ends.len());
+             self.lose();
+         }
+         self.is_placed = true;
+@@ -524,7 +531,12 @@ impl Carried {
+         if clip != item.clip && matches!(item.shape, Shape::Path(..)) {
+             return None;
+         }
+-        let item = Item { clip, shape: carry(&item.shape, photo.is_some(), &now, &then)?, curve: item.curve };
++        let shape = carry(&item.shape, photo.is_some(), &now, &then);
++        if shape.is_none() {
++            let kind = match &item.shape { Shape::Quad(b, r, f, w, _) => format!("quad {:?} {r:?} solid {} border {w:?}", sides(b), matches!(f, Fill::Solid(_))), Shape::Shadow(b, ..) => format!("shadow {:?}", sides(b)), Shape::Text(_, _, x, y, ..) => format!("text {x} {y}"), Shape::Image(d) => format!("image {:?} {:?} {:?} photo {}", sides(&d.bounds), sides(&d.image), d.radii, photo.is_some()), Shape::Path(..) => "path".into(), _ => "other".into() };
++            println!("T stuck {kind} now {now:?} then {then:?}");
++        }
++        let item = Item { clip, shape: shape?, curve: item.curve };
+         let is_shown = !clip.is_empty() && !item.is_outside();
+         if let (Some(photo), Shape::Image(draw)) = (photo, &item.shape) {
+             self.photos.push((is_shown.then_some(self.frame.items.len()), draw.image.size, photo));
+diff --git a/Devkit/gpui/src/desktop/window.rs b/Devkit/gpui/src/desktop/window.rs
+index 7e9678e3..13f9f027 100644
+--- a/Devkit/gpui/src/desktop/window.rs
++++ b/Devkit/gpui/src/desktop/window.rs
+@@ -205,7 +205,8 @@ fn carried_frame(window: &mut Window, cx: &mut App) -> Option<stage::Scene> {
+     if ASKED.get() || PENDING.with_borrow(|p| p.redraw) || PACED.get().is_some_and(|due| time >= due) || !window.is_visible() || access::is_active() {
+         return None;
+     }
+-    let carried = stage::carry::carried(time)?;
++    let Some(carried) = stage::carry::carried(time) else { println!("T notcarried"); return None };
++    println!("T moved");
+     media::sweep(cx, window);
+     let scene = carried.shown()?;
+     media::read_asked();
+@@ -249,9 +250,11 @@ fn follow(window: &mut Window) {
+ #[cfg(feature = "capture")]
+ fn idles() -> bool {
+     let Some(tick) = TICK.get() else { return false };
++    if std::env::var_os("PLACES").is_some() { std::thread::sleep(std::time::Duration::from_millis(300)); }
+     let time = tick();
+     TICK_TIME.set(Some(time));
+     let asked = PENDING.with_borrow_mut(|p| std::mem::take(&mut p.redraw));
++    println!("T tick {time:.4} asked {} redraw {asked} due {:?}", ASKED.get(), DUE.get().map(|due| due - time));
+     ASKED.set(ASKED.get() || asked || DUE.get().is_some_and(|due| time >= due));
+     !FLIES.take() && !ASKED.get()
+ }

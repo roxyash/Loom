@@ -2,6 +2,33 @@
 
 Newest first. Machine: x86_64, 4 cores, Ubuntu 24.04, Swift 6.2.3 of the image swift:6.2.3-noble, Rust 1.100.0.
 
+## 4. After the radius fix (check-notes-2, 856c043f, package notes2)
+`count.sh notes2:media-grid-zoom main:media-grid-zoom`, M instructions:
+
+| package | mean of 240 | median | changes | next | p99 | max |
+|---|---|---|---|---|---|---|
+| main | 12.662 | 11.976 | 32.371 | 16.106 | 39.85 | 46.52 |
+| notes2 | 11.183 | 10.435 | 32.884 | 14.505 | 42.40 | 50.56 |
+
+- mean 11.7 % under main, but change frames 1.6 %, p99 6.4 % and max 8.7 % ABOVE main.
+- Moved steps: 103, 99 and 100 of 240 in three runs, before 12.
+- Pictures: NOT equal. Steps 32, 34, 36 differ from main in all three runs. Steps 2, 26, 28, 29, 74, 98 differ in some; main+ against main differed at 2, 74, 98, 122 in one run beside a build, so those can be photo timing.
+- Cause of 32, 34, 36, a bug of the notes commit that the radius had hidden: while a late part is painted, `carry.isLate` made everything INSIDE it seen. The photo of a tile outside the window was asked for one step before main asks for it (22 of 250 requests in the trace, all at moved steps), so it is there one step early. Fix on check-notes-3 (first commit): only the resumed part itself skips the test.
+- Second cause of lost flights (98, 122, 194, 218, letter c at the next step): a row outside the window is skipped with a `rest`, and a rest under the grid, which flies itself, ends the scene. Fix on check-notes-3 (second commit).
+Both are being tested.
+
+## 5. Other scenes with notes (20bb57fd), mean of 240 steps, M instructions
+`count.sh` with main, main2, notes for each scene.
+
+| scene | main | main2 | notes | notes to main | p99 main / notes | max main / notes |
+|---|---|---|---|---|---|---|
+| search-typing | 10.890 | 10.895 | 10.939 | +0.4 % | 46.65 / 46.71 | 52.78 / 52.84 |
+| media-grid-fling | 17.203 | 17.258 | 18.354 | +6.7 % | 22.54 / 24.66 | 24.31 / 24.95 |
+| chat-fling-live | 9.050 | 9.050 | 9.069 | +0.2 % | 30.12 / 30.17 | 137.43 / 137.38 |
+| sticker-grid-fling | 15.338 | 15.334 | 15.370 | +0.2 % | 29.02 / 29.06 | 29.77 / 29.82 |
+
+All four are above the scatter of main against main2 (up to 0.3 %, for search and chat under 0.05 %), media-grid-fling clearly. Pictures of these scenes: not compared yet.
+
 ## 3. media-grid-zoom: only 12 of 240 steps move, the goal is NOT reached
 Packages: main 82acdb12, main2 = the same package copied, carry 7de3d2e9, notes 20bb57fd.
 
