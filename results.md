@@ -2,6 +2,12 @@
 
 Base: check-mix-1 = cfdb4633 (zoom with boxes on main bed25979). Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image swift:6.2.3-noble, Rust 1.100.0, lavapipe of Mesa 25.2.8-0ubuntu0.24.04.5.
 
+## State
+
+20:45 UTC: done. **Proposed: check-pixels-5 = 99778469**, 4.8 % less processor time of all threads in the zoom, pictures equal, but the main thread is dearer than allowed. Point 2 is read and worked out, not measured. No time limit cut anything off.
+
+To decide: (1) take check-pixels-5 in spite of the main thread, (2) the photo worker of the bench (worker/bench.patch, point 4), which brings p99 below GTK, (3) whether the renderer LoomDesktop picks by itself without a graphics card counts for #1384.
+
 ## Result against GTK 4.20, media-grid-zoom, by the clock
 
 12 rounds in turns, cores 2 and 3, nothing else running, lavapipe on both sides, frame meter and rounds.py of verify-clock: `OUT=data/final scripts/versus.sh 12 mix=mix pixels=c7 worker=mixfair pixels-worker=c7fair`, table by `scripts/ratio.py`. Ratio = median of the ratios of one round (quarters of the 12 ratios).
@@ -32,11 +38,9 @@ All numbers of #1384 so far force `GPUI_RENDERER=wgpu`, so that both sides use t
 
 So for a machine without a graphics card both conditions on all threads are met in the zoom by what a user gets, but the drawing is on the main thread then. Whether this counts for the issue is for you to decide, the two sides do not use the same driver here.
 
-- 20:31 UTC: check-pixels-5 = f5da392c is final. Running: main thread counts of six scenes, full Rust tests, mutations.
+## 6. check-pixels-5 = 99778469, what was checked
 
-## 6. check-pixels-5 = f5da392c, what was checked
-
-Three commits are not needed for it: check-pixels-1 to -4 are earlier tries. It stands on check-mix-1 and has two commits.
+It stands on check-mix-1: 24c16a58 the patches, f5da392c none for the processor renderer, 99778469 one more test. check-pixels-1 to -4 are earlier tries and not needed for it.
 
 Pictures, steps of 240 equal byte for byte to cfdb4633 (`tools/pair.sh SCENE - mix mix+ c7`, c7 = 24c16a58, the commit before the last one, which only leaves the processor renderer alone):
 
@@ -54,6 +58,27 @@ Pictures, steps of 240 equal byte for byte to cfdb4633 (`tools/pair.sh SCENE - m
 One earlier play of cfdb4633 in search-typing (logs/pairs-1.log) differed from the other plays of the same program in all 240 steps. Four plays after it were equal to each other. The cause was not found, the pictures of that play were not kept.
 
 Clock, all threads (`scripts/clock.sh`): media-grid-fling 22.44 ms, again 22.30, 24c16a58 22.39, no difference (7 rounds). Zoom with the processor renderer: 12.06 and 12.13 ms, no difference (6 rounds), so the last commit switches the patches off there.
+
+Main thread, M instructions per step, all 240 steps, f5da392c against two runs of cfdb4633 (`scripts/counts2.sh mix mix2 c8`, logs/counts-2.txt):
+
+| scene | cfdb4633, two runs | f5da392c | difference | at most 0.1 % |
+|---|---|---|---|---|
+| media-grid-zoom, mean | 4.181, 4.113 | 4.781 | +15 % | **no** |
+| media-grid-zoom, only the steps that move | 2.485, 2.479 | 2.870 | +0.39 M, +15.6 % | **no** |
+| media-grid-zoom, p99 | 37.96, 37.98 | 37.99 | same | yes |
+| media-grid-fling | 5.190, 5.190 | 5.283 | +1.8 % | **no** |
+| sticker-grid-fling | 8.404, 8.403 | 8.415 | +0.13 % | just not |
+| search-typing | 9.920, 9.919 | 9.921 | +0.02 % | yes |
+| chat-fling-live | 8.214, 8.216 | 8.224 | +0.11 % | just not |
+| chat-stream-burst | 13.288, 13.288 | 13.292 | +0.03 % | yes |
+
+**So the limit for the main thread is not kept in the zoom and the fling.** A part of the +15 % in the mean is chance: 31 of the 240 steps were painted anew in that run, 25 and 23 in the others, because photos arrive at other moments. The row of the moved steps is free of that. By the clock the main thread of the zoom is 0.07 ms dearer (1.48 against 1.41), all threads together are 1.8 ms cheaper. The cost only exists with a software Vulkan driver: with a graphics card or the processor renderer nothing is worked out. In the fling there is a cost and no gain by the clock.
+
+Rust library tests of f5da392c: 875 passed, 0 failed, 13 ignored (888 listed). On 99778469, which only changes a test, the 9 tests of `stage::hidden` ran again and passed.
+
+Mutations of the patches (`scripts/mutate3.py`, mutate4.py): painting the patch larger than the covered part and leaving all patches out are found by the new test. Five others are not: box lets light through, has a radius, has a border, clip of the box, clip of the photo below. None of these can change a picture, because a patch always lies under an opaque photo and is painted inside its clip. They only matter in the one frame in which a photo finds no place in the atlas for the first time.
+
+Not checked: the LoomDesktop suite in Swift, macOS, Windows, a real graphics card, peak memory apart from the table of versus.sh, pictures of f5da392c itself (the ones above are of 24c16a58).
 
 ## 5. Ideas: what the counter says and what the clock says
 
@@ -93,7 +118,7 @@ One kind of draw left out at a time in a throwaway build (`price.patch`, `price.
 | for comparison: the driver draws no pixel (LP_NO_RAST=1) | | | 11739 | 14.4 % | 19 % |
 
 - There is one pass a step with one sample per pixel. gpui e66a0f5 has no pass with several samples: a path is cut into tiles and its cover is worked out in the shader (wgpu_renderer.rs, `sample_count: 1` everywhere). So no path costs a resolve. In this scene there is no path at all, the symbols come as letters or pictures.
-- No copy of a kept frame: more than 87.5 % of the window change in nearly every step, so gpui draws straight to the target (kept_frame.rs, MOSTLY_CHANGED). Working out the damage is main thread work of gpui and was not counted apart.
+- Read, not measured: gpui draws straight to the target without a kept copy when more than 87.5 % of the window change (kept_frame.rs, MOSTLY_CHANGED), which should be so while all tiles fly. Working out the damage is main thread work of gpui and was not counted apart.
 - How often is a pixel painted: 14 % once, 74 % twice, 11 % three times, 0.8 % more often, in the mean 1.98 times. GTK: 1.02 windows of photos over one background, about the same. **The background lies under the photos completely, 86 % of its pixels are covered by later photos.** 12 % of the pixels of the photos are covered by later photos, nearly never a whole photo (3.5 of 114).
 - 88 % of the photo pixels are stretched (the photo flies), 12 % are drawn texel for texel.
 - Photos have no radius, and are drawn with blending and a depth test. Both are fixed in the gpui pipeline "poly_sprites", nothing outside can change them. The same for the division by the alpha of a premultiplied texel, `paint_image` always asks for it.
@@ -148,7 +173,7 @@ photo cover per frame, windows: min 0.00 median 0.97 max 1.21
 - Filter: linear without mipmaps (GSK_GPU_SAMPLER_DEFAULT), as ours.
 - Round corners: a rounded clip node, so every pixel of the photo works out the distance to four ellipses (shaders/roundedrect.glsl, rounded_rect_distance) and the coverage of its rectangle by `fwidth` (gskgputexture.glsl). So its photo shader is longer than ours, which has no radius here: the zoom scene writes cornerRadius(8 or 2) on a tile, but our photos come without a radius.
 - No depth buffer in its pass. Ours has one of 16 bits, that is cleared, written by the background and tested by every photo.
-- Badges of videos are pictures made once by cairo, one texture each. Ours are a round box, a path and letters.
+- Badges of videos are pictures made once by cairo, one texture each. Ours are a round box and letters.
 - The whole window is painted in each drawn step: every tile moves.
 
 ## 4. The worker that scales the photos
