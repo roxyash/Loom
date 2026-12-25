@@ -977,7 +977,7 @@ impl Scene {
             super::check::painted(items.iter().map(Item::key).collect());
         }
         group::begin_frame();
-        let mut last_text: Option<(u32, Rc<text::Block>)> = None;
+        let mut last_text: Option<(u32, std::sync::Arc<text::Block>)> = None;
         let mut i = 0;
         while i < items.len() {
             let end = clip_run_end(items, i);
@@ -1004,7 +1004,7 @@ impl Scene {
 }
 
 impl Shape {
-    fn paint(&self, stops: &[Stop], window: &mut Window, cx: &mut gpui::App, last_text: &mut Option<(u32, Rc<text::Block>)>) {
+    fn paint(&self, stops: &[Stop], window: &mut Window, cx: &mut gpui::App, last_text: &mut Option<(u32, std::sync::Arc<text::Block>)>) {
         match self {
             Shape::Masked(shape, bands) => {
                 let clip = window.content_mask().bounds;
