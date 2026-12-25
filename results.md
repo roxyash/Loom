@@ -8,6 +8,9 @@ Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image swift:6.2.3-nobl
 - The mark patch did not apply to window.rs of b692297d any more: tools/mark-b69.patch does the same.
 - Nothing is counted yet.
 
+## 4. All together: check-ready-all = 4ab9f1eb
+Boxes, search and the repair, six commits, no conflict. AnimationTests, RowReplayTests, TransitionTests, MatchedGeometryTests and RestingPaintTests pass with the library of boxes (logs/suite/suite-all.txt). The complete suite did not run on it, it ran on boxes here and on search in verify-search.
+
 ## 3. The repair: check-ready-again = 933e6c23
 226f33dd cherry-picked onto b692297d without a conflict, one commit. Compiles. **AnimationTests: 125 run, 0 failures** (`scripts/suite.sh ~/r/suite-again again lib-plain LoomDesktopTests.AnimationTests`, debug build). Its counts are KEY base's; the branch verify-base does not exist yet.
 
@@ -17,5 +20,6 @@ count-later.log of verify-search holds no numbers (its packages were not built),
 
 ## 1. Boxes: check-ready-boxes = 33071011
 Three commits: fd17ed0e, 79309a32, 33071011. Without f0481c48 there is no table that knows "seen once", and so no `learn` that 48c5fc8f calls. The change: `learn(known, image, opaque)` is taken out of is_opaque as a function of its own (it empties the table at 2048 entries and writes the answer), and a photo that finds no place in the atlas is written down as not opaque with it. The one line in the tests that showed each photo once before (`stays_opaque`) is gone. So a photo hides its box in the first frame in which it is shown.
-- Rust library tests (`scripts/shards.sh`, 4 processes): 929 listed, 910 passed, 18 ignored, 1 failed under a load of 15: a_growing_photo_is_read_once_and_a_jump_reads_what_is_needed, "media job timed out", a limit of 2 s. Alone 25 of 25 passed. main is to be run too.
+- **Rust library tests** (`scripts/shards.sh`, 3 processes): 929 listed, **911 passed, 0 failed**, 18 ignored. A first round under a load of 15 had one failure, a_growing_photo_is_read_once_and_a_jump_reads_what_is_needed ("media job timed out", a limit of 2 s); alone it passed 25 of 25. On main the 347 tests of media and stage pass.
+- **LoomDesktop suite** (`scripts/suite.sh`, Swift tests of main against the unmarked release library of the branch, every class in its own process): 313 classes, 3866 tests, 1 failure, HeldCursorTests.testASelectionDraggedOffItsTextKeepsTheTextPointer. It fails alone 3 of 3 times, and 3 of 3 with the library of main too.
 - Mutations (`scripts/mutate.py`), one guard out at a time: clip, photo area, picture area, opaque, thin box, the kept answer, all blocks, failed photo. Each one fails at least one test (logs/mutate.log).
