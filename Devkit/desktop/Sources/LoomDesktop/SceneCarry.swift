@@ -302,7 +302,7 @@ extension Screen {
             let met = generation == session.rowGeneration ? 0 : painter.meetRows(of: rows, beside: span)
             guard rows.children.count == count + met else { return false }
         }
-        guard painter.newRowsStayOutside(in: scroll), painter.keptPhotosStayOutside(), !session.runAppearanceHandlers(), !runtime.publishGeometry(feedback: .heldUntilSettled) else { return false }
+        guard painter.newRowsStayOutside(in: scroll), painter.keptPhotosStayOutside(), !painter.transitions.awaitsChange, !session.runAppearanceHandlers(), !runtime.publishGeometry(feedback: .heldUntilSettled) else { return false }
         loadMore.check(runtime) { _ = runtime.handle("loadMore", [.string($0)]) }
         return !runtime.hasPendingChanges
     }
