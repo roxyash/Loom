@@ -30,6 +30,7 @@ impl Leg {
     }
 }
 
+#[derive(Clone, Copy)]
 struct Owner {
     parent: Option<usize>,
     shift: [f64; 2],
@@ -187,6 +188,22 @@ impl Book {
 
     fn root(&self) -> Spot {
         Spot { edges: [0.; 4], view: sides(&self.view), visited: true, inside: true }
+    }
+
+    fn trace(&mut self, owner: &Owner, now: Spot, [up, down]: [f64; 2]) -> Vec<Spot> {
+        if let Some(parent) = owner.parent
+            && self.trail[parent].is_empty()
+        {
+            let (of, at) = (self.owners[parent], self.spots[parent]);
+            self.trail[parent] = self.trace(&of, at, [0.; 2]);
+        }
+        let from = |sample: usize| owner.parent.map_or_else(|| self.root(), |parent| self.trail[parent][sample]);
+        let later = (1..self.samples.len()).map(|sample| {
+            let mut spot = owner.spot(from(sample), &self.samples[sample]);
+            (spot.view[1], spot.view[3]) = (spot.view[1] - up, spot.view[3] + down);
+            spot
+        });
+        std::iter::once(now).chain(later).collect()
     }
 
     fn fill(&mut self, id: u32, is_first: bool, time: f64) -> Result<(), char> {
@@ -372,25 +389,17 @@ pub fn loom_flight_enter(numbers: c_slice::Ref<'_, f64>, count: u32) -> u32 {
             came: false,
             asks: false,
         };
-        let samples = numbers[14] as usize;
-        book.samples.resize_with(samples, Vec::new);
-        let mut trail = Vec::with_capacity(samples);
-        let [up, down] = REACH.take();
-        for sample in 0..samples {
-            let progress = &book.samples[sample];
-            let from = parent.map_or_else(|| book.root(), |parent| book.trail[parent][sample]);
-            if sample == 0 {
-                let [left, top, ..] = owner.spot(from, progress).edges;
-                owner.shift = [numbers[0] - left, numbers[1] - top];
-            }
-            let mut spot = owner.spot(from, progress);
-            if sample > 0 {
-                (spot.view[1], spot.view[3]) = (spot.view[1] - up, spot.view[3] + down);
-            }
-            trail.push(spot);
-        }
-        let now = trail[0];
-        owner.painted = trail.iter().any(|spot| spot.inside);
+        book.samples.resize_with(numbers[14] as usize, Vec::new);
+        let reach = REACH.take();
+        let from = parent.map_or_else(|| book.root(), |parent| book.spots[parent]);
+        let [left, top, ..] = owner.spot(from, &book.samples[0]).edges;
+        owner.shift = [numbers[0] - left, numbers[1] - top];
+        let now = owner.spot(from, &book.samples[0]);
+        let trail = match now.inside && reach == [0.; 2] && is_lazy() {
+            true => Vec::new(),
+            false => book.trace(&owner, now, reach),
+        };
+        owner.painted = now.inside || trail.iter().any(|spot| spot.inside);
         owner.ahead = !now.visited;
         (owner.gone, owner.came) = (owner.ahead, now.inside);
         let answer = u32::from(owner.painted) | u32::from(now.inside) << 1;
@@ -409,6 +418,11 @@ pub fn loom_flight_await(id: u32, wish: u32, later: u32, placed: bool, numbers: 
         let after = book.marks.len().saturating_sub(1);
         book.waits.push(Wait { id, wish, later, placed, owner: book.open.last().copied(), at: count as usize, after, numbers: std::array::from_fn(|i| numbers[i]), tint });
     });
+}
+
+fn is_lazy() -> bool {
+    static IS_ON: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var_os("LOOM_FLIGHT_LAZY").is_some());
+    *IS_ON
 }
 
 pub fn splices() -> bool {
