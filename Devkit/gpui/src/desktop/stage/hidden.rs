@@ -643,10 +643,11 @@ mod tests {
             let mut most = 0;
             for frame in 0..24 {
                 let mut items = Vec::new();
-                for [under, photo] in photos.iter().skip(frame % 3) {
+                for (index, [under, photo]) in photos.iter().enumerate().skip(frame % 3) {
                     let side = 30. + number(&mut state, 60.);
                     let at = rect(number(&mut state, 190.) - 40., number(&mut state, 160.) - 40., side, side);
-                    let clip = if frame % 5 == 4 { rect(10.3, 7.6, 150.1, 120.7) } else { rect(0., 0., WIDE, HIGH) };
+                    let is_cut = frame % 5 == 4 || frame % 5 == 3 && index % 2 == 1;
+                    let clip = if is_cut { rect(30.3, 27.6, 110.1, 90.7) } else { rect(0., 0., WIDE, HIGH) };
                     let (mut under, mut photo) = (copy(under), copy(photo));
                     let (Shape::Quad(bounds, ..), Shape::Image(draw)) = (&mut under.shape, &mut photo.shape) else { panic!() };
                     (*bounds, draw.bounds, draw.image) = (at, at, at);
