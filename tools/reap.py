@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cg
 folder = sys.argv[1]; rows = []; part = 1
 MARKS = {
  "stage_frame": r"window::stage_frame$", "layout": r"\$s8LoomCore0A13LayoutSessionC6layout2in", "painter": r"\$s11LoomDesktop7PainterC5paint_4size",
- "tick": r"\$s11LoomDesktop5BenchC4tick", "Window::draw": r"window::Window>?::draw$", "Scene::paint": r"stage::Scene>?::paint$",
+ "turned": r"Turned>?::paint$", "effect": r"paint_backdrop_effect$", "tick": r"\$s11LoomDesktop5BenchC4tick", "Window::draw": r"window::Window>?::draw$", "Scene::paint": r"stage::Scene>?::paint$",
  "steer": r"flight::steer", "move_scene": r"Window>?::move_scene", "present": r"window::Window>?::present$", "WgpuRenderer::draw": r"WgpuRenderer>?::draw$",
  "damage": r"FrameDamage>?::advance$", "record": r"PaintedFrame>?::record$", "acquire": r"Surface>?::get_current_texture$",
  "submit": r"Queue>?::submit", "queue present": r"Queue>?::present$", "settle": r"desktop::window::settle$", "encode": r"encode_scene$", "write instances": r"write_instances_for_scissors", "finish encoder": r"CommandEncoder>?::finish$",
@@ -21,7 +21,7 @@ def take(n):
         rows.append(row)
         if n in KEEP: os.rename(main, f"{folder}/keep-{n}")
     for f in files(n): os.remove(f) if os.path.exists(f) else None
-KEEP = {31 + f for f in (10, 26, 30, 40, 65, 122)}
+KEEP = {31 + f for f in (range(240) if os.environ.get("KEEP") == "all" else map(int, os.environ.get("KEEP", "10,26,30,40,65,122").split(",")))}
 while True:
     if files(part + 1): time.sleep(0.05); take(part); part += 1; continue
     if os.path.exists(folder + "/ended"):
