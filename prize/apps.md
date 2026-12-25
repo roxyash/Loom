@@ -1,0 +1,16 @@
+# KEY apps: the zoom inside a real app window, not only in the bench
+
+Branch `check-wheel-3` = 3ebe28bb: the zoom candidate e45ad74f (session `whole` checks that one with all its suites, counts and pictures, don't repeat it) plus two commits that nobody has compiled yet:
+- 8911dd04: a flight that a press or a fade interrupted is kept again after it.
+- 3ebe28bb: the views of a window (every LoomView in a DesktopStage is a nested screen) share the carry of the window's screen. Before, a zoom inside an app was painted in full like on main.
+A branch `check-wheel-4` may appear with a commit for the caret: a blinking caret beside a flight is painted again alone. Look for it before every step and take it.
+
+Terms: "carry" = a frame that only brings a later time moves the finished scene instead of building it. "moved step" = such a frame. The rule: a moved step looks byte for byte like the painted one.
+
+1. Compile (debug with tests). Fix what doesn't compile on `check-apps-1`, one commit per cause, never change a test expectation without the reason in the commit.
+2. SceneCarryTests, each test in its own process. For every failure say which kind it is: a picture that differs (a real fault, with step and rectangle), or too few moved steps (how many, how many wanted). For too few: log who ended the kept scene, in a throwaway tree. The author set the minimums by reading, 1 to 4 steps too few are the author's guess, many are a fault.
+3. A small app as the README of Devkit/desktop describes it: DesktopStage with two LoomViews, one with a photo grid whose number of columns changes on a tap, one with a text field that has the focus. Play it headless over 240 steps with and without the carry (or against main) and compare all pictures. How many steps moved?
+4. The same app: main thread instructions (tools/count.sh as a model) on main bed25979 and on this branch. This is the number for the pull request that shows the gain outside the bench.
+5. What does it cost where nothing flies? chat-fling-live and search-typing on main bed25979, e45ad74f, 3ebe28bb: mean and p99 of the main thread. Not above main beyond the scatter.
+6. The complete LoomDesktop suite on the last state.
+7. Lifetime: a LoomView that is removed, closed or replaced in the middle of a flight, a second window that opens, a window that closes during a flight. By reading and by a test if one is missing.
