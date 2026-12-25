@@ -13,6 +13,7 @@ final class SceneCarry {
         let element: Element
         let scale: Double
         let slides: Bool
+        var hasLeft = false
     }
 
     private struct Late {
@@ -58,7 +59,7 @@ final class SceneCarry {
     var restingWake: Double?
 
     func settle() {
-        for piece in flying where !piece.slides && loom_carry_left(piece.part) { owners[piece.owner].painter?.animations.forget(piece.element) }
+        dropLeft()
         flies = flies && (waits || loom_carry_lasts())
         flying.removeAll(keepingCapacity: true)
         handed = 0
@@ -70,6 +71,13 @@ final class SceneCarry {
         noteSlide()
         slid = nil
         owners.removeAll(keepingCapacity: true)
+    }
+
+    func dropLeft() {
+        for (index, piece) in flying.enumerated() where !piece.slides && !piece.hasLeft && loom_carry_left(piece.part) {
+            flying[index].hasLeft = true
+            owners[piece.owner].painter?.animations.dropMotions(in: piece.element)
+        }
     }
 
     func begin(at time: Double, changes: Bool, if isPlain: Bool) {
@@ -283,6 +291,7 @@ extension Screen {
 
     func passes(at time: Double) -> Bool {
         followClocks(time)
+        painter.carry.dropLeft()
         guard let scroll = painter.carry.scrolling else { return true }
         let content = scroll.contentSize, offset = scroll.scrollOffset, generation = session.rowGeneration
         let built = runtime.lazyForEaches.map { (rows: $0, span: $0.realizedSpan) }
