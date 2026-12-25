@@ -1,0 +1,11 @@
+chat-fling-live run main+ rc 0 121 s, main 56fd92cda319c388543d26929fa9dfe3d5780781
+chat-fling-live run main rc 0 121 s, main 56fd92cda319c388543d26929fa9dfe3d5780781
+chat-fling-live run flag rc 0 123 s, flag c180e10b847d502119b33f23ab1b18172ce2e486
+main: 240 of 240 steps, 30 before them, 236 different pictures, size ['960', '1360']
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+== main+ against main: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== flag against main: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle

@@ -1,0 +1,11 @@
+sticker-grid-fling run flag rc 0 121 s, flag c180e10b847d502119b33f23ab1b18172ce2e486
+sticker-grid-fling run main+ rc 0 121 s, main 56fd92cda319c388543d26929fa9dfe3d5780781
+sticker-grid-fling run main rc 0 122 s, main 56fd92cda319c388543d26929fa9dfe3d5780781
+main: 240 of 240 steps, 30 before them, 128 different pictures, size ['520', '1360']
+  kinds fffffffffffffffffffffffffffffffffffffffffffffffffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififi
+== main+ against main: equal in 240 of 240, others []
+  kinds fffffffffffffffffffffffffffffffffffffffffffffffffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififi {'f': 163, 'i': 77}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== flag against main: equal in 240 of 240, others []
+  kinds fffffffffffffffffffffffffffffffffffffffffffffffffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififi {'f': 163, 'i': 77}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
