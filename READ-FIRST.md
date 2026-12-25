@@ -1,6 +1,5 @@
-# Read first: the round ends, your last piece
+# Read first: the owner has decided to go on
 
-The owner closes the round and saves the budget. This comes before every order in work-notes. Start nothing beside the piece named here. At the end one block "Where this session stopped" on top of results.md (what is proven, what is open, the next step, the hashes), then end your work.
+The first full table (verify-clock, section 5) has 9 of the 12 conditions with the second thread. Three are left, and only what closes these three goes on: media-grid-fling main thread (1.01 of GTK), media-grid-zoom time of all threads, mean (1.16) and p99 (1.19). This replaces the closing note of 17:41 UTC and comes before every order in work-notes.
 
-Your last piece:
-The compile, SceneCarryTests and cargo test, point 2 (each fact with and without its piece), the complete LoomDesktop suite once. Points 3 and 5 fall away.
+**Yours stays as it is:** SceneCarryTests, point 2 (each fact with and without its piece), the complete suite. Then point 3 (a window that closes or hides during a flight), because the zoom is part of the result.
