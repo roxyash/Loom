@@ -92,7 +92,7 @@ impl Carry {
 
 impl Stage {
     fn stop_filling(&mut self, is_whole: bool) {
-        (self.is_painting, self.carry.fills) = (false, false);
+        (self.is_single, self.is_painting, self.carry.fills) = (false, false, false);
         if crate::desktop::window::tries("scales") {
             eprintln!("Z filled whole {is_whole}");
         }

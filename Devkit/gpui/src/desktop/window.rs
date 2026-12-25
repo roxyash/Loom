@@ -1348,6 +1348,7 @@ pub fn loom_host_capture(
                     Step::Frame(time) => {
                         TICK_TIME.set(Some(time));
                         let shown = SHOWN.with_borrow(Option::clone);
+                        stage::expect_single_frame();
                         NEXT.set(shown.and_then(|shown| Some(Shown { scene: carried_frame(window, cx)?, ..shown })));
                     }
                 })?;
