@@ -2,6 +2,11 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (download.swift.org is blocked here), Rust 1.100.0.
 
+## 3. Pictures, media-grid-zoom, main 82acdb12 against check-carry-2 7de3d2e9
+`pair.sh media-grid-zoom - main main+ carry`: main+ equal in 240 of 240, carry equal in 240 of 240. But only 12 steps are moved (m), 227 are full because asked (a), 1 idle. So this says little about moving, and the gain will be small. Raw: shots/media-grid-zoom-7de3d2e9.txt.
+
+Reason (traced in a debug build of the same commit): the tile's corner radius animates with its size between 8 and 2 in this scene. `Animations.flight(of:)` returns nothing for an element whose look also changes, `fly` then calls `again`, and the kept scene stays closed for the rest of the flight, because `flies` only comes back with the next change. 9 of the 10 column changes end like this. Next: carry the radius too, on check-carry-3.
+
 ## 1. Compile
 - 980e8b15 (flights), debug: the Rust library compiles (`cargo build --locked --lib --features capture`), the LoomDesktop module compiles. The test target does not: `swift build --build-tests` reports 2 errors, both in SceneCarryTests.swift (lines 108 and 172), "ambiguous use of 'loom_host_redraw()'". Log: logs/compile-980e8b15.txt.
 - Fix on check-carry-2: `RenderWindows.current.redraw()` in both places. Reason: the test imports CLoomHost and LoomDesktop, both have a function of this name; the one of LoomDesktop does exactly this call.
@@ -18,7 +23,7 @@ No picture differed, on neither commit. As written, 3 of 5 tests failed on both 
 
 ### Complete LoomDesktop suite on check-carry-2 7de3d2e9, debug, 3 processes side by side (suite.sh)
 - SceneCarryTests without the trace: 5 of 5 pass.
-- Shard 0: 1182 tests, 2 skipped, 1 test failed: DesktopStageTests.testATurnedPictureAndAFadeReachTheScreen. Alone twice: failed once, passed once, so it is random here. Main not tried yet.
+- Shard 0: 1182 tests, 2 skipped, 1 test failed: DesktopStageTests.testATurnedPictureAndAFadeReachTheScreen. Alone twice: failed once, passed once, so it is random here. Ten runs alone, idle packages building beside it: 2 of 10 failed on check-carry-2, 2 of 10 on main 82acdb12. Not caused by the branch.
 - Shard 2: 1181 tests, 0 failures. Shard 1: 1182 tests, 0 failures. Together 3545 tests. The failing test waits on the real clock while other processes run.
 
 ### Things that could break it (step 6), check-carry-2 1208697f, debug
