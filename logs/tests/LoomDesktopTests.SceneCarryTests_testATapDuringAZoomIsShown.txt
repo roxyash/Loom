@@ -1,0 +1,10 @@
+Test Suite 'Selected tests' started at 2026-12-25 17:06:33.229
+Test Suite 'SceneCarryTests' started at 2026-12-25 17:06:33.230
+Test Case 'SceneCarryTests.testATapDuringAZoomIsShown' started at 2026-12-25 17:06:33.230
+/root/r/tree-six/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:186: error: SceneCarryTests.testATapDuringAZoomIsShown : XCTAssertGreaterThanOrEqual failed: ("2") is less than ("4") - tap
+/root/r/tree-six/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:186: error: SceneCarryTests.testATapDuringAZoomIsShown : XCTAssertGreaterThanOrEqual failed: ("2") is less than ("4") - tap
+Test Case 'SceneCarryTests.testATapDuringAZoomIsShown' failed (9.051 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 17:06:42.281
+	 Executed 1 test, with 2 failures (0 unexpected) in 9.051 (9.051) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 17:06:42.281
+	 Executed 1 test, with 2 failures (0 unexpected) in 9.051 (9.051) seconds

@@ -1,0 +1,7 @@
+six-up-media-grid-zoom rc 0, parts 890, 205 s, six-up 703b97b5a72fb386e7f82bbbf83d016d4491d142 x
+two-media-grid-zoom rc 0, parts 890, 210 s, two 703b97b5a72fb386e7f82bbbf83d016d4491d142 idea 2 on idea 1
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+two-media-grid-zoom                         7.017   3.360   19.68   37.30   43.59      79   16.18    159   2.550     2  0.347
+    ssppppppppmmmmmmmmmmmmmmmmpppppppmpmpmppmmmmmmmmmmpmmmmmmmmmmppmppppppmppmpppppppppmmmmmmmmmmmmmmmpppppppmmmppppmmmmmmmppmppppppppmmpmppmmmmpmmmmmppmmmmmmmmmmmmmmmmmmmmmmppppmmmmmmmmpmmmpmmmmppppmmmmmmmmmmmmmmmmmmmmmmmpmmpmmmmmmmmmmmmpmmmmm
+six-up-media-grid-zoom                      7.133   3.393   19.68   39.68   46.86      80   16.30    158   2.579     2  0.346
+    sspppppppppmmmmmmmmmmmmmmmpppppppmpmpmppmmmmmmmmmmpmmmmmmmmmmppmppppppmppmpppppppppmmmmmmmmmmmmmmmpppppppmmmppmpmmmmmmmppmppppppppmmpmppmmmmppmmmmppmmmmmmmmmmmmmmmmmmmmmmppppmmmmmmmmpmmmpmmmpppmpmmmmmmmmmmmmmmmmmmmmmmmpmmpmmmmmmmmmmmmpmmmmm

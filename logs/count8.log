@@ -1,0 +1,13 @@
+three-media-grid-fling-AGAIN_1 rc 0, parts 890, 194 s, three 09533aa83000798aac393d2abfd40a7a20dc47fa ideas 1, 2, 3, second form
+six-media-grid-fling-AGAIN_1 rc 0, parts 890, 195 s, six 3dedac939924f1503a7e369868735bfc16c03569 
+main-media-grid-fling rc 0, parts 890, 176 s, main bed2597945bfa048617b45770abc6ebe97177810 
+six-media-grid-zoom rc 0, parts 890, 203 s, six 3dedac939924f1503a7e369868735bfc16c03569 
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+six-media-grid-fling-AGAIN_1                6.839   7.164   11.08   12.11   14.80     240    6.84      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+three-media-grid-fling-AGAIN_1              6.802   7.163   11.09   12.30   13.27     240    6.80      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-media-grid-fling                       5.244   4.200    9.26   10.22   14.19     240    5.24      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+six-media-grid-zoom                         7.022   3.312   19.66   39.67   46.78      77   16.52    161   2.560     2  0.347
+    ssppppppppmmmmmmmmmmmmmmmmpppppppmpmpmppmmmmmmmmmmpmmmmmmmmmmppmppppppmppmpppppppppmmmmmmmmmmmmmmmpppppppmmmppmpmmmmmmmppmppppppppmmpmppmmmmpmmmmmppmmmmmmmmmmmmmmmmmmmmmmppppmmmmmmmmpmmmpmmmppmmpmmmmmmmmmmmmmmmmmmmmmmmpmmpmmmmmmmmmmmmpmmmmm

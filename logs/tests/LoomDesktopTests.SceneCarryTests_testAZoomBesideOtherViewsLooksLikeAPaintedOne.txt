@@ -1,0 +1,9 @@
+Test Suite 'Selected tests' started at 2026-12-25 17:07:34.451
+Test Suite 'SceneCarryTests' started at 2026-12-25 17:07:34.457
+Test Case 'SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne' started at 2026-12-25 17:07:34.457
+/root/r/tree-six/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:186: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("5") is less than ("13") - [0, 1]
+Test Case 'SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne' failed (25.833 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 17:08:00.290
+	 Executed 1 test, with 1 failure (0 unexpected) in 25.833 (25.833) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 17:08:00.290
+	 Executed 1 test, with 1 failure (0 unexpected) in 25.833 (25.833) seconds

@@ -21,7 +21,7 @@ def take(n):
         rows.append(row)
         if n in KEEP: os.rename(main, f"{folder}/keep-{n}")
     for f in files(n): os.remove(f) if os.path.exists(f) else None
-KEEP = {31 + f for f in (2, 26, 27, 50, 51, 74, 122, 146, 147, 194, 218, 219)}
+KEEP = {31 + f for f in (2, 26, 61, 64, 182, 186, 27, 50, 51, 74, 122, 146, 147, 194, 218, 219)}
 while True:
     if files(part + 1): time.sleep(0.05); take(part); part += 1; continue
     if os.path.exists(folder + "/ended"):

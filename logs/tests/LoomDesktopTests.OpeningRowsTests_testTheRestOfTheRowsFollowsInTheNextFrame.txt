@@ -1,0 +1,9 @@
+Test Suite 'Selected tests' started at 2026-12-25 17:09:31.466
+Test Suite 'OpeningRowsTests' started at 2026-12-25 17:09:31.467
+Test Case 'OpeningRowsTests.testTheRestOfTheRowsFollowsInTheNextFrame' started at 2026-12-25 17:09:31.467
+/root/r/tree-six/Devkit/desktop/Tests/LoomDesktopTests/OpeningRowsTests.swift:110: error: OpeningRowsTests.testTheRestOfTheRowsFollowsInTheNextFrame : XCTAssertEqual failed: ("["rows [117, 118, 119]", "offset 111984.0", "height 113295.0", "bar Optional(Foundation.CGRect(origin: Foundation.CGPoint(x: 955.0, y: 1287.0), size: Foundation.CGSize(width: 3.0, height: 24.0)))"]") is not equal to ("["rows [75, 117, 118, 119]", "offset 111984.0", "height 113295.0", "bar Optional(Foundation.CGRect(origin: Foundation.CGPoint(x: 955.0, y: 1287.0), size: Foundation.CGSize(width: 3.0, height: 24.0)))"]") - 
+Test Case 'OpeningRowsTests.testTheRestOfTheRowsFollowsInTheNextFrame' failed (0.032 seconds)
+Test Suite 'OpeningRowsTests' failed at 2026-12-25 17:09:31.499
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.032 (0.032) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 17:09:31.499
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.032 (0.032) seconds

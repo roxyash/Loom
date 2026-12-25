@@ -1,0 +1,19 @@
+six-search-typing rc 0, parts 890, 278 s, six 3dedac939924f1503a7e369868735bfc16c03569 
+three-media-grid-fling rc 0, parts 890, 286 s, three 09533aa83000798aac393d2abfd40a7a20dc47fa ideas 1, 2, 3, second form
+six-media-grid-fling rc 0, parts 890, 290 s, six 3dedac939924f1503a7e369868735bfc16c03569 
+three-search-typing rc 0, parts 890, 234 s, three 09533aa83000798aac393d2abfd40a7a20dc47fa ideas 1, 2, 3, second form
+six-chat-fling-live rc 0, parts 890, 290 s, six 3dedac939924f1503a7e369868735bfc16c03569 
+three-chat-fling-live rc 0, parts 890, 289 s, three 09533aa83000798aac393d2abfd40a7a20dc47fa ideas 1, 2, 3, second form
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+six-media-grid-fling                        6.649   7.068   11.39   12.52   14.80     240    6.65      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+three-media-grid-fling                      6.672   7.091   11.15   13.27   14.80     240    6.67      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+six-search-typing                           9.956   7.589   30.07   45.53   51.71     240    9.96      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+three-search-typing                         9.959   7.594   30.07   45.49   51.71     240    9.96      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+six-chat-fling-live                         8.238   7.481   15.63   29.19  136.65     240    8.24      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+three-chat-fling-live                       8.224   7.494   15.62   29.00  136.66     240    8.22      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

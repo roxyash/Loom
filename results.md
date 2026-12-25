@@ -2,6 +2,29 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0, valgrind 3.22.0.
 
+## 5. The other scenes, the tests, the floor (check-change-1 4abebb47 against 3dedac93)
+Building since 17:20 UTC: debug tests of the plain base and of a repair, see "Tests".
+
+Counts, `count.sh six:SCENE three:SCENE`, mean and p99 of 240 steps, M:
+
+| scene | 3dedac93 | 4abebb47 | pictures against main |
+|---|---|---|---|
+| media-grid-fling | 6.649, again 6.839 / p99 12.52, 12.11 | 6.672, again 6.802 / 13.27, 12.30 | 240 of 240 equal |
+| search-typing | 9.956 / 45.53 | 9.959 / 45.49 (+0.03 %) | 240 of 240 equal |
+| chat-fling-live | 8.238 / 29.19 | 8.224 / 29.00 (-0.17 %) | 240 of 240 equal |
+
+- media-grid-fling: two runs of the same code are 0.19 apart, so 0.2 % can't be decided there. The first pair is +0.35 %, the second -0.5 %.
+- Seen beside it: 3dedac93 itself is much dearer than main in media-grid-fling, 6.65 and 6.84 against 5.24. Not looked for the cause.
+
+### Floor
+Of the 34 to 40 M that steps 50 and 146 still cost, by table (tables/split-ideas123.txt, step 50 / 146): layout and state 3.3 / 3.3, renderer, scene and bench 11.3 / 4.7, painting (walk, boxes, texts, looks, notes, photos asked) 16.3 / 14.7, motions 9.0 / 10.5.
+- If starting the motions cost no more than reading them (3.5 M, main step 51), 146 would stand at 27 and 50 at 34.7. With the photos of step 50 still in the atlas at 27.5.
+- So 21 M can't be reached while a change step paints every tile in the window: about 15 M painting, 3.3 M layout and state, 4.7 M or more for scene, renderer and bench are 23 M before any motion starts. The painting is the floor, that is what idea D (KEY keep) is about.
+- What is left in the motions is flat, no function above 8 % of the step.
+
+### Steps 61, 64, 182 and 186 of 3dedac93 (tables/split-steps-61-64-182-186.txt)
+19.27, 16.07, 9.95 and 9.54 M. All painting: walk 8.40, 7.65, 3.74, 3.61, motions 2.91, 2.54, 2.72, 2.64, boxes 2.03, 1.91, 0.85, 0.83, layout 0.1 each, no state change. Step 61 has 2.06 in "frame, rest", the others 0.5 to 0.7.
+
 ## 4. Idea B: what works, one count per commit (check-change-1, base 3dedac93)
 Commands: `count.sh PKG:media-grid-zoom`, `raw.sh media-grid-zoom - PKG`, `sums.py main.sums PKG.sums`. M user instructions of the main thread. Libraries and scripts as in section 1.
 

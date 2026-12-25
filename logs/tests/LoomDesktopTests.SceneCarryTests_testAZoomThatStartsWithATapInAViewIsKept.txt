@@ -1,0 +1,9 @@
+Test Suite 'Selected tests' started at 2026-12-25 17:08:19.443
+Test Suite 'SceneCarryTests' started at 2026-12-25 17:08:19.455
+Test Case 'SceneCarryTests.testAZoomThatStartsWithATapInAViewIsKept' started at 2026-12-25 17:08:19.455
+/root/r/tree-six/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:186: error: SceneCarryTests.testAZoomThatStartsWithATapInAViewIsKept : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("18") - 
+Test Case 'SceneCarryTests.testAZoomThatStartsWithATapInAViewIsKept' failed (7.58 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 17:08:27.035
+	 Executed 1 test, with 1 failure (0 unexpected) in 7.58 (7.58) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 17:08:27.036
+	 Executed 1 test, with 1 failure (0 unexpected) in 7.58 (7.58) seconds

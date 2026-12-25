@@ -1,0 +1,9 @@
+Test Suite 'Selected tests' started at 2026-12-25 17:09:01.025
+Test Suite 'SceneCarryTests' started at 2026-12-25 17:09:01.026
+Test Case 'SceneCarryTests.testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList' started at 2026-12-25 17:09:01.026
+/root/r/tree-six/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:186: error: SceneCarryTests.testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - 
+Test Case 'SceneCarryTests.testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList' failed (1.84 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 17:09:02.867
+	 Executed 1 test, with 1 failure (0 unexpected) in 1.84 (1.84) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 17:09:02.867
+	 Executed 1 test, with 1 failure (0 unexpected) in 1.84 (1.84) seconds
