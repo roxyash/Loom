@@ -1,0 +1,9 @@
+clip | a_box_right_under_an_opaque_photo_is_left_out_without_visual_change ... FAILED
+bounds | a_box_right_under_an_opaque_photo_is_left_out_without_visual_change ... FAILED
+image | a_box_right_under_an_opaque_photo_is_left_out_without_visual_change ... FAILED
+opaque | a_box_comes_back_when_the_photo_over_it_goes_moves_or_lets_light_through ... FAILED, a_box_is_drawn_while_the_photo_over_it_finds_no_place ... FAILED, a_box_right_under_an_opaque_photo_is_left_out_without_visual_change ... FAILED
+thin | a_box_is_under_a_photo_when_it_has_no_device_pixel_of_its_own ... FAILED
+known | a_box_is_drawn_while_the_photo_over_it_finds_no_place ... FAILED
+blocks | one_pixel_that_lets_light_through_makes_a_picture_not_opaque ... FAILED
+failed | a_box_is_drawn_while_the_photo_over_it_finds_no_place ... FAILED
+done
