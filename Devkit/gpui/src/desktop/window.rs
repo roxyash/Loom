@@ -212,7 +212,7 @@ fn carried_frame(window: &mut Window, cx: &mut App) -> Option<stage::Scene> {
     }
     let carried = stage::carry::carried(time)?;
     media::sweep(cx, window);
-    let scene = carried.shown()?;
+    let scene = carried.into_scene()?;
     media::read_asked();
     loom_host_fly();
     Some(scene)
