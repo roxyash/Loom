@@ -1,0 +1,10 @@
+[0/3] Write swift-version-6A52383ED409C6A7.txt
+[1/2] Linking loom-plans-tool
+[0/1] Planning build
+[1/1] Compiling plugin LoomPlans
+Building for production...
+[1/5] Write swift-version-6A52383ED409C6A7.txt
+[2/7] Linking loom-plans-tool
+[3/7] Compile Loom plans
+[4/7] Copying Plans
+Build complete! (2.28s)

@@ -1,0 +1,100 @@
+[0/3] Write swift-version-6A52383ED409C6A7.txt
+[2/4] Compiling LoomCore AccessibilityAction.swift
+/root/r/tree-main/Sources/LoomCore/TextRollModel.swift:9:16: warning: stored property 'curve' of 'Sendable'-conforming struct 'TextRollSpec' has non-Sendable type 'LoomTiming'; this is an error in the Swift 6 language mode
+  7 |     public var delay: Double = 0
+  8 |     public var turns = 2
+  9 |     public var curve = LoomTiming.bezier(0.25, 0, 0.2, 1)
+    |                `- warning: stored property 'curve' of 'Sendable'-conforming struct 'TextRollSpec' has non-Sendable type 'LoomTiming'; this is an error in the Swift 6 language mode
+ 10 | 
+ 11 |     public init?(_ v: Value) {
+
+/root/r/tree-main/Sources/LoomCore/Motion.swift:4:13: note: consider making enum 'LoomTiming' conform to the 'Sendable' protocol
+  2 | import LoomCoreAnimation
+  3 | 
+  4 | public enum LoomTiming: Hashable {
+    |             `- note: consider making enum 'LoomTiming' conform to the 'Sendable' protocol
+  5 |     case named(String)
+  6 |     case bezier(Double, Double, Double, Double)
+
+/root/r/tree-main/Sources/LoomCore/TextBuiltins.swift:834:70: warning: will never be executed
+ 831 |             let kind = classifyLowerNeedle(needle)
+ 832 |             if kind == 1 {
+ 833 |                 if knownASCII {
+     |                    `- note: condition always evaluates to false
+ 834 |                     return findLowerASCII(bytes, needle, knownASCII: true) != nil
+     |                                                                      `- warning: will never be executed
+ 835 |                 }
+ 836 |                 if let at = findLowerASCII(bytes, needle, knownASCII: false) {
+
+/root/r/tree-main/Sources/LoomCore/TextBuiltins.swift:846:40: warning: will never be executed
+ 844 |                 }
+ 845 |             } else if kind == 2 {
+ 846 |                 if knownASCII { return false }
+     |                    |                   `- warning: will never be executed
+     |                    `- note: condition always evaluates to false
+ 847 |                 if let at = findLowerCyrillic(bytes, needle) {
+ 848 |                     if isBoundary(bytes, before: at), isBoundary(bytes, after: at + needle.count) { return true }
+
+/root/r/tree-main/Sources/LoomCore/TextBuiltins.swift:874:32: warning: will never be executed
+ 872 |             let kind = classifyLowerNeedle(needle)
+ 873 |             if kind == 1 {
+ 874 |                 if knownASCII, isPlain(bytes) {
+     |                    |           `- warning: will never be executed
+     |                    `- note: condition always evaluates to false
+ 875 |                     return findLowerASCII(bytes, needle, knownASCII: true) ?? -1
+ 876 |                 }
+[2/4] Write Objects.LinkFileList
+[3/4] Linking loom-plans-tool
+[0/1] Planning build
+[1/1] Compiling plugin LoomPlans
+Building for production...
+[1/5] Write swift-version-6A52383ED409C6A7.txt
+[3/9] Compiling LoomCore AccessibilityAction.swift
+/root/r/tree-main/Sources/LoomCore/TextRollModel.swift:9:16: warning: stored property 'curve' of 'Sendable'-conforming struct 'TextRollSpec' has non-Sendable type 'LoomTiming'; this is an error in the Swift 6 language mode
+  7 |     public var delay: Double = 0
+  8 |     public var turns = 2
+  9 |     public var curve = LoomTiming.bezier(0.25, 0, 0.2, 1)
+    |                `- warning: stored property 'curve' of 'Sendable'-conforming struct 'TextRollSpec' has non-Sendable type 'LoomTiming'; this is an error in the Swift 6 language mode
+ 10 | 
+ 11 |     public init?(_ v: Value) {
+
+/root/r/tree-main/Sources/LoomCore/Motion.swift:4:13: note: consider making enum 'LoomTiming' conform to the 'Sendable' protocol
+  2 | import LoomCoreAnimation
+  3 | 
+  4 | public enum LoomTiming: Hashable {
+    |             `- note: consider making enum 'LoomTiming' conform to the 'Sendable' protocol
+  5 |     case named(String)
+  6 |     case bezier(Double, Double, Double, Double)
+
+/root/r/tree-main/Sources/LoomCore/TextBuiltins.swift:834:70: warning: will never be executed
+ 831 |             let kind = classifyLowerNeedle(needle)
+ 832 |             if kind == 1 {
+ 833 |                 if knownASCII {
+     |                    `- note: condition always evaluates to false
+ 834 |                     return findLowerASCII(bytes, needle, knownASCII: true) != nil
+     |                                                                      `- warning: will never be executed
+ 835 |                 }
+ 836 |                 if let at = findLowerASCII(bytes, needle, knownASCII: false) {
+
+/root/r/tree-main/Sources/LoomCore/TextBuiltins.swift:846:40: warning: will never be executed
+ 844 |                 }
+ 845 |             } else if kind == 2 {
+ 846 |                 if knownASCII { return false }
+     |                    |                   `- warning: will never be executed
+     |                    `- note: condition always evaluates to false
+ 847 |                 if let at = findLowerCyrillic(bytes, needle) {
+ 848 |                     if isBoundary(bytes, before: at), isBoundary(bytes, after: at + needle.count) { return true }
+
+/root/r/tree-main/Sources/LoomCore/TextBuiltins.swift:874:32: warning: will never be executed
+ 872 |             let kind = classifyLowerNeedle(needle)
+ 873 |             if kind == 1 {
+ 874 |                 if knownASCII, isPlain(bytes) {
+     |                    |           `- warning: will never be executed
+     |                    `- note: condition always evaluates to false
+ 875 |                     return findLowerASCII(bytes, needle, knownASCII: true) ?? -1
+ 876 |                 }
+[3/9] Write Objects.LinkFileList
+[4/9] Linking loom-plans-tool
+[5/9] Compile Loom plans
+[6/9] Copying Plans
+Build complete! (605.63s)
