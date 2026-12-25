@@ -889,7 +889,7 @@ final class SceneCarryTests: XCTestCase {
                 if isWhole, step > 8, step < 16, step % 2 == 1 { photos.deliver { $0 == 1 + 50 * (step - 9) } }
             }
         }
-        let shown = try compare(6...34, in: views([source], photos), carried: 21, film(isWhole: true))
+        let shown = try compare(6...34, in: views([source], photos), carried: 21, "", film(isWhole: true))
         XCTAssertNotEqual(shown.carried.picture, try play(views([source], photos), 34, carries: true, film(isWhole: false)).picture)
     }
 
