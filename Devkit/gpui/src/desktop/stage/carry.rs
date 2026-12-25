@@ -430,7 +430,7 @@ impl Carry {
     fn postpone(&mut self, photo: Option<u32>, note: &Note, clip: Bounds<Pixels>) -> bool {
         let Some(&part) = self.open_parts.last() else { return false };
         let (known, Note { first, seat, .. }) = (&self.parts[part], *note);
-        let is_alone = part + 1 == self.parts.len() && known.first == first && known.seat == seat;
+        let is_alone = self.parts[part + 1..].iter().all(|child| child.parent != Some(part)) && known.first == first && known.seat == seat;
         self.late.push(Late { part, photo, first, seat, cut: self.open_cuts.last().copied(), clip });
         photo.is_none() || is_alone
     }
