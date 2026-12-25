@@ -897,6 +897,7 @@ impl Item {
         match &self.shape {
             Shape::Quad(bounds, ..) => !bounds.intersects(&self.clip),
             Shape::Image(draw) => !draw.bounds.intersects(&self.clip),
+            Shape::Turned(turned) => !turned.bounds().intersects(&self.clip),
             _ => false,
         }
     }
@@ -1009,7 +1010,7 @@ impl Scene {
     }
 
     pub fn numbers(&self) -> Vec<(u64, [f32; 18])> {
-        self.items().iter().map(|item| (item.key(), item.numbers())).collect()
+        self.items().iter().filter(|item| !item.is_outside()).map(|item| (item.key(), item.numbers())).collect()
     }
 
     pub fn paint(&self, window: &mut Window, cx: &mut gpui::App) {
