@@ -42,6 +42,24 @@ struct ShownChildren: Sequence, IteratorProtocol {
 enum Tries {
     static let all = Set((ProcessInfo.processInfo.environment["TRY"] ?? "").split(separator: ",").map(String.init))
     static let carry = all.contains("carry")
+    static let log = all.contains("log")
+    static var layouts = 0
+    static var measured: [(element: Element, bytes: Int, layouts: Int)] = []
+    static func report(_ root: Element, _ size: CGSize, _ time: Double) {
+        guard !measured.isEmpty else { return }
+        var sums: [String: (Int, Int, Int, Set<ObjectIdentifier>)] = [:]
+        for (e, bytes, made) in measured {
+            let top = sequence(first: e, next: \.parent).reduce(e) { $1 }
+            let y = Painter.window(e).ty
+            let place = top !== root ? "gone" : y + Double(e.frame.height) < 0 ? "above" : y > Double(size.height) ? "below" : "shown"
+            var sum = sums[place + (made > 0 ? " new" : " known")] ?? (0, 0, 0, [])
+            (sum.0, sum.1, sum.2) = (sum.0 + 1, sum.1 + bytes, sum.2 + made)
+            sum.3.insert(ObjectIdentifier(e))
+            sums[place + (made > 0 ? " new" : " known")] = sum
+        }
+        measured = []
+        FileHandle.standardError.write(Data(("TEXTS \(Int((time * 120).rounded()) - 30) " + sums.sorted { $0.key < $1.key }.map { "\($0.key): calls \($0.value.0) views \($0.value.3.count) layouts \($0.value.2) bytes \($0.value.1)" }.joined(separator: " | ") + "\n").utf8))
+    }
 }
 
 final class Painter {
@@ -396,6 +414,7 @@ final class Painter {
             if !carry.flies, let resting = carry.restingWake { wake = min(wake ?? resting, resting) }
         }
         awaitsRaised = !held.isEmpty || !presented.isEmpty
+        if Tries.log { Tries.report(root, size, time) }
         glass.end(keepingLast: oldestTurn < turn)
         if flights == nil, !awaitsRaised, lifted.isEmpty { animations.end() }
         return wake

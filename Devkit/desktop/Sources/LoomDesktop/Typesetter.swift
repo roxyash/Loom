@@ -678,6 +678,7 @@ final class Typesetter: TextMeasurer, LoomSpanTextLayout {
 
     private func layout(_ key: Key, _ headerWidths: [CGFloat?]) -> TextLayout {
         if let known = layouts[key] { return known }
+        Tries.layouts += 1
         let made = TextLayout(key, headerWidths: headerWidths, type: self)
         layouts[key] = made
         return made
@@ -1022,7 +1023,9 @@ final class Typesetter: TextMeasurer, LoomSpanTextLayout {
 
     func measureText(_ element: Element, maxWidth: CGFloat) -> CGSize {
         if let hosted = hosted(element) { return hosted.size }
+        let before = Tries.layouts
         let text = text(element), made = block(element, text, width: maxWidth)
+        if Tries.log { Tries.measured.append((element, made.text.utf8.count, Tries.layouts - before)) }
         if element.textLayout === text { text.measured = made } else { element.textLayout = made }
         return made.size
     }
