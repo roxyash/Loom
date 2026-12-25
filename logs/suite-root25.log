@@ -1,0 +1,17 @@
+tests 9995 bundle .build/debug/LoomPackageTests.xctest
+part /root/r/suite/root25/n3.aa rc 0 	 Executed 700 tests, with 4 tests skipped and 0 failures (0 unexpected) in 19.816 (19.816) seconds
+part /root/r/suite/root25/n0.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 33.156 (33.156) seconds
+part /root/r/suite/root25/n1.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 34.377 (34.377) seconds
+part /root/r/suite/root25/n2.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 99.306 (99.306) seconds
+part /root/r/suite/root25/n2.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 27.795 (27.795) seconds
+part /root/r/suite/root25/n0.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 123.156 (123.156) seconds
+part /root/r/suite/root25/n3.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 164.549 (164.549) seconds
+part /root/r/suite/root25/n1.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 152.905 (152.905) seconds
+part /root/r/suite/root25/n1.ac rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 56.317 (56.317) seconds
+part /root/r/suite/root25/n0.ac rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 88.402 (88.402) seconds
+part /root/r/suite/root25/n1.ad rc 0 	 Executed 408 tests, with 0 failures (0 unexpected) in 25.957 (25.957) seconds
+part /root/r/suite/root25/n2.ac rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 165.964 (165.964) seconds
+part /root/r/suite/root25/n2.ad rc 0 	 Executed 388 tests, with 0 failures (0 unexpected) in 12.447 (12.447) seconds
+part /root/r/suite/root25/n0.ad rc 0 	 Executed 426 tests, with 0 failures (0 unexpected) in 139.711 (139.711) seconds
+part /root/r/suite/root25/n3.ac rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 236.328 (236.328) seconds
+part /root/r/suite/root25/n3.ad rc 0 	 Executed 373 tests, with 0 failures (0 unexpected) in 83.784 (83.784) seconds

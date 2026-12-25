@@ -1,8 +1,10 @@
 # whole: results, newest first
 
+Correction: the clock times that stood in the headings were estimated by hand and wrong, they are taken out. The times of the commits of this branch are right.
+
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0. Glibc 2.39.
 
-## 9. check-wheel-14 3c82bbc4, media-grid-zoom (18:55 UTC)
+## 9. check-wheel-14 3c82bbc4, media-grid-zoom
 - Library, tests and Release compile, nothing had to be fixed.
 - Pictures against main bed25979: 240 of 240 byte for byte equal, 225 moved. Photos: all 560 at the same step, in the same size, with the same pixels.
 - `count.sh fourteen:media-grid-zoom main:media-grid-zoom:AGAIN=4`, nothing else running, million user instructions of the main thread:
@@ -22,7 +24,7 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
   - Six other SceneCarryTests, only by the number of moved steps: testAChangeThatComesWithNewPhotosIsShown 3 for 8, testATapDuringAZoomIsShown 2 for 4, testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan 5 for 24, testAZoomIsKeptAgainAfterATap 5 for 24, testAZoomThatStartsWithATapInAViewIsKept 0 for 18, testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList 0 for 12.
   - PageTests.testSelectedTextKeepsTheKeyboardFromTheSearch: fails alone 3 of 3, and on main bed25979 with main's library also 3 of 3. So it is not from this branch. It passed on this machine about half an hour earlier in the suite of check-wheel-10. Cause not known.
 
-## 12. check-wheel-25 486396af, media-grid-zoom: the last number (21:25 UTC)
+## 12. check-wheel-25 486396af, media-grid-zoom: the last number
 - Library, tests and Release compile, nothing had to be fixed.
 - Pictures against main bed25979: 240 of 240 byte for byte equal, 229 moved in that run. Photos: all 560 at the same step, in the same size, with the same pixels.
 - `count.sh twentyfive:media-grid-zoom main:media-grid-zoom:AGAIN=7`, nothing else running, million user instructions of the main thread, x86_64:
@@ -38,9 +40,13 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
 - Painted steps: [2, 26, 50, 74, 98, 122, 146, 170, 194, 218]. **Only the ten changes of the column count are left.**
 - Change frames, main / check-wheel-25: 2: 24.5 / 24.3, 26: 39.9 / 38.0, 50: 46.5 / 44.4, 74: 24.5 / 24.0, 98: 16.6 / 17.0, 122: 31.9 / 31.6, 146: 37.3 / 35.6, 170: 19.2 / 19.4, 194: 30.8 / 30.9, 218: 46.4 / 44.9.
 - Steps dearer than main by more than 1 % (step, main, wheel-25): [(98, 16.6, 17.0), (170, 19.2, 19.4)].
-- Suites: SUITE25
+- Suites, debug:
+  - LoomDesktop: 3586 run, 2 skipped, 2 tests failed, both only by the number of moved steps: testATextOfAnotherSizeInAPressedTileIsShown (1 for 6) and testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack (1 for 24). KEY apps reported both on check-wheel-22.
+  - Root suite (LoomCore changed): 9995 run, 6 skipped, 0 failed.
+  - `cargo test --locked --lib --features capture`: 870 passed, 1 FAILED, 13 ignored: a_part_in_place_is_painted_between_the_shapes_that_fly, carry.rs:1565, picture number 3274 instead of 3275. Alone 3 of 3 failed. The test compares the numbers of pictures; 0cc3afc7, after check-wheel-25, changes it to their pixels. The test does not exist on main.
+  - PageTests.testSelectedTextKeepsTheKeyboardFromTheSearch passed here. It failed in the suites of check-wheel-14 and 21 and 3 of 3 times on main in between. So it comes and goes on this machine, on main too.
 
-## 11. check-wheel-21 b51c5128, media-grid-zoom (20:35 UTC)
+## 11. check-wheel-21 b51c5128, media-grid-zoom
 - Library, tests and Release compile, nothing had to be fixed.
 - Pictures against main bed25979: 240 of 240 byte for byte equal, 227 moved in that run. Photos: all 560 at the same step, in the same size, with the same pixels.
 - `count.sh twentyone:media-grid-zoom main:media-grid-zoom:AGAIN=6`, nothing else running, million user instructions of the main thread:
@@ -59,7 +65,7 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
 - SceneCarryTests, debug, each alone, once: no picture differs. One of them fails, testAWheelDuringAZoomMovesTheKeptScene, wheel -30: 13 moved steps, 14 are wanted, the same as KEY apps saw on check-wheel-20.
 - Suites, debug: LoomDesktop 3581 run, 2 skipped, 2 tests failed: the wheel test above and PageTests.testSelectedTextKeepsTheKeyboardFromTheSearch, that fails on main too (section 9). Root suite 9995 run, 6 skipped, 0 failed. cargo test --locked --lib --features capture: 869 passed, 0 failed, 13 ignored.
 
-## 10. check-wheel-20 dc387e29, media-grid-zoom (20:00 UTC)
+## 10. check-wheel-20 dc387e29, media-grid-zoom
 - Library and Release compile, nothing had to be fixed, the last two commits included. The tests were not built here, KEY apps has them.
 - Pictures against main bed25979: 240 of 240 byte for byte equal, 227 moved in that run. Photos: all 560 at the same step, in the same size, with the same pixels.
 - `count.sh twenty:media-grid-zoom main:media-grid-zoom:AGAIN=5`, nothing else running, million user instructions of the main thread:
@@ -74,7 +80,7 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
 - Change frames, main / check-wheel-20: 2: 24.5 / 24.8, 26: 39.9 / 39.7, 50: 46.5 / 46.8, 74: 24.4 / 25.4, 98: 16.6 / 17.9, 122: 31.9 / 33.0, 146: 37.3 / 37.9, 170: 19.2 / 20.4, 194: 30.8 / 32.0, 218: 46.5 / 46.9.
 - Steps dearer than main by more than 1 % (step, main, wheel-20): [(2, 24.5, 24.8), (64, 14.7, 17.2), (74, 24.4, 25.4), (98, 16.6, 17.9), (122, 31.9, 33.0), (146, 37.3, 37.9), (170, 19.2, 20.4), (184, 8.6, 9.9), (194, 30.8, 32.0)].
 
-## 9b. Why the change frames 74, 98, 122 and 170 are dearer on check-wheel-14 than on main (19:35 UTC)
+## 9b. Why the change frames 74, 98, 122 and 170 are dearer on check-wheel-14 than on main
 Command: `count.sh fourteen:media-grid-zoom:KEEP=1 main:media-grid-zoom:KEEP=1` with KEEP in reap.py set to these steps, then `parts98.py` and `diff98.py`. K instructions, inclusive, difference wheel-14 minus main. The lines overlap: `enter` contains a part of SceneCarry and loom_carry_*, `fly` contains `flies`, `shown` contains a part of `found`. Don't add them up.
 
 | part | 74 | 98 | 122 | 170 |
@@ -97,7 +103,7 @@ Command: `count.sh fourteen:media-grid-zoom:KEEP=1 main:media-grid-zoom:KEEP=1` 
 - What the four cheap commits save (animated update, 0.21 to 0.49 M) does not cover that.
 - Callers of the additional memcpy in step 170, where no photo arrives: logs/memcpy98.txt. `Animations.shown` copies 174 K more, and `Motion.recoloring` costs 105 K more in exclusivity checks than `Motion.dressing` did, that it replaced (280 against 175).
 
-## 8. check-wheel-10 c888aafc: 4.21 against 12.70, pictures equal in 240 of 240 steps (17:25 UTC)
+## 8. check-wheel-10 c888aafc: 4.21 against 12.70, pictures equal in 240 of 240 steps
 - Library, tests and Release compile, nothing had to be fixed. The bench is the one of main.
 - Pictures of media-grid-zoom against main bed25979 (`raw.sh`, `sums.py`): 240 of 240 byte for byte equal, 225 moved. Photos: 560 asked for on both sides, all at the same step, in the same size, with the same pixels.
 - Counts, `count.sh ten:media-grid-zoom main:media-grid-zoom:AGAIN=3`, million user instructions of the main thread:
@@ -113,7 +119,7 @@ Command: `count.sh fourteen:media-grid-zoom:KEEP=1 main:media-grid-zoom:KEEP=1` 
 - SceneCarryTests, debug, each alone, once: no picture differs. 8 tests fail by the number of moved steps: the seven of section 7 and testAChangeThatComesWithNewPhotosIsShown (3 for 8, "no photo").
 - The causes of the painted steps and the complete suite are next.
 
-## 8b. check-wheel-10: causes of the 14 painted steps, and the suites (18:00 UTC)
+## 8b. check-wheel-10: causes of the 14 painted steps, and the suites
 Log: scripts/why10.py, logs/why-zoom-wheel-10.txt (the log build plays the same 14 steps in full).
 
 | step | main / wheel-10 | what paints it | could it be moved? |
@@ -125,7 +131,7 @@ Log: scripts/why10.py, logs/why-zoom-wheel-10.txt (the log build plays the same 
 - Photos that arrive (question 6): 0 full steps now.
 - Suite LoomDesktop, complete, debug: 3579 run, 2 skipped, 8 tests failed, the 8 SceneCarryTests of section 8, none by a picture. `cargo test --locked --lib --features capture`: 866 passed, 0 failed, 13 ignored. Root suite, complete: 9995 run, 6 skipped, 0 failed.
 
-## 7. check-wheel-7 c066356e, and check-whole-3 70f66e6d = the same plus one fix (16:00 UTC)
+## 7. check-wheel-7 c066356e, and check-whole-3 70f66e6d = the same plus one fix
 - Both compile (library, tests, Release) without a fix.
 - **Pictures of media-grid-zoom against main, all 240 steps (more than the asked ones): 240 of 240 equal on check-wheel-7, and on check-whole-3.** 191 moved in both.
 - **The wrong picture is found and fixed on check-whole-3.** testRowsThatAWheelBuildsWhileTheirListFliesAreShown: the last row was missing in the moved scene. `meetRows` took only rows without a render object for new ones. A row that was built before, released and built again is a used element and still has its Look, so it was not seen as new and was not painted. Now the rows that were added to the built range count as new. After it that test passes, and no picture differs in any of the SceneCarryTests.
@@ -135,7 +141,7 @@ Log: scripts/why10.py, logs/why-zoom-wheel-10.txt (the log build plays the same 
 - Complete suites on check-whole-3 70f66e6d: LoomDesktop 3576 run, 2 skipped, 7 tests failed, the SceneCarryTests above, none by a picture. Root suite 9995 run, 6 skipped, 0 failed. `cargo test --locked --lib --features capture`: 862 passed, 0 failed, 13 ignored.
 - Counts on check-whole-3 (`count.sh three-arrive:media-grid-zoom three:media-grid-zoom:QUIET=1`, nothing else running): with the experiment mean 4.20, p99 39.49, max 46.85, 224 moved, as on check-wheel-6. As it is: mean 7.02, 161 moved; the same package beside a build gave 8.87 and 110 moved. That form depends on when the photos arrive, so its mean is not a stable number. The experiment form is.
 
-## 6. check-wheel-6 3dedac93: counts, and the experiment with loom_host_arrive (15:20 UTC)
+## 6. check-wheel-6 3dedac93: counts, and the experiment with loom_host_arrive
 Commands: `count.sh six:media-grid-zoom main:media-grid-zoom:AGAIN=2`, `count.sh six-arrive:media-grid-zoom`. Million user instructions of the main thread. Moved is counted here in the callgrind run. The experiment is one line in BenchPictures.photo(), not on any branch.
 
 | media-grid-zoom | mean of 240 | 10 change frames | step after each | p99 (third largest) | max | moved |
@@ -158,27 +164,27 @@ Commands: `count.sh six:media-grid-zoom main:media-grid-zoom:AGAIN=2`, `count.sh
 - KEY apps runs SceneCarryTests on the same commit, so I leave these to it.
 - The count shows 129 moved steps with wheel-6, the picture run 191: under callgrind the photos arrive spread over more steps, and each one is a painted step there.
 
-## 5. check-wheel-6 3dedac93, media-grid-zoom against main bed25979: pictures equal in 240 of 240 steps (15:00 UTC)
+## 5. check-wheel-6 3dedac93, media-grid-zoom against main bed25979: pictures equal in 240 of 240 steps
 - Library, Swift, tests and Release compile without an error and without a fix.
 - Command: `raw.sh media-grid-zoom 0,...,239 six`, `sums.py main.sums six.sums`: 240 of 240 byte for byte equal, 191 moved, 48 painted (45 asked, 3 the kept scene refused), 1 idle. Steps 217 to 228 are repaired.
 - Photos (`asks.c`, `asks.py`): 560 asked for on both sides, all 560 at the same step, in the same size, with the same pixels.
 - Counts, the experiment with loom_host_arrive and the suite are running.
 
-## 4. Third state, check-whole-2 ae702a1a = e45ad74f plus my fixes, pictures of all 240 steps against main (14:50 UTC)
+## 4. Third state, check-whole-2 ae702a1a = e45ad74f plus my fixes, pictures of all 240 steps against main
 Command: `raw.sh media-grid-zoom 0,...,239 whole2`, `sums.py`, `diffs.py`.
 - 227 steps moved (222 before), 12 painted. Photos: 560 asked for on both sides, at the same step except 64 (main 10, candidate 0), 200 (0 / 4) and 209 (0 / 6).
 - Steps 0 to 62 equal, all of them. 79 of 240 equal in all. The first different step is 63, the third wheel step: main asks again for 10 photos in their new size as soon as the wheel brings the final place of a flying tile into the window, a moved step did not look. The author has the same fix in b21ce334 (check-wheel-6), my own one is dropped.
 - SceneCarryTests on it, 16 of 17 pass, testAWheelDuringAZoomMovesTheKeptScene fails by the number of moved steps only.
 - Now going on with check-wheel-6 3dedac93, as work-notes says (state 14:24 UTC).
 
-## 2a. PICTURES ARE NOT EQUAL: media-grid-zoom, e45ad74f against main, 180 of 240 steps differ (14:20 UTC)
+## 2a. PICTURES ARE NOT EQUAL: media-grid-zoom, e45ad74f against main, 180 of 240 steps differ
 Command: `pair.sh media-grid-zoom 26,64,140 main main+ whole`, 222 steps moved. Main against main: 240 of 240 equal, so this is not noise. The numbers of section 3 are therefore not a result for a pull request yet.
 - Correction: an earlier push said the steps are equal again from 180 on. That was wrong, pair.sh prints only the first 120 of them. Every differing step with its size is in logs/diffs-zoom.txt (`scripts/raw.sh`, `scripts/diffs.py`).
 - Step 64: the photos of the row that comes in at the lower edge are there on the candidate, main still shows the placeholders (142266 pixels, up to 183 levels).
 - Step 140: same photos at the same places, drawn from a bitmap of another size, seen at the edges inside them (32189 pixels, 847 of them by more than 40 levels).
 - The raw pictures of all 240 steps are being made to sort every step into these two kinds or others.
 
-## 2b. Where the different pictures come from (14:35 UTC), being fixed on check-whole-2
+## 2b. Where the different pictures come from, being fixed on check-whole-2
 - Photos are asked for at other steps than on main (log of loom_image_create, scripts/asks.c, steps 0 to 239): main 28: 0, 29: 4, 30: 6, candidate 28: 10, and so on, 560 asks against 586. When a row that was outside comes in, `carry.isLate` makes every tile in it count as visible, also the ones still outside, so their photos are asked for and shown up to a few steps early. ae702a1a on check-whole-2 limits that to the part that is resumed.
 - Step 218 to 228: a tile at the left upper edge ends at another height than on main, so it is a place, not a photo. Cause open.
 - `cargo test --lib --features capture carry` on ecb395eb: 16 passed, 0 failed, with the new test for a part that comes in before its photo.
@@ -194,7 +200,7 @@ Command: `pair.sh media-grid-zoom 26,64,140 main main+ whole`, 222 steps moved. 
 
 Answer to 6: photos that arrive make 1 full step (140), 17.0 M instructions, and only because of the loss at 139. Photos that are missing make 4 full steps, 12.8, 15.9, 16.3 and 18.9 M. A fix for these five is written on check-whole-2 and is being tested.
 
-## 3. First answer: media-grid-zoom, candidate check-wheel-2 e45ad74f against main bed25979 (14:05 UTC)
+## 3. First answer: media-grid-zoom, candidate check-wheel-2 e45ad74f against main bed25979
 Command: `count.sh main:media-grid-zoom`, `count.sh whole:media-grid-zoom main:media-grid-zoom:AGAIN=1`. Million user instructions of the main thread, callgrind, x86_64. Raw: frames/*.json.
 
 | | mean of 240 | 10 change frames | step after each | p99 (third largest) | max |
@@ -219,7 +225,7 @@ Command: `count.sh main:media-grid-zoom`, `count.sh whole:media-grid-zoom main:m
 ## 0. State 13:50 UTC
 The candidate is now check-wheel-2 e45ad74f (work-notes, state 13:30). 1a and 1b below were made on the older base 598f665a before that was read. My four commits from there (9df0182c, 004de201, 0d85ec45, 20dc934d) were NOT pushed to check-whole-1, which had moved on in the meantime. Library, tests and Release of e45ad74f are being built incrementally, main bed25979 Release too.
 
-## 1b. Why too few steps moved in SceneCarryTests, fixes on check-whole-1 (13:43 UTC)
+## 1b. Why too few steps moved in SceneCarryTests, fixes on check-whole-1
 Read from a throwaway log (scripts/why.py) in the debug tests. Once a frame could not be kept, `flies` is false and nothing tries again before the next change, so ONE refusal costs the rest of the flight.
 - Replayed rows with pictures: RowReplay.replay called `carry.halt()` for each row that has a picture. Fixed in 9df0182c: such a row rests in the kept scene, its pictures are kept alive in each moved step, a picture that changed ends the scene, a pending one waits. New test testReplayedRowsWithPicturesRestBesideAFlight. The theme case passes with it.
 - Size change during a zoom: afterwards nothing flies (settle: 0 curves), so nothing can be moved. The wanted number in the test was too high, changed.
@@ -227,7 +233,7 @@ Read from a throwaway log (scripts/why.py) in the debug tests. Once a frame coul
 - testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne still fails, 10 of 12 seeds, only by the number of moved steps: `again` in Painter.scroller, the fading scroll bar after a wheel. Left to the author as asked.
 - After this 5 of the 6 tests pass, no picture comparison failed in any run. Log: logs/scenecarry-2.txt.
 
-## 1a. SceneCarryTests, debug, check-whole-1 fc50c106 (13:20 UTC)
+## 1a. SceneCarryTests, debug, check-whole-1 fc50c106
 Command: `LoomDesktopPackageTests.xctest LoomDesktopTests.SceneCarryTests/NAME`, each test in its own process, once so far.
 - Pass: testACarriedZoomLooksLikeAPaintedOne, testAPhotoThatArrivesDuringAZoomIsShown.
 - Fail: testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne (10 of 12 seeds), testAThemeOrASizeThatChangesDuringAZoomIsShown (4), testRowsAreReplayedBesideAFlight (1).

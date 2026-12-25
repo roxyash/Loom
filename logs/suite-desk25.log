@@ -1,0 +1,9 @@
+tests 3586 bundle .build/debug/LoomDesktopPackageTests.xctest
+part /root/r/suite/desk25/n1.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 56.614 (56.614) seconds
+part /root/r/suite/desk25/n0.aa rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 65.528 (65.528) seconds
+part /root/r/suite/desk25/n2.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 118.52 (118.52) seconds
+part /root/r/suite/desk25/n1.ab rc 0 	 Executed 477 tests, with 0 failures (0 unexpected) in 87.539 (87.539) seconds
+part /root/r/suite/desk25/n2.ab rc 0 	 Executed 404 tests, with 0 failures (0 unexpected) in 74.119 (74.119) seconds
+part /root/r/suite/desk25/n0.ab rc 1 	 Executed 605 tests, with 2 failures (0 unexpected) in 445.328 (445.328) seconds
+      1 SceneCarryTests.testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack
+      1 SceneCarryTests.testATextOfAnotherSizeInAPressedTileIsShown

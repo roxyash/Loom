@@ -1,0 +1,5 @@
+test desktop::stage::carry::tests::a_part_in_place_is_painted_between_the_shapes_that_fly ... FAILED
+thread 'desktop::stage::carry::tests::a_part_in_place_is_painted_between_the_shapes_that_fly' (20479) panicked at src/desktop/stage/carry.rs:1565:17:
+  left: [3274, 3271, 3272, 3273]
+ right: [3275, 3271, 3272, 3273]
+test result: FAILED. 870 passed; 1 failed; 13 ignored; 0 measured; 0 filtered out; finished in 104.88s
