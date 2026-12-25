@@ -113,7 +113,8 @@ final class SceneCarryTests: XCTestCase {
         let stage = try open(size, photo), screen = stage.root
         var time = 0.0, painted = 0
         for shown in stage.screens {
-            shown.images.host = { name, _ in name == "photo" ? HostPicture(id: photo) : name == "film" ? HostPicture(id: photo, next: 1.0 / 30) : nil }
+            let host = shown.images.host
+            shown.images.host = { name, size in name == "photo" ? HostPicture(id: photo) : name == "film" ? HostPicture(id: photo, next: 1.0 / 30) : host?(name, size) }
             shown.clock.uptime = { time }
         }
         screen.clock.uptime = { time }
@@ -415,7 +416,27 @@ final class SceneCarryTests: XCTestCase {
         super.tearDown()
     }
 
-    private func views(_ sources: [String]) -> Opening {
+    private final class Photos: LoomImageSource {
+        private var waiting: [(name: String, update: (LoomPixelImage?, Bool) -> Void)] = []
+
+        func handles(_ name: String) -> Bool { name.hasPrefix("peer:") }
+
+        func loadImage(_ name: String, size: CGSize, scale: CGFloat, update: @escaping (LoomPixelImage?, Bool) -> Void) -> LoomImageRequest? {
+            waiting.append((name, update))
+            return LoomImageRequest {}
+        }
+
+        func deliver(_ isWanted: (Int) -> Bool = { _ in true }) {
+            let ready = waiting.filter { Int($0.name.dropFirst(5)).map(isWanted) == true }
+            waiting.removeAll { Int($0.name.dropFirst(5)).map(isWanted) == true }
+            for photo in ready {
+                let shade = UInt8(truncatingIfNeeded: photo.name.utf8.reduce(0) { $0 &* 31 &+ Int($1) })
+                photo.update(LoomPixelImage.made(width: 2, height: 2, bytesPerRow: 8, pixels: [shade, 40, 90, 255, 200, shade, 10, 255, 20, 220, shade, 255, shade, shade, 140, 255]), false)
+            }
+        }
+    }
+
+    private func views(_ sources: [String], _ photos: Photos? = nil) -> Opening {
         { size, photo in
             prepareDesktopText()
             DesktopStage.install()
@@ -423,7 +444,7 @@ final class SceneCarryTests: XCTestCase {
             let window = LoomViewWindow(size: size), height = size.height / CGFloat(sources.count)
             let views = try sources.enumerated().map { index, source in
                 let place = CGRect(x: 0, y: CGFloat(index) * height, width: size.width, height: height)
-                let view = LoomView(document: try LoomCompiler.compile(source), context: LoomUIContext(theme: .light, localize: { $0 }), frame: place, trust: .app)
+                let view = LoomView(document: try LoomCompiler.compile(source), context: LoomUIContext(theme: .light, localize: { $0 }), frame: place, images: photos, trust: .app)
                 window.root.addSubview(view)
                 return view
             }
@@ -478,6 +499,23 @@ final class SceneCarryTests: XCTestCase {
                 if step == 0 { XCTAssertTrue(stage.screens[1].focus(on: "name")) }
                 if step == 2 { stage.zoom(5, 0.6) }
             }
+        }
+    }
+
+    func testPhotosOfAViewThatArriveDuringAZoomAreShown() throws {
+        let source = tiles("Image(\"peer:\\(n)\").contentMode(\"fill\").fillWidth().fillHeight()"), photos = Photos()
+        for steps in [8, 9, 10, 14, 15, 24, 44] {
+            let shown = try compare(steps, in: views([source], photos), carried: min(steps, 38) - 12) { step, stage in
+                if step == 0 { photos.deliver() }
+                if step == 2 { stage.zoom(2) }
+                if step == 8 { photos.deliver { $0 % 2 == 0 } }
+                if step == 13 { photos.deliver() }
+            }
+            let missing = try play(views([source], photos), steps, carries: true) { step, stage in
+                if step == 0 { photos.deliver() }
+                if step == 2 { stage.zoom(2) }
+            }
+            if steps > 8 { XCTAssertNotEqual(shown.carried.picture, missing.picture, "step \(steps)") }
         }
     }
 

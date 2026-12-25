@@ -513,6 +513,7 @@ extension Screen: LoomViewSurface {
             return sequence(first: view as LoomHostView, next: \.superview).dropFirst().lazy.compactMap { ($0 as? LoomView)?.surface as? Screen }.first { $0.parent === self.parent }
         }
         images.host = { [weak self] name, size in self?.hostingView.flatMap { DesktopStage.holding($0)?.picture(name, size, of: $0) } }
+        images.hostAwaited = { [weak self] name, size in self?.hostingView.flatMap { DesktopStage.holding($0)?.awaited(name, size, of: $0) } }
         emitted = { [weak self, weak view] name, arguments in
             guard let self, let view else { return false }
             view.loomRuntime(self.runtime, emitted: name, args: arguments)
@@ -675,6 +676,7 @@ final class DesktopStage: LoomWindowSystem {
     private final class Loaded {
         let source: LoomImageSource
         var picture: Picture?
+        var awaited: Picture?
         var request: LoomImageRequest?
         var turn = 0
 
@@ -1266,8 +1268,7 @@ final class DesktopStage: LoomWindowSystem {
 
     func picture(_ name: String, _ size: CGSize, of view: LoomView) -> HostPicture? {
         guard let source = view.images, source.handles(name) else { return nil }
-        let scale = window.backingScaleFactor
-        let asked = Asked(source: ObjectIdentifier(source), name: source.contentIdentity(name), width: Int(size.width.rounded()), height: Int(size.height.rounded()), scale: Int((scale * 100).rounded()))
+        let scale = window.backingScaleFactor, asked = self.asked(name, size, of: source)
         if let known = loaded[asked] {
             known.turn = turn
             return known.picture.map { HostPicture(id: $0.id, scale: Double(max(1, scale))) }
@@ -1279,15 +1280,27 @@ final class DesktopStage: LoomWindowSystem {
             let show = {
                 guard let entry else { return }
                 entry.picture = image.map { image in
-                    let picture = entry.picture ?? Picture()
+                    let picture = entry.picture ?? entry.awaited ?? Picture()
                     picture.show(image)
                     return picture
                 }
+                entry.awaited = nil
                 loom_host_redraw()
             }
             if Thread.isMainThread { show() } else { DispatchQueue.main.async(execute: show) }
         }
         return entry.picture.map { HostPicture(id: $0.id, scale: Double(max(1, scale))) }
+    }
+
+    func awaited(_ name: String, _ size: CGSize, of view: LoomView) -> UInt32? {
+        guard let source = view.images, let entry = loaded[asked(name, size, of: source)], entry.picture == nil else { return nil }
+        let picture = entry.awaited ?? Picture()
+        entry.awaited = picture
+        return picture.id
+    }
+
+    private func asked(_ name: String, _ size: CGSize, of source: LoomImageSource) -> Asked {
+        Asked(source: ObjectIdentifier(source), name: source.contentIdentity(name), width: Int(size.width.rounded()), height: Int(size.height.rounded()), scale: Int((window.backingScaleFactor * 100).rounded()))
     }
 
     private static func leaving(_ id: String) -> String { id + ".leaving" }
