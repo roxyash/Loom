@@ -12,6 +12,10 @@ private func loom_flight_await(_ id: UInt32, _ numbers: UnsafePointer<Float>?, _
 private func loom_flight_leave(_ count: UInt32)
 @_silgen_name("loom_flight_count")
 private func loom_flight_count() -> UInt32
+@_silgen_name("loom_flight_came")
+private func loom_flight_came(_ owner: UInt32) -> Bool
+@_silgen_name("loom_flight_until")
+private func loom_flight_until(_ time: Double)
 @_silgen_name("loom_flight_hold")
 private func loom_flight_hold(_ why: UInt32)
 @_silgen_name("loom_flight_close")
@@ -24,12 +28,17 @@ final class Places {
     private var time = 0.0
     private var isInside: [Bool] = []
     private var isPending = false
+    private var entered: UInt32 = 0
+    private var open: [UInt32] = []
+    private var early: [(owner: UInt32, look: Look, size: CGSize)] = []
 
     var isAhead: Bool { isInside.last == false }
 
     func start(at time: Double) {
         self.time = time
-        (isInside, isPending) = ([], false)
+        for tile in early where loom_flight_came(tile.owner) { tile.look.asked = tile.size }
+        early.removeAll(keepingCapacity: true)
+        (isInside, isPending, entered, open) = ([], false, 0, [])
         Self.paces.removeAll(keepingCapacity: true)
     }
 
@@ -60,6 +69,8 @@ final class Places {
         }
         let answer = numbers.withUnsafeBufferPointer { loom_flight_enter($0.baseAddress, $0.count, loom_flight_count()) }
         isInside.append(answer & 2 != 0)
+        open.append(entered)
+        entered += 1
         isPending = margin != nil
         return answer & 1 != 0
     }
@@ -71,6 +82,7 @@ final class Places {
 
     func leave() {
         isInside.removeLast()
+        open.removeLast()
         isPending = false
         loom_flight_leave(loom_flight_count())
     }
@@ -80,6 +92,14 @@ final class Places {
         guard r.width > 0, r.height > 0 else { return }
         let numbers = [r.left, r.top, r.width, r.height, round.tl, round.tr, round.br, round.bl, c.alpha, max(1, 1 / c.t.magnitude), fills ? 1 : 0].map { Float($0) }
         numbers.withUnsafeBufferPointer { loom_flight_await(id, $0.baseAddress, $0.count, tint?.packed ?? 0, loom_flight_count()) }
+    }
+
+    func asksEarly(_ look: Look, _ size: CGSize) {
+        if let owner = open.last { early.append((owner, look, size)) }
+    }
+
+    func wake(in seconds: Double) {
+        if seconds > 0.02 { loom_flight_until(time + seconds) } else { hold("o") }
     }
 
     func hold(_ why: Unicode.Scalar) { loom_flight_hold(why.value) }

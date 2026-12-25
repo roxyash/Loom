@@ -41,6 +41,7 @@ struct Owner {
     style: u32,
     painted: bool,
     gone: bool,
+    came: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -110,6 +111,7 @@ struct Book {
     view: Bounds<Pixels>,
     base: stage::Scene,
     why: Option<char>,
+    until: Option<f64>,
 }
 
 type Progress = extern "C" fn(f64, *mut f64, u32) -> bool;
@@ -122,6 +124,7 @@ thread_local! {
     static SHOTS: RefCell<Option<Shots>> = const { RefCell::new(None) };
     static FRESH: RefCell<Vec<(u32, bool)>> = const { RefCell::new(Vec::new()) };
     static JUST: Cell<bool> = const { Cell::new(false) };
+    static CAME: RefCell<Vec<bool>> = const { RefCell::new(Vec::new()) };
     static WHYS: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
@@ -237,6 +240,7 @@ impl Book {
         if !is_first {
             for (owner, spot) in self.owners.iter_mut().zip(&spots) {
                 owner.gone |= owner.painted && !spot.visited && owner.margin.is_some();
+                owner.came |= spot.inside;
             }
         }
         Ok(made)
@@ -270,6 +274,7 @@ pub fn loom_flight_enter(numbers: c_slice::Ref<'_, f64>, count: u32) -> u32 {
             style: flags >> 2,
             painted: false,
             gone: false,
+            came: false,
         };
         let samples = numbers[14] as usize;
         book.samples.resize_with(samples, Vec::new);
@@ -332,6 +337,16 @@ pub fn loom_flight_leave(count: u32) {
 }
 
 #[ffi_export]
+pub fn loom_flight_came(owner: u32) -> bool {
+    CAME.with_borrow(|came| came.get(owner as usize) == Some(&true))
+}
+
+#[ffi_export]
+pub fn loom_flight_until(time: f64) {
+    BOOK.with_borrow_mut(|book| book.until = Some(book.until.map_or(time, |until| until.min(time))));
+}
+
+#[ffi_export]
 pub fn loom_flight_hold(why: u32) {
     BOOK.with_borrow_mut(|book| book.why = book.why.or(char::from_u32(why)));
 }
@@ -351,7 +366,10 @@ pub fn begin(view: Bounds<Pixels>) {
     BINDS.set(flight::mode() == 5);
     if binds() {
         FRESH.take();
-        BOOK.with_borrow_mut(|book| *book = Book { view, ..Book::default() });
+        BOOK.with_borrow_mut(|book| {
+            CAME.set(book.owners.iter().map(|owner| owner.came).collect());
+            *book = Book { view, ..Book::default() };
+        });
     }
 }
 
@@ -413,6 +431,9 @@ pub fn moved(time: f64) -> Option<stage::Scene> {
     let made = BOOK.with_borrow_mut(|book| {
         if let Some(why) = book.why {
             return Err(why);
+        }
+        if book.until.is_some_and(|until| time >= until - 1e-6) {
+            return Err('w');
         }
         for (id, is_first) in FRESH.take() {
             book.fill(id, is_first, time)?;

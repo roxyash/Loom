@@ -240,7 +240,7 @@ final class Painter {
     }
 
     func again(_ seconds: Double) {
-        places?.hold("o")
+        places?.wake(in: seconds)
         moves(in: seconds)
     }
 
@@ -1909,6 +1909,14 @@ final class Painter {
 
     private func asking(_ e: Element, _ look: Look, shown: CGSize, _ draw: () -> Void) {
         let size = e.layerFrame.size
+        if let places, places.isAhead {
+            let settles = look.asked == nil || shown == size || !endsOutside(e)
+            restingSize = settles ? size : look.asked
+            draw()
+            restingSize = nil
+            if settles { places.asksEarly(look, size) }
+            return
+        }
         if look.asked != size, look.asked == nil || shown == size || !endsOutside(e) { look.asked = size }
         restingSize = look.asked
         draw()
