@@ -299,6 +299,77 @@ enum Plain {
     Path(Outline, Fill),
     Text(u32, u32, f32, f32, f32, bool, f32, Option<Hsla>),
     Image(media::Draw),
+    Blend(Blend, Bounds<Pixels>, Corners<Pixels>, Fill),
+    Group(Group, Bounds<Pixels>),
+    Backdrop(Box<Backdrop>),
+    Turned(Box<Turn>),
+    Pattern(Box<Tiles>),
+}
+
+struct Turn {
+    id: u64,
+    place: tiny_skia::Transform,
+    picture: u64,
+    clips: Vec<(Bounds<Pixels>, [f32; 4])>,
+    opacity: f32,
+}
+
+struct Tiles {
+    blend: Blend,
+    bounds: Bounds<Pixels>,
+    radii: Corners<Pixels>,
+    tile: Bounds<Pixels>,
+    columns: u32,
+    opacity: f32,
+    id: u64,
+    picture: u64,
+}
+
+pub struct Parcel {
+    ticket: u64,
+    texture: gpui::EffectTexture,
+    pixels: Vec<u8>,
+}
+
+impl Parcel {
+    pub fn open(self) -> (u64, Rc<gpui::EffectImage>) {
+        (self.ticket, Rc::new(gpui::EffectImage { texture: self.texture, contents: gpui::EffectContents::Pixels(self.pixels) }))
+    }
+}
+
+pub type Shelf = std::collections::HashMap<u64, Rc<gpui::EffectImage>>;
+
+#[derive(Default)]
+pub struct Post {
+    known: std::collections::HashMap<usize, (std::rc::Weak<gpui::EffectImage>, u64)>,
+    last: u64,
+    pub fresh: Vec<Parcel>,
+    pub gone: Vec<u64>,
+}
+
+impl Post {
+    fn sweep(&mut self) {
+        let gone = &mut self.gone;
+        self.known.retain(|_, (picture, ticket)| {
+            let lives = picture.strong_count() > 0;
+            if !lives {
+                gone.push(*ticket);
+            }
+            lives
+        });
+    }
+
+    fn ticket(&mut self, picture: &Rc<gpui::EffectImage>) -> Option<u64> {
+        let place = Rc::as_ptr(picture) as usize;
+        if let Some((_, ticket)) = self.known.get(&place) {
+            return Some(*ticket);
+        }
+        let gpui::EffectContents::Pixels(pixels) = &picture.contents else { return None };
+        self.last += 1;
+        self.known.insert(place, (Rc::downgrade(picture), self.last));
+        self.fresh.push(Parcel { ticket: self.last, texture: picture.texture, pixels: pixels.clone() });
+        Some(self.last)
+    }
 }
 
 pub struct Carried {
@@ -307,34 +378,56 @@ pub struct Carried {
     cursor: u32,
 }
 
-fn carry(shape: &Shape) -> Option<Plain> {
+fn carry(shape: &Shape, post: &mut Post) -> Option<Plain> {
     Some(match shape {
-        Shape::Masked(shape, bands) => Plain::Masked(Box::new(carry(shape)?), bands.clone()),
+        Shape::Masked(shape, bands) => Plain::Masked(Box::new(carry(shape, post)?), bands.clone()),
         Shape::Quad(a, b, c, d, e) => Plain::Quad(*a, *b, *c, *d, *e),
         Shape::Specks(specks) => Plain::Specks(specks.clone()),
         Shape::Shadow(a, b, c) => Plain::Shadow(*a, *b, c.clone()),
         Shape::Path(a, b) => Plain::Path(a.clone(), *b),
         Shape::Text(a, b, c, d, e, f, g, h) => Plain::Text(*a, *b, *c, *d, *e, *f, *g, *h),
         Shape::Image(draw) => Plain::Image(media::Draw { bounds: draw.bounds, image: draw.image, radii: draw.radii, opacity: draw.opacity, data: draw.data.clone() }),
-        _ => return None,
+        Shape::Blend(a, b, c, d) => Plain::Blend(*a, *b, *c, *d),
+        Shape::Group(a, b) => Plain::Group(*a, *b),
+        Shape::Backdrop(backdrop) => Plain::Backdrop(backdrop.clone()),
+        Shape::Turned(turned) => {
+            let picture = post.ticket(&turned.picture)?;
+            Plain::Turned(Box::new(Turn { id: turned.id, place: turned.place, picture, clips: turned.clips.clone(), opacity: turned.opacity }))
+        }
+        Shape::Pattern(p) => {
+            let picture = post.ticket(&p.picture)?;
+            Plain::Pattern(Box::new(Tiles { blend: p.blend, bounds: p.bounds, radii: p.radii, tile: p.tile, columns: p.columns, opacity: p.opacity, id: p.id, picture }))
+        }
+        Shape::Glass(_) => return None,
     })
 }
 
-fn land(shape: Plain) -> Shape {
+fn land(shape: Plain, shelf: &Shelf) -> Shape {
     match shape {
-        Plain::Masked(shape, bands) => Shape::Masked(Box::new(land(*shape)), bands),
+        Plain::Masked(shape, bands) => Shape::Masked(Box::new(land(*shape, shelf)), bands),
         Plain::Quad(a, b, c, d, e) => Shape::Quad(a, b, c, d, e),
         Plain::Specks(specks) => Shape::Specks(specks),
         Plain::Shadow(a, b, c) => Shape::Shadow(a, b, c),
         Plain::Path(a, b) => Shape::Path(a, b),
         Plain::Text(a, b, c, d, e, f, g, h) => Shape::Text(a, b, c, d, e, f, g, h),
         Plain::Image(draw) => Shape::Image(draw),
+        Plain::Blend(a, b, c, d) => Shape::Blend(a, b, c, d),
+        Plain::Group(a, b) => Shape::Group(a, b),
+        Plain::Backdrop(backdrop) => Shape::Backdrop(backdrop),
+        Plain::Turned(turn) => {
+            let Turn { id, place, picture, clips, opacity } = *turn;
+            Shape::Turned(Rc::new(Turned { id, place, picture: shelf[&picture].clone(), clips, opacity }))
+        }
+        Plain::Pattern(tiles) => {
+            let Tiles { blend, bounds, radii, tile, columns, opacity, id, picture } = *tiles;
+            Shape::Pattern(Box::new(Pattern { blend, bounds, radii, tile, columns, opacity, id, picture: shelf[&picture].clone() }))
+        }
     }
 }
 
 impl Carried {
-    pub fn scene(self) -> Scene {
-        let items = self.items.into_iter().map(|(clip, shape, curve)| Item { clip, shape: land(shape), curve }).collect();
+    pub fn scene(self, shelf: &Shelf) -> Scene {
+        let items = self.items.into_iter().map(|(clip, shape, curve)| Item { clip, shape: land(shape, shelf), curve }).collect();
         Scene { frame: Some(Rc::new(Frame { items, stops: self.stops, specks: 0 })), cursor: self.cursor }
     }
 }
@@ -1075,10 +1168,11 @@ impl Scene {
         }
     }
 
-    pub fn carried(&self) -> (Carried, usize) {
+    pub fn carried(&self, post: &mut Post) -> (Carried, usize) {
+        post.sweep();
         let mut lost = 0;
         let items = self.items().iter().filter_map(|item| {
-            let shape = carry(&item.shape);
+            let shape = carry(&item.shape, post);
             lost += usize::from(shape.is_none());
             Some((item.clip, shape?, item.curve))
         }).collect();

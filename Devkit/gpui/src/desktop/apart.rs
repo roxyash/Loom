@@ -19,6 +19,8 @@ struct Job {
     blocks: Vec<(u32, Arc<text::Block>)>,
     freed: Vec<u32>,
     dropped: Vec<Arc<RenderImage>>,
+    parcels: Vec<stage::Parcel>,
+    gone: Vec<u64>,
 }
 
 struct Link {
@@ -27,6 +29,7 @@ struct Link {
     waits: bool,
     thread: Option<JoinHandle<()>>,
     sent: HashMap<u32, Arc<text::Block>>,
+    post: stage::Post,
 }
 
 impl Drop for Link {
@@ -73,6 +76,12 @@ pub fn twice() -> bool {
     *IS_ON
 }
 
+static LACKS_EFFECTS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn draws_effects() -> bool {
+    !LACKS_EFFECTS.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 pub fn running() -> bool {
     LINK.with_borrow(Option::is_some)
 }
@@ -114,13 +123,13 @@ pub fn send(window: &Window, scene: &stage::Scene, size: Size<Pixels>) {
             return;
         }
         if twice() {
-            std::hint::black_box(scene.carried());
+            std::hint::black_box(scene.carried(&mut link.post));
         }
-        let (scene, lost) = scene.carried();
+        let (scene, lost) = scene.carried(&mut link.post);
         if lost > 0 && std::env::var_os("LOOM_APART_LOST").is_some() {
             eprintln!("apart: {lost} effect items left out");
         }
-        let job = Job { began: began(), scene, size, scale: window.scale_factor(), blocks, freed, dropped: DROPPED.take() };
+        let job = Job { began: began(), scene, size, scale: window.scale_factor(), blocks, freed, dropped: DROPPED.take(), parcels: std::mem::take(&mut link.post.fresh), gone: std::mem::take(&mut link.post.gone) };
         if let Some(jobs) = &link.jobs {
             jobs.send(job).expect("the render thread is gone");
         }
@@ -144,7 +153,7 @@ fn start(window: &Window, size: Size<Pixels>) -> Link {
         .name("loom-render".into())
         .spawn(move || run(surface, fonts, size, scale, queue, done))
         .expect("no thread");
-    Link { jobs: Some(jobs), drawn, waits: std::env::var_os("LOOM_APART_WAIT").is_some(), thread: Some(thread), sent: HashMap::new() }
+    Link { jobs: Some(jobs), drawn, waits: std::env::var_os("LOOM_APART_WAIT").is_some(), thread: Some(thread), sent: HashMap::new(), post: stage::Post::default() }
 }
 
 struct Screen;
@@ -171,6 +180,7 @@ fn run(
 ) {
     text::install_platform(fonts.clone());
     let easel = Easel::new(surface, extent, scale).expect("no renderer");
+    LACKS_EFFECTS.store(!easel.draws_effects(), std::sync::atomic::Ordering::Relaxed);
     let (platform, turns) = Backstage::new(easel.clone(), fonts);
     let app = Application::with_platform(Rc::new(platform)).run_embedded(|_| {});
     let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(Bounds::new(Point::default(), extent))), focus: false, ..Default::default() };
@@ -178,6 +188,7 @@ fn run(
     turns.run();
     let stats = std::env::var_os("LOOM_APART_STATS").is_some();
     let mut drawn = 0u32;
+    let mut shelf = stage::Shelf::default();
     loop {
         let job = match jobs.recv_timeout(turns.rest()) {
             Ok(job) => job,
@@ -189,7 +200,11 @@ fn run(
         };
         let began = std::time::Instant::now();
         easel.fit(job.size, job.scale);
-        CURRENT.set(job.scene.scene());
+        for ticket in &job.gone {
+            shelf.remove(ticket);
+        }
+        shelf.extend(job.parcels.into_iter().map(stage::Parcel::open));
+        CURRENT.set(job.scene.scene(&shelf));
         for id in job.freed {
             text::release(id);
         }
