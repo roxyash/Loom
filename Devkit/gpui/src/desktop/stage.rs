@@ -460,29 +460,31 @@ impl Stage {
 
     fn shown_clip(&mut self, bounds: Option<Bounds<Pixels>>) -> Option<Bounds<Pixels>> {
         let clip = self.clips.last().filter(|_| self.frame.items.len() < MAX_ITEMS);
-        let visible = clip.filter(|clip| shows(clip, bounds));
+        let visible = clip.filter(|clip| !clip.is_empty() && bounds.is_none_or(|b| b.intersects(clip)));
         if visible.is_none() {
             self.replay.cull(clip);
         }
         visible.copied()
     }
 
-    fn item_clip(&mut self, bounds: Option<Bounds<Pixels>>) -> Option<Bounds<Pixels>> {
-        if self.is_layered() {
-            return self.visible_clip(bounds);
+    fn item_clip(&mut self, bounds: Option<Bounds<Pixels>>) -> Option<(Bounds<Pixels>, bool)> {
+        if let Some(clip) = self.shown_clip(bounds) {
+            return Some((clip, true));
         }
-        let clip = self.shown_clip(bounds);
-        clip.or_else(|| self.clips.last().filter(|_| self.carry.is_open() && self.frame.items.len() < MAX_ITEMS).copied())
+        if self.is_layered() {
+            self.carry.lose();
+            return None;
+        }
+        self.clips.last().filter(|_| self.carry.is_open() && self.frame.items.len() < MAX_ITEMS).map(|clip| (*clip, false))
     }
 
-    fn add(&mut self, bounds: Option<Bounds<Pixels>>, item: Item) {
+    fn add(&mut self, item: Item, is_shown: bool) {
         if !self.carry.is_open() {
             return self.frame.items.push(item);
         }
         if self.is_layered() {
             self.carry.lose();
         }
-        let is_shown = shows(&item.clip, bounds);
         self.frame.items.extend(self.carry.keep(self.frame.items.len(), item, is_shown));
     }
 
@@ -531,8 +533,8 @@ impl Stage {
 
     fn push(&mut self, bounds: Option<Bounds<Pixels>>, shape: Shape) {
         let curve = take(&mut self.curve);
-        let Some(clip) = self.item_clip(bounds) else { return };
-        self.add(bounds, Item { clip, shape, curve });
+        let Some((clip, is_shown)) = self.item_clip(bounds) else { return };
+        self.add(Item { clip, shape, curve }, is_shown);
     }
 
     fn sweep_long_paths(&mut self) {
@@ -589,10 +591,6 @@ impl Stage {
         self.clear_stops(count);
         fill
     }
-}
-
-fn shows(clip: &Bounds<Pixels>, bounds: Option<Bounds<Pixels>>) -> bool {
-    !clip.is_empty() && bounds.is_none_or(|bounds| bounds.intersects(clip))
 }
 
 fn two(angle: f32, a: Stop, b: Stop) -> Background {
@@ -1214,8 +1212,8 @@ pub fn loom_quad(x: f32, y: f32, w: f32, h: f32, a: f32, b: f32, c: f32, d: f32,
         let bounds = rect(x, y, w, h);
         let curve = take(&mut s.curve);
         let blend = take(&mut s.blend).filter(|_| s.stops.len() <= MAX_STOPS);
-        let clip = if blend.is_some() { s.visible_clip(Some(bounds)) } else { s.item_clip(Some(bounds)) };
-        let Some(clip) = clip else {
+        let clip = if blend.is_some() { s.visible_clip(Some(bounds)).map(|clip| (clip, true)) } else { s.item_clip(Some(bounds)) };
+        let Some((clip, is_shown)) = clip else {
             s.clear_stops(s.stops.len());
             return;
         };
@@ -1232,7 +1230,7 @@ pub fn loom_quad(x: f32, y: f32, w: f32, h: f32, a: f32, b: f32, c: f32, d: f32,
             _ => fill,
         };
         let shape = Shape::Quad(bounds, radii, fill, edges, rgba(border_color).into());
-        s.add(Some(bounds), Item { clip, shape, curve });
+        s.add(Item { clip, shape, curve }, is_shown);
     });
 }
 
@@ -1612,7 +1610,7 @@ pub fn loom_path_kept() -> u64 {
 #[ffi_export]
 pub fn loom_path_again(kept: u64, color: u32) -> bool {
     stage(|s| {
-        let Some(clip) = s.item_clip(None) else {
+        let Some((clip, _)) = s.item_clip(None) else {
             s.clear_stops(s.stops.len());
             return true;
         };
