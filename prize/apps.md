@@ -1,5 +1,13 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 19:10 UTC, comes before everything below. The press fade on check-wheel-18 is solved: thank you, recorded. Finish what runs on check-wheel-18 (complete suite, switches, app window with LOOM_APP=1: pictures, moved steps and count beside 16.08 of main and 12.76 of check-wheel-10) and push the app window as soon as you have it. The next one is `check-wheel-20` = dc387e29, two commits more, never compiled:
+- 8302b572 (`check-wheel-19`): when the wheel brings the final place of a flying tile into the window, only that picture is painted again as a late part (`loom_carry_repaint`), the frame stays a moved one. The photo in the new size is asked for in the same step as on main. A full frame as before when the picture has parts inside it, still waits for its old photo, is live itself, or stands in a layer.
+- dc387e29: while something flies, a pointer that changes only the cursor sets it at once and asks for no frame. The author read the cause (Screen.hover), nobody traced it.
+1. Compile, push the first error and its smallest fix at once: KEY whole waits for it.
+2. `cargo test --lib --features capture` (new: a_part_that_is_painted_again_keeps_its_place).
+3. SceneCarryTests complete. Report the seen moved steps of testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside for wheel -8, -14 and -30 (its minimum is still 16), of testAWheelDuringAZoomMovesTheKeptScene (16, 23, 14 are calculated, not seen) and of testAPointerThatOnlyChangesTheCursorDuringAZoomAsksForNoFrame (8, calculated). Where a run shows less: the steps, not only the number. QuietPointerTests too.
+4. Taken out one by one a test has to notice each of: the ancestor clip that is kept (`clip` in late.rs), the place in the order (`seat`), `is_alone`, the photo asked for in the same step, `showsCursor` (every new cursor asks for a frame as before).
+
 STATE 18:10 UTC: `check-wheel-18` = 6f11c377 in place of check-wheel-17, which does not compile (Flights.swift:273 passes `painter.again` as a value). Everything of STATE 18:00 below holds for check-wheel-18.
 
 STATE 18:00 UTC, comes before everything below: `check-wheel-17` = 5e435b8d is check-wheel-16 plus three commits. Take it for everything that has not begun. Nothing of it is compiled (Rust and Swift), smallest fix if needed, say what it was.
