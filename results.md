@@ -7,7 +7,8 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image 
 - **The press fade is solved.** Every step equal, and all four press tests reach their old wanted numbers now (the seen ones follow with the switches): testATapDuringAZoomIsShown 4, testAZoomIsKeptAgainAfterATap 24, testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan 24, testAZoomThatStartsWithATapInAViewIsKept 18. On check-wheel-15 they were 2, 5, 5 and 0.
 - testAPressedTileFadesBetweenTheShapesThatFlyOverAndUnderIt passes, every step equal, 24 wanted.
 - testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn passes with all 8 contents, Scene3D moves its 8 steps.
-- Running: all SceneCarryTests, gpui tests, the switches, the complete suite (with the tests of Scene3D and Loom3D), the app window.
+- All SceneCarryTests, every step, each in its own process: **37 of 37 pass, no picture differs.** `cargo test --lib --locked --features capture`: 868 passed; 0 failed; 13 ignored.
+- Running: the switches, the complete suite (with the tests of Scene3D and Loom3D), the app window.
 
 ## check-wheel-16 06ad1ba8
 ### What flies in starts its own clock
@@ -70,6 +71,16 @@ The app (scripts/appbench.py, throwaway in both trees): `DesktopStage` with two 
 Command: `scripts/app10.sh` (tools/pair.sh media-grid-zoom - w10:LOOM_APP=1 w10:LOOM_APP=2). Logs: logs/app.
 
 **check-wheel-14 3c82bbc4 against main, the same two plays** (check-wheel-15 has the same sources, only other tests): tap equal in 240 of 240, kinds {'i': 40, 'a': 142, 'm': 53, 'c': 5}; without a tap equal in 240 of 240, kinds {'i': 55, 'a': 10, 'm': 170, 'c': 5} (m moved, a full because asked, c full because the kept scene could not, i no frame). Beside the 53 and 170 moved steps of check-wheel-10.
+
+**check-wheel-18 6f11c377 against main, both plays: 240 of 240 equal, byte for byte.**
+
+| variant | moved | painted in full | no frame |
+|---|---|---|---|
+| tap, check-wheel-10 | 53 | 147 | 40 |
+| **tap, check-wheel-18** | **170** | 30 | 40 |
+| without a tap, check-wheel-10 and 18 | 170 | 15 | 55 |
+
+The 30 full steps with a tap: per zoom the press (3 steps before the finger is up), the two frames at the start and the one at the end.
 
 ## Step 4: the same app, instructions of the main thread, tap variant (check-wheel-10 against main)
 Command: `JOBS=2 tools/count.sh main:media-grid-zoom:LOOM_APP=1 w10:media-grid-zoom:LOOM_APP=1` (callgrind, user instructions, million per step, all 240 steps, one play each, `LP_NO_RAST=1`). Raw: logs/app/frames-tap-*.json.
