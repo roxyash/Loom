@@ -2,6 +2,12 @@
 
 Branch `check-send-0` = 202c13e5 on the zoom candidate e45ad74f. Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image `swift:6.2.3-noble` (/usr copied to /opt/swift), Rust 1.100.0. Below "base" is e45ad74f and "send" is the last commit of `check-send-N`.
 
+## 6. Complete suite of Devkit/desktop, f93009ba: 3559 run, 2 skipped, 2 failed, both fail on the base too
+
+`scripts/suite.sh ~/r/tree-test/Devkit/desktop desk 3`, every listed test, three processes side by side, a Release build beside them. Swift Package without PlatformServices, as in verify-cheap. The Swift tests do not differ from e45ad74f, only the host library does (unmarked Release library of f93009ba).
+
+Failing: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne (7 assertions) and testAWheelDuringAZoomMovesTheKeptScene (6 assertions), all at SceneCarryTests.swift:121: fewer frames are moved than the test wants, for example 1 instead of at least 107 at step 116. SceneCarryTests alone (16 tests), twice with the library of f93009ba and twice with the library of e45ad74f (plus the marks) under the same test program: the same 13 messages in all four runs, word for word (`logs/carry-plain-*.log`, `logs/carry-base-*.log`). So this change does not cause them. They belong to the zoom candidate and were not looked into here. The other 14 carry tests pass.
+
 ## 7a. Tests that show the leaks and the lost picture, check-send-2 = 645efefa
 
 Tests only, marked ignored because they fail by design: `cargo test --locked --lib --features capture -- --ignored another_thread thread_has_read`. 3 run, 3 failed (`logs/leak.log`):

@@ -1,0 +1,51 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:17:12.160
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:17:12.161
+Test Case 'SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne' started at 2026-12-25 14:17:12.161
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("1") is less than ("107") -  step 116
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("7") is less than ("113") -  step 122
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("11") is less than ("117") -  step 126
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("25") is less than ("131") -  step 140
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("34") is less than ("141") -  step 150
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("34") is less than ("142") -  step 156
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("34") is less than ("142") -  step 165
+Test Case 'SceneCarryTests.testABarThatFadesDuringAZoomLooksLikeAPaintedOne' failed (3.147 seconds)
+Test Case 'SceneCarryTests.testACaretBlinksBesideAZoom' started at 2026-12-25 14:17:15.308
+Test Case 'SceneCarryTests.testACaretBlinksBesideAZoom' passed (4.179 seconds)
+Test Case 'SceneCarryTests.testACarriedZoomLooksLikeAPaintedOne' started at 2026-12-25 14:17:19.488
+Test Case 'SceneCarryTests.testACarriedZoomLooksLikeAPaintedOne' passed (6.48 seconds)
+Test Case 'SceneCarryTests.testAFrameThatIsAskedForDuringAFlightDoesNotEndIt' started at 2026-12-25 14:17:25.967
+Test Case 'SceneCarryTests.testAFrameThatIsAskedForDuringAFlightDoesNotEndIt' passed (0.268 seconds)
+Test Case 'SceneCarryTests.testAPhotoThatArrivesDuringAZoomIsShown' started at 2026-12-25 14:17:26.235
+Test Case 'SceneCarryTests.testAPhotoThatArrivesDuringAZoomIsShown' passed (1.137 seconds)
+Test Case 'SceneCarryTests.testAPointerThatHoversOverMovingTilesIsShown' started at 2026-12-25 14:17:27.373
+Test Case 'SceneCarryTests.testAPointerThatHoversOverMovingTilesIsShown' passed (2.123 seconds)
+Test Case 'SceneCarryTests.testATapDuringAZoomIsShown' started at 2026-12-25 14:17:29.496
+Test Case 'SceneCarryTests.testATapDuringAZoomIsShown' passed (3.9 seconds)
+Test Case 'SceneCarryTests.testAThemeOrASizeThatChangesDuringAZoomIsShown' started at 2026-12-25 14:17:33.395
+Test Case 'SceneCarryTests.testAThemeOrASizeThatChangesDuringAZoomIsShown' passed (2.605 seconds)
+Test Case 'SceneCarryTests.testATileWhoseCornersChangeWithoutPaintingThemIsCarried' started at 2026-12-25 14:17:36.000
+Test Case 'SceneCarryTests.testATileWhoseCornersChangeWithoutPaintingThemIsCarried' passed (1.821 seconds)
+Test Case 'SceneCarryTests.testAVideoInATileKeepsPlayingDuringAZoom' started at 2026-12-25 14:17:37.821
+Test Case 'SceneCarryTests.testAVideoInATileKeepsPlayingDuringAZoom' passed (1.406 seconds)
+Test Case 'SceneCarryTests.testAWheelDuringAFlightBesideStandingRowsLooksLikeAPaintedOne' started at 2026-12-25 14:17:39.227
+Test Case 'SceneCarryTests.testAWheelDuringAFlightBesideStandingRowsLooksLikeAPaintedOne' passed (0.316 seconds)
+Test Case 'SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene' started at 2026-12-25 14:17:39.543
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene : XCTAssertGreaterThanOrEqual failed: ("3") is less than ("5") - wheel -30.0, change false step 14
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene : XCTAssertGreaterThanOrEqual failed: ("10") is less than ("13") - wheel -6.0, change false step 22
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene : XCTAssertGreaterThanOrEqual failed: ("9") is less than ("10") - wheel -6.0, change true step 22
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene : XCTAssertGreaterThanOrEqual failed: ("18") is less than ("21") - wheel -30.0, change false step 30
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene : XCTAssertGreaterThanOrEqual failed: ("17") is less than ("18") - wheel -30.0, change true step 30
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:121: error: SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene : XCTAssertGreaterThanOrEqual failed: ("26") is less than ("29") - wheel -14.0, change false step 42
+Test Case 'SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene' failed (3.629 seconds)
+Test Case 'SceneCarryTests.testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne' started at 2026-12-25 14:17:43.172
+Test Case 'SceneCarryTests.testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne' passed (8.61 seconds)
+Test Case 'SceneCarryTests.testRowsAreReplayedBesideAFlight' started at 2026-12-25 14:17:51.782
+Test Case 'SceneCarryTests.testRowsAreReplayedBesideAFlight' passed (0.902 seconds)
+Test Case 'SceneCarryTests.testTheClockMovesOnInACarriedFrame' started at 2026-12-25 14:17:52.684
+Test Case 'SceneCarryTests.testTheClockMovesOnInACarriedFrame' passed (0.249 seconds)
+Test Case 'SceneCarryTests.testTilesThatLeaveAndComeBackDuringAZoomAreShown' started at 2026-12-25 14:17:52.933
+Test Case 'SceneCarryTests.testTilesThatLeaveAndComeBackDuringAZoomAreShown' passed (2.49 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 14:17:55.422
+	 Executed 16 tests, with 13 failures (0 unexpected) in 43.261 (43.261) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 14:17:55.422
+	 Executed 16 tests, with 13 failures (0 unexpected) in 43.261 (43.261) seconds
