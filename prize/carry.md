@@ -8,3 +8,10 @@ Branch `check-carry-1` (on `carry-finished-scene`, on main 82acdb12). `carry-fin
 4. Counts: the same five scenes, main against carry. media-grid-zoom first. Report mean of all 240, change frames (the 10 dearest of main), p99, max. No scene may get dearer beyond the scatter of main against main+.
 5. For every step of media-grid-zoom with c or f instead of m: the reason, by reading or with a throwaway counter. The experiment this comes from moves 225 of 240 and has 13 full steps, but the port of step 1 does not yet move late photos and scrolling, so fewer are expected.
 6. Try to break it: input during a flight, resize during a flight, theme change, a second flight that interrupts the first, a tile that leaves and comes back, a screen reader switched on, hover over a moving tile, a caret that blinks, a video tile. Write a test for each one that goes wrong, fix it in `check-carry-2` and following.
+
+## Notes of the author of the port
+- `check-carry-1` = 980e8b15 (step 1, flights) and 3d4908ee (step 2, photos that arrive during a flight). Compile and test 980e8b15 first, then 3d4908ee. If 3d4908ee does not build at once, take the pictures and counts on 980e8b15 and go on with the photos after that.
+- Tests that matter most, in this order: testACarriedZoomLooksLikeAPaintedOne, testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne, testRowsAreReplayedBesideAFlight, testAThemeOrASizeThatChangesDuringAZoomIsShown, testAPhotoThatArrivesDuringAZoomIsShown; of main's own testRowsReplayWhileAnotherRowMoves and OneImplementationRatchetTests.
+- The picture tool sleeps 0.3 s per step so that a photo arrives one step after it was asked for: no times and no counts with LOOM_SHOTS set.
+- Expected full frames (letter a) in media-grid-zoom: the 10 changes of the column count, all 20 wheel steps (scrolling is step 3, not written) and each step in which the bench announces photos, because BenchPictures calls loom_host_redraw. So fewer moved steps than 225 are no failure.
+- media-grid-fling, chat, stickers and search are expected to have 0 m and the cost of main.
