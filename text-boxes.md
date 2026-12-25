@@ -13,7 +13,20 @@ A photo in a grid has a plain box behind it for the time before it arrives. The 
 Shared part: `stage/hidden.rs` and `media.rs` in Devkit/gpui, the same code for Linux, Windows and LoomDesktop on the Mac. There is no step for a single system. It extends `Item::hidden_by`, which already leaves out the part of a shadow under an opaque card or photo, and replaces the search for a clear pixel one by one.
 
 ## Before and after
-@BOXES@
+User instructions, callgrind, M. main is b692297d with the one line of 5985f907. The main thread per step is the mean of all 240 steps, three plays each, with the software driver not drawing. All threads is one whole run each, with the software driver (lavapipe) drawing.
+
+| | main | after | |
+|---|---|---|---|
+| media-grid-zoom, main thread, per step | 13.125 | 12.841 | **-2.2 %** |
+| media-grid-zoom, p99 | 39.81 | 39.74 | same |
+| media-grid-zoom, all threads, whole run | 90189 | 80656 | **-10.6 %** |
+| media-grid-fling, main thread, per step | 5.148 | 4.962 | **-3.6 %** |
+| media-grid-fling, p99 | 9.97 | 9.82 | inside the scatter |
+| media-grid-fling, all threads, whole run | 41234 | 36739 | **-10.9 %** |
+| media-grid-zoom, peak memory, five plays | 329.0 MB | 326.7 MB | same |
+| media-grid-fling, peak memory, five plays | 276.9 MB | 277.0 MB | same |
+
+The other four scenes were counted on bed25979, without the third commit: at most 0.06 % above main.
 
 Nearly all of the gain in all threads is in the threads of the software driver, which fill the pixels. On a real graphics card this work is on the card, so there the gain is only that of the main thread.
 

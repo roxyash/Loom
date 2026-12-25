@@ -1,0 +1,22 @@
+search2-chat-fling-live rc 0, parts 890, 199 s, search2 7893d198bc36d3d4eb25b1beaa72bb718a6bf1aa lib maincheck
+sweep-chat-fling-live rc 0, parts 890, 199 s, sweep 20c56e73f51c3209dfd3e5d11477d79653eab0fd program of main
+all2-chat-fling-live rc 0, parts 890, 199 s, all2 0cfd0bffd9693b2c6ec608ede71d6879629ebb27 lib boxes
+search2-sticker-grid-fling rc 0, parts 890, 258 s, search2 7893d198bc36d3d4eb25b1beaa72bb718a6bf1aa lib maincheck
+all2-sticker-grid-fling rc 0, parts 890, 242 s, all2 0cfd0bffd9693b2c6ec608ede71d6879629ebb27 lib boxes
+sweep-sticker-grid-fling rc 0, parts 890, 241 s, sweep 20c56e73f51c3209dfd3e5d11477d79653eab0fd program of main
+all2-chat-stream-burst rc 0, parts 890, 296 s, all2 0cfd0bffd9693b2c6ec608ede71d6879629ebb27 lib boxes
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+search2-chat-fling-live                     8.106   7.375   15.56   28.85  136.52     240    8.11      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all2-chat-fling-live                        8.100   7.372   15.55   28.86  136.38     240    8.10      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+sweep-chat-fling-live                       8.104   7.382   15.56   28.84  136.48     240    8.10      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search2-sticker-grid-fling                  8.221   9.881   16.29   17.82   18.26     164   12.03      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+all2-sticker-grid-fling                     8.218   9.882   16.29   17.82   18.25     164   12.02      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+sweep-sticker-grid-fling                    8.213   9.877   16.28   17.82   18.26     164   12.01      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+all2-chat-stream-burst                     13.264   9.878   23.85   24.74  128.92     240   13.26      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

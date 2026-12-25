@@ -1,0 +1,37 @@
+all2-media-grid-fling-P_1 rc 0, parts 890, 229 s, all2 0cfd0bffd9693b2c6ec608ede71d6879629ebb27 lib boxes
+search2-media-grid-fling-P_2 rc 0, parts 890, 233 s, search2 7893d198bc36d3d4eb25b1beaa72bb718a6bf1aa lib maincheck
+search2-media-grid-fling-P_1 rc 0, parts 890, 233 s, search2 7893d198bc36d3d4eb25b1beaa72bb718a6bf1aa lib maincheck
+sweep-media-grid-fling-P_1 rc 0, parts 890, 236 s, sweep 20c56e73f51c3209dfd3e5d11477d79653eab0fd program of main
+all2-media-grid-fling-P_2 rc 0, parts 890, 203 s, all2 0cfd0bffd9693b2c6ec608ede71d6879629ebb27 lib boxes
+sweep-media-grid-fling-P_2 rc 0, parts 890, 204 s, sweep 20c56e73f51c3209dfd3e5d11477d79653eab0fd program of main
+all2-media-grid-fling-P_3 rc 0, parts 890, 203 s, all2 0cfd0bffd9693b2c6ec608ede71d6879629ebb27 lib boxes
+search2-media-grid-fling-P_3 rc 0, parts 890, 208 s, search2 7893d198bc36d3d4eb25b1beaa72bb718a6bf1aa lib maincheck
+sweep-media-grid-fling-P_3 rc 0, parts 890, 201 s, sweep 20c56e73f51c3209dfd3e5d11477d79653eab0fd program of main
+search2-media-grid-fling-P_4 rc 0, parts 890, 201 s, search2 7893d198bc36d3d4eb25b1beaa72bb718a6bf1aa lib maincheck
+search2-media-grid-fling-P_5 rc 0, parts 890, 200 s, search2 7893d198bc36d3d4eb25b1beaa72bb718a6bf1aa lib maincheck
+search2-media-grid-fling-P_6 rc 0, parts 890, 200 s, search2 7893d198bc36d3d4eb25b1beaa72bb718a6bf1aa lib maincheck
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+search2-media-grid-fling-P_1                5.115   4.315    8.52    9.64   11.18     240    5.12      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all2-media-grid-fling-P_1                   4.962   4.134    8.44    9.40   13.16     240    4.96      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+sweep-media-grid-fling-P_1                  5.094   4.245    8.46    9.68   13.34     240    5.09      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search2-media-grid-fling-P_2                5.165   4.379    8.58    9.76   13.38     240    5.17      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all2-media-grid-fling-P_2                   4.942   4.113    8.52    9.78   13.16     240    4.94      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+sweep-media-grid-fling-P_2                  5.083   4.248    8.66   10.00   13.34     240    5.08      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search2-media-grid-fling-P_3                5.152   4.315    8.43    9.67   13.38     240    5.15      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all2-media-grid-fling-P_3                   4.962   4.157    8.41    9.15   13.17     240    4.96      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+sweep-media-grid-fling-P_3                  5.101   4.262    8.57    9.76   13.34     240    5.10      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search2-media-grid-fling-P_4                5.144   4.312    8.71    9.63   13.37     240    5.14      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search2-media-grid-fling-P_5                5.171   4.341    8.51    9.57   13.37     240    5.17      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search2-media-grid-fling-P_6                5.168   4.369    8.62    9.90   13.37     240    5.17      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
