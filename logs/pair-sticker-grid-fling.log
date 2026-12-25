@@ -1,0 +1,19 @@
+sticker-grid-fling run main+ rc 0 107 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+sticker-grid-fling run search rc 0 108 s, search a272c1f13f666790bbb22e80af7e702e45e51c8e lib main
+sticker-grid-fling run all rc 0 108 s, all 4ab9f1eb20701f987f4ba2bfff52be197005a0fe lib boxes
+sticker-grid-fling run main rc 0 108 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+sticker-grid-fling run boxes rc 0 109 s, boxes 33071011683a952c1beccc6091d4740f96617df7 program of main
+main: 240 of 240 steps, 30 before them, 128 different pictures, size ['520', '1360']
+  kinds fffffffffffffffffffffffffffffffffffffffffffffffffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififi
+== main+ against main: equal in 240 of 240, others []
+  kinds fffffffffffffffffffffffffffffffffffffffffffffffffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififi {'f': 163, 'i': 77}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== boxes against main: equal in 240 of 240, others []
+  kinds fffffffffffffffffffffffffffffffffffffffffffffffffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififi {'f': 163, 'i': 77}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== search against main: equal in 240 of 240, others []
+  kinds fffffffffffffffffffffffffffffffffffffffffffffffffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififi {'f': 163, 'i': 77}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== all against main: equal in 240 of 240, others []
+  kinds fffffffffffffffffffffffffffffffffffffffffffffffffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififi {'f': 163, 'i': 77}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle

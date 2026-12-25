@@ -1,0 +1,19 @@
+chat-stream-burst run search rc 0 109 s, search a272c1f13f666790bbb22e80af7e702e45e51c8e lib main
+chat-stream-burst run boxes rc 0 109 s, boxes 33071011683a952c1beccc6091d4740f96617df7 program of main
+chat-stream-burst run all rc 0 109 s, all 4ab9f1eb20701f987f4ba2bfff52be197005a0fe lib boxes
+chat-stream-burst run main rc 0 109 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+chat-stream-burst run main+ rc 0 110 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+main: 240 of 240 steps, 30 before them, 240 different pictures, size ['960', '1360']
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+== main+ against main: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== boxes against main: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== search against main: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== all against main: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle

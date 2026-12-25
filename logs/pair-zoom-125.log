@@ -1,0 +1,15 @@
+media-grid-zoom run main-GPUI_X11_SCALE_FACTOR_1.25 rc 0 134 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+media-grid-zoom run all-GPUI_X11_SCALE_FACTOR_1.25 rc 0 134 s, all 4ab9f1eb20701f987f4ba2bfff52be197005a0fe lib boxes
+media-grid-zoom run boxes-GPUI_X11_SCALE_FACTOR_1.25 rc 0 134 s, boxes 33071011683a952c1beccc6091d4740f96617df7 program of main
+media-grid-zoom run main+-GPUI_X11_SCALE_FACTOR_1.25 rc 0 134 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+main-GPUI_X11_SCALE_FACTOR_1.25: 240 of 240 steps, 30 before them, 240 different pictures, size ['2250', '1700']
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+== main+-GPUI_X11_SCALE_FACTOR_1.25 against main-GPUI_X11_SCALE_FACTOR_1.25: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== boxes-GPUI_X11_SCALE_FACTOR_1.25 against main-GPUI_X11_SCALE_FACTOR_1.25: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== all-GPUI_X11_SCALE_FACTOR_1.25 against main-GPUI_X11_SCALE_FACTOR_1.25: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle

@@ -7,7 +7,20 @@ Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image swift:6.2.3-nobl
 - **main b692297d does not compile on Linux**: LayerHostSlot.swift of LoomUI uses LoomLayerHost.contentSlot, which the portable host does not have. 5985f907, the commit right after it in main, adds the one line. All build trees here get that line as a throwaway patch (tools/linux-build-5985f907.patch), the same on every side; the branches stay on b692297d without it.
 - The mark patch did not apply to window.rs of b692297d any more: tools/mark-b69.patch does the same.
 - Four packages: main, boxes (program of main, library of the branch), search (program of the branch, library of main), all. Libraries are built by scripts/so.sh in one tree with the settings of package.sh (thin LTO), programs by package.sh in one tree. logs/packages.log has their checksums. The LoomDesktop suite ran with libraries of the same source without LTO.
-- Pictures of media-grid-zoom (`tools/pair.sh media-grid-zoom - main main+ boxes search all`): main again, boxes, search and all **240 of 240 equal** to main, byte for byte. The other scenes and the counts are running.
+- Pictures of all scenes are compared, see the table. The counts are running.
+
+## Pictures
+Steps of 240 whose picture is that of main b692297d, byte for byte (`scripts/pairs.sh`, it runs `tools/pair.sh SCENE - main main+ boxes search all`, wgpu on lavapipe):
+
+| scene | main again | boxes | search | all |
+|---|---|---|---|---|
+| media-grid-zoom | 240 | 240 | 240 | 240 |
+| media-grid-fling | 240 | 240 | 240 | 240 |
+| chat-fling-live | 240 | 240 | 240 | 240 |
+| sticker-grid-fling | 240 | 240 | 240 | 240 |
+| search-typing | 240 | 240 | 240 | 240 |
+| chat-stream-burst | 240 | 240 | 240 | 240 |
+| media-grid-zoom at a scale of 1.25 (`GPUI_X11_SCALE_FACTOR=1.25`, 2250 x 1700 instead of 1800 x 1360) | 240 | 240 | not asked | 240 |
 
 ## 4. All together: check-ready-all = 4ab9f1eb
 Boxes, search and the repair, six commits, no conflict. AnimationTests, RowReplayTests, TransitionTests, MatchedGeometryTests and RestingPaintTests pass with the library of boxes (logs/suite/suite-all.txt). The complete suite did not run on it, it ran on boxes here and on search in verify-search.
