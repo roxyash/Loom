@@ -90,6 +90,7 @@ struct Part {
     shift: [f64; 2],
     spot: Spot,
     left: bool,
+    gone: bool,
     first: usize,
     seat: usize,
 }
@@ -408,7 +409,7 @@ impl Carry {
         let from = parent.map_or_else(|| self.root(), |parent| self.parts[parent].spot);
         let (center, size) = flight.map_or_else(Default::default, |flight| (flight.center, flight.size));
         let size = if size.curve > 0 { size } else { LoomLeg::rest(place.width, place.height) };
-        let mut part = Part { parent, place, center, size, shift: [0.; 2], spot: from, left: false, first, seat };
+        let mut part = Part { parent, place, center, size, shift: [0.; 2], spot: from, left: false, gone: false, first, seat };
         let [left, top, ..] = part.at(&from, &self.now).sides;
         part.shift = [place.x - left, place.y - top];
         part.spot = Spot { inside: place.is_seen, ..part.at(&from, &self.now) };
@@ -511,6 +512,7 @@ impl Carry {
             carried.add(&aside.item, aside.photo, place(aside.part, aside.cut))?;
         }
         for (part, spot) in self.parts.iter_mut().zip(&spots) {
+            part.gone = part.left;
             part.left = !spot.visited || part.left && part.flies();
         }
         (self.spots, self.clips) = (spots, clips);
@@ -678,6 +680,11 @@ pub fn loom_carry_rest() {
 #[ffi_export]
 pub fn loom_carry_left(part: u32) -> bool {
     stage(|s| s.carry.parts.get(part as usize).is_some_and(|part| part.left))
+}
+
+#[ffi_export]
+pub fn loom_carry_gone(part: u32) -> bool {
+    stage(|s| s.carry.parts.get(part as usize).is_some_and(|part| part.gone))
 }
 
 #[cfg(test)]

@@ -1492,6 +1492,7 @@ final class Painter {
         session.runtime.willChange = { [weak self] in self?.record($0) }
         session.onAnimatedUpdate = { [weak self] update in
             guard let self else { return }
+            carry.leaveGone(animations)
             for place in update.places where wasShown(place.element) { animations.leave(place.element, place.element.layerFrame(in: place.frame)) }
             for scroll in update.scrolls { animations.shift(scroll.element, carried: scroll.carried, slid: scroll.slid) }
             animations.lend(update.curve, onlyMoves: update.onlyMoves)
@@ -1512,6 +1513,7 @@ final class Painter {
     }
 
     private func record(_ e: Element) {
+        carry.leaveGone(animations)
         if !e.kind.isTransparent, wasShown(e) { animations.record(e, model(e)) }
     }
 

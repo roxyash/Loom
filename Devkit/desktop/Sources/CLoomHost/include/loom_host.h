@@ -101,6 +101,7 @@ void loom_carry_halt(void);
 void loom_carry_rest(void);
 bool loom_carry_lasts(void);
 bool loom_carry_left(uint32_t part);
+bool loom_carry_gone(uint32_t part);
 void loom_clip_push(float x, float y, float w, float h);
 void loom_clip_pop(void);
 void loom_smooth_corners(bool on);

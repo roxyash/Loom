@@ -149,6 +149,22 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    func testATileThatLeftDuringAZoomComesBackFromItsPlace() throws {
+        let bare = grid.replacingOccurrences(of: "if n % 3 == 0", with: "if n < 0")
+        XCTAssertNotEqual(bare, grid)
+        for steps in [36, 38, 44] {
+            try compare(steps, of: bare, carried: 28) { step, stage in
+                if step == 0 {
+                    stage.show(8)
+                    stage.zoom(3, 0)
+                }
+                if step == 1 { stage.screen.scroll(CGPoint(x: 100, y: 100), dx: 0, dy: -427.4, precise: true) }
+                if step == 4 { stage.zoom(6) }
+                if step == 34 { stage.zoom(7) }
+            }
+        }
+    }
+
     func testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne() throws {
         var carried = 0
         for seed in 1...12 {

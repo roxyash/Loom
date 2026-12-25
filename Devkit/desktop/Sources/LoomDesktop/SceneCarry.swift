@@ -24,6 +24,7 @@ final class SceneCarry {
     private var lifts = false
     private var lifted = false
     private var changes = false
+    private var hasMoved = false
     private var waits = false
     private var awaited: (part: UInt32, photo: UInt32)?
     private var time = 0.0
@@ -36,8 +37,15 @@ final class SceneCarry {
     private var late: [Late] = []
     private var settings: [(parent: UInt32?, setting: Setting)] = []
 
+    func leaveGone(_ animations: Animations) {
+        guard hasMoved else { return }
+        hasMoved = false
+        for piece in flying where !piece.slides && loom_carry_gone(piece.part) { animations.drop(piece.element) }
+    }
+
     func settle(_ animations: Animations) {
-        for piece in flying where !piece.slides && loom_carry_left(piece.part) { animations.forget(piece.element) }
+        leaveGone(animations)
+        for piece in flying where !piece.slides && loom_carry_left(piece.part) && !loom_carry_gone(piece.part) { animations.drop(piece.element) }
         flies = flies && (waits || loom_carry_lasts())
         flying.removeAll(keepingCapacity: true)
         handed = 0
@@ -68,6 +76,7 @@ final class SceneCarry {
     }
 
     private func progress(of curve: UInt32, after elapsed: Double) -> Double {
+        hasMoved = true
         let index = Int(curve) - 1
         return paces.indices.contains(index) ? paces[index].progress(at: time + elapsed) : 1
     }
