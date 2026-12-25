@@ -1,0 +1,112 @@
+samples 6355, processMs per frame of this run 53.112
+| owner | share | ms per frame | of it in the kernel |
+|---|---|---|---|
+| driver | 91.0% | 48.323 | 3.326 |
+| bench photos | 6.5% | 3.477 | 0.092 |
+| ours | 2.5% | 1.312 | 0.084 |
+
+by thread: llvmpipe / driver 43.927; LoomDesktop / bench photos 3.335; WSI swapchain q / driver 2.658; loom-render / driver 1.730; main / ours 0.677; loom-render / ours 0.602; main / bench photos 0.142; wgpu-atlas-recl / ours 0.017; LoomDesktop / ours 0.017; WSI swapchain e / driver 0.008
+
+ours
+    0.125 ms  __memmove_avx512_unaligned_erms  libc.so.6
+    0.084 ms  swift_retain  LoomDesktop
+    0.084 ms  swift_release  LoomDesktop
+    0.033 ms  _RINvMse_NtNtCsh7NPDc1WUmK_9loom_gpui7desktop5stageNtB6_5Scene5movedNCNvMs1_NtB8_6placesNtB1b_4Book5scenes2_0E  libloom_gpui.so
+    0.025 ms  unlink_chunk.isra.0  libc.so.6
+    0.025 ms  _RINvMs_NtCs3BN1jqgSbDf_5alloc3vecINtB5_3VecNtNtNtNtCsh7NPDc1WUmK_9loom_gpui7desktop5media4soft4SoftE10retain_  libloom_gpui.so
+    0.017 ms  [unknown]  LoomDesktop
+    0.017 ms  realloc  libc.so.6
+    0.017 ms  _RNvMs4_NtCs6ai2M8C01mp_4gpui5sceneNtB5_5Scene13cull_occluded  libloom_gpui.so
+    0.017 ms  _RNvMNtCskswUxNc5YmO_9hashbrown11rustc_entryINtNtB4_3map7HashMapNtNtCs6ai2M8C01mp_4gpui8platform8AtlasKeyNtB11  libloom_gpui.so
+    0.017 ms  _RINvMs2_NtNtCsh0g7Hz38UNf_3std6thread5localINtB6_8LocalKeyINtNtCs8uuN1nrGffB_4core4cell7RefCellINtNtBZ_6optio  libloom_gpui.so
+    0.017 ms  malloc  libc.so.6
+    0.017 ms  _RNvNtNtCsh7NPDc1WUmK_9loom_gpui7desktop5media13shrink_unseen  libloom_gpui.so
+    0.017 ms  _RNvNtNtCsh7NPDc1WUmK_9loom_gpui7desktop5media11retire_idle  libloom_gpui.so
+    0.008 ms  do_anonymous_page  [kernel.kallsyms]
+    0.008 ms  _RNvXs7_NtNtCs6ai2M8C01mp_4gpui3app10entity_mapNtB5_9AnyEntityNtNtCs8uuN1nrGffB_4core5clone5Clone5clone  libloom_gpui.so
+    0.008 ms  _RNvMs7_NtNtCslUEnea8eCtl_9wgpu_core6device5queueNtB5_5Queue19write_texture_inner  libloom_gpui.so
+    0.008 ms  finish_task_switch.isra.0  [kernel.kallsyms]
+    0.008 ms  __get_user_8  [kernel.kallsyms]
+    0.008 ms  _RINvNtCs8uuN1nrGffB_4core3ptr9drop_glueNtNtNtCs6ai2M8C01mp_4gpui8elements13interactivity13InteractivityEBH_.l  libloom_gpui.so
+    0.008 ms  _RINvXs0_NtNtNtCs8uuN1nrGffB_4core4iter8adapters3mapINtB6_3MapINtNtB8_10filter_map9FilterMapINtNtNtBc_5slice4i  libloom_gpui.so
+    0.008 ms  _RNvNtCs6ai2M8C01mp_4gpui6window25with_element_arena_erased  libloom_gpui.so
+    0.008 ms  __alloc_frozen_pages_noprof  [kernel.kallsyms]
+    0.008 ms  _RNvXsC_NtNtCseeMhwnfN42R_4wgpu7backend9wgpu_coreNtB5_10CoreDeviceNtNtB9_8dispatch15DeviceInterface17create_bi  libloom_gpui.so
+    0.008 ms  bool swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1> >::doDecrementSlow<(swift::PerformDe  LoomDesktop
+
+inclusive, our symbols
+    3.468 ms  _dispatch_call_block_and_release  
+    3.468 ms  $sIegh_IeyBh_TR  
+    3.351 ms  _dispatch_lane_invoke  
+    3.351 ms  _dispatch_worker_thread  
+    3.343 ms  _dispatch_lane_serial_drain  
+    3.335 ms  $s11LoomDesktop13BenchPicturesC5photo33_64EE31031BFC46A09E8C72B002699632LL_5widths6UInt32VSi_SitFyyYbcfU0_  
+    3.335 ms  $s11LoomDesktop13BenchPicturesC5photo33_64EE31031BFC46A09E8C72B002699632LL_5widths6UInt32VSi_SitFyyYbcfU0_TA  
+    3.109 ms  $s11LoomDesktop13BenchPicturesC6BitmapV7resized2toAESi_tF  
+    1.864 ms  $s11LoomDesktop13BenchPicturesC6BitmapV4side___5alphaAESi_S4dtcfCTf4nnnnnd_n  
+    1.279 ms  _RNvMsa_NtCs6ai2M8C01mp_4gpui3appNtB5_3App20update_window_erased  
+    1.254 ms  _RINvMs1_NtNtCs6ai2M8C01mp_4gpui3app4cellNtB6_7AppCell10try_updateINtNtCs8uuN1nrGffB_4core6result6ResultuNtCs9  
+    1.254 ms  _RNCNvMsB_NtCs6ai2M8C01mp_4gpui6windowNtB7_6Window3newse_0B9_  
+    0.928 ms  swift_retain  
+    0.794 ms  swift_release  
+    0.752 ms  _RNvNtNtCsh7NPDc1WUmK_9loom_gpui7desktop5apart3run  
+    0.735 ms  _RINvMsN_NtCs6ai2M8C01mp_4gpui6windowNtB6_15AnyWindowHandle6updateNtNtNtB8_3app13async_context8AsyncAppuNCNCNC  
+    0.735 ms  _RNCINvMsa_NtCs6ai2M8C01mp_4gpui3appNtB8_3App16update_window_iduNCNCNCNvMsB_NtBa_6windowNtB1b_6Window3newse_0s  
+    0.735 ms  _RINvCsfVlPw30ZSDJ_9gpui_util7measureuNCNCNvMsB_NtCs6ai2M8C01mp_4gpui6windowNtBJ_6Window3newse_0s5_0EBL_  
+    0.735 ms  _RINvYNtNtCs6ai2M8C01mp_4gpui3app3AppNtB7_10AppContext13update_windowuNCNCNCNvMsB_NtB7_6windowNtB1h_6Window3ne  
+    0.727 ms  _RNvMs0_NtNtCsh7NPDc1WUmK_9loom_gpui7desktop9backstageNtB5_5Easel5frame  
+    0.702 ms  _RNvNvMs0_NtNtNtCsh0g7Hz38UNf_3std3sys6thread4unixNtB7_6Thread3new12thread_start  
+    0.694 ms  _RNSNvYNCINvNtNtCsh0g7Hz38UNf_3std6thread9lifecycle15spawn_uncheckedNCNvNtNtCsh7NPDc1WUmK_9loom_gpui7desktop5a  
+    0.694 ms  _RINvNtNtCsh0g7Hz38UNf_3std3sys9backtrace28___rust_begin_short_backtraceNCNvNtNtCsh7NPDc1WUmK_9loom_gpui7deskt  
+    0.560 ms  _RINvMs7_NtCsegPmdx8ylmO_7calloop10loop_logicINtB6_9EventLoopuE8dispatchINtNtCs8uuN1nrGffB_4core6option6Option  
+    0.560 ms  $s11LoomDesktop0aB7ProgramO3runs5NeverOyFZ  
+
+bench photos
+    1.203 ms  $s11LoomDesktop13BenchPicturesC6BitmapV7resized2toAESi_tF  LoomDesktop
+    0.844 ms  swift_retain  LoomDesktop
+    0.710 ms  swift_release  LoomDesktop
+    0.293 ms  __memmove_avx512_unaligned_erms  libc.so.6
+    0.159 ms  $s11LoomDesktop13BenchPicturesC6BitmapV4side___5alphaAESi_S4dtcfCTf4nnnnnd_n  LoomDesktop
+    0.059 ms  swift_isUniquelyReferenced_nonNull_native  LoomDesktop
+    0.059 ms  loom_image_push  libloom_gpui.so
+    0.017 ms  memcpy@plt  LoomDesktop
+    0.017 ms  exc_page_fault  [kernel.kallsyms]
+    0.017 ms  _raw_spin_lock  [kernel.kallsyms]
+    0.017 ms  clear_page_erms  [kernel.kallsyms]
+    0.008 ms  _raw_spin_unlock_irqrestore  [kernel.kallsyms]
+    0.008 ms  __raw_callee_save___pv_queued_spin_unlock  [kernel.kallsyms]
+    0.008 ms  down_write  [kernel.kallsyms]
+    0.008 ms  _int_malloc  libc.so.6
+    0.008 ms  $s11LoomDesktop13BenchPicturesC5photo33_64EE31031BFC46A09E8C72B002699632LL_5widths6UInt32VSi_SitFyyYbcfU0_  LoomDesktop
+    0.008 ms  $ss15ContiguousArrayV16_createNewBuffer14bufferIsUnique15minimumCapacity13growForAppendySb_SiSbtFyXl_Ts5  LoomDesktop
+    0.008 ms  _dispatch_main_queue_wakeup  LoomDesktop
+    0.008 ms  mas_walk  [kernel.kallsyms]
+    0.008 ms  bool swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1> >::doDecrementSlow<(swift::PerformDe  LoomDesktop
+    0.008 ms  irqentry_exit_to_user_mode  [kernel.kallsyms]
+
+driver
+   33.581 ms  [unknown]  perf-20888.map
+   10.522 ms  [unknown]  libvulkan_lvp.so
+    1.713 ms  _copy_from_iter  [kernel.kallsyms]
+    0.560 ms  _raw_spin_unlock_irqrestore  [kernel.kallsyms]
+    0.443 ms  __memmove_avx512_unaligned_erms  libc.so.6
+    0.251 ms  _raw_spin_lock  [kernel.kallsyms]
+    0.226 ms  pthread_mutex_lock@@GLIBC_2.2.5  libc.so.6
+    0.117 ms  finish_task_switch.isra.0  [kernel.kallsyms]
+    0.109 ms  exc_page_fault  [kernel.kallsyms]
+    0.050 ms  pthread_mutex_unlock@@GLIBC_2.2.5  libc.so.6
+    0.050 ms  handle_softirqs  [kernel.kallsyms]
+    0.050 ms  clear_page_erms  [kernel.kallsyms]
+    0.050 ms  malloc  libc.so.6
+    0.042 ms  irqentry_exit_to_user_mode  [kernel.kallsyms]
+    0.033 ms  smp_call_function_many_cond  [kernel.kallsyms]
+    0.033 ms  _raw_spin_trylock  [kernel.kallsyms]
+    0.033 ms  page_counter_charge  [kernel.kallsyms]
+    0.033 ms  __kmalloc_node_track_caller_noprof  [kernel.kallsyms]
+    0.025 ms  native_write_msr  [kernel.kallsyms]
+    0.025 ms  sock_alloc_send_pskb  [kernel.kallsyms]
+    0.017 ms  __memcmp_evex_movbe  libc.so.6
+    0.017 ms  __memcg_slab_post_alloc_hook  [kernel.kallsyms]
+    0.017 ms  __GI___pthread_disable_asynccancel  libc.so.6
+    0.017 ms  __raw_callee_save___pv_queued_spin_unlock  [kernel.kallsyms]
+    0.017 ms  __schedule.constprop.0  [kernel.kallsyms]

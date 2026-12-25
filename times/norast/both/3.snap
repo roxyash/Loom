@@ -1,0 +1,91 @@
+snap clock 1 user 0.007117 sys 0.000000 vol 1 invol 1 minflt 1247 mono 3212.838037
+mem VmHWM:	   18120 kB
+mem VmRSS:	   18120 kB
+mem RssAnon:	    3204 kB
+mem RssFile:	   14916 kB
+mem RssShmem:	       0 kB
+mem Threads:	1
+task 21490 | LoomDesktop | 7117046 160617 3 | 1 1
+snap clock 2 user 1.932280 sys 0.137226 vol 333 invol 75 minflt 37475 mono 3215.133366
+mem VmHWM:	  249740 kB
+mem VmRSS:	  249740 kB
+mem RssAnon:	   54940 kB
+mem RssFile:	  133408 kB
+mem RssShmem:	   61392 kB
+mem Threads:	24
+task 21490 | LoomDesktop | 1723703644 16687313 133 | 120 12
+task 21492 | Worker-0 | 230176 504239 2 | 2 0
+task 21493 | Worker-1 | 17927 790362 1 | 1 0
+task 21494 | Timer | 41092 227757 1 | 1 0
+task 21495 | Clipboard | 176065 0 1 | 1 0
+task 21496 | LoomDesktop | 73540 93010 3 | 3 0
+task 21497 | LoomDesktop | 60837 51307 2 | 2 0
+task 21498 | LoomDesktop | 73218 218879 3 | 3 0
+task 21499 | LoomDesktop | 40923 17080 1 | 1 0
+task 21500 | LoomDesktop | 49672 0 1 | 1 0
+task 21501 | LoomDesktop | 22602 7839 1 | 1 0
+task 21502 | LoomDesktop | 21451 73348 1 | 1 0
+task 21503 | LoomDesktop | 29055 0 1 | 1 0
+task 21505 | blocking-1 | 94446 0 2 | 2 0
+task 21506 | loom-render | 102566870 38250989 84 | 59 25
+task 21507 | loom-render | 50825646 11696113 53 | 37 16
+task 21508 | llvmpipe-0 | 406730 4391450 26 | 23 3
+task 21509 | llvmpipe-1 | 352908 3406923 25 | 25 0
+task 21510 | loom-render | 94361 2033280 2 | 2 0
+task 21511 | loom-render | 43575 1959739 1 | 1 0
+task 21512 | LoomDesktop | 145532751 2592628 17 | 3 14
+task 21513 | LoomDes:disk$0 | 38567 947935 1 | 1 0
+task 21514 | WSI swapchain q | 38528354 36435729 33 | 29 4
+task 21515 | WSI swapchain e | 97981 210705 9 | 8 1
+snap clock 3 user 3.374508 sys 1.028942 vol 5908 invol 1203 minflt 79700 mono 3219.293289
+mem VmHWM:	  341464 kB
+mem VmRSS:	  336948 kB
+mem RssAnon:	  103436 kB
+mem RssFile:	  166500 kB
+mem RssShmem:	   67012 kB
+mem Threads:	24
+task 21490 | LoomDesktop | 1904775944 46630693 414 | 380 33
+task 21492 | Worker-0 | 230176 504239 2 | 2 0
+task 21493 | Worker-1 | 17927 790362 1 | 1 0
+task 21494 | Timer | 41092 227757 1 | 1 0
+task 21495 | Clipboard | 176065 0 1 | 1 0
+task 21496 | LoomDesktop | 73540 93010 3 | 3 0
+task 21497 | LoomDesktop | 60837 51307 2 | 2 0
+task 21498 | LoomDesktop | 73218 218879 3 | 3 0
+task 21499 | LoomDesktop | 40923 17080 1 | 1 0
+task 21500 | LoomDesktop | 49672 0 1 | 1 0
+task 21501 | LoomDesktop | 22602 7839 1 | 1 0
+task 21502 | LoomDesktop | 21451 73348 1 | 1 0
+task 21503 | LoomDesktop | 29055 0 1 | 1 0
+task 21505 | blocking-1 | 198356 0 10 | 10 0
+task 21506 | loom-render | 314236429 106726409 1268 | 1137 131
+task 21507 | loom-render | 417464069 31285616 1644 | 1108 536
+task 21508 | llvmpipe-0 | 10833355 60723216 1199 | 1003 196
+task 21509 | llvmpipe-1 | 10163419 66391496 1221 | 1148 73
+task 21510 | loom-render | 94361 2033280 2 | 2 0
+task 21511 | loom-render | 43575 1959739 1 | 1 0
+task 21512 | LoomDesktop | 987061202 32650598 232 | 31 201
+task 21513 | LoomDes:disk$0 | 38567 947935 1 | 1 0
+task 21514 | WSI swapchain q | 743728320 60600068 804 | 773 31
+task 21515 | WSI swapchain e | 4116546 11182192 283 | 282 1
+snap exit 3 user 3.653092 sys 1.115367 vol 7376 invol 1260 minflt 82139 mono 3228.910027
+mem VmHWM:	  347256 kB
+mem VmRSS:	  270548 kB
+mem RssAnon:	  102972 kB
+mem RssFile:	  167576 kB
+mem RssShmem:	       0 kB
+mem Threads:	14
+task 21490 | LoomDesktop | 2028071863 46630693 1019 | 985 33
+task 21492 | Worker-0 | 230176 504239 2 | 2 0
+task 21493 | Worker-1 | 17927 790362 1 | 1 0
+task 21494 | Timer | 41092 227757 1 | 1 0
+task 21495 | Clipboard | 176065 0 1 | 1 0
+task 21496 | LoomDesktop | 73540 93010 3 | 3 0
+task 21497 | LoomDesktop | 60837 51307 2 | 2 0
+task 21498 | LoomDesktop | 73218 218879 3 | 3 0
+task 21499 | LoomDesktop | 40923 17080 1 | 1 0
+task 21500 | LoomDesktop | 49672 0 1 | 1 0
+task 21501 | LoomDesktop | 22602 7839 1 | 1 0
+task 21502 | LoomDesktop | 21451 73348 1 | 1 0
+task 21503 | LoomDesktop | 29055 0 1 | 1 0
+task 21505 | blocking-1 | 586573 0 29 | 29 0

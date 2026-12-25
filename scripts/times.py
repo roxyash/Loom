@@ -24,7 +24,7 @@ for m in modes:
                "stage wall p95": rank(wall, .95), "stage wall p99": rank(wall, .99), "peak MB": r["peakMegabytes"], "wall ms/frame": r["wallMs"] / n,
                "user ms/frame": (b["user"] - a["user"]) * 1000 / n, "sys ms/frame": (b["sys"] - a["sys"]) * 1000 / n, "vol switches/frame": (b["vol"] - a["vol"]) / n, "invol switches/frame": (b["invol"] - a["invol"]) / n, "minor faults/frame": (b["minflt"] - a["minflt"]) / n,
                "whole run user s": e["user"], "whole run sys s": e["sys"], "whole run vol": e["vol"], "whole run invol": e["invol"],
-               "HWM MB end": e["mem"]["VmHWM"] / 1024, "RssAnon MB end": e["mem"]["RssAnon"] / 1024, "RssFile MB end": e["mem"]["RssFile"] / 1024, "RssShmem MB end": e["mem"]["RssShmem"] / 1024, "RssAnon MB step 260": b["mem"]["RssAnon"] / 1024, "threads": b["mem"]["Threads"]}
+               "HWM MB end": e["mem"]["VmHWM"] / 1024, "RssAnon MB end": e["mem"]["RssAnon"] / 1024, "RssFile MB end": e["mem"]["RssFile"] / 1024, "RssShmem MB end": e["mem"]["RssShmem"] / 1024, "RssAnon MB step 260": b["mem"]["RssAnon"] / 1024, "RssShmem MB step 260": b["mem"]["RssShmem"] / 1024, "VmRSS MB step 260": b["mem"]["VmRSS"] / 1024, "threads": b["mem"]["Threads"]}
         if shown: row.update({"shown p50": rank(shown, .5), "shown p95": rank(shown, .95), "shown p99": rank(shown, .99), "shown frames": len(shown)})
         for k, v in row.items(): table[m].setdefault(k, []).append(v)
         groups = {}
@@ -37,4 +37,10 @@ print("| |" + "".join(f" {m} |" for m in modes) + "\n|---|" + "---|" * len(modes
 for k in dict.fromkeys(k for m in modes for k in table[m]): print(f"| {k} |" + "".join(f" {show(table[m][k]) if k in table[m] else ''} |" for m in modes))
 print("\nCPU ms per frame by thread name (voluntary switches per frame, number of threads), median of the rounds")
 for m in modes: print(f"{m:5}", "; ".join(f"{k} {st.median(x[0] for x in v):.3f} ({st.median(x[1] for x in v):.2f}, {v[0][2]})" for k, v in sorted(threads[m].items(), key=lambda i: -st.median(x[0] for x in i[1])) if st.median(x[0] for x in v) > .003))
+if "off2" in table:
+    print("\nRound by round: mode minus the mean of the two off runs of the same round, median [min to max]; last column off again minus off")
+    mean = lambda k: [(x + y) / 2 for x, y in zip(table["off"][k], table["off2"][k])]
+    for k in table["off"]:
+        diff = {m: [x - y for x, y in zip(table[m][k], mean(k))] for m in ("zoom", "both") if m in table}; diff["off2 - off"] = [y - x for x, y in zip(table["off"][k], table["off2"][k])]
+        print(f"| {k} | " + " | ".join(f"{m} {show(v)}" for m, v in diff.items()) + " |")
 json.dump({"table": table, "threads": threads}, open(folder + "/times.json", "w"), indent=1)
