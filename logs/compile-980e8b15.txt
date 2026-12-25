@@ -1,0 +1,44 @@
+Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:108:31: error: ambiguous use of 'loom_host_redraw()'
+106 |                 time = Double(step + 1) / 120
+107 |                 act(step, stage)
+108 |                 if !carries { loom_host_redraw() }
+    |                               `- error: ambiguous use of 'loom_host_redraw()'
+109 |                 loom_host_send_frame(time)
+110 |                 return true
+
+Devkit/desktop/Sources/LoomDesktop/RenderWindow.swift:87:6: note: found this candidate in module 'LoomDesktop'
+85 | }
+86 | 
+87 | func loom_host_redraw() { RenderWindows.current.redraw() }
+   |      `- note: found this candidate in module 'LoomDesktop'
+--
+Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:172:25: error: ambiguous use of 'loom_host_redraw()'
+170 |                     if step == 9 {
+171 |                         change(stage)
+172 |                         loom_host_redraw()
+    |                         `- error: ambiguous use of 'loom_host_redraw()'
+173 |                     }
+174 |                 }
+
+Devkit/desktop/Sources/LoomDesktop/RenderWindow.swift:87:6: note: found this candidate in module 'LoomDesktop'
+85 | }
+86 | 
+87 | func loom_host_redraw() { RenderWindows.current.redraw() }
+   |      `- note: found this candidate in module 'LoomDesktop'
+--
+Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:108:31: error: ambiguous use of 'loom_host_redraw()'
+106 |                 time = Double(step + 1) / 120
+107 |                 act(step, stage)
+108 |                 if !carries { loom_host_redraw() }
+    |                               `- error: ambiguous use of 'loom_host_redraw()'
+109 |                 loom_host_send_frame(time)
+110 |                 return true
+
+Devkit/desktop/Sources/LoomDesktop/RenderWindow.swift:87:6: note: found this candidate in module 'LoomDesktop'
+85 | }
+86 | 
+87 | func loom_host_redraw() { RenderWindows.current.redraw() }
+   |      `- note: found this candidate in module 'LoomDesktop'
+--
+Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:172:25: error: ambiguous use of 'loom_host_redraw()'
+170 |                     if step == 9 {
