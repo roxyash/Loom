@@ -40,6 +40,7 @@ const SOFT: f32 = 1.02;
 const BLURRED: f32 = 1.1;
 const GROWING: Range<f32> = 1.005..1.5;
 const RETRY_FILE: Duration = Duration::from_secs(2);
+const OPAQUE_BLOCK: usize = 1024;
 
 struct Pixmap {
     width: u32,
@@ -573,7 +574,8 @@ pub fn is_opaque(image: &RenderImage) -> bool {
         if let Some(&opaque) = known.get(&image.id.0) {
             return opaque;
         }
-        let opaque = image.as_bytes(0).is_some_and(|bytes| !bytes.is_empty() && bytes.as_chunks::<4>().0.iter().all(|pixel| pixel[3] == 255));
+        let are_opaque = |pixels: &[[u8; 4]]| pixels.iter().fold(u32::MAX, |all, pixel| all & u32::from_le_bytes(*pixel)) >> 24 == 255;
+        let opaque = image.as_bytes(0).is_some_and(|bytes| !bytes.is_empty() && bytes.as_chunks::<4>().0.chunks(OPAQUE_BLOCK).all(are_opaque));
         if known.len() >= 2048 {
             known.clear();
         }
@@ -1189,6 +1191,22 @@ pub mod tests {
             image,
             delay: Duration::ZERO,
         }]))
+    }
+
+    #[test]
+    fn one_pixel_that_lets_light_through_makes_a_picture_not_opaque() {
+        let picture = |clear: Option<usize>| {
+            let mut pixels = vec![[255; 4]; 40 * 60];
+            if let Some(at) = clear {
+                pixels[at] = [254; 4];
+            }
+            let image = BgraImage::keep_premultiplied(40, 60, pixels.into_flattened()).unwrap();
+            RenderImage::from_frames([ImageFrame { image, delay: Duration::ZERO }])
+        };
+        assert!(is_opaque(&picture(None)));
+        for at in [0, OPAQUE_BLOCK - 1, OPAQUE_BLOCK, OPAQUE_BLOCK * 2, 40 * 60 - 1] {
+            assert!(!is_opaque(&picture(Some(at))), "{at}");
+        }
     }
 
     fn open_sample() -> u64 {
