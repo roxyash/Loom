@@ -77,6 +77,8 @@ Steps of 240 whose picture is that of main b692297d, byte for byte (`scripts/pai
 | chat-stream-burst | 240 | 240 | 240 | 240 |
 | media-grid-zoom at a scale of 1.25 (`GPUI_X11_SCALE_FACTOR=1.25`, 2250 x 1700 instead of 1800 x 1360) | 240 | 240 | not asked | 240 |
 
+The table is of the first form of search and all. Made again with the repaired ones (search 7893d198, all 0cfd0bff, logs/pair2-*.log): **240 of 240 in all six scenes for both**, and main against itself. check-ready-sweep 20c56e73: 240 of 240 in media-grid-zoom and media-grid-fling. The run at a scale of 1.25 was not made again.
+
 ## 4. All together: check-ready-all = 4ab9f1eb
 Boxes, search and the repair, six commits, no conflict. AnimationTests, RowReplayTests, TransitionTests, MatchedGeometryTests and RestingPaintTests pass with the library of boxes (logs/suite/suite-all.txt). The complete suite did not run on it, it ran on boxes here and on search in verify-search.
 
