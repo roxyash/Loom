@@ -2,8 +2,34 @@
 
 Newest first. base = check-search2-0 = c356686f: main 5985f907 with 4bdce13a and f5e11a70 picked onto it, no conflict.
 
+## Where this session stopped (order of 17:50 UTC: the round ends)
+Builds and tests that were running were stopped, nothing new was started.
+
+**Hashes**: base = `check-search2-0` c356686f (main 5985f907 with the two commits of check-search-1). Switches = `check-search2-1` da80b609 (check-base-2 3486d6c4, the same two commits, then 14 throwaway commits). There is no clean version of anything.
+
+**Proven**
+- base has the count of the first round: 8.524 M, "ours" (without Window::draw and the renderer) 4.372 M. Split in section 1.
+- 60 % of the text that a key step lays out is outside the window (section 2d).
+- `ahead` (no rows ahead of the window) takes 0.81 M off the mean, all of it ours, and 10 M off the p99. The rows look the same in the steps looked at, the knob of the scroll bar does not.
+- `carry` as counted (probe0): 180 of 240 steps moved, 240 of 240 pictures of search-typing equal to base, **-0.17 M against base, -0.25 M against the same package without the switch. Both are under the limit of 0.26 M.**
+- Dropped: 2b (layout without a key, 0.07 M of the mean), 2c (damage is in the pinned fork), survey and Look of 2d (at most 0.16 and 0.13 M of the mean).
+
+**Open, not proven**
+- `carry` with the parts painted in one pass (841700c0): compiled (library without LTO) and right in the tests below, **never counted**. The extra memcpy it is meant to save was 0.43 M in each of the 144 others, so about 0.3 M of the mean by calculation, if all of it goes. Its pictures of search-typing were not compared either.
+- Tests of da80b609 (debug): the new test with `pop`, `springGrow` and `grow` passes all 40 steps with at least 12 moved ones; `opacity` and `slide` passed on earlier commits and were not run again. Of the 146 tests of SceneCarryTests, RowReplayTests, TransitionTests and MatchedGeometryTests only the 11 in tt-carry.txt had finished, all passed. testAWheelBesideTransitionsLooksLikeAPaintedOne failed at step 33 on an early commit, very likely for the cause below, and was **not run again**. The LoomDesktop suite and `cargo test` were not run.
+- `still` compiles, never run. `chat-fling-live`, `sticker-grid-fling` and the other scenes were not counted or compared with any switch.
+
+**Four faults found on the way to `carry`, whoever builds it needs them**
+1. A picture in place that is given up halfway must put the text scales of the frame before back (`stop_filling`).
+2. A transition that ends during the flight: the view is at rest from then on, a view that leaves is gone (`Transitions.pose`, `hasLeft`).
+3. A part of a transition outside its clip must not end the kept scene (`cull` in RowReplay.swift).
+4. `loom_host_capture` marks painted frames as single ones but not moved ones, so letters that zoom had another size in tests only. The bench pictures were equal without this.
+
+**Next step, if someone goes on**: count da80b609 with `TRY=carry` against base. If it is 0.26 M or more under base, write it cleanly on check-base-2 or its successor. Two smaller things to look at then: the 40 wheel steps open a kept scene that is never moved (+0.17 M each), the key steps pay 0.43 M for opening it. `ahead` needs a decision about the scroll bar first.
+Hint for the owner of Typesetter.swift, read only: a new text is laid out about 1.5 times, once without a width, and a finished block is made each time (67 blocks for 35 layouts, TextBlock.init 2.99 M per key step), also for rows outside the window.
+
 ## 2. Bounds (first counts)
-Package probe0 = check-search2-1 at c9f900a3 (check-base-2 3486d6c4, 4bdce13a and f5e11a70 picked onto it, and the switches; without a switch it does what check-base-2 with the search does). `KEEP=0,...,239 JOBS=3 count.sh probe0:search-typing probe0:search-typing:TRY=ahead probe0:search-typing:TRY=carry`. "ours" = without Window::draw and the renderer. M per step:
+Package probe0 = check-search2-1 at ded3dc5c (its file `commit` says c9f900a3, the later commits were copied into the tree by hand while it was being built; check-base-2 3486d6c4, 4bdce13a and f5e11a70 picked onto it, and the switches; without a switch it does what check-base-2 with the search does). `KEEP=0,...,239 JOBS=3 count.sh probe0:search-typing probe0:search-typing:TRY=ahead probe0:search-typing:TRY=carry`. "ours" = without Window::draw and the renderer. M per step:
 
 | run | what | mean 240 | against base | key 24 | wheel 40 | after 32 | others 144 | p99 | max |
 |---|---|---|---|---|---|---|---|---|---|
@@ -39,7 +65,7 @@ Mean of the 24 key steps. "new" = the text had to be laid out, "known" = its lay
 ### `carry`: the strip in the kept scene of the zoom: 180 of 240 steps moved, 240 of 240 pictures equal
 - It fits into the one mechanism of the zoom: a view with a transition is painted in place (`SceneCarry.live(inPlace:)`, as a pressed tile that fades), everything else is taken over from the kept scene. Only wheel steps and key steps are painted.
 - `pair.sh search-typing - base base+ probe0 probe0:TRY=ahead probe0:TRY=carry`: base+ 240, no switch 240, **carry 240 of 240**.
-- The first count gains only 0.17 M, because `Carried::filled` split and joined the whole list of shapes once for each of the 18 parts in place: memcpy 0.83 instead of 0.40 M in the others. That is one pass now, count follows.
+- The first count gains only 0.17 M, because `Carried::filled` split and joined the whole list of shapes once for each of the 18 parts in place: memcpy 0.83 instead of 0.40 M in the others. That is one pass now (841700c0), not counted.
 
 ## 1. The split of a step (base c356686f, done)
 `KEEP=0,1,...,239 count.sh base:search-typing`, then `split.py TOOLS FOLDER KIND`. Whole lists, inclusive and self, with calls per step: split-other.txt, split-key.txt, split-wheel.txt, split-after.txt. base has a mean of **8.524 M**, the same as f5e11a70 on b4c0e82a (key 30.22, wheel 8.28, after 4.46, others 5.88), "ours" 4.372.

@@ -1,0 +1,15 @@
+SceneCarryTests/testTheClockMovesOnInACarriedFrame rc 0 Executed 1 test, with 0 failures (0 unexpected) in 0.593 (0.593) seconds
+SceneCarryTests/testATileWhoseCornersChangeWithoutPaintingThemIsCarried rc 0 Executed 1 test, with 0 failures (0 unexpected) in 13.816 (13.816) seconds
+SceneCarryTests/testACarriedZoomLooksLikeAPaintedOne rc 0 Executed 1 test, with 0 failures (0 unexpected) in 18.816 (18.816) seconds
+SceneCarryTests/testAPointerThatOnlyChangesTheCursorDuringAZoomAsksForNoFrame rc 0 Executed 1 test, with 0 failures (0 unexpected) in 2.866 (2.866) seconds
+SceneCarryTests/testRowsThatAWheelBuildsWhileTheirListFliesAreShown rc 0 Executed 1 test, with 0 failures (0 unexpected) in 6.259 (6.259) seconds
+SceneCarryTests/testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack rc 0 Executed 1 test, with 0 failures (0 unexpected) in 3.745 (3.745) seconds
+SceneCarryTests/testAWheelDuringAZoomMovesTheKeptScene rc 0 Executed 1 test, with 0 failures (0 unexpected) in 32.961 (32.961) seconds
+SceneCarryTests/testPhotosAreAskedForInTheSameStepAsInAPaintedZoom rc 0 Executed 1 test, with 0 failures (0 unexpected) in 30.884 (30.884) seconds
+SceneCarryTests/testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn rc 0 Executed 1 test, with 0 failures (0 unexpected) in 7.136 (7.136) seconds
+SceneCarryTests/testWhatWaitsInALayerComesInWithTheLayer rc 0 Executed 1 test, with 0 failures (0 unexpected) in 2.43 (2.43) seconds
+SceneCarryTests/testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside rc 0 Executed 1 test, with 0 failures (0 unexpected) in 38.577 (38.577) seconds
+SceneCarryTests/testAZoomUnderABlurredBarIsKeptOnceTheBarIsGone rc 0 Executed 1 test, with 0 failures (0 unexpected) in 16.815 (16.815) seconds
+SceneCarryTests/testAWheelDuringAFlightBesideStandingRowsLooksLikeAPaintedOne rc 0 Executed 1 test, with 0 failures (0 unexpected) in 2.469 (2.469) seconds
+SceneCarryTests/testAPhotoThatArrivesDuringAZoomIsShown rc 0 Executed 1 test, with 0 failures (0 unexpected) in 6.811 (6.811) seconds
+SceneCarryTests/testABarThatFadesDuringAZoomLooksLikeAPaintedOne rc 0 Executed 1 test, with 0 failures (0 unexpected) in 14.893 (14.893) seconds

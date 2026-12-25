@@ -1,0 +1,2 @@
+# tr.sh KEY TRANSITION : the test with the trace library
+cd ~/r/tree-probe/Devkit/desktop; . ~/kit/env.sh; mkdir -p ~/r/save/$1; ONE="$2" SAVE=~/r/save/$1 TRY=carry,scales,halts VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json LD_PRELOAD=$HOME/r/gpui-trace/target/release/libloom_gpui.so timeout 100 xvfb-run -a $(ls -d ~/r/debug-probe/debug/*PackageTests.xctest) LoomDesktopTests.SceneCarryTests/testTransitionsBesideAListMoveTheKeptScene > ~/r/t-probe/$1-scales 2>&1; grep -oE "error: .*" ~/r/t-probe/$1-scales | cut -c1-200
