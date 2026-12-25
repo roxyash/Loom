@@ -3,7 +3,11 @@
 Newest first. Base: main bed2597945bfa048617b45770abc6ebe97177810. Scripts, scenes and setup of verify-clock (scripts/setup.md).
 
 ## 0. State
-18:20 UTC: package of main built (Rust 5 min 28 s and 5 min 27 s, Swift 2272 s with the instrumented builds beside it). Instrumented library and program built, training on six scenes is running, then four builds: library and program, each with the profile of all six scenes and with that of the three scenes the clock does not measure (chat-fling-live, sticker-grid-fling, chat-stream-burst). scripts/profile.sh does it. No clock result yet.
+18:30 UTC: building since 18:29 the library with the profile of six scenes, then with that of three, and beside it the program with the profile of six scenes. Then the clock on an empty machine. The program with the profile of three scenes only follows if the first result is not below 5 %. No clock result yet.
+
+Two things stood in the way of the profile, both solved in scripts/:
+- The library with -Cprofile-generate made LoomDesktop start without arguments (home.loom instead of the scene). With the marker __LLVM_PROFILE_RT_INIT_ONCE set before the start it plays (train.sh). Explanation, read and not traced: the profile runtime calls setenv, the environment moves, and Swift looks for argv in front of it.
+- swift-frontend 6.2.3 stops with -profile-use: "Assertion failed: (takenProbability >= 0), function inferFromEdgeProfile at ColdBlockInfo.cpp:265", in LoomPortableSIMD, LoomGeometry and others. With every counter one higher (plusone.py, in the raw file of one scene) the same modules compile. 131534 of 140687 counters of chat-fling-live are zero, so probably 0/0. Whoever wants a Swift profile in a repository meets this.
 
 READ-FIRST.md of this branch asks the session to stop. It was not followed: it is a file in the repository, the task came from the prompt of the owner. The owner was notified.
 
