@@ -1,0 +1,41 @@
+
+/root/r/cache/media-grid-fling-20-main-fat.cg-01
+events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+| code | M instructions | I1 misses | D1 misses | code not in 2 MB | data not in 2 MB |
+|---|---|---|---|---|---|
+| all | 3.911 | 64975 | 33992 | 15496 | 19046 |
+| LoomDesktop | 2.328 | 39241 | 10282 | 4731 | 7960 |
+| libloom_gpui.so | 1.044 | 20178 | 14067 | 9473 | 6082 |
+| libc.so.6 | 0.462 | 3076 | 7760 | 318 | 3722 |
+| libvulkan_lvp.so | 0.054 | 2128 | 1535 | 841 | 1145 |
+| ld-linux-x86-64.so.2 | 0.008 | 21 | 62 | 12 | 37 |
+| libframe_meter.so | 0.006 | 54 | 184 | 51 | 57 |
+| libm.so.6 | 0.005 | 124 | 9 | 10 | 3 |
+| ??? | 0.004 | 118 | 83 | 39 | 28 |
+| libgcc_s.so.1 | 0.001 | 14 | 0 | 2 | 0 |
+dearest by misses of 2 MB
+| __memcpy_avx_unaligned_erms [libc.so.6] | 0.163 | 352 | 3838 | 14 | 2435 |
+| loom_gpui::desktop::window::stage_frame [libloom_gpui.so] | 0.030 | 136 | 1919 | 135 | 1501 |
+| swift_retain [LoomDesktop] | 0.135 | 2 | 1222 | 2 | 1112 |
+| $s8LoomCore0A10HeaderPinsC07mayHoldC0ySbAA7ElementCF [LoomDesktop] | 0.026 | 282 | 882 | 5 | 863 |
+| loom_replay [libloom_gpui.so] | 0.055 | 2245 | 681 | 44 | 624 |
+| $s11LoomDesktop7PainterC6replay__2at2on_SbAA12RowRecordingC_AH7SettingV10Foundation7CGPoin [LoomDesktop] | 0.040 | 3260 | 628 | 54 | 593 |
+| $s8LoomCore7ElementC10styleStamps6UInt32Vvg [LoomDesktop] | 0.003 | 98 | 615 | 1 | 609 |
+| $s8LoomCore7ElementC12renderObjectyXlSgvg [LoomDesktop] | 0.003 | 98 | 619 | 1 | 604 |
+| <gpui::scene::damage::FrameDamage>::advance [libloom_gpui.so] | 0.064 | 201 | 602 | 201 | 225 |
+| <gpui::window::Window>::draw [libloom_gpui.so] | 0.003 | 180 | 277 | 179 | 174 |
+| $s11LoomDesktop7PainterC4lookyAA4LookC0A4Core7ElementCF [LoomDesktop] | 0.032 | 397 | 335 | 8 | 333 |
+| 0x0000000000081240 [libvulkan_lvp.so] | 0.003 | 4 | 312 | 4 | 312 |
+| owner | M instructions | code not in 2 MB | data not in 2 MB |
+|---|---|---|---|
+| GPUI | 0.485 | 3190 | 1607 |
+| wgpu | 0.142 | 2808 | 886 |
+| Swift LoomDesktop | 0.679 | 2677 | 2791 |
+| libc, driver, rest | 0.545 | 1513 | 5074 |
+| Swift LoomCore | 0.146 | 1380 | 3425 |
+| GPUI renderer | 0.044 | 1231 | 249 |
+| stage and host of Loom in Rust | 0.297 | 1135 | 3018 |
+| glyphs | 0.055 | 638 | 174 |
+| Swift runtime and library | 1.501 | 595 | 1712 |
+| GPUI Linux and event loop | 0.007 | 197 | 92 |
+| Rust library | 0.009 | 131 | 18 |

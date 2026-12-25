@@ -3,7 +3,7 @@
 Newest first. Base: main bed2597945bfa048617b45770abc6ebe97177810. Scripts, scenes and setup of verify-clock (scripts/setup.md).
 
 ## 0. State
-22:16 UTC: all variants of 1 and 2 are measured (next section). Open: misses of the last ones, the best with the candidates (3), point 4.
+22:20 UTC: building since 22:19 the three candidates (5713b46a, c888aafc, e31b8079), each plain and with the best pair (scripts/candidate.sh). Then the clock and the end of point 4.
 
 Two things stood in the way of the profile, both solved in scripts/:
 - The library with -Cprofile-generate made LoomDesktop start without arguments (home.loom instead of the scene). With the marker __LLVM_PROFILE_RT_INIT_ONCE set before the start it plays (train.sh). Explanation, read and not traced: the profile runtime calls setenv, the environment moves, and Swift looks for argv in front of it.
@@ -141,6 +141,37 @@ Main thread mean against the mean of the two plays of the base in the same round
 | search-typing | both profiles, three other scenes | 5 | 3.624 | 0.899 (0.859 to 1.007) | 2.966 | 0.867 (0.840 to 0.965) | 11.476 | 0.962 (0.935 to 1.016) |
 
 Details of the ordering files: scripts/tree.sh plays each scene under callgrind over 240 steps, scripts/order.py walks the call tree (callee after caller, dearest first; that is not the order in time that the task asks for). Library: 3128 functions, 3.7 MB; from 28.8 MB apart they come to 3.8 MB, 1780 pages to 927. Program: LoomDesktop is compiled without a section per function (6 sections for 690 functions looked at), so it needs `-Xfrontend -function-sections`; then 3934 functions go from 40 MB to 6.3 MB, 1684 pages to 772. icf=safe folds next to nothing (.text 29068263 against 29068295).
+
+### Misses of the last variants
+Resting steps 20 to 24 of the fling, `scripts/miss.sh`, main thread, per step:
+
+| variant | M instructions | I1 misses | code not in 2 MB | data not in 2 MB |
+|---|---|---|---|---|
+| base | 3.990 | 71245 | 16373 | 19122 |
+| 3 Rust profile of six + ordered program of six | 3.805 | 54827 | 14130 | 18926 |
+| 1f with keep-text-section-prefix | 3.804 | 58502 | 14396 | 18552 |
+| 1c fat LTO, codegen-units 1 | 3.911 | 64975 | 15496 | 19046 |
+| both orders | 3.987 | 64764 | 15978 | 18784 |
+| 2 program ordered, six scenes | 3.990 | 66602 | 16121 | 18766 |
+| 1e order of six scenes, library | 3.987 | 67867 | 16285 | 19090 |
+| 2 -Osize LoomCore | 4.066 | 68632 | 16351 | 19099 |
+| 2 -Osize LoomDesktop | 4.136 | 70821 | 16368 | 19073 |
+
+An order cannot take away many lines: a function has the same lines wherever it lies, only the shared ones at its ends go. It halves the pages, which this simulation does not count. The profile does take lines away (16373 to about 14400), because it moves the cold parts out of the functions. So most of the megabyte per step stays with every setting tried: it is code that runs, not code that lies badly.
+
+## 4. What of it can live in a repository
+Measured here on Linux x86_64 only. macOS and Windows: read or known, nothing was run there.
+
+| | what to keep | build time | when the code moves on | macOS and Windows |
+|---|---|---|---|---|
+| a setting per crate or profile (1a, 1b, 1c) | a line in Cargo.toml | fat LTO took 1695 s against about 550 s for the other variants beside the same Swift builds, the rest is about the same | nothing to do | works on all three. But none of them showed a gain |
+| linker flags (icf, prefix) | a flag in package.sh | none seen | nothing to do | flags of lld for ELF, others on the other two. No gain |
+| order of the program (check-cold-2) | order-linux.txt, 3934 names, 314 KB (54 KB as xz) | a relink of 6 s, but -function-sections compiles once anew | a name that is gone is skipped, a new function lies outside. Swift names hold no hash of the path | ld64 has -order_file, link.exe /ORDER; the lists would have to be made there, the platform code differs. 1 to 4 %, near the noise |
+| order of the library (1e) | 3128 names, 464 KB (59 KB as xz) | none seen | **the names hold a hash that differed between two folders of the same commit: 496 of 3113 names were not found in the other folder.** So a list from one machine loses the functions of Loom itself on another one, silently | as above |
+| profile of the library (check-cold-1) | 49 MB, 4.7 MB as xz | two builds and a run of the scenes to make it, about as long as the base to use it | see section 3 for a profile of an older commit. The names have the same hash of the path, so a profile in the repository would lose the functions of Loom in another folder. Making it in the release build itself avoids both | rustc has it on all three, the runtime comes with it. The setenv trouble with Swift (scripts/train.sh) was only seen on Linux |
+| profile of the program | 13 MB | 2253 s, then 1817 to 2560 s | not tried | no gain shown, and swift-frontend 6.2.3 needs a changed profile (scripts/weigh.py), so not worth it |
+
+The profile stays a bound first of all. If anything of this is wanted in the repository, it is check-cold-1: one line that takes a profile, made in the release run. check-cold-2 is small and gains little. Of both branches only the flags were built here, package.sh itself was not run again with the change.
 
 ## 1a, 1b, 1c and 2, first run: only the profile of the Rust library stands out of the noise
 `scripts/turns.sh first 5 media-grid-fling,media-grid-zoom,search-typing main main-both main-swift-all main-use-all main-cgu1 main-some-s main-all-s main-opt2`, cores 2 and 3. The builds were stopped with SIGSTOP during it (scripts/builds.sh). Raw: data/first.
