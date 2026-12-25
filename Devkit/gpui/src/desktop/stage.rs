@@ -579,7 +579,7 @@ impl Stage {
     }
 
     fn zooms(&mut self, scale: f32) -> bool {
-        if scale == 1. || !(self.is_painting || self.carry.is_open()) {
+        if scale == 1. || !self.is_painting {
             return false;
         }
         let [now, before] = &mut self.text_scales;

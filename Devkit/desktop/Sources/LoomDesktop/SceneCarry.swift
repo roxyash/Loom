@@ -13,7 +13,6 @@ final class SceneCarry {
         let element: Element
         let scale: Double
         let slides: Bool
-        var hasLeft = false
     }
 
     private struct Late {
@@ -86,9 +85,10 @@ final class SceneCarry {
     }
 
     func dropLeft() {
-        for (index, piece) in flying.enumerated() where !piece.slides && !piece.hasLeft && loom_carry_left(piece.part) {
-            flying[index].hasLeft = true
+        while case let part = loom_carry_left(), part != .max {
+            guard let piece = flying.first(where: { $0.part == part && !$0.slides }) else { continue }
             owners[piece.owner].painter?.animations.dropMotions(in: piece.element)
+            loom_carry_land(keptPhotos.firstIndex { $0.part == part }.map(repaintPhoto) ?? part)
         }
     }
 
@@ -273,11 +273,15 @@ final class SceneCarry {
 
     func repaintPhotos(where isAsked: (Element) -> Bool) -> Bool {
         for index in keptPhotos.indices.reversed() where isAsked(keptPhotos[index].element) {
-            let photo = keptPhotos.remove(at: index), part = loom_carry_repaint(photo.part)
-            guard part != .max else { return false }
-            late.append(Late(part: part, owner: photo.owner, element: photo.element, setting: photo.setting, row: nil))
+            guard repaintPhoto(index) != .max else { return false }
         }
         return true
+    }
+
+    private func repaintPhoto(_ index: Int) -> UInt32 {
+        let photo = keptPhotos.remove(at: index), part = loom_carry_repaint(photo.part)
+        if part != .max { late.append(Late(part: part, owner: photo.owner, element: photo.element, setting: photo.setting, row: nil)) }
+        return part
     }
 
     func postpone(row e: Element, _ area: Area, _ canvas: Canvas, _ visible: Area) {
@@ -294,8 +298,9 @@ final class SceneCarry {
 
     private func piece(_ e: Element, _ canvas: Canvas, _ visible: Area, row: Area? = nil) -> Late? {
         guard let part = open.last else { return nil }
-        let parent = open.dropLast().last
-        if parent == nil || settings.last.map({ $0.parent == parent && $0.setting.visible == visible && $0.setting.canvas.t == canvas.t && $0.setting.canvas.alpha == canvas.alpha }) != true {
+        let parent = open.count > 1 ? open[open.count - 2] : nil, last = settings.count - 1
+        if parent == nil || last < 0 || settings[last].parent != parent || settings[last].setting.visible != visible || settings[last].setting.canvas.t != canvas.t
+            || settings[last].setting.canvas.alpha != canvas.alpha {
             settings.append((parent, (canvas, visible)))
         }
         return Late(part: part, owner: owner, element: e, setting: settings.count - 1, row: row)
@@ -313,7 +318,7 @@ final class SceneCarry {
 }
 
 extension Screen {
-    var awaitsFlights: Bool { painter.animations.awaitsFlights || nested.values.contains(where: \.awaitsFlights) }
+    var awaitsFlights: Bool { runtime.awaitsAnimation || painter.animations.awaitsFlights || nested.values.contains(where: \.awaitsFlights) }
 
     private func followClocks(_ time: Double) {
         clock.follow(time)

@@ -414,7 +414,7 @@ final class Painter {
     private func isLeaf(_ e: Element) -> Bool { !e.hasChildren || e.kind == .scene3D }
 
     private func postpone(_ e: Element, _ canvas: Canvas, _ visible: Area) {
-        cull()
+        cull(e)
         if carry.isOpen, paintsAlone { carry.postpone(e, canvas, visible) }
     }
 
@@ -423,12 +423,12 @@ final class Painter {
         if paintsAlone { carry.postpone(row: row.element, area, canvas, visible) } else { carry.halt() }
     }
 
-    private func leave(_ e: Element, _ canvas: Canvas, _ visible: Area) {
+    private func leave(_ e: Element, _ canvas: @autoclosure () -> Canvas, _ visible: Area) {
         if carry.keepsPhoto() {
-            if paintsAlone { carry.hold(photo: e, canvas, visible) } else { carry.halt() }
+            if paintsAlone { carry.hold(photo: e, canvas(), visible) } else { carry.halt() }
         }
         if let photo = carry.missing() {
-            if paintsAlone { carry.postpone(e, canvas, visible, photo: photo) } else { carry.wait() }
+            if paintsAlone { carry.postpone(e, canvas(), visible, photo: photo) } else { carry.wait() }
         }
         carry.leave()
     }
@@ -440,16 +440,16 @@ final class Painter {
         leave(e, canvas, visible)
     }
 
-    private func enter(_ e: Element, _ look: Look, _ shown: Moving?, _ canvas: Canvas, _ c: Canvas, _ area: Area, margin: Double, isBent: Bool, isSeen: Bool) -> Bool {
-        if isBent || look.guarded || look.isFractional || !c.t.isEven || shown.map({ fliesPlainly(e, $0, c.t, from: canvas.t) }) == false { carry.halt() }
+    private func enter(_ e: Element, _ look: Look, _ shown: Moving?, _ place: Affine, from outer: Affine, _ area: Area, margin: Double, isBent: Bool, isSeen: Bool) -> Bool {
+        if isBent || look.guarded || look.isFractional || !place.isEven || shown.map({ fliesPlainly($0, place, from: outer) }) == false { carry.halt() }
         let cuts = look.clips || e.kind.isScroll
         guard carry.isOpen, shown != nil || cuts || margin < .infinity else { return false }
-        carry.enter(area, flying: shown == nil ? nil : e, by: canvas.t.a, margin: margin, cuts: cuts, isSeen: isSeen)
+        carry.enter(area, flying: shown == nil ? nil : e, by: outer.a, margin: margin, cuts: cuts, isSeen: isSeen)
         return true
     }
 
-    private func fliesPlainly(_ e: Element, _ shown: Moving, _ place: Affine, from outer: Affine) -> Bool {
-        animations.flies(e, shown) && place == outer.moved(shown.frame.origin.x.native, shown.frame.origin.y.native)
+    private func fliesPlainly(_ shown: Moving, _ place: Affine, from outer: Affine) -> Bool {
+        animations.flies(shown) && place == outer.moved(shown.frame.origin.x.native, shown.frame.origin.y.native)
     }
 
     private func fly(if isFlight: @autoclosure () -> Bool, else wake: Double = 1.0 / 60) {
@@ -1071,7 +1071,7 @@ final class Painter {
                 c.t = place
                 return paintKept(e, look, canvas, c, bounds, area, visible)
             }
-            if !area.touches(visible, within: Self.nearby) { return cull() }
+            if !area.touches(visible, within: Self.nearby) { return cull(e) }
         }
         c.t = place
         if look.isFrameOnly { return drawChildren(e, c, visible) }
@@ -1109,7 +1109,7 @@ final class Painter {
         if leavesOutProtected, e.style.preventsCapture { return }
         if !rowMoves.isEmpty, carried(e, canvas, { drawAfresh(e, look, $0, visible, raised: raised) }) { return }
         if swapSide?.element !== e, let swap = swap(e, look) { return drawSides(e, look, swap, canvas, visible, raised: raised) }
-        if carry.isOpen, fades.holds(e), !animations.isRepeating { return drawInPlace(e, look, canvas, visible, raised: raised) }
+        if carry.isOpen, fades.holds(e) { return drawInPlace(e, look, canvas, visible, raised: raised) }
         var canvas = look.isFractional && !canvas.isShifted ? shaken(e, canvas).anchored(above: e) : shaken(e, canvas), c = canvas
         if mayRest, swells.isEmpty, externalGlassPresses.isEmpty, isAtRest(e, look, canvas) { return drawAtRest(e, look, canvas, visible) }
         if !raised, let tabs, tabs.pickup === e { return }
@@ -1185,7 +1185,7 @@ final class Painter {
         let blur = shown?.blur ?? look.blur
         let isBounded = (look.clips || leaf) && look.path == nil, margin = isBounded ? Self.nearby + 3 * blur * c.t.magnitude : .infinity
         let isSeen = !isBounded || area.touches(visible, within: margin) || carry.isResuming || bend != nil && c.reaches(visible.wider(margin), bounds, bend)
-        let isCarrying = carry.isOpen && enter(e, look, shown, canvas, c, area, margin: margin, isBent: bend != nil, isSeen: isSeen)
+        let isCarrying = carry.isOpen && enter(e, look, shown, c.t, from: canvas.t, area, margin: margin, isBent: bend != nil, isSeen: isSeen)
         defer { if isCarrying { leave(e, canvas, visible) } }
         if !isSeen {
             culled = true
@@ -1651,7 +1651,7 @@ final class Painter {
         if shown.running, !animations.stands(e) {
             let wake = max(1.0 / 60, animations.pause(of: e) ?? 0)
             if deferringWake, animations.canSleepWhenCulled(e) { return (shown.look, wake) }
-            fly(if: animations.flies(e, shown.look), else: wake)
+            fly(if: animations.flies(shown.look), else: wake)
         }
         return (shown.look, nil)
     }
@@ -2732,7 +2732,10 @@ final class Painter {
 
     func newRowsStayOutside(in e: Element) -> Bool { carry.newRows.isEmpty || !carry.isFlying(above: e) && carry.newRows.allSatisfy(contentEndsOutside) }
 
-    private func contentEndsOutside(_ e: Element) -> Bool { e.kind.isTransparent ? e.children.allSatisfy(contentEndsOutside) : endsOutside(e) }
+    private func contentEndsOutside(_ e: Element) -> Bool {
+        let look = look(e)
+        return look.skipped || look.blur == 0 && (e.kind.isTransparent || endsOutside(e)) && (look.clips || e.kind.isScroll || e.children.allSatisfy(contentEndsOutside))
+    }
 
     func repaintKeptPhotos() -> Bool { carry.repaintPhotos { !endsOutside($0) } }
 

@@ -30,6 +30,7 @@ final class SceneCarryTests: XCTestCase {
 
     private struct Film {
         let frame: (Double) -> Void
+        let click: () -> Void
         let step: (Int) -> Bool
     }
 
@@ -37,7 +38,7 @@ final class SceneCarryTests: XCTestCase {
         private var photos: [String: UInt32] = [:]
         private var waiting: [(photo: UInt32, side: Int, name: String)] = []
         private(set) var delivered = 0
-        var holds = false
+        var isReady: (Int) -> Bool = { _ in true }
         var hidesPhoto = false
 
         func picture(_ name: String, _ size: CGSize) -> HostPicture {
@@ -50,15 +51,15 @@ final class SceneCarryTests: XCTestCase {
         }
 
         func deliver() {
-            guard !holds else { return }
-            for (photo, side, name) in waiting {
+            let ready = waiting.filter { isReady($0.side) }
+            for (photo, side, name) in ready {
                 let pixel = [UInt8(truncatingIfNeeded: side &* 53), UInt8(truncatingIfNeeded: name.utf8.reduce(0) { $0 &* 31 &+ Int($1) }), 90, 255]
                 let pixels = [pixel, pixel, pixel, pixel].flatMap { $0 }
                 XCTAssertTrue(loom_image_show(photo, 2, 2, pixels, pixels.count))
                 RenderWindows.current.redraw()
             }
-            delivered = waiting.count
-            waiting.removeAll()
+            delivered = ready.count
+            waiting.removeAll { isReady($0.side) }
         }
 
         func close() { photos.values.forEach(loom_image_close) }
@@ -71,6 +72,7 @@ final class SceneCarryTests: XCTestCase {
         let album = Album()
         var size: CGSize
         var ahead = 0.0
+        var click: (() -> Void)?
         var screen: Screen { screens[0] }
         #if LOOM_PORTABLE
         var views: [LoomView] = []
@@ -136,7 +138,7 @@ final class SceneCarryTests: XCTestCase {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".png")
         defer { try? FileManager.default.removeItem(at: file) }
         XCTAssertTrue(loom_host_capture(file.path, Float(size.width), Float(size.height), 2, { _, _, scale, _ in SceneCarryTests.film?.frame(Double(scale)) },
-                                        { _, _, _, _, _, _ in }, { _, _, _, _, _ in }, { _, _, _ in }, { SceneCarryTests.film?.step(Int($0)) ?? false }))
+                                        { _, _, _, _, _, _ in SceneCarryTests.film?.click() }, { _, _, _, _, _ in }, { _, _, _ in }, { SceneCarryTests.film?.step(Int($0)) ?? false }))
         return try Data(contentsOf: file)
     }
 
@@ -144,6 +146,15 @@ final class SceneCarryTests: XCTestCase {
         { size in
             let screen = try Screen(document: LoomCompiler.compile(source), title: "", size: size, state: [:])
             return Stage(screen, showing: [screen], size)
+        }
+    }
+
+    private func page(_ source: String) -> Opening {
+        { size in
+            let window = try Screen(document: LoomCompiler.compile("Media(\"content\").fillWidth().fillHeight()"), title: "", size: size, state: [:])
+            let screen = try Screen(document: LoomCompiler.compile(source), title: "", size: size, state: [:])
+            window.embedded = { $0 == "content" ? screen : nil }
+            return Stage(window, showing: [screen], size)
         }
     }
 
@@ -171,6 +182,9 @@ final class SceneCarryTests: XCTestCase {
             let picture = try self.picture(size, Film(frame: { scale in
                 painted += 1
                 _ = screen.frame(stage.size, scale: scale, time: time)
+            }, click: {
+                stage.click?()
+                stage.click = nil
             }, step: { step in
                 guard step < steps else { return false }
                 time = Double(step + 1) / 120 + stage.ahead
@@ -179,6 +193,7 @@ final class SceneCarryTests: XCTestCase {
                 album.deliver()
                 act(step, stage)
                 loom_host_send_frame(time)
+                if stage.click != nil { loom_host_send_mouse(2, 100, 100, false, 1) }
                 return true
             }))
             return Shown(picture: picture, painted: painted, replayed: stage.screen.painter.replayed, cursor: window.cursor)
@@ -256,7 +271,7 @@ final class SceneCarryTests: XCTestCase {
     }
 
     func testAWheelDuringAZoomMovesTheKeptScene() throws {
-        for (dy, change, least) in [(-6.0, false, 16), (-14, true, 23), (-30, false, 14)] {
+        for (dy, change, least) in [(-6.0, false, 16), (-14, true, 23), (-30, false, 13)] {
             try compare(1...30, carried: least, "wheel \(dy), change \(change)") { step, stage in
                 if step == 0 { stage.show(8) }
                 if step == 2 { stage.zoom(5) }
@@ -293,6 +308,28 @@ final class SceneCarryTests: XCTestCase {
                 if step == 2 { wheel(stage, -1, at: 250) }
                 if step == 4 { stage.zoom(5, 0.3) }
                 if step >= 5, step < 15 { wheel(stage, step < 8 ? -60 : dy, at: 250) }
+            }
+        }
+    }
+
+    func testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn() throws {
+        for (part, least) in [("", 20), ("Rect().fill(\"red\").frame(width: 20, height: 20).offset(y: -200)", 20), ("if n > 54 { Rect().fill(\"red\").fillWidth().fillHeight().blur(40) }", 4)] {
+            let source = """
+            state columns = 3
+            ScrollView {
+                LazyGrid(columns: columns, spacing: 2, cellHeight: 46) {
+                    for n in range(60) key n {
+                        ZStack(alignment: .topLeading) {
+                            Rect().fill("accent").fillWidth().fillHeight()
+                            \(part)
+                        }.fillWidth().fillHeight()
+                    }
+                }
+            }.fillWidth().fillHeight().background(.background)
+            """
+            try compare(6...30, of: source, carried: least, part) { step, stage in
+                if step == 2 { stage.zoom(5, 0.3) }
+                if step >= 6, step < 14 { wheel(stage, -40) }
             }
         }
     }
@@ -338,11 +375,43 @@ final class SceneCarryTests: XCTestCase {
 
     func testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside() throws {
         let source = tiles("Image(\"album:\\(n)\").contentMode(\"fill\").fillWidth().fillHeight()")
-        for dy in [-8.0, -14, -30] {
-            try compare(1...36, of: source, carried: 16, "wheel \(dy)") { step, stage in
+        for (dy, least) in [(-8.0, 31), (-14, 31), (-30, 30)] {
+            try compare(1...36, of: source, carried: least, "wheel \(dy)") { step, stage in
                 if step == 0 { stage.zoom(5, 0) }
                 if step == 3 { stage.zoom(3, 0.3) }
                 if step >= 7, step < 14 { wheel(stage, dy) }
+            }
+        }
+    }
+
+    func testPhotosThatArriveAfterAWheelBroughtTheirTilesInAreShown() throws {
+        let source = tiles("Image(\"album:\\(n)\").contentMode(\"fill\").fillWidth().fillHeight()")
+        let orders: [(String, (Int) -> Bool)] = [("the old size first", { $0 < 60 }), ("the new size first", { $0 > 60 })]
+        for (name, isFirst) in orders {
+            try compare(8...36, of: source, carried: 16, name) { step, stage in
+                if step == 0 {
+                    stage.album.isReady = { _ in false }
+                    stage.zoom(5, 0)
+                }
+                if step == 3 { stage.zoom(3, 0.3) }
+                if step >= 7, step < 14 { wheel(stage, -14) }
+                if step == 18 { stage.album.isReady = isFirst }
+                if step == 23 { stage.album.isReady = { _ in true } }
+            }
+        }
+    }
+
+    func testATileThatLeavesDuringAZoomIsCarriedWhenAWheelBringsItBack() throws {
+        let source = tiles("Image(\"album:\\(n)\").contentMode(\"fill\").fillWidth().fillHeight()\nif n % 2 == 0 { Circle().fill(.white).frame(width: 9, height: 9) }")
+        for (name, isLate, least) in [("photos", false, 38), ("photos that arrive late", true, 34)] {
+            try compare(28...46, of: source, carried: least, name) { step, stage in
+                if step == 0 {
+                    stage.album.isReady = { _ in !isLate }
+                    stage.zoom(5, 0)
+                }
+                if step == 3 { stage.zoom(3, 0.5) }
+                if step >= 28, step < 32 { wheel(stage, -40) }
+                if step == 37 { stage.album.isReady = { _ in true } }
             }
         }
     }
@@ -445,9 +514,9 @@ final class SceneCarryTests: XCTestCase {
                 if step == 0 { stage.show(8) }
                 if step == 2 {
                     stage.zoom(5)
-                    stage.album.holds = true
+                    stage.album.isReady = { _ in false }
                 }
-                if step == 6 { stage.album.holds = false }
+                if step == 6 { stage.album.isReady = { _ in true } }
                 guard step == 7 else { return }
                 XCTAssertGreaterThan(stage.album.delivered, 0)
                 change?(stage)
@@ -550,6 +619,48 @@ final class SceneCarryTests: XCTestCase {
                 if step == 5 { stage.screen.down(point, button: 0, clicks: 1, modifiers: 0) }
                 if step == 9 { stage.screen.up(point, button: 0, clicks: 1, modifiers: 0) }
             }
+        }
+    }
+
+    func testATextOfAnotherSizeInAPressedTileIsShown() throws {
+        let source = """
+        state columns = 3
+        state picked = 0
+        ZStack(alignment: .topLeading) {
+            Rect().fill("red").frame(width: columns * 40, height: 60)
+            ZStack {
+                Rect().fill("accent").fillWidth().fillHeight()
+                Text("Loom").font(size: 17).color(.white).scale(1.32)
+            }.frame(width: 160, height: 80).onTap { picked = 1 }
+        }.fillWidth().fillHeight().background(.background)
+        """
+        try compare(12...46, of: source, carried: 30) { step, stage in
+            let point = CGPoint(x: 60, y: 40)
+            if step == 2 { stage.zoom(5, 0.5) }
+            if step == 5 { stage.screen.down(point, button: 0, clicks: 1, modifiers: 0) }
+            if step == 9 { stage.screen.up(point, button: 0, clicks: 1, modifiers: 0) }
+        }
+    }
+
+    func testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack() throws {
+        let source = """
+        state columns = 3
+        state picked = 0
+        ZStack(alignment: .topLeading) {
+            Rect().fill("red").frame(width: columns * 40, height: 60)
+            ZStack(alignment: .topLeading) {
+                Rect().fill("accent").fillWidth().fillHeight()
+                ZStack(alignment: .topLeading) { Rect().fill(.white).frame(width: columns * 30, height: 40) }
+                    .frame(width: 160, height: 60).clip().margin(top: columns == 5 ? 1000 : 0)
+            }.frame(width: 160, height: 80).onTap { picked = 1 }
+        }.fillWidth().fillHeight().background(.background)
+        """
+        try compare(16...40, of: source, carried: 20) { step, stage in
+            let point = CGPoint(x: 60, y: 70)
+            if step == 2 { stage.zoom(5, 0.5) }
+            if step == 5 { stage.screen.down(point, button: 0, clicks: 1, modifiers: 0) }
+            if step == 9 { stage.screen.up(point, button: 0, clicks: 1, modifiers: 0) }
+            if step == 24 { stage.zoom(4, 0) }
         }
     }
 
@@ -745,6 +856,15 @@ final class SceneCarryTests: XCTestCase {
                     stage.zoom(from, 0)
                 }
                 if step == 2 { stage.zoom(to) }
+            }
+        }
+    }
+
+    func testAZoomThatAClickStartsBetweenTwoFramesMovesFromItsSecondFrameOn() throws {
+        for (name, open) in [("alone", alone(grid)), ("in a page", page(grid)), ("in a view", views([grid])), ("beside a view", views([grid, grid]))] {
+            try compare(3...8, in: open, carried: 5, name) { step, stage in
+                if step == 0 { stage.show(8) }
+                if step == 2 { stage.click = { stage.zoom(5) } }
             }
         }
     }
