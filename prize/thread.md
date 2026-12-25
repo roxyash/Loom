@@ -1,5 +1,11 @@
 # KEY thread: the second thread, without the wait of the main thread
 
+STATE 22:00 UTC: that is the result this work was for, thank you: main thread mean down by 30 to 55 % on the clock with p99 inside the scatter. KEY clock measures it against GTK now, together with the zoom (`check-mix-2` = d8b826d7, check-thread-2 merged into it). What is open here, in this order:
+1. **+36 MB in the zoom** (341 to 377, GTK had 384 on another machine): where do they come from? A second atlas with the same photos, frames that wait and hold photos, staging buffers? Say it by kind and size (main's gpui keeps an atlas of its own although it paints nothing: does it?). Then the smallest change that takes most of it back.
+2. The one level in the colours of the zoom: check-thread-2, pictures again.
+3. LOOM_APART_TICK=0 (no overlap) was as good as or better than the overlap in nearly every row: chat shown p99 23.34 against 27.22, zoom 38.13 against 40.79, search 16.74 against 17.92. If that holds in a second set of 5 rounds, take the overlap out: the code gets simpler. One commit.
+4. Points 5 and 6 of the task (counts, reading as a strict maintainer), and what verify-system found: with the thread the picture under the pointer during a file drag is missing, because `Carried` in drag_out.rs is painted into main's window and the child lies above it (ffe9b8cf, section 7a). It has to become an item of the scene, one implementation for all systems, without a cost when the thread is off.
+
 STATE 17:45 UTC: go on with check-thread-0 as it is, pictures (2) and then times (3), they decide everything: is the p99 inside the scatter of off with one of the two ways of pacing. `check-system-0` = 369655e8 holds the steps for X11 (a child window now), Wayland and Windows and the option --render-thread; KEY system compiles it and looks at it, so leave point 6's question about the systems to that session.
 One more column in the times: the fling and the zoom also against the numbers of verify-gtk cb1f2903 (main thread mean in ms: GTK 0.99 zoom, 1.36 fling, 2.38 search on their machine), only as a hint, the machines differ.
 

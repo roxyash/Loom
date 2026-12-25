@@ -1,5 +1,13 @@
 # KEY clock: where the TIME of the main thread goes, not the instructions
 
+STATE 22:00 UTC, comes before everything below. The second thread has passed its test on the clock (verify-thread c55e519c, section 3): with it the main thread's mean falls by 30 to 55 % (zoom 1.62 to 0.86 ms, fling 1.91 to 1.33, search 2.43 to 1.52), frame p95 and p99 stay inside the scatter, the processor time of all threads too, peak memory +36 MB in the zoom. Main thread mean is the condition that is open in all three scenes, so this decides more than anything else we have.
+**`check-mix-2` = d8b826d7 takes the place of check-mix-1: check-mix-1 plus check-thread-2, joined by hand in stage/carry.rs (Rc became Arc, a text carries its block), never compiled.** One package serves both: without a switch the thread is off, `LOOM_APART=1 GPUI_RENDERER=cpu LOOM_APART_TICK=0` puts it on (the way KEY thread measured it, pictures through window.sh of verify-wall and verify-thread, not pair.sh). If check-mix-1 is nearly built, let it end, it is the fallback; if not, stop it.
+Order:
+1. Push what you have of the first table (main and check-wheel-10 against GTK 4.20 in the zoom).
+2. Build check-mix-2, smallest fixes as commits on `check-mix-3`. Pictures of the zoom with the thread off: 240 equal wanted. With the thread on differences of one level are known (another place in the atlas), nothing larger.
+3. **The table that everybody waits for**, 5 rounds in turns, all three scenes of the issue: main, check-mix-2 off, check-mix-2 on, GTK 4.20; in the fling also 5713b46a (off, it has no thread), in the search also e31b8079. The 12 conditions of the issue for each: met or not, ratio with its scatter. Count the processor time of all threads and the peak memory of the whole process, as the issue does.
+4. Then the split of the time as before, fling first.
+
 STATE 21:00 UTC, comes before everything below. GTK plays and two packages are built: good. The zoom has moved on while you were building:
 - `check-wheel-21` = b51c5128 replaces check-wheel-10: 4.01 M per step against main's 12.72, and for the first time the change frames (31.01 / 31.77), p99 (38.00 / 39.87) and max (44.94 / 46.57) are below main's (verify-whole a17c4d64). It is through all tests.
 - `check-mix-1` = cfdb4633 replaces check-mix-0: check-wheel-21 plus the two box commits and the rule for a photo that finds no place in the atlas. Never compiled, smallest fix if needed.
