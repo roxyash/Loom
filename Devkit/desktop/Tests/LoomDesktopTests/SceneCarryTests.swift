@@ -29,7 +29,7 @@ final class SceneCarryTests: XCTestCase {
 
     private final class Stage {
         let root: Screen
-        let screens: [Screen]
+        var screens: [Screen]
         let photo: UInt32
         var size: CGSize
         var ahead = 0.0
@@ -549,6 +549,37 @@ final class SceneCarryTests: XCTestCase {
             if step == 2 { stage.zoom(5, in: 1) }
             if step == 7 { stage.views[0].removeFromSuperview() }
             if step == 13 { stage.desk?.window.root.addSubview(stage.views[0]) }
+        }
+    }
+
+    func testAViewThatIsLetGoWhileItFliesIsGone() throws {
+        weak var left: Screen?
+        try compare(5...24, in: views([tiles(""), grid]), carried: 3, "let go") { step, stage in
+            if step == 0 { stage.show(8) }
+            if step == 2 { stage.zoom(5, in: 1) }
+            if step == 9 {
+                left = stage.screens[1]
+                stage.views[1].removeFromSuperview()
+                (stage.views, stage.screens) = ([stage.views[0]], [stage.screens[0]])
+            }
+            if step == 11 { XCTAssertNil(left) }
+        }
+    }
+
+    func testAViewThatIsReplacedWhileItFliesShowsTheNewOne() throws {
+        for flies in [false, true] {
+            try compare(5...28, in: views([tiles(""), grid]), carried: flies ? 10 : 3, "replaced, flies \(flies)") { step, stage in
+                if step == 0 { stage.show(8) }
+                if step == 2 { stage.zoom(5, in: 1) }
+                if step == 9 {
+                    let old = stage.views[1], view = LoomView(document: try! LoomCompiler.compile(tiles("")), context: LoomUIContext(theme: .light, localize: { $0 }), frame: old.frame, trust: .app)
+                    old.removeFromSuperview()
+                    stage.desk?.window.root.addSubview(view)
+                    (stage.views[1], stage.screens[1]) = (view, view.surface as! Screen)
+                    stage.screens[1].clock.uptime = stage.root.clock.uptime
+                }
+                if flies, step == 12 { stage.zoom(5, in: 1) }
+            }
         }
     }
 
