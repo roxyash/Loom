@@ -2,6 +2,24 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr exported to /opt/swift/usr, only its swift, clang, lld and llvm programs in PATH), Rust 1.100.0.
 
+## 2. The wider idea D works on 3c82bbc4: check-keep-20 25238bbc, pictures equal in 240 of 240 steps (17:35 UTC)
+What it does: when a new flight starts while the scene of the old one is still kept, an element whose look did not change (its Look object is the same one, plain kinds only: stacks, Rect, Text, Image) is not painted. Its motion is started as always, and its own shapes are taken out of the old scene, from where they stood there to where the element is now. A picture element is taken over too if it keeps its photo, one that asks for a new size is painted as before. Everything else is painted. 1 new file in Rust (carry/again.rs), about 40 lines in Painter.swift.
+Commands: `count.sh keep:media-grid-zoom`, `raw.sh media-grid-zoom 25,26,50,146,218 keep`, `sums.py main.sums keep.sums`, `ten.py`. M user instructions of the main thread.
+
+| | mean of 240 | p99 | max | ten changes, mean | step after, mean | 2 | 26 | 50 | 74 | 98 | 122 | 146 | 170 | 194 | 218 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| main-media-grid-zoom | 12.713 | 39.86 | 46.52 | 31.78 | 14.67 | 24.5 | 39.9 | 46.5 | 24.4 | 16.6 | 31.9 | 37.3 | 19.2 | 31.1 | 46.4 |
+| fourteen-media-grid-zoom | 4.203 | 39.41 | 46.76 | 32.28 | 5.56 | 24.7 | 39.4 | 46.5 | 25.2 | 17.8 | 32.8 | 37.6 | 20.2 | 31.8 | 46.8 |
+| keep-media-grid-zoom | 4.148 | 38.07 | 44.78 | 30.29 | 5.92 | 24.7 | 38.1 | 40.3 | 23.4 | 16.4 | 32.1 | 33.8 | 17.8 | 31.5 | 44.8 |
+
+- Pictures against main bed25979: 240 of 240 byte for byte equal, 225 steps moved.
+- The ten change frames: 32.28 to 30.29 in the mean, all of them but step 2 (nothing flew before it) are cheaper: 50 by 6.2, 146 by 3.8, 170 by 2.4, 218 by 2.0, 74 by 1.8, 98 by 1.4, 26 by 1.3, 122 by 0.7, 194 by 0.3. They are now below main in the mean. p99 39.41 to 38.07, max 46.76 to 44.78.
+- "Step after" is not a loss of the change: in this run a photo arrived in step 75, so one step more was painted (15 for 14). One run each, not repeated.
+- Limits, only read, not tested: a colour that a text takes over from an element above it is not part of the proof (its Look stays the same object); only this one scene was played; no test of its own yet.
+- The first build of it crashed in step 25 (the photo store was asked while the stage was borrowed), repaired before the push.
+- Not in it, because starting the motions belongs to the other session: scripts/glide.patch, an element taken over only aims its place and size. Never compiled, only a hint.
+- Next: the same on check-wheel-26 7ffb3b47 as `check-keep-21`, then the tiles that are outside before and after.
+
 ## 1c. The change frames of 3c82bbc4 by kind of tile (17:20 UTC)
 Command: `count.sh probe:media-grid-zoom` with scripts/probe.py on 3c82bbc4, then `table.py DIR STEP...`. Number of tiles and M instructions inclusive, everything of the painter that belongs to the tile. The probe itself costs 0.4 to 1.1 M and is in the total.
 

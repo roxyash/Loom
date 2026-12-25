@@ -1,0 +1,80 @@
+Subject: [PATCH] LoomDesktop: an element taken out of the kept scene only aims
+ its place and size
+
+---
+ .../Sources/LoomDesktop/Animations.swift      | 21 +++++++++++++++++++
+ .../desktop/Sources/LoomDesktop/Painter.swift | 18 +++++++++++++---
+ 2 files changed, 36 insertions(+), 3 deletions(-)
+
+diff --git a/Devkit/desktop/Sources/LoomDesktop/Animations.swift b/Devkit/desktop/Sources/LoomDesktop/Animations.swift
+index 7afc1be8..3d201c34 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/Animations.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/Animations.swift
+@@ -1148,6 +1148,27 @@ final class Animations {
+         return (update?.curve, update?.onlyMoves == false ? update?.curve : nil)
+     }
+ 
++    func glide(_ e: Element, _ known: Known, _ rest: Rest) -> CGRect? {
++        let s = e.style
++        guard lag == 0, tail == 0, timed.isEmpty, reordered == nil, !still, !tracking, let motion = known.motion, motion.arrival == nil, motion.frames == nil, motion.settling == nil, motion.stamp == rest.stamp, !motion.dressing,
++              motion.sides.target.isEmpty, s.borderSides.isNull, s.pathData.isEmpty, s.animation <= 0, e.kind != .svg, holdsStill?(e) != true, let curve = curves(s).move, motion.radii.target == Radii(s, rest.frame.size) else { return nil }
++        let center = CGPoint(x: rest.frame.midX, y: rest.frame.midY)
++        let carried = scrolled.carry == .zero || motion.origin.isNear(rest.frame.origin) || isCarried(e) ? motion.center.target : motion.center.target + scrolled.carry
++        guard !scrolled.moved, !Self.isHollow(e) else { return nil }
++        keep(motion)
++        motion.rest = nil
++        if owns(e) { motion.lent = true }
++        let keeps = motion.lent
++        if carried != motion.center.target {
++            motion.center.carry(to: carried.isNear(center) ? center : carried)
++            carriers.insert(ObjectIdentifier(e))
++        }
++        let pace = pace(curve, from: time)
++        let size = motion.size.aim(rest.frame.size, pace: pace, at: time, keeps: keeps), middle = motion.center.aim(center, pace: pace, at: time, keeps: keeps)
++        guard motion.size.running || motion.center.running else { return nil }
++        return CGRect(x: middle.x - size.width / 2, y: middle.y - size.height / 2, width: size.width, height: size.height)
++    }
++
+     func shown(_ e: Element, _ known: Known, _ rest: Rest, palette: Palette, reduced: Bool, _ model: () -> Shown) -> (look: Moving, running: Bool) {
+         let s = e.style, now = self.time, time = clock(e, at: now), host = now - lag + mediaOffset, ends = lag == 0 && tail == 0
+         func present(_ motion: Motion, _ model: Shown, running: Bool, isKept: Bool = false) -> (Moving, Bool) {
+diff --git a/Devkit/desktop/Sources/LoomDesktop/Painter.swift b/Devkit/desktop/Sources/LoomDesktop/Painter.swift
+index ee9a1dfd..e7387bfd 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/Painter.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/Painter.swift
+@@ -948,12 +948,24 @@ final class Painter {
+             && !look.moves(e) && e.style.keyframes == nil && e.style.scrub == nil && e.style.replicate == .null
+     }
+ 
++    private func glided(_ e: Element) -> (frame: CGRect, flies: Bool)? {
++        guard animations.covers(e) else { return (e.layerFrame, false) }
++        let rest = rest(of: e), known = animations.known(e)
++        if let frame = animations.glide(e, known, rest) {
++            animations.play(e, rest, opacity: 1)
++            fly(if: true)
++            return (frame, true)
++        }
++        guard let shown = animated(e) else { return (e.layerFrame, false) }
++        return animations.flies(e, shown) ? (shown.frame, true) : nil
++    }
++
+     private func drawKept(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area) -> Bool {
+         guard isCalm, paintsAlone, !isGuarded, !canvas.isShifted, !canvas.isBetween, canvas.alpha == 1, canvas.t.isEven, Self.mayKeep(e, look) else { return false }
+         let size = e.layerFrame.size, isPicture = e.kind == .image, keepsPhoto = isPicture && look.asked != size
+         if keepsPhoto, look.asked == nil || !endsOutside(e) { return false }
+-        let shown = animated(e), frame = shown?.frame ?? e.layerFrame, bounds = CGRect(origin: .zero, size: frame.size), isLeaf = !e.hasChildren
+-        if let shown, !animations.flies(e, shown) { return false }
++        guard let shown = glided(e) else { return false }
++        let frame = shown.frame, bounds = CGRect(origin: .zero, size: frame.size), isLeaf = !e.hasChildren
+         if keepsPhoto, frame.size == size { return false }
+         var c = canvas
+         c.t = canvas.t.moved(frame.origin.x.native, frame.origin.y.native)
+@@ -962,7 +974,7 @@ final class Painter {
+         let count = carry.find(look, at: area)
+         guard count >= 0, !isPicture || count == 1 else { return false }
+         if frame.origin != e.layerFrame.origin { replays = false }
+-        carry.enter(area, flying: shown == nil ? nil : e, by: canvas.t.a, margin: isBounded ? Self.nearby : .infinity, cuts: look.clips, snaps: !c.clips.isEmpty)
++        carry.enter(area, flying: shown.flies ? e : nil, by: canvas.t.a, margin: isBounded ? Self.nearby : .infinity, cuts: look.clips, snaps: !c.clips.isEmpty)
+         carry.seat(look)
+         if keepsPhoto { carry.keepPhoto(of: e, until: animations.flight(of: e)?.size?.pace.end) }
+         if count > 0 { loom_carry_lay() }
