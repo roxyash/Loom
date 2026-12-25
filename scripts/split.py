@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """split.py FOLDER SCENE SIDE... : samples of perf.sh, main thread, only between the first and the last mark, as ms per step.
-Every sample has one place (the nearest frame of the call chain that is in a rule, from the leaf outwards) and one matter (kernel, malloc, copy, driver, own).
+Every sample has one place (the nearest frame of the call chain that is in a rule, from the leaf outwards, the rules in LATE only if no other one is in the chain) and one matter (kernel, malloc, copy, driver, own).
 --top N lists the N largest leaf functions of each side, --chain REGEX the callers of a leaf, --kernel what the kernel was asked for, --steps FILE per step"""
 import bisect, collections, glob, json, os, re, subprocess, sys, pickle
 args = sys.argv[1:]
@@ -14,20 +14,26 @@ PERF = os.environ.get("PERF") or sorted(glob.glob("/usr/lib/linux-tools*/perf"))
 DRIVER = re.compile(r"libvulkan_lvp|libgallium|libLLVM|libvulkan\.so|libxcb|libX11|frame_meter")
 PLACES = {
  "loom": [
-  ("frame meter", r"frame_meter|\bmark\(\)"),
-  ("present", r"SurfaceTexture>?::present|Queue>?::present|surface_present|queue_present"),
-  ("acquire", r"get_current_texture|acquire_texture|surface_get_current"),
-  ("submit", r"Queue>?::submit|queue_submit"),
-  ("photo into texture", r"WgpuAtlas\w*>?::|wgpu_atlas::"),
-  ("write instances", r"write_instance|write_path_tiles|prepare_instance_data"),
-  ("write buffer or texture", r"Queue>?::write_|queue_write_"),
-  ("wgpu poll", r"Device>?::poll|device_poll|::maintain"),
-  ("wgpu encoding", r"encode_scene|begin_render_pass|CommandEncoder|record_frame|record_prepared|WgpuRenderer|wgpu_renderer|kept_frame|wgpu_core|wgpu_hal|^wgpu"),
-  ("Swift layout", r"LayoutSession|LoomCore"),
-  ("Swift tick", r"LoomDesktop5Bench|5BenchC"),
-  ("Loom stage in Rust", r"loom_gpui::|loom_host_|loom_"),
-  ("GPUI scene", r"gpui::|gpui_"),
-  ("Swift paint", r"LoomDesktop|\$s"),
+  ("frame meter", r"frame_meter|namespace\)::mark\(\)"),
+  ("bench: pictures", r"BenchPictures|BenchC_6frames"),
+  ("present", r"Queue>::present|::queue_present|surface_present|vk_queue_present"),
+  ("acquire", r"::get_current_texture"),
+  ("submit", r"Queue>::submit"),
+  ("photos and glyphs into the atlas", r"wgpu_atlas|cosmic_text_system|zeno\[|swash\["),
+  ("write instances", r"::write_instance|::write_path_tiles|::prepare_instance_data"),
+  ("wgpu encoding", r"encode_render_pass|::encode_scene|CommandEncoder>::finish|::begin_render_pass"),
+  ("wgpu poll", r"Device>::poll|::maintain"),
+  ("renderer, rest", r"gpui_renderer_wgpu"),
+  ("stage: Rust calls of the painter", r"desktop::stage::Stage>|\bloom_(?!host|gpui)\w+$|desktop::media::"),
+  ("damage", r"scene::damage::"),
+  ("Loom scene into GPUI", r"desktop::stage::Scene>::paint"),
+  ("GPUI Window::draw", r"gpui\[\w+\]::window::Window>::(draw|present|paint_view|prepaint)"),
+  ("tick", r"5BenchC4tick|6ScreenC6scroll"),
+  ("layout", r"13LayoutSessionC"),
+  ("Swift paint", r"11LoomDesktop7Painter|11LoomDesktop9Typesetter|11LoomDesktop10Typesetter"),
+  ("Swift, rest", r"\$s11LoomDesktop(?!0a|0B0O)|\$s8LoomCore"),
+  ("Loom host in Rust", r"loom_gpui\[\w+\]|loom_host_(?!run)"),
+  ("event loop and X11", r"calloop|polling\[|x11|gpui\[|_start"),
  ],
  "gtk": [
   ("frame meter", r"frame_meter|\bmark\(\)"),
@@ -41,6 +47,7 @@ PLACES = {
   ("GTK widgets and clock", r"gtk_|gdk_|gsk_|_gdk|_gtk"),
  ],
 }
+LATE = {"Swift, rest", "Loom host in Rust", "event loop and X11", "GTK widgets and clock"}
 RULES = {k: [(n, re.compile(r)) for n, r in v] for k, v in PLACES.items()}
 MALLOC = re.compile(r"^(_int_|__libc_)?(malloc|free|calloc|realloc|memalign|posix_memalign|aligned_alloc|cfree)|^(_int_|unlink_chunk|malloc_consolidate|systrim|sysmalloc|tcache_|__libc_(malloc|free|calloc|realloc))|swift_(slow|)?(alloc|dealloc)|swift_(slowAlloc|slowDealloc|allocObject|deallocClassInstance)|g_malloc|g_free|g_slice")
 COPY = re.compile(r"memcpy|memmove|memset|bzero|memcmp")
@@ -68,7 +75,10 @@ def load(path):
         if m:
             t = int(m[2]) * 10**9 + int(m[3]); at = bisect.bisect_right(marks, t) - 1; frames = []
             step = at if 0 <= at < len(marks) - 1 else None; weight = int(m[4])
-    close(); own = sum(b[1] - a[1] for a, b in zip(d["marks"], d["marks"][1:])) / 1e6
+    close(); names = sorted({x for _, _, f in found for x, _ in f if x.startswith(("_R", "_ZN"))})
+    if names:
+        table = dict(zip(names, subprocess.run(["c++filt"], input="\n".join(names), capture_output=True, text=True).stdout.split("\n"))); found = [(a, b, tuple((table.get(x, x), l) for x, l in f)) for a, b, f in found]
+    own = sum(b[1] - a[1] for a, b in zip(d["marks"], d["marks"][1:])) / 1e6
     r = {"samples": found, "steps": len(marks) - 1, "clock": own}; pickle.dump(r, open(store, "wb")); return r
 def strip(s): return re.sub(r"\+0x[0-9a-f]+$", "", s)
 tables = {}
@@ -86,7 +96,8 @@ for side in sides:
             elif COPY.search(name): matter = "copy"
             elif DRIVER.search(rest[0][1]): matter = "driver"
             else: matter = "own"
-            place = next((q for s, l in rest if (q := place_of(strip(s), l, rules))), "other")
+            found = [q for s, l in rest if (q := place_of(strip(s), l, rules))]
+            place = next((q for q in found if q not in LATE), found[0] if found else "other")
             cell[place, matter] += ms
             if only and not re.search(only, place): continue
             leaf[matter, strip(frames[0][0])[:110], os.path.basename(frames[0][1])] += ms
