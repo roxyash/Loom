@@ -205,6 +205,7 @@ pub fn loom_path_cycle(colors: c_slice::Ref<'_, u32>, time: f64, every: f64) -> 
         }
         let start = s.frame.colors.len();
         s.frame.colors.extend_from_slice(&colors);
+        s.carry.lose();
         s.cycle = Some(Cycle { start, len: colors.len(), ahead, every });
         true
     })
