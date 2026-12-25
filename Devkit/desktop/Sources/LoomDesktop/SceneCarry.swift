@@ -48,7 +48,9 @@ final class SceneCarry {
         paces.removeAll(keepingCapacity: true)
         open.removeAll(keepingCapacity: true)
         guard isOpen else { return }
-        loom_carry_begin({ curve, elapsed in
+        loom_carry_begin({ time in
+            RenderWindows.current.screen?.clock.follow(time)
+        }, { curve, elapsed in
             RenderWindows.current.screen?.painter.carry.progress(of: curve, after: elapsed) ?? 1
         }, {
             RenderWindows.current.screen?.painter.handFlights()

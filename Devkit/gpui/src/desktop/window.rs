@@ -1743,6 +1743,10 @@ mod tests {
         stage::carry::loom_carry_leave();
     }
 
+    extern "C" fn pass(time: f64) {
+        assert!(time > staged_at() && time == now());
+    }
+
     extern "C" fn fly() {
         let progress = flown(1, 0.);
         if progress < 1. && LATE.get() == 0 {
@@ -1754,7 +1758,7 @@ mod tests {
 
     extern "C" fn flying(_: f32, _: f32, _: f32, _: f64) {
         PREPARED.set(PREPARED.get() + 1);
-        stage::carry::loom_carry_begin(flown, fly, paint_late);
+        stage::carry::loom_carry_begin(pass, flown, fly, paint_late);
         let progress = flown(1, 0.).min(1.);
         stage::carry::loom_carry_enter(stage::carry::LoomPart { x: 200. * progress, width: 40., height: 40., margin: 60., is_seen: true, ..Default::default() });
         stage::loom_quad((200. * progress) as f32, 0., 40., 40., 0., 0., 0., 0., 0xff00_00ff, 0., 0);

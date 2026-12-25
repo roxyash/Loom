@@ -54,6 +54,11 @@ final class Clock {
         for entry in due { entry.work?() }
     }
 
+    func follow(_ time: Double) {
+        guard time > advanced else { return }
+        (advanced, advancedAt) = (time, uptime())
+    }
+
     func install(in libraries: LoomLibraries, for document: Document) -> LoomLibraries {
         guard document.functions.contains("time.media") else { return libraries }
         let result = LoomLibraries().merged(with: libraries)
