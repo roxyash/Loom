@@ -2550,6 +2550,8 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         RenderWindows.quietly { scrollQuietly(p, dx: dx, dy: dy, precise: precise, isHeldBack: isHeldBack, modifiers: modifiers) }
     }
 
+    private var hasSliders: Bool { document.memoized("hasSliders") { document.nodes.contains { $0.kind == .slider } } }
+
     private func scrollQuietly(_ p: CGPoint, dx: Double, dy: Double, precise: Bool, isHeldBack: Bool, modifiers: UInt32) -> Bool {
         if !isHeldBack { announce(.wheel(dx: dx, dy: dy, precise: precise, momentum: false), at: p) }
         tooltips.dismiss()
@@ -2629,7 +2631,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         let offset = row.map(painter.swipes.offset)
         if swipe(p, dx: dx, dy: dy, precise: precise) { return true }
         #if !os(Android)
-        if let e = hit(p, { $0.kind == .slider && $0.style.vertical && Self.interactive($0) })?.element {
+        if hasSliders, let e = hit(p, { $0.kind == .slider && $0.style.vertical && Self.interactive($0) })?.element {
             nudge(e, by: CGFloat(precise ? dy : dy / Self.wheelLineHeight))
             if pointerChanged { hoverAfterScroll(p) }
             return true

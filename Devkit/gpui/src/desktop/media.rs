@@ -367,6 +367,7 @@ struct Media {
     pixels: Option<Pixmap>,
     prepared: HashMap<u32, Arc<RenderImage>>,
     used: HashSet<u32>,
+    keeps_all: bool,
     painted: bool,
     pane: u32,
     idle: u32,
@@ -781,12 +782,14 @@ fn retire_idle(store: &mut Store) {
             media.idle = 0;
             media.drew = std::mem::take(&mut media.drawn);
             media.extent.settle();
-            store.retired.extend(
-                media
-                    .prepared
-                    .extract_if(|key, _| !media.used.contains(key))
-                    .map(|(_, image)| image),
-            );
+            if !std::mem::take(&mut media.keeps_all) {
+                store.retired.extend(
+                    media
+                        .prepared
+                        .extract_if(|key, _| !media.used.contains(key))
+                        .map(|(_, image)| image),
+                );
+            }
         } else {
             media.idle = media.idle.saturating_add(1);
             if media.idle >= crate::budget::PREPARED_IDLE_SWEEPS {
@@ -1086,7 +1089,7 @@ pub fn loom_image_keep(id: u32) -> u32 {
         media.painted = true;
         media.pane = panes::current();
         media.idle = 0;
-        media.used.extend(media.prepared.keys());
+        media.keeps_all = true;
         media.stamp.max(1)
     })
 }
