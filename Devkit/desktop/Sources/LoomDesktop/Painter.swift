@@ -1969,6 +1969,7 @@ final class Painter {
         if let path = look.path {
             let run = look.pathText ?? TextAlongPath()
             look.pathText = run
+            carry.rest()
             if run.draw(placed, along: path, in: CGRect(origin: .zero, size: e.frame.size), c, visible, at: animations.clock(e, at: time + animations.lag), lag: animations.lag,
                         turn: turn, moves: active && !isFixture && !reducesMotion) {
                 if run.isMoving, !animations.stands(e) { again(1.0 / 60) }
