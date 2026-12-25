@@ -1,5 +1,11 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 15:30 UTC, comes before everything below: `check-wheel-11` = e9fd6234 is check-wheel-10 plus tests only, so take it in place of check-wheel-10 for the points of STATE 15:25. The three new tests, each with its fix and with the fix taken out (names of mut.py in brackets):
+1. testAPartOfATileThatLeftTheWindowFliesWhenAWheelBringsTheTileBack, fix 94eee3d2 [left]: both halves one at a time (`forget` for `dropMotions`, and `dropLeft` not in the moved step).
+2. testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn, fix d16ecb54 [outside]. If it moves fewer than 8 steps, run trace.py on it once and push the output.
+3. testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList (new scene), fix 07759990: to take it out set `snaps: false` in place of `snaps: !canvas.clips.isEmpty` in SceneCarry.enter(contentOf:). If the picture stays equal without it, say so, then the fix goes out.
+Report for every test the number of moved steps beside passed or failed.
+
 STATE 15:25 UTC, comes before everything below: `check-wheel-10` = c888aafc follows check-wheel-9 (a redraw that only announces an awaited photo leaves the flight alone, loom_host_arrive is gone). When the points of STATE 15:10 are done on check-wheel-9, take check-wheel-10: Rust library tests (new order tests in window.rs), SceneCarryTests complete (new: testAChangeThatComesWithNewPhotosIsShown, testAChangeInAnotherViewThatComesWithPhotosIsShown), then the same two with the rule turned round in a throwaway build (every redraw counts as an arrival): they have to fail. Then step c on check-wheel-10.
 
 STATE 15:10 UTC, comes before everything below: `check-wheel-9` = 34ec8498 follows check-wheel-8: fec50f78 (a part that waits in a fade, blur, round corners, shade or reveal is not painted alone, this replaces bf840c88) and 34ec8498 (a row with photos is replayed while the carry is open). Finish what runs on check-wheel-8 only if it is nearly through, then take check-wheel-9 for everything:
