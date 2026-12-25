@@ -8,6 +8,20 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image 
 - Slider after step 23: 767 pixels, x 16 to 74, y 627 to 639, largest step 203: the moved picture shows more played length.
 Pictures: logs/check-wheel-15.
 
+### Fix by fix (all steps, scripts/mutrun15.sh)
+| taken out | tests | result |
+|---|---|---|
+| the look at the items of the last frame in `is_movable` | testAZoomUnderABlurredBarIsKeptOnceTheBarIsGone | fails: 0 moved, 20 wanted. **With the code as it is 26 of 46 steps are moved** |
+| `!self.was_lost` | the same, testACarriedZoomLooksLikeAPaintedOne | **pass, the same 26 and 16 moved steps: no Swift test that was run notices it.** Rust tests with the switch follow |
+| `movesPlaces` | the same two and testAThemeOrASizeThatChangesDuringAZoomIsShown | **pass, the same numbers: none of them notices it** |
+| every redraw counts as an arrival | testAChangeThatComesWithNewPhotosIsShown | fails for the right reason: "no photo", "a tile", "theme" differ after step 8, "another photo" is equal |
+| the same | testAChangeInAnotherViewThatComesWithPhotosIsShown | fails: both cases differ after step 8. The narrower turn is not needed any more |
+
+With the code as it is: "no photo" moves 14 of 26 now.
+
+### Why wheel -14 and wheel -30 lose steps 9 and 10
+**Not because a row comes near.** In step 9 (both) and step 10 (-30) `passes` refuses because the content size of the list is another one after `relayout()` (`scroll.contentSize == content` is false, the offset is the same). No new rows, no kept photo near the window (trace: newRows 0, rowsOutside true, photosOutside true in the steps before). So the wheel makes the lazy grid build rows, its estimated height changes, and the frame is painted in full. If the height below the window does not matter for the picture (no scroll bar shown, or the bar is painted alone anyway), these three steps could be moved. That is read, not tried. Trace: logs/check-wheel-15/wheel-trace.txt.
+
 ## check-wheel-13 4e6ab970 (contains 11 and 12)
 **testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn shows two wrong pictures, with the fix d16ecb54 in place:** `VoiceBlob(level: 0.5, animated: true)` differs after step 21, `Slider(0.5, ..., lineWidth: 8).linear([:]).playback(["duration": 1])` differs after step 23. `Scene3D` moves 0 of 8 steps. The other four contents are equal and move enough. One run so far. Still open: whether two painted runs of these two contents are equal, that check follows.
 

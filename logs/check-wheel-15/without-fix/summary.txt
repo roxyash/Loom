@@ -1,0 +1,72 @@
+out 'none' out testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn: with 3 failures (0 unexp
+      C moved 14 of 32, wanted 8: MetalView("gradient")
+      C moved 14 of 32, wanted 8: MetalView("blob", "red", [7], animated: true)
+      C moved 14 of 32, wanted 8: Rect().fill("red").alphaMorphology(radius: 2, color: "#0000F
+      failed - VoiceBlob(level: 0.5, animated: true) differs after step 21
+      C moved 14 of 32, wanted 8: Particles(engine: "spritekit", size: 12, velocity: 0, lifeti
+      failed - Slider(0.5, min: 0, max: 1, lineWidth: 8).linear([:]).playback(["duration": 1]) differs after step 23
+      C moved 0 of 32, wanted 8: Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target: [0, 0, 0])) { Mesh(.box) }
+out 'none' both testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn: with 7 failures (0 unexp
+      C moved 0 of 32, wanted 8: MetalView("gradient")
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - MetalView("gradient")
+      C moved 0 of 32, wanted 8: MetalView("blob", "red", [7], animated: true)
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - MetalView("blob", "red", [7], animated: true)
+      C moved 0 of 32, wanted 8: Rect().fill("red").alphaMorphology(radius: 2, color: "#0000F
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - Rect().fill("red").alphaMorphology(radius: 2, color: "#0000FF")
+      C moved 0 of 32, wanted 8: VoiceBlob(level: 0.5, animated: true)
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - VoiceBlob(level: 0.5, animated: true)
+      C moved 0 of 32, wanted 8: Particles(engine: "spritekit", size: 12, velocity: 0, lifeti
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - Particles(engine: "spritekit", size: 12, velocity: 0, lifetime: 100, birthRate: 40)
+      C moved 0 of 32, wanted 8: Slider(0.5, min: 0, max: 1, lineWidth: 8).linear([:]).playba
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - Slider(0.5, min: 0, max: 1, lineWidth: 8).linear([:]).playback(["duration": 1])
+      C moved 0 of 32, wanted 8: Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target: [0, 0, 0])) { Mesh(.box) }
+out 'none'  testAZoomUnderABlurredBarIsKeptOnceTheBarIsGone: with 0 failures (0 unexp
+      C moved 26 of 46, wanted 20: 
+out 'waslost'  testAZoomUnderABlurredBarIsKeptOnceTheBarIsGone: with 0 failures (0 unexp
+      C moved 26 of 46, wanted 20: 
+out 'places'  testAZoomUnderABlurredBarIsKeptOnceTheBarIsGone: with 0 failures (0 unexp
+      C moved 26 of 46, wanted 20: 
+out 'items'  testAZoomUnderABlurredBarIsKeptOnceTheBarIsGone: with 1 failure (0 unexp
+      C moved 0 of 46, wanted 20: 
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("20") - 
+out 'arrival'  testAChangeThatComesWithNewPhotosIsShown: with 3 failures (0 unexp
+      C moved 16 of 26, wanted 8: another photo
+      failed - no photo differs after step 8
+      failed - a tile differs after step 8
+      failed - theme differs after step 8
+out 'none'  testAChangeInAnotherViewThatComesWithPhotosIsShown: with 0 failures (0 unexp
+      C moved 14 of 26, wanted 8: change first true
+      C moved 14 of 26, wanted 8: change first false
+out 'arrival'  testAChangeInAnotherViewThatComesWithPhotosIsShown: with 2 failures (0 unexp
+      failed - change first true differs after step 8
+      failed - change first false differs after step 8
+out 'none'  testAChangeThatComesWithNewPhotosIsShown: with 0 failures (0 unexp
+      C moved 14 of 26, wanted 8: another photo
+      C moved 14 of 26, wanted 8: no photo
+      C moved 14 of 26, wanted 8: a tile
+      C moved 14 of 26, wanted 4: theme
+out 'none' last testAWheelDuringAZoomMovesTheKeptScene: with 0 failures (0 unexp
+      C moved 14 of 32, wanted 14: wheel -6.0, change false
+      C moved 21 of 32, wanted 21: wheel -14.0, change true
+      C moved 12 of 32, wanted 12: wheel -30.0, change false
+out 'none'  testAThemeOrASizeThatChangesDuringAZoomIsShown: with 0 failures (0 unexp
+      C moved 14 of 26, wanted 4: theme
+      C moved 3 of 26, wanted 3: size
+out 'places'  testAThemeOrASizeThatChangesDuringAZoomIsShown: with 0 failures (0 unexp
+      C moved 14 of 26, wanted 4: theme
+      C moved 3 of 26, wanted 3: size
+out 'places'  testACarriedZoomLooksLikeAPaintedOne: with 0 failures (0 unexp
+      C moved 16 of 26, wanted 14: 3 to 5
+      C moved 16 of 26, wanted 14: 5 to 3
+      C moved 16 of 26, wanted 14: 4 to 2
+out 'waslost'  testACarriedZoomLooksLikeAPaintedOne: with 0 failures (0 unexp
+      C moved 16 of 26, wanted 14: 3 to 5
+      C moved 16 of 26, wanted 14: 5 to 3
+      C moved 16 of 26, wanted 14: 4 to 2
+out 'items'  testACarriedZoomLooksLikeAPaintedOne: with 0 failures (0 unexp
+      C moved 16 of 26, wanted 14: 3 to 5
+      C moved 16 of 26, wanted 14: 5 to 3
+      C moved 16 of 26, wanted 14: 4 to 2
+rc done
