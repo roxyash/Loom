@@ -1613,7 +1613,7 @@ public final class Painter {
         isOwnShown(e) && areShown(from: e.parent)
     }
 
-    private func isOwnShown(_ e: Element) -> Bool { e.renderObject.map { ($0 as? Look)?.hidden != true } ?? false }
+    private func isOwnShown(_ e: Element) -> Bool { e.renderObject.map { ($0 as? Look)?.hidden != true } ?? (e.frame != .zero && !e.style.hidden) }
 
     private func areShown(from e: Element?) -> Bool {
         var node = e

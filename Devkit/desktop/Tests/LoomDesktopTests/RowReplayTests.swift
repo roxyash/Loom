@@ -298,6 +298,53 @@ final class RowReplayTests: XCTestCase {
         XCTAssertGreaterThan(try XCTUnwrap(replays[80...].min()), 0)
     }
 
+    private func tiles(_ columns: Int) throws -> Document {
+        try LoomCompiler.compile("""
+        state columns = \(columns)
+        ScrollView {
+            LazyGrid(columns: columns, spacing: 2) {
+                for n in range(150) key n {
+                    ZStack(alignment: .bottomTrailing) {
+                        ZStack { Rect().fill(n % 2 == 0 ? "red" : "accent").fillWidth().fillHeight() }.clip()
+                        if n % 3 == 0 { Text("0:\\(n)").font(size: 9).color(.white) }
+                    }.frame(width: "100%").aspect(1).cornerRadius(6)
+                }
+            }
+        }.fillWidth().fillHeight().background(.background)
+        """)
+    }
+
+    private func zoom(_ document: Document, from first: Int, to second: Int, back: Bool, by dy: Double, steps: Int, reuses: Bool) throws -> Data {
+        let size = CGSize(width: 240, height: 320), screen = try Screen(document: document, title: "", size: size, state: [:])
+        var time = 0.0
+        screen.painter.reusesRows = reuses
+        screen.clock.uptime = { time }
+        return try picture(Film(size: size, scale: 1, frame: { screen.frame(size, scale: $0, time: time) }, step: { step in
+            guard step < steps else { return false }
+            time = Double(step + 1) / 120
+            if step == 0 { screen.finishOpening() }
+            if step == 1, dy > 0 { screen.scroll(CGPoint(x: 100, y: 100), dx: 0, dy: -600, precise: true) }
+            if step == 7 { screen.change(0.15) { $0.set("columns", .int(second)) } }
+            if back, step == 14 { screen.change(0.15) { $0.set("columns", .int(first)) } }
+            if step >= 2 { screen.scroll(CGPoint(x: 100, y: 100), dx: 0, dy: step % 5 == 4 ? -dy / 3 : dy, precise: true) }
+            return true
+        }))
+    }
+
+    func testTilesThatAWheelBringsInDuringAZoomLookLikePaintedOnes() throws {
+        for (first, second) in [(3, 5), (5, 3)] {
+            let document = try tiles(first)
+            for dy in [-23.0, 23] {
+                for back in [false, true] {
+                    for steps in (back ? 15 : 7)..<(back ? 35 : 28) {
+                        func shown(reuses: Bool) throws -> Data { try zoom(document, from: first, to: second, back: back, by: dy, steps: steps, reuses: reuses) }
+                        XCTAssertEqual(try shown(reuses: true), try shown(reuses: false), "\(first) to \(second), wheel \(dy), back \(back), step \(steps)")
+                    }
+                }
+            }
+        }
+    }
+
     func testRowsThatLeaveTheWindowDuringAnAnimatedChange() throws {
         try compare([4, 5, 7, 9, 10, 12, 15, 16, 19, 24, 27, 33, 36]) { step, screen in
             if step == 3 { screen.change(0.3) { $0.set("rows", self.numbers(Array(1..<40) + [0])) } }
