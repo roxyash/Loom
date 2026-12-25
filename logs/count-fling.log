@@ -1,0 +1,25 @@
+main-media-grid-fling-P_4 rc 0, parts 890, 247 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+search-media-grid-fling-P_5 rc 0, parts 890, 257 s, search a272c1f13f666790bbb22e80af7e702e45e51c8e lib main
+search-media-grid-fling-P_4 rc 0, parts 890, 258 s, search a272c1f13f666790bbb22e80af7e702e45e51c8e lib main
+main-media-grid-fling-P_5 rc 0, parts 890, 259 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+main-media-grid-fling-P_6 rc 0, parts 890, 269 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+search-media-grid-fling-P_6 rc 0, parts 890, 266 s, search a272c1f13f666790bbb22e80af7e702e45e51c8e lib main
+main-chat-stream-burst rc 0, parts 890, 355 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
+all-chat-stream-burst rc 0, parts 890, 355 s, all 4ab9f1eb20701f987f4ba2bfff52be197005a0fe lib boxes
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-media-grid-fling-P_4                   5.154   4.319    8.59    9.66   13.38     240    5.15      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search-media-grid-fling-P_4                 5.183   4.330    8.72    9.63   13.40     240    5.18      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-media-grid-fling-P_5                   5.166   4.319    8.67   10.52   13.38     240    5.17      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search-media-grid-fling-P_5                 5.176   4.359    8.60    9.78   13.40     240    5.18      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-media-grid-fling-P_6                   5.142   4.262    9.00    9.82   13.38     240    5.14      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search-media-grid-fling-P_6                 5.171   4.332    8.53   11.44   13.40     240    5.17      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-chat-stream-burst                     13.264   9.874   23.87   24.74  128.97     240   13.26      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all-chat-stream-burst                      13.265   9.883   23.86   24.73  128.92     240   13.26      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

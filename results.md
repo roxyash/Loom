@@ -25,7 +25,9 @@ The media scenes, three plays each (`scripts/rows.py`, p99 and max are means ove
 | | search | 5.153 | 5.147, 5.153, 5.159 | +0.08 % | 4.293 | 8.61 | 9.78 | 13.40 |
 | | all | 4.971 | 4.963, 4.971, 4.981 | **-3.44 %** | 4.131 | 8.55 | 10.15 | 13.18 |
 
-Three more plays of the fling for main and search are running.
+chat-stream-burst, one play each: main 13.264, all 13.265 (+0.01 %).
+
+**media-grid-fling, main against search, six plays each: the first form of the change costs 0.009 M per step (+0.18 %), over the limit of 0.1 %.** The means of the whole step hide it (main 5.142 to 5.166, search 5.147 to 5.183, +0.26 %), because photos come from another thread. The painter alone does not overlap: main 2.7890 to 2.7931, search 2.7991 to 2.8024 (`scripts/steps.py`, "painter" in frames.json). Cause (`scripts/funcs.py` on step 65): `isAway` asked `transitions.isEmpty` for every row out of sight, and each such question to another object goes through swift_beginAccess; main asked only for rows that hold something animated. Repaired in both branches: a row without anything animated is away without that question. check-ready-search is 7893d198 now, check-ready-all 0cfd0bff. Programs, pictures and counts of both are made again.
 
 M user instructions of the main thread per step, all 240 steps (`scripts/counts.sh`, `tools/count.sh PKG:SCENE`, table by scripts/rows.py). Main b692297d.
 
