@@ -379,7 +379,8 @@ final class Painter {
     }
 
     private func fly(_ flight: @autoclosure () -> Animations.Flight?) {
-        if recording != nil || !carry.follows(flight()) { again(1.0 / 60) }
+        guard carry.follows(flight()) else { return again(1.0 / 60) }
+        spoilRecording()
     }
 
     func paintLate(_ part: UInt32) {

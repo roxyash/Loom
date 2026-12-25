@@ -186,9 +186,11 @@ extension Painter {
     }
 
     func spoil() {
-        if recording != nil { spoils &+= 1 }
+        spoilRecording()
         carry.halt()
     }
+
+    func spoilRecording() { if recording != nil { spoils &+= 1 } }
 
     func cull() { if recording != nil { culls &+= 1 } }
 
