@@ -10,7 +10,7 @@ mod times;
 pub use times::ticked;
 
 use super::{stage, text};
-use gpui::{App, DrawOutcome, Pixels, Platform, PlatformTextSystem, Size, Window, WindowId};
+use gpui::{App, DrawOutcome, Pixels, Platform, PlatformTextSystem, RenderImage, Size, Window, WindowId};
 use safer_ffi::prelude::*;
 use std::{
     cell::{Cell, RefCell},
@@ -55,6 +55,7 @@ pub struct Sheet {
     scene: stage::Scene,
     size: Size<Pixels>,
     scale: f32,
+    dropped: Vec<Arc<RenderImage>>,
 }
 
 pub type Slot = slot::Slot<Sheet>;
@@ -66,6 +67,7 @@ struct Link {
     draws_effects: bool,
     extent: Cell<Option<(Size<Pixels>, f32)>>,
     is_ticking: Cell<bool>,
+    dropped: RefCell<Vec<Arc<RenderImage>>>,
 }
 
 impl Link {
@@ -87,7 +89,7 @@ impl Link {
             }
         })
         .ok()?;
-        let mut link = Self { slot, told, mount: Some(mount), draws_effects: false, extent: Cell::default(), is_ticking: Cell::default() };
+        let mut link = Self { slot, told, mount: Some(mount), draws_effects: false, extent: Cell::default(), is_ticking: Cell::default(), dropped: RefCell::default() };
         link.draws_effects = link.told.recv_timeout(LONGEST_FRAME).ok()?;
         Some(link)
     }
@@ -160,6 +162,10 @@ fn is_running(id: WindowId) -> bool {
     with_link(id, |link| !link.slot.is_closed()).unwrap_or(false)
 }
 
+fn has_ended(id: WindowId) -> bool {
+    with_link(id, |link| link.slot.is_closed()).unwrap_or(false)
+}
+
 fn requested(id: WindowId, shows_again: bool, frame: impl FnOnce()) {
     let last = with_link(id, |link| {
         link.is_ticking.set(true);
@@ -223,12 +229,16 @@ pub fn is_busy(window: &Window, cx: &App) -> bool {
 
 pub fn send(scene: &stage::Scene, size: Size<Pixels>, window: &Window) -> bool {
     let id = id(window);
-    let sheet = || Sheet { scene: scene.clone(), size, scale: window.scale_factor() };
-    let is_sent = with_link(id, |link| link.send(sheet()));
+    let is_sent = with_link(id, |link| link.send(Sheet { scene: scene.clone(), size, scale: window.scale_factor(), dropped: link.dropped.take() }));
     if is_sent == Some(false) {
         keep(id, None);
     }
     is_sent == Some(true)
+}
+
+pub fn drop_image(image: Arc<RenderImage>, window: &mut Window, cx: &mut App) {
+    LINKS.with_borrow(|links| links.values().flatten().for_each(|link| link.dropped.borrow_mut().push(Arc::clone(&image))));
+    cx.drop_image(image, Some(window));
 }
 
 pub fn paint(scene: &stage::Scene, size: Size<Pixels>, window: &mut Window, cx: &mut App) {

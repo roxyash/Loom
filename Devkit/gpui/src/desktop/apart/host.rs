@@ -28,6 +28,10 @@ impl Pane {
         Self { side: Side::Front(id), window }
     }
 
+    pub fn whole(id: WindowId, options: RequestFrameOptions) -> RequestFrameOptions {
+        RequestFrameOptions { force_render: options.force_render || super::has_ended(id), ..options }
+    }
+
     pub fn behind(window: Box<dyn PlatformWindow>, stand: Rc<Stand>) -> Self {
         Self { side: Side::Behind(stand), window }
     }
@@ -171,7 +175,7 @@ impl PlatformWindow for Pane {
             Side::Behind(stand) => drop(stand.on_frame.replace(Some(callback))),
             Side::Front(id) => {
                 let id = *id;
-                self.window.on_request_frame(Box::new(move |options| super::requested(id, options.require_presentation, || callback(options))));
+                self.window.on_request_frame(Box::new(move |options| super::requested(id, options.require_presentation, || callback(Self::whole(id, options)))));
             }
         }
     }

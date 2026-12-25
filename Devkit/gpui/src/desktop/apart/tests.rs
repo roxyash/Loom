@@ -8,7 +8,7 @@ use crate::desktop::{
     window::{forget, install_hooks, loom_host_redraw, screen_view},
 };
 use gpui::{
-    BgraImage, Bounds, DevicePixels, GpuSpecs, HeadlessAtlas, ImageFrame, NoopTextSystem, PlatformAtlas, Point, RenderImage, Scene,
+    AppContext, BgraImage, Bounds, DevicePixels, GpuSpecs, HeadlessAtlas, ImageFrame, NoopTextSystem, PlatformAtlas, Point, RenderImage, RequestFrameOptions, Scene,
     TestAppContext, VisualTestContext, point, px, size,
 };
 use std::{
@@ -23,6 +23,7 @@ struct Sheets {
     fitted: Vec<Size<DevicePixels>>,
     refuses: usize,
     is_held: bool,
+    is_broken: bool,
 }
 
 #[derive(Default)]
@@ -63,6 +64,7 @@ impl Easel for Painter {
         self.paper.change(|sheets| sheets.drawn.push((width, scene.polychrome_sprites.len())));
         let sheets = self.paper.sheets.lock().unwrap();
         let mut sheets = self.paper.changed.wait_while(sheets, |sheets| sheets.is_held).unwrap();
+        assert!(!std::mem::take(&mut sheets.is_broken), "broken painter");
         if sheets.refuses > 0 {
             sheets.refuses -= 1;
             return DrawOutcome::Deferred;
@@ -143,7 +145,7 @@ fn sheet(width: u32, photos: &[&Arc<RenderImage>]) -> Sheet {
         let place = Bounds::new(point(px(at as f32 * 40.), px(100.)), size(px(20.), px(20.)));
         stage::image(Draw::whole(place, Arc::clone(photo)));
     }
-    Sheet { scene: stage::end(), size: extent(), scale: 1. }
+    Sheet { scene: stage::end(), size: extent(), scale: 1., dropped: Vec::new() }
 }
 
 fn photo() -> Arc<RenderImage> {
@@ -406,4 +408,78 @@ fn the_thread_is_used_only_after_the_host_asks_for_it() {
     assert_eq!(loom_host_use_render_thread(), system::HAS_STEP);
     assert_eq!(is_wanted(), system::HAS_STEP);
     IS_ASKED.set(false);
+}
+
+#[test]
+fn a_painter_that_panics_gives_the_window_back_to_main() {
+    let _guard = exclusive();
+    let (paper, link) = painter();
+    show(&link, 1);
+    paper.sheets.lock().unwrap().is_broken = true;
+    link.send(sheet(2, &[]));
+    let began = Instant::now();
+    assert!(!link.slot.wait(2, LONGEST_FRAME));
+    assert!(began.elapsed() < LONGEST_FRAME);
+    assert!(link.slot.is_closed());
+    assert!(!link.send(sheet(3, &[])));
+    let id = WindowId::default();
+    keep(id, Some(link));
+    assert!(!is_running(id));
+    close(id);
+    stage::reset();
+}
+
+#[test]
+fn an_uncovered_window_shows_its_last_frame_after_the_painter_ended() {
+    extern "C" fn frame(_: f32, _: f32, _: f32, _: f64) {
+        stage::loom_quad(0., 0., 400., 300., 0., 0., 0., 0., 0xff00_00ff, 0., 0);
+    }
+    extern "C" fn mouse(_: u32, _: f32, _: f32, _: u32, _: u32, _: u32) {}
+    extern "C" fn scroll(_: f32, _: f32, _: f32, _: f32, _: bool) {}
+    extern "C" fn key(_: u32, _: u32, _: u32) {}
+
+    let _guard = exclusive();
+    forget();
+    surface::recycle();
+    install_hooks(frame, mouse, scroll, key);
+    let mut cx = TestAppContext::builder()
+        .with_text_system(gpui_platform::current_text_system())
+        .with_renderer_factory(|| Ok(Some(Box::new(gpui_renderer_cpu::CpuHeadlessRenderer::new()))))
+        .build();
+    let handle = cx.open_headless_window(extent(), |window, cx| cx.new(|cx| screen_view(window, cx))).unwrap();
+    let mut visual = VisualTestContext::from_window(handle.into(), &cx);
+    let id = handle.window_id();
+    let mut draw = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| {
+            window.refresh();
+            window.draw(cx).clear(cx);
+        })
+    };
+    let red = |cx: &mut VisualTestContext| {
+        let bytes = cx.update(|window, _| window.render_to_image().unwrap().into_bytes());
+        bytes.chunks(4).filter(|pixel| *pixel == [0, 0, 255, 255]).count()
+    };
+    draw(&mut visual);
+    let whole = red(&mut visual);
+    assert!(whole > 100_000, "{whole}");
+
+    let (_paper, link) = painter();
+    keep(id, Some(link));
+    draw(&mut visual);
+    assert_eq!(with_link(id, |link| link.slot.last()), Some(1));
+    with_link(id, |link| link.slot.close());
+    assert!(!is_running(id));
+    let asked = || host::Pane::whole(id, RequestFrameOptions { require_presentation: true, ..RequestFrameOptions::default() }).force_render;
+    let is_asked = asked();
+    if is_asked {
+        draw(&mut visual);
+    }
+    let shown = red(&mut visual);
+    let is_asked_again = asked();
+    drop(visual);
+    drop(cx);
+    close(id);
+    forget();
+    surface::recycle();
+    assert_eq!((is_asked, is_asked_again, shown), (true, false, whole));
 }
