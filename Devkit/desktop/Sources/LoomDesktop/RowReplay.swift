@@ -205,7 +205,7 @@ extension Painter {
 
     func cull() {
         if recording != nil { culls &+= 1 }
-        if carry.isInPlace { carry.halt() }
+        if carry.isInPlace, transitions.isEmpty { carry.halt() }
     }
 
     func recordPicture(_ id: UInt32, hosted: (name: String, size: CGSize)? = nil, isHeld: Bool = false, isAwaited: Bool = false) {

@@ -45,7 +45,7 @@ impl Carried {
                 replace(&mut s.frame, frame)
             });
             if !self.frame.items.get(first..).is_some_and(|items| items.iter().all(is_kept)) {
-                stage(|s| (s.is_painting, s.carry.fills) = (false, false));
+                stage(|s| s.stop_filling(false));
                 return None;
             }
             let painted = self.frame.items.len() - first;
@@ -56,8 +56,9 @@ impl Carried {
             added += painted;
         }
         stage(|s| {
-            (s.is_painting, s.carry.fills) = (false, false);
-            s.carry.kept.is_some() && !s.replay.is_lost()
+            let is_whole = s.carry.kept.is_some() && !s.replay.is_lost();
+            s.stop_filling(is_whole);
+            is_whole
         })
         .then_some(self)
     }
@@ -88,6 +89,14 @@ impl Carry {
 }
 
 impl Stage {
+    fn stop_filling(&mut self, is_whole: bool) {
+        (self.is_painting, self.carry.fills) = (false, false);
+        if !is_whole {
+            self.text_scales[0].clear();
+            self.text_scales.swap(0, 1);
+        }
+    }
+
     pub(super) fn resume(&mut self, part: usize) -> Option<Held> {
         let carry = &mut self.carry;
         let at = carry.late.iter().position(|late| late.part == part)?;
