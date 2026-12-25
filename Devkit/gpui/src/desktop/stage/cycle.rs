@@ -1,4 +1,4 @@
-use super::{Fill, Frame, Group, Outline, Scene, Shape, Stage, stage};
+use super::{Fill, Frame, Group, Item, Outline, Scene, Shape, Stage, Stop, stage};
 use crate::desktop::{group, panes, window::staged_at};
 use gpui::{AnyElement, App, AppContext, Bounds, Context, Entity, Hsla, IntoElement, Pixels, Render, StyleRefinement, Styled, Window, canvas, rgba};
 use safer_ffi::prelude::*;
@@ -164,15 +164,69 @@ impl Render for Still {
 pub struct Steps {
     stills: Vec<Entity<Still>>,
     turning: Vec<Range<usize>>,
+    is_built: bool,
+}
+
+const FEWEST: usize = 48;
+
+fn is_alike(a: &Item, stops: &[Stop], b: &Item, others: &[Stop]) -> bool {
+    let fills = |a: &Fill, b: &Fill| match (a, b) {
+        (Fill::Gradient { angle, start, len }, Fill::Gradient { angle: other, start: from, len: count }) => {
+            angle == other && len == count && stops[*start as usize..][..usize::from(*len)] == others[*from as usize..][..usize::from(*len)]
+        }
+        _ => a == b,
+    };
+    a.clip == b.clip
+        && a.curve == b.curve
+        && match (&a.shape, &b.shape) {
+            (Shape::Quad(bounds, radii, fill, edges, border), Shape::Quad(b, r, f, e, c)) => bounds == b && radii == r && edges == e && border == c && fills(fill, f),
+            (Shape::Path(line, fill), Shape::Path(other, f)) => line == other && fills(fill, f),
+            (Shape::Group(..), _) | (_, Shape::Group(..)) => false,
+            (a, b) => a == b,
+        }
+}
+
+impl Still {
+    fn len(&self) -> usize {
+        self.items.len()
+    }
 }
 
 impl Steps {
+
+    pub fn between(before: &Scene, scene: &Scene, steps: Option<&Self>, cx: &mut App) -> Option<Self> {
+        if !scene.cycles().is_empty() || !before.cycles().is_empty() {
+            return None;
+        }
+        let (old, new) = (before.items(), scene.items());
+        let alike = |(a, b): &(&Item, &Item)| is_alike(a, before.stops(), b, scene.stops());
+        let head = old.iter().zip(new).take_while(alike).count();
+        let most = old.len().min(new.len()) - head;
+        let tail = old.iter().rev().zip(new.iter().rev()).take(most).take_while(alike).count();
+        let head = if head == new.len() { head } else { head.saturating_sub(1) };
+        if head + tail < FEWEST {
+            return None;
+        }
+        let steps = steps.filter(|steps| steps.stills.len() == 2);
+        let mut is_built = false;
+        let mut still = |known: Option<&Entity<Still>>, items: Range<usize>, cx: &mut App| {
+            let len = items.len();
+            if let Some(known) = known.filter(|known| (len / 2..=len).contains(&known.read(cx).len())) {
+                return (known.clone(), known.read(cx).len());
+            }
+            is_built = true;
+            (cx.new(|_| Still { scene: scene.clone(), items }), len)
+        };
+        let (first, head) = still(steps.map(|steps| &steps.stills[0]), 0..head, cx);
+        let (last, tail) = still(steps.map(|steps| &steps.stills[1]), new.len() - tail..new.len(), cx);
+        Some(Self { stills: vec![first, last], turning: vec![head..new.len() - tail], is_built })
+    }
     pub fn new(scene: &Scene, cx: &mut App) -> Self {
         let turning = scene.turning();
         let starts = std::iter::once(0).chain(turning.iter().map(|items| items.end));
         let ends = turning.iter().map(|items| items.start).chain([scene.items().len()]);
         let stills = starts.zip(ends).map(|(start, end)| cx.new(|_| Still { scene: scene.clone(), items: start..end })).collect();
-        Self { stills, turning }
+        Self { stills, turning, is_built: true }
     }
 
     pub fn prepaint(&self, bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) -> Vec<AnyElement> {

@@ -325,6 +325,11 @@ fn advance(window: &mut Window, cx: &mut App) {
     restage(window, cx);
 }
 
+fn tries(name: &str) -> bool {
+    static TRY: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| std::env::var("TRY").unwrap_or_default());
+    TRY.split(',').any(|known| known == name)
+}
+
 fn restage(window: &mut Window, cx: &mut App) {
     let Some(shown) = SHOWN.with_borrow(Option::clone)
         .filter(|s| s.window == window.window_handle() && s.scale == window.scale_factor())
@@ -336,6 +341,12 @@ fn restage(window: &mut Window, cx: &mut App) {
         surface::unchanged();
         settle(window, cx);
     } else {
+        let steps = tries("still").then(|| stage::Steps::between(&shown.scene, &scene, shown.steps.as_deref(), cx)).flatten();
+        if let Some(steps) = steps {
+            cx.notify(shown.view);
+            NEXT.set(Some(Shown { scene, steps: Some(Rc::new(steps)), ..shown }));
+            return;
+        }
         NEXT.set(Some(Shown { scene, steps: None, ..shown }));
         window.refresh();
     }
