@@ -24,7 +24,6 @@ final class SceneCarry {
         let element: Element
         let canvas: Canvas
         var offset: CGPoint
-        var bar: (part: UInt32, canvas: Canvas, knob: CGRect)?
         var isHeld = false
         var hasSlid = false
     }
@@ -42,6 +41,7 @@ final class SceneCarry {
     private var flying: [Flying] = []
     private var handed = 0
     private var late: [Late] = []
+    private var lives: [(part: UInt32, paint: (Double) -> Void)] = []
     private var settings: [(parent: UInt32?, setting: Setting)] = []
     private var scrolls: [Scroll] = []
     private var slid: (element: Element, offset: CGPoint)?
@@ -53,6 +53,7 @@ final class SceneCarry {
         flying.removeAll(keepingCapacity: true)
         handed = 0
         late.removeAll(keepingCapacity: true)
+        lives.removeAll(keepingCapacity: true)
         settings.removeAll(keepingCapacity: true)
         scrolls.removeAll(keepingCapacity: true)
         newRows.removeAll(keepingCapacity: true)
@@ -73,7 +74,7 @@ final class SceneCarry {
         }, {
             RenderWindows.current.screen?.painter.handFlights()
         }, { part in
-            RenderWindows.current.screen?.painter.paintLate(part)
+            if let screen = RenderWindows.current.screen { screen.painter.paintLate(part, at: screen.clock.advanced) }
         })
     }
 
@@ -136,9 +137,20 @@ final class SceneCarry {
         enter(place.area(.zero), flying: slides ? e : nil, by: place.a, slides: slides)
     }
 
-    func enter(barOf e: Element, _ knob: CGRect, _ canvas: Canvas) {
-        if let index = scrolls.lastIndex(where: { $0.element === e }) { scrolls[index].bar = (parts, canvas, knob) }
-        enter(canvas.t.area(knob))
+    func live(_ area: Area, at time: Double, _ paint: @escaping (Double) -> Void) {
+        lives.append((parts, paint))
+        enter(area)
+        loom_carry_live()
+        isOpen = false
+        paint(time)
+        isOpen = true
+        leave()
+    }
+
+    func repaint(_ part: UInt32, at time: Double) -> Bool {
+        guard let live = lives.first(where: { $0.part == part }) else { return false }
+        live.paint(time)
+        return true
     }
 
     func rest() {
@@ -159,16 +171,12 @@ final class SceneCarry {
         animations.showed(slid.element, at: slid.offset)
     }
 
-    func slide(_ e: Element, knob: CGRect?, _ animations: Animations) -> Bool {
+    func slide(_ e: Element, _ animations: Animations) -> Bool {
         noteSlide(animations)
         guard let index = scrolls.firstIndex(where: { $0.element === e }), index == scrolls.lastIndex(where: { $0.element === e }) else { return false }
         let scroll = scrolls[index]
         func top(_ offset: CGPoint) -> Double { scroll.canvas.scrolled(offset, slid: .zero).ty }
-        guard !scroll.isHeld, scroll.offset.x == e.scrollOffset.x, (scroll.bar == nil) == (knob == nil), loom_carry_slide(scroll.part, top(e.scrollOffset) - top(scroll.offset)) else { return false }
-        if let bar = scroll.bar, let knob {
-            guard knob.minX == bar.knob.minX, knob.size == bar.knob.size, loom_carry_slide(bar.part, bar.canvas.t.area(knob).top - bar.canvas.t.area(bar.knob).top) else { return false }
-            scrolls[index].bar?.knob = knob
-        }
+        guard !scroll.isHeld, scroll.offset.x == e.scrollOffset.x, loom_carry_slide(scroll.part, top(e.scrollOffset) - top(scroll.offset)) else { return false }
         (scrolls[index].offset, scrolls[index].hasSlid) = (e.scrollOffset, true)
         slid = (e, e.scrollOffset)
         return true

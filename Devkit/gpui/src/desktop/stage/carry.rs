@@ -64,6 +64,7 @@ enum Step {
     Uncut,
     Rest,
     Postpone(Option<u32>, Bounds<Pixels>),
+    Live(Bounds<Pixels>),
 }
 
 #[derive(Clone, Copy)]
@@ -95,6 +96,7 @@ struct Part {
     shift: [f64; 2],
     spot: Spot,
     left: bool,
+    is_live: bool,
     first: usize,
     seat: usize,
 }
@@ -117,8 +119,20 @@ struct Aside {
     note: usize,
     part: Option<usize>,
     cut: Option<usize>,
-    item: Item,
+    item: Option<Item>,
     photo: Option<Photo>,
+}
+
+struct Live {
+    part: usize,
+    clip: Bounds<Pixels>,
+    shapes: Vec<Aside>,
+}
+
+struct Outer {
+    asides: Vec<Aside>,
+    clips: Vec<Bounds<Pixels>>,
+    frame: Frame,
 }
 
 struct Late {
@@ -135,9 +149,7 @@ struct Held {
     late: Late,
     lates: usize,
     curves: usize,
-    asides: Vec<Aside>,
-    clips: Vec<Bounds<Pixels>>,
-    frame: Frame,
+    outer: Outer,
 }
 
 #[derive(Default)]
@@ -158,6 +170,7 @@ pub(super) struct Carry {
     photos: Vec<(usize, Photo)>,
     stops: Vec<Stop>,
     late: Vec<Late>,
+    lives: Vec<Live>,
     resumed: Option<usize>,
     open_parts: Vec<usize>,
     open_cuts: Vec<usize>,
@@ -274,7 +287,7 @@ impl Part {
             true => [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY],
             false => parent.view,
         };
-        Spot { sides, view, visited: parent.inside, inside: parent.inside && touches(&sides, &parent.view, self.place.margin) }
+        Spot { sides, view, visited: parent.inside, inside: parent.inside && !self.is_live && touches(&sides, &parent.view, self.place.margin) }
     }
 }
 
@@ -307,6 +320,7 @@ impl Carry {
         self.photos.clear();
         self.stops.clear();
         self.late.clear();
+        self.lives.clear();
         self.open_parts.clear();
         self.open_cuts.clear();
     }
@@ -353,8 +367,15 @@ impl Carry {
             self.photos.extend(photo.map(|photo| (first, photo)));
             return Some(item);
         }
-        self.asides.push(Aside { first, note: self.notes.len(), part: None, cut: None, item, photo });
+        self.asides.push(Aside { first, note: self.notes.len(), part: None, cut: None, item: Some(item), photo });
         None
+    }
+
+    fn live(&mut self, first: usize, clip: Bounds<Pixels>) {
+        if self.is_open {
+            self.asides.push(Aside { first, note: self.notes.len(), part: None, cut: None, item: None, photo: None });
+        }
+        self.note(first, Step::Live(clip));
     }
 
     pub(super) fn close(&mut self, frame: Option<&Rc<Frame>>) {
@@ -386,6 +407,7 @@ impl Carry {
                 }
                 Step::Rest => return self.rests(),
                 Step::Postpone(photo, clip) => return self.postpone(photo, note, clip),
+                Step::Live(clip) => return self.enliven(clip),
             }
             self.mark(note.first);
             true
@@ -395,7 +417,7 @@ impl Carry {
         (self.notes, self.flights) = (notes, flights);
         self.notes.clear();
         self.flights.clear();
-        is_whole && self.asides.iter().all(|aside| replay::moves(&aside.item))
+        is_whole && self.asides.iter().flat_map(|aside| &aside.item).all(replay::moves)
     }
 
     fn rests(&self) -> bool {
@@ -418,7 +440,7 @@ impl Carry {
         let from = parent.map_or_else(|| self.root(), |parent| self.parts[parent].spot);
         let (center, size) = flight.map_or_else(Default::default, |flight| (flight.center, flight.size));
         let size = if size.curve > 0 { size } else { LoomLeg::rest(place.width, place.height) };
-        let mut part = Part { parent, place, center, size, shift: [0.; 2], spot: from, left: false, first, seat };
+        let mut part = Part { parent, place, center, size, shift: [0.; 2], spot: from, left: false, is_live: false, first, seat };
         let [left, top, ..] = part.at(&from, &self.now).sides;
         part.shift = [place.x - left, place.y - top];
         part.spot = Spot { inside: place.is_seen, ..part.at(&from, &self.now) };
@@ -443,6 +465,13 @@ impl Carry {
         let is_alone = part + 1 == self.parts.len() && known.first == first && known.seat == seat;
         self.late.push(Late { part, photo, first, seat, cut: self.open_cuts.last().copied(), clip });
         photo.is_none() || is_alone
+    }
+
+    fn enliven(&mut self, clip: Bounds<Pixels>) -> bool {
+        let Some(&part) = self.open_parts.last() else { return false };
+        self.parts[part].is_live = true;
+        self.lives.push(Live { part, clip, shapes: Vec::new() });
+        true
     }
 
     fn settle(&mut self) {
@@ -512,9 +541,17 @@ impl Carry {
             let sides = part.map_or(Some(([0.; 4], [0.; 4])), |part| spots[part].inside.then(|| (self.parts[part].spot.sides, spots[part].sides)));
             sides.map(|(now, then)| (now, then, cut.map_or(self.view, |cut| clips[cut])))
         };
+        let lay = |carried: &mut Carried, aside: &Aside| match &aside.item {
+            Some(item) => carried.add(item, aside.photo, place(aside.part, aside.cut)),
+            None => {
+                let live = self.lives.iter().find(|live| Some(live.part) == aside.part)?;
+                let place = (self.parts[live.part].spot.sides, spots[live.part].sides, aside.cut.map_or(self.view, |cut| clips[cut]));
+                live.shapes.iter().try_for_each(|shape| carried.add(shape.item.as_ref()?, shape.photo, Some(place)))
+            }
+        };
         for (index, item) in whole.items.iter().enumerate() {
             while let Some(aside) = asides.next_if(|aside| aside.first == index) {
-                carried.add(&aside.item, aside.photo, place(aside.part, aside.cut))?;
+                lay(&mut carried, aside)?;
             }
             while let Some(next) = marks.next_if(|mark| mark.first <= index) {
                 mark = *next;
@@ -523,7 +560,7 @@ impl Carry {
             carried.add(item, photo, place(mark.part, mark.cut))?;
         }
         for aside in asides {
-            carried.add(&aside.item, aside.photo, place(aside.part, aside.cut))?;
+            lay(&mut carried, aside)?;
         }
         for (part, spot) in self.parts.iter_mut().zip(&spots) {
             part.left = !spot.visited || part.left && part.flies();
@@ -573,17 +610,48 @@ impl Stage {
         let at = carry.late.iter().position(|late| late.part == part)?;
         let (whole, late) = (carry.kept.as_ref()?, carry.late.remove(at));
         let stops = if carry.stops.is_empty() { whole.stops.clone() } else { take(&mut carry.stops) };
-        let frame = Frame { viewport: whole.viewport, stops, ..Frame::default() };
         carry.parts[part].spot.inside = true;
-        (carry.is_open, carry.is_late, carry.resumed) = (true, true, Some(part));
+        carry.resumed = Some(part);
         carry.open_parts.extend(carry.parts[part].parent);
         carry.open_cuts.extend(late.cut);
-        let (clips, frame) = (replace(&mut self.clips, vec![late.clip]), replace(&mut self.frame, frame));
-        Some(Held { at, late, lates: carry.late.len(), curves: carry.ends.len(), asides: take(&mut carry.asides), clips, frame })
+        let (lates, curves) = (carry.late.len(), carry.ends.len());
+        let outer = self.enter_late(late.clip, stops, Vec::new());
+        Some(Held { at, late, lates, curves, outer })
+    }
+
+    fn enter_late(&mut self, clip: Bounds<Pixels>, stops: Vec<Stop>, asides: Vec<Aside>) -> Outer {
+        let frame = Frame { viewport: self.carry.view, stops, ..Frame::default() };
+        (self.carry.is_open, self.carry.is_late) = (true, true);
+        Outer { asides: replace(&mut self.carry.asides, asides), clips: replace(&mut self.clips, vec![clip]), frame: replace(&mut self.frame, frame) }
+    }
+
+    fn revive(&mut self, live: usize) -> Option<(usize, Outer)> {
+        let carry = &mut self.carry;
+        let Live { part, clip, shapes } = &mut carry.lives[live];
+        shapes.clear();
+        let (part, clip) = (*part, *clip);
+        if carry.kept.is_none() || !carry.spots[part].visited {
+            return None;
+        }
+        let shapes = take(shapes);
+        Some((part, self.enter_late(clip, Vec::new(), shapes)))
+    }
+
+    fn renew(&mut self, live: usize, Outer { asides, clips, frame }: Outer) {
+        let carry = &mut self.carry;
+        let painted = replace(&mut self.frame, frame);
+        self.clips = clips;
+        let shapes = replace(&mut carry.asides, asides);
+        let is_whole = carry.is_open && !self.replay.is_lost() && carry.notes.is_empty() && painted.items.is_empty() && painted.stops.is_empty();
+        if !(is_whole && shapes.iter().flat_map(|shape| &shape.item).all(replay::moves)) {
+            carry.lose();
+        }
+        carry.lives[live].shapes = shapes;
+        (carry.is_open, carry.is_late) = (false, false);
     }
 
     fn settle(&mut self, held: Held) {
-        let Held { at, late: Late { first, seat, .. }, lates, curves, mut asides, clips, frame } = held;
+        let Held { at, late: Late { first, seat, .. }, lates, curves, outer: Outer { mut asides, clips, frame } } = held;
         let carry = &mut self.carry;
         carry.stops = replace(&mut self.frame, frame).stops;
         self.clips = clips;
@@ -627,6 +695,12 @@ pub fn carried(time: f64) -> Option<Carried> {
         paint(part as u32);
         fly();
         stage(|s| s.settle(held));
+    }
+    for live in 0..stage(|s| s.carry.lives.len()) {
+        if let Some((part, outer)) = stage(|s| s.revive(live)) {
+            paint(part as u32);
+            stage(|s| s.renew(live, outer));
+        }
     }
     stage(|s| {
         let carried = s.carry.moved();
@@ -702,6 +776,14 @@ pub fn loom_carry_postpone(photo: u32) {
     stage(|s| {
         let clip = s.clips.last().copied().unwrap_or_default();
         s.carry.note(s.frame.items.len(), Step::Postpone((photo > 0).then_some(photo), clip));
+    });
+}
+
+#[ffi_export]
+pub fn loom_carry_live() {
+    stage(|s| {
+        let clip = s.clips.last().copied().unwrap_or_default();
+        s.carry.live(s.frame.items.len(), clip);
     });
 }
 
@@ -1203,6 +1285,57 @@ mod tests {
             assert!(loom_carry_left(1) && !loom_carry_left(0));
             assert_eq!(moved(0.21).is_none(), flies);
             assert_eq!(loom_carry_left(1), flies);
+        }
+        reset();
+    }
+
+    #[test]
+    fn a_live_part_is_painted_alone_in_every_frame() {
+        thread_local! {
+            static SHOWN: Cell<[f64; 2]> = const { Cell::new([0.; 2]) };
+        }
+        fn strip() {
+            let [x, time] = SHOWN.get();
+            if time > 0.08 {
+                loom_quad(x as f32, 10., (time * 100.) as f32, 4., 0., 0., 0., 0., 0x00ff00ff, 0., 0);
+            }
+            if time > 0.24 {
+                loom_clip_push(x as f32, 10., 5., 5.);
+                loom_clip_pop();
+            }
+        }
+        extern "C" fn paint_strip(part: u32) {
+            assert_eq!(part, 1);
+            strip();
+        }
+        reset();
+        let center = Track { from: [50., 30.], to: [150., 30.], start: Some(0.) };
+        let paint = |time: f64| {
+            begin(rect(0., 0., 200., 200.), 2.);
+            start(paint_strip);
+            let x = center.at(time)[0] - 20.;
+            SHOWN.set([x, time]);
+            enter(part(x + 20., 40., 60.), [center, Track::still([40.; 2])], time);
+            quad(x as f32, 40.);
+            enter(LoomPart { x, y: 10., width: 40., height: 40., margin: f64::INFINITY, is_seen: true, ..LoomPart::default() }, [Track::still([20.; 2]), Track::still([40.; 2])], time);
+            loom_carry_live();
+            strip();
+            loom_carry_leave();
+            loom_quad(x as f32 + 5., 10., 5., 5., 0., 0., 0., 0., 0xffffffff, 0., 0);
+            loom_carry_leave();
+            end()
+        };
+        let live = |time: f64| {
+            SHOWN.set([SHOWN.get()[0], time]);
+            moved(time)
+        };
+        for (from, count) in [(0., 2), (0.1, 3)] {
+            assert_eq!(paint(from).items().len(), count);
+            assert_eq!(live(from + 0.02).unwrap().items().len(), count);
+            let carried = live(0.2).unwrap();
+            assert_eq!(carried.items().len(), 3);
+            assert_same(&carried, &paint(0.2));
+            assert!(live(0.25).is_none());
         }
         reset();
     }

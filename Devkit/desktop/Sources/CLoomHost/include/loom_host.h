@@ -97,6 +97,7 @@ void loom_carry_fly(uint32_t part, LoomLeg center, LoomLeg size);
 void loom_carry_enter(LoomPart part);
 void loom_carry_leave(void);
 void loom_carry_postpone(uint32_t photo);
+void loom_carry_live(void);
 void loom_carry_halt(void);
 void loom_carry_rest(void);
 bool loom_carry_slide(uint32_t part, double by);

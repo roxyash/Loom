@@ -212,6 +212,7 @@ final class Painter {
     var physicsLetters: ((Element, Typesetter.Placed, Canvas, Area) -> Bool)?
     private(set) var wake: Double?
     private(set) var paced: Double?
+    private var restingWake: Double?
     private var stands: [String: Stand] = [:]
     var voiceBlobs: UInt64 = 0
     var reducesMotion = false
@@ -282,12 +283,6 @@ final class Painter {
         wake = min(wake ?? seconds, seconds)
     }
 
-    private func rest(_ seconds: Double) {
-        spoilRecording()
-        wake = min(wake ?? seconds, seconds)
-        carry.last(until: time + seconds)
-    }
-
     func pace(_ seconds: Double) {
         spoil()
         expect(seconds)
@@ -300,7 +295,7 @@ final class Painter {
     func paint(_ root: Element, size: CGSize, background: Ink, on canvas: Canvas = Canvas()) -> Double? {
         images.beginFrame()
         defer { images.endFrame() }
-        (wake, paced) = (nil, nil)
+        (wake, paced, restingWake) = (nil, nil, nil)
         followPresented()
         (showsGuarded, isGuarded) = (false, false)
         if !beganAhead { strips.removeAll(keepingCapacity: true) }
@@ -358,6 +353,7 @@ final class Painter {
         if portableFills.finish(turn: oldest) { again(1.0 / 60) }
         if !holdsContent { paintFront(root, on: canvas) }
         carry.end()
+        if !carry.flies, let restingWake { wake = min(wake ?? restingWake, restingWake) }
         awaitsRaised = !held.isEmpty || !presented.isEmpty
         glass.end(keepingLast: oldestTurn < turn)
         if flights == nil, !awaitsRaised, lifted.isEmpty { animations.end() }
@@ -396,14 +392,15 @@ final class Painter {
 
     func handFlights() { carry.hand(animations) }
 
-    func paintLate(_ part: UInt32) {
+    func paintLate(_ part: UInt32, at now: Double) {
         let outer = (wake, paced, replays, animations.scrolled)
+        defer { (wake, paced, replays, animations.scrolled) = outer }
+        if carry.repaint(part, at: now) { return }
         (wake, paced, replays, animations.scrolled) = (nil, nil, false, Animations.Scrolled())
         animations.dropUnpainted()
         carry.resuming(part) { e, setting in drawAfresh(e, look(e), setting.canvas, setting.visible) }
         if let wake { asksFrame(wake) }
         if let paced { RenderWindows.current.pace(paced) }
-        (wake, paced, replays, animations.scrolled) = outer
     }
 
     private func paintFront(_ root: Element, on canvas: Canvas) {
@@ -1335,7 +1332,7 @@ final class Painter {
                     descend(c, visible)
                 }
                 if let border = plainBorder { c.fill(bounds, radii, nil, border: border.width, borderInk: border.ink) } else { finishSurface?() }
-                if scrolls { scroller(e, c) }
+                if scrolls { paintBar(e, c, bounds) }
                 return
             }
             drawChildren(e, look, c.descended, bounds, radii, visible)
@@ -1860,7 +1857,7 @@ final class Painter {
         case .textField, .searchField: input(e, c, bounds)
         case .tokenField:
             tokens(e, c, bounds) { input(e, $0, bounds) }
-            scroller(e, c)
+            paintBar(e, c, bounds)
         case .codeField: code(e, c)
         case .colorPicker: ColorPicker.of(e).paint(c, bounds, clip: s.clip ? Self.clipRadii(e, look, radii) : nil)
         case .chart: chart(e, c, bounds)
@@ -2487,38 +2484,43 @@ final class Painter {
 
     static func scrollIndicator(_ e: Element) -> CGRect? { ScrollBar.Track(e)?.knob }
 
-    func indicator(_ e: Element) -> Double {
+    func indicator(_ e: Element, at moment: Double? = nil) -> Double {
         if bar.shown === e { return 1 }
         guard let scrolled, scrolled.element === e else { return 0 }
-        return LoomScroller.strength(after: time - scrolled.at)
+        return LoomScroller.strength(after: (moment ?? time) - scrolled.at)
     }
 
-    private func scroller(_ e: Element, _ c: Canvas) {
-        let strength = indicator(e)
-        guard strength > 0, let knob = knob(of: e) else { return }
-        let ink = palette.ink(.token("text"), "text").faded(0.35 * strength)
-        if bar.shown !== e, let scrolled {
-            let age = time - scrolled.at
-            if age < LoomScroller.hold {
-                rest(LoomScroller.hold - age)
-            } else {
-                carry.wait()
-                again(1.0 / 60)
-            }
+    private func paintBar(_ e: Element, _ c: Canvas, _ bounds: CGRect) {
+        guard carry.isOpen, ScrollBar.scrolls(e) else { return scroller(e, c, at: time) }
+        live(c.t.area(bounds)) { [unowned self] in scroller(e, c, at: $0) }
+    }
+
+    private func live(_ area: Area, _ paint: @escaping (Double) -> Void) {
+        guard paintsAlone else {
+            carry.halt()
+            return paint(time)
         }
-        let isCarried = carry.isOpen
-        if isCarried { carry.enter(barOf: e, knob, c) }
+        let outer = wake
+        wake = nil
+        carry.live(area, at: time, paint)
+        (restingWake, wake) = ([restingWake, wake].compactMap { $0 }.min(), outer)
+    }
+
+    private func scroller(_ e: Element, _ c: Canvas, at time: Double) {
+        let strength = indicator(e, at: time)
+        guard strength > 0, var knob = Self.scrollIndicator(e) else { return }
+        let ink = palette.ink(.token("text"), "text").faded(0.35 * strength)
+        if bar.shown === e {
+            let wider = e.kind == .tokenField ? 2 : LoomScroller.hoverWidth - LoomScroller.width
+            knob = CGRect(x: knob.minX - wider, y: knob.minY, width: knob.width + wider, height: knob.height)
+        } else if let scrolled {
+            let age = time - scrolled.at
+            again(age < LoomScroller.hold ? LoomScroller.hold - age : 1.0 / 60)
+        }
         c.fill(knob, Radii(Double(knob.width) / 2), ink)
-        if isCarried { carry.leave() }
     }
 
-    private func knob(of e: Element) -> CGRect? {
-        guard bar.shown === e, let knob = Self.scrollIndicator(e) else { return Self.scrollIndicator(e) }
-        let wider = e.kind == .tokenField ? 2 : LoomScroller.hoverWidth - LoomScroller.width
-        return CGRect(x: knob.minX - wider, y: knob.minY, width: knob.width + wider, height: knob.height)
-    }
-
-    func slides(_ e: Element) -> Bool { carry.flies && carry.slide(e, knob: indicator(e) > 0 ? knob(of: e) : nil, animations) }
+    func slides(_ e: Element) -> Bool { carry.flies && carry.slide(e, animations) }
 
     var newRowsStayOutside: Bool { carry.newRows.allSatisfy(endsOutside) }
 

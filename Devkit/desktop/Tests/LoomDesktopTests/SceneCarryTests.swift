@@ -190,6 +190,16 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    func testABarThatFadesDuringAZoomLooksLikeAPaintedOne() throws {
+        for steps in [116, 122, 126, 140, 150, 156, 165] {
+            try compare(steps, carried: min(steps, 151) - 9) { step, stage in
+                if step == 0 { stage.show(8) }
+                if step == 3 { stage.screen.scroll(CGPoint(x: 100, y: 100), dx: 0, dy: -30, precise: true) }
+                if step == 113 { stage.zoom(5) }
+            }
+        }
+    }
+
     func testAWheelDuringAFlightBesideStandingRowsLooksLikeAPaintedOne() throws {
         for steps in [12, 14, 20, 30, 46] {
             try compare(steps, of: list("Rect().fill(\"accent\").frame(width: columns == n ? 90 : 20, height: 20)"), carried: 0) { step, stage in
