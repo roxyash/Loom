@@ -1,0 +1,10 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:36:06.597
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:36:06.599
+Test Case 'SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene' started at 2026-12-25 14:36:06.599
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:186: error: SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene : XCTAssertGreaterThanOrEqual failed: ("21") is less than ("22") - wheel -14.0, change true
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:186: error: SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene : XCTAssertGreaterThanOrEqual failed: ("12") is less than ("14") - wheel -30.0, change false
+Test Case 'SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene' failed (108.984 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 14:37:55.583
+	 Executed 1 test, with 2 failures (0 unexpected) in 108.984 (108.984) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 14:37:55.583
+	 Executed 1 test, with 2 failures (0 unexpected) in 108.984 (108.984) seconds

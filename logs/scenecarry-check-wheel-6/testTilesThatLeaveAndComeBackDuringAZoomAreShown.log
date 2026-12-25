@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:40:52.258
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:40:52.267
+Test Case 'SceneCarryTests.testTilesThatLeaveAndComeBackDuringAZoomAreShown' started at 2026-12-25 14:40:52.267
+Test Case 'SceneCarryTests.testTilesThatLeaveAndComeBackDuringAZoomAreShown' passed (23.7 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:41:15.967
+	 Executed 1 test, with 0 failures (0 unexpected) in 23.7 (23.7) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:41:15.967
+	 Executed 1 test, with 0 failures (0 unexpected) in 23.7 (23.7) seconds

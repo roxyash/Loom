@@ -8,17 +8,26 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image 
 - `cargo test --lib --locked --features capture`, Devkit/gpui: 862 passed, 0 failed, 13 ignored. Log: logs/cargo-test-check-wheel-6.txt.
 - bf840c88 of check-wheel-5 ("a view that is not painted alone ends a flight", one line in `Painter.media`) is not in check-wheel-6 (it starts at 3c5e2889). Read only: is that on purpose?
 
+### SceneCarryTests on 3dedac93, debug, each test in its own process, three side by side
+33 tests: 25 pass, 8 fail. **One test shows a wrong picture: testRowsThatAWheelBuildsWhileTheirListFliesAreShown, wheel -12, -15 and -18, each after step 8, the same in 4 of 4 runs.** check-wheel-8 has a fix for it.
+Only too few moved steps, no picture differs: tap 2/4 twice, kept again after a tap 5/24, pressed beside a view 5/24, tap starts the zoom in a view 0/18 (all the press fade), size 3/4, wheel -14 with a change 21/22, wheel -30 12/14, and testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList **0/8**: nothing is moved there at all.
+Logs: logs/scenecarry-check-wheel-6.
+
 ### b. Does each new test fail without its fix?
 Command: scripts/mut.py puts a switch into the sources (one build, CARRY_MUT=NAME takes one fix out), scripts/mutrun.sh runs the tests, all steps. Logs: logs/without-fix.
 
 | fix taken out | test | without the fix |
 |---|---|---|
-| 93862916, `isFlying(above:)` in `newRowsStayOutside` | testRowsThatAWheelBuildsWhileTheirListFliesAreShown | fails, all three wheels, picture differs after step 8 |
+| 93862916, `isFlying(above:)` in `newRowsStayOutside` | testRowsThatAWheelBuildsWhileTheirListFliesAreShown | **no answer: the picture differs after step 8 with all three wheels, with and without the fix** (corrected, see below) |
 | 355ed6b5, `isLate` in place of `isResuming` | testPhotosAreAskedForInTheSameStepAsInAPaintedZoom | fails, 3 to 5 after step 12, 2 to 5 after step 13 (5 to 3 stays equal) |
 | b21ce334, `keptPhotosStayOutside` | testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside | fails, wheel -8 after step 10, wheel -30 after step 11 (-14 stays equal) |
 | 1a74974d, the release in `Carry::close` | nothing_of_a_flight_is_held_after_it_landed (Rust) | fails |
 | **94eee3d2**, `dropLeft` in every moved step and `dropMotions` in place of `forget` | testAPartOfATileThatLeftTheWindowFliesWhenTheTileComesBack | **passes, all four turns: it does not test its fix here** |
 | **d16ecb54**, `shows` and the rest before keyframe masks | testAPictureThatWaitsOutsideTheWindowIsShownWhenItComesIn | **passes, all seven contents: it does not test its fix here** |
+
+Why the last two pass, counted (moved steps of the longest run of each case):
+- testAPictureThatWaitsOutsideTheWindowIsShownWhenItComesIn moves **0 of 24 steps with every one of the 7 contents**, with and without the fix. It asks for `carried: 0`. So it only compares painted frames with painted frames and can not reach the fault.
+- testAPartOfATileThatLeftTheWindowFliesWhenTheTileComesBack moves 22 of 30, 26 of 34, 30 of 38, 34 of 42 steps, the same with and without the fix. Here the kept scene is used, but the place where the fault would show is not reached.
 
 ## 7. Lifetime, and the tests with views repeated with a photo that is really shown (check-apps-2, on 62e6fad5)
 check-apps-2: 7f8f4aa0 makes the photo of `play` after the text is prepared. The commit after it adds two tests. No expectation was changed.

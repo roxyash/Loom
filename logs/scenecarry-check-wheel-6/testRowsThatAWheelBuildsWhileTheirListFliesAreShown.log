@@ -1,0 +1,11 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:40:27.675
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:40:27.677
+Test Case 'SceneCarryTests.testRowsThatAWheelBuildsWhileTheirListFliesAreShown' started at 2026-12-25 14:40:27.677
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:182: error: SceneCarryTests.testRowsThatAWheelBuildsWhileTheirListFliesAreShown : failed - wheel -12.0 differs after step 8
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:182: error: SceneCarryTests.testRowsThatAWheelBuildsWhileTheirListFliesAreShown : failed - wheel -15.0 differs after step 8
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:182: error: SceneCarryTests.testRowsThatAWheelBuildsWhileTheirListFliesAreShown : failed - wheel -18.0 differs after step 8
+Test Case 'SceneCarryTests.testRowsThatAWheelBuildsWhileTheirListFliesAreShown' failed (3.634 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 14:40:31.311
+	 Executed 1 test, with 3 failures (0 unexpected) in 3.634 (3.634) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 14:40:31.311
+	 Executed 1 test, with 3 failures (0 unexpected) in 3.634 (3.634) seconds

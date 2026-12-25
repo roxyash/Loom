@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:40:51.284
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:40:51.285
+Test Case 'SceneCarryTests.testTheClockMovesOnInACarriedFrame' started at 2026-12-25 14:40:51.285
+Test Case 'SceneCarryTests.testTheClockMovesOnInACarriedFrame' passed (0.79 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:40:52.075
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.79 (0.79) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:40:52.075
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.79 (0.79) seconds

@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:33:12.069
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:33:12.070
+Test Case 'SceneCarryTests.testAPartOfATileThatLeftTheWindowFliesWhenTheTileComesBack' started at 2026-12-25 14:33:12.070
+Test Case 'SceneCarryTests.testAPartOfATileThatLeftTheWindowFliesWhenTheTileComesBack' passed (94.025 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:34:46.096
+	 Executed 1 test, with 0 failures (0 unexpected) in 94.025 (94.025) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:34:46.096
+	 Executed 1 test, with 0 failures (0 unexpected) in 94.025 (94.025) seconds

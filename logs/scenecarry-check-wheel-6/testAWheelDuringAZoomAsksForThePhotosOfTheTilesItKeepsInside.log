@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:35:57.391
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:35:57.405
+Test Case 'SceneCarryTests.testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside' started at 2026-12-25 14:35:57.405
+Test Case 'SceneCarryTests.testAWheelDuringAZoomAsksForThePhotosOfTheTilesItKeepsInside' passed (131.287 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:38:08.692
+	 Executed 1 test, with 0 failures (0 unexpected) in 131.287 (131.287) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:38:08.692
+	 Executed 1 test, with 0 failures (0 unexpected) in 131.287 (131.287) seconds
