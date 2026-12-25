@@ -374,6 +374,7 @@ mod tests {
             Photo { radius: 8., ..PHOTO },
             Photo { under: [20.3, 16.7, 98.4, 71.9], ..PHOTO },
             Photo { image: [20.3, 16.7, 90.1, 71.9], ..PHOTO },
+            Photo { at: [20.3, 16.7, 90.1, 71.9], ..PHOTO },
             Photo { clips: [ALL, [20.3, 16.7, 50.2, 71.9]], ..PHOTO },
             Photo { under: [10., 16., 10.4, 20.], at: [10.4, 16., 10., 20.], image: [10.4, 16., 10., 20.], clips: [[5., 16., 5.3, 20.]; 2], ..PHOTO },
         ];
@@ -555,6 +556,10 @@ mod tests {
                     wider[side] += out * beyond;
                     Photo { under: area(wider, scale), at: area(edges, scale), image: area(edges, scale), ..PHOTO }.check(scale, is_hidden);
                 }
+            }
+            for (left, is_hidden) in [(20.2, true), (20.9, false)] {
+                let photo = area([left, 20., 60., 60.], scale);
+                Photo { under: area([20.55, 20., 21.2, 60.], scale), at: photo, image: photo, ..PHOTO }.check(scale, is_hidden);
             }
         }
         reset();
