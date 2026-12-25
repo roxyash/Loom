@@ -2,8 +2,16 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift, swift.org is blocked here), Rust 1.100.0.
 
-## State 18:10 UTC (clock of this machine)
-The package of check-base-3 is built. Its complete suite is done (section 5). Its pictures of both media scenes and the counts of the other four scenes (main 5985f907, check-base-2, check-base-3) run on a quiet machine, about 45 minutes.
+## State 18:37 UTC (clock of this machine): the numbers
+| | main 5985f907 | check-base-2 3486d6c4 | check-base-3 a45148bb |
+|---|---|---|---|
+| media-grid-zoom, mean, M per step | 13.16 | 4.12 (-69 %) | **3.90 (-70 %)** |
+| 10 change frames | 31.40 | 32.69 (+4.1 %) | **31.25 (-0.5 %)** |
+| p99 / max | 39.8 / 47.1 | 41.2 / 48.4 | **39.6 / 46.0** |
+| moved steps | 0 | 226 | 228 |
+| pictures equal to main | 240 | 240 of 240 | 240 of 240 |
+
+**The goal "change frames not above main" is met by check-base-3 in the mean, not by check-base-2.** Of the ten frames 2, 98 and 122 stay above main (25.1 / 24.5, 15.8 / 15.6, 30.9 / 30.8). **Not met: "at most 0.1 % above main" in search-typing (+0.16 %) and sticker-grid-fling (+0.22 %)**, both with a scatter of main of 0.01 %. chat-fling-live (0.00 %) and chat-stream-burst (+0.03 %) are inside it. media-grid-fling is 0.04 and 0.46 % above main in two runs, main against itself 0.05 %.
 
 ## 5. check-base-3 a45148bb = check-base-2 and check-wheel-27 ec5dc487 (main 5985f907)
 - Conflicts: Animations.swift, Painter.swift, stage.rs. Kept: the look on the heap and in place of the branch (`Moving(look, onlyMoves:)`, `var out`), but **`first` stays a KeptLook as in 226f33dd**, the branch still has it as an optional of the large struct, which is what 226f33dd repairs; `lands` of main; the short way without the guards for path and svg, as on main; `zooms` false outside a painted frame as main and 33504e56 have it, the own rule of this port is gone; the branch's version of `contentEndsOutside`; `drawAtRest` of main with `paintKept` in it.
@@ -11,6 +19,43 @@ The package of check-base-3 is built. Its complete suite is done (section 5). It
 - AnimationTests, RestingPaintTests, BlendReachTests and all SceneCarryTests, each in a process of its own: 50 processes, 49 without a failure, **no picture differs.** One fails, only by the number of moved steps: testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn, the case with blur(40) moves 3 steps, 4 are wanted. It is one frame at the start, the row guards of this port are not it (without `awaitsChange` also 3); not looked for further.
 - `cargo test --lib --features capture`: 935 passed, 0 failed, 18 ignored.
 - **Complete LoomDesktop suite: 3913 run, 3 skipped, 12 tests failed, all in SceneCarryTests, all only by the number of moved steps, no picture differs.** (`suite.sh ... port3 2`, two processes.) One is the test above. The other eleven all have a zoom in or beside a LoomView and move 0 steps, **and each of them passes in a process of its own**. So a test before them in the same process leaves something behind. The suite of check-base-2 ran in three parts, other classes came before, and had no failure. **Found: ModalShotTests and OpeningPressStageTests, both of main, only together.** They leave a motion of a native layer running, ModalShotTests with a clock 100 s ahead. DesktopStage asks for a redraw in every frame while any motion runs, and in the clock of these tests, which begins at 0, that motion never ends, so every frame is painted. The pictures are right, it is only the tests; an app has one clock. The commit after a45148bb ends such motions before a run, with it the two classes together no longer disturb. **The complete suite in the same two parts again, on ae7a6ad3: 3913 run, 3 skipped, 1 failed**, the one with 3 moved steps for 4 above, no picture differs (logs/suite-port4.txt). (The first push of this section said 0 failed, that was wrong.)
+
+- **Pictures, main 5985f907 against check-base-3: media-grid-zoom 240 of 240 equal, byte for byte, 229 steps moved, only the ten changes painted. media-grid-fling 240 of 240 equal.** Release package of a45148bb; ae7a6ad3 after it changes only a test.
+- Counts, nothing else running, media-grid-zoom and media-grid-fling:
+
+| | mean of 240 | 10 change frames | p99 (third largest) | max | moved | change frames 2, 26 ... 218 |
+|---|---|---|---|---|---|---|
+| newmain-media-grid-zoom, run 1 | 13.163 (+0.00 %) | 31.397 (+0.00 %) | 39.81 | 47.14 | 0 | 24.5 39.8 47.1 24.6 15.6 30.8 37.7 19.4 29.2 45.1 |
+| newmain-media-grid-zoom, run 2 | 13.160 (-0.02 %) | 31.397 (+0.00 %) | 39.82 | 47.06 | 0 | 24.6 39.8 47.1 24.6 15.6 30.8 37.7 19.5 29.2 45.1 |
+| base2-media-grid-zoom, run 1 | 4.140 (-68.55 %) | 32.703 (+4.16 %) | 41.22 | 48.46 | 226 | 25.6 41.2 48.5 25.7 16.7 32.3 39.5 20.4 30.3 46.8 |
+| base3-media-grid-zoom, run 1 | 3.898 (-70.39 %) | 31.240 (-0.50 %) | 39.59 | 46.04 | 228 | 25.1 39.6 46.0 24.3 15.8 30.9 37.2 19.4 29.2 44.9 |
+| base3-media-grid-zoom, run 2 | 3.893 (-70.43 %) | 31.267 (-0.41 %) | 39.58 | 46.05 | 228 | 25.1 39.6 46.0 24.5 15.8 30.9 37.2 19.4 29.2 44.9 |
+| newmain-media-grid-fling, run 1 | 5.079 (+0.00 %) | 5.192 (+0.00 %) | 9.99 | 13.38 | 0 | 6.4 3.9 8.6 4.0 8.7 4.2 4.1 4.0 3.9 4.2 |
+| newmain-media-grid-fling, run 2 | 5.076 (-0.05 %) | 5.188 (-0.07 %) | 10.36 | 13.37 | 0 | 6.4 3.9 8.5 4.0 8.7 4.2 4.1 4.0 3.9 4.2 |
+| base2-media-grid-fling, run 1 | 5.078 (-0.01 %) | 5.107 (-1.64 %) | 10.64 | 13.46 | 0 | 5.6 3.8 8.6 4.0 8.7 4.2 4.1 4.0 3.9 4.2 |
+| base3-media-grid-fling, run 1 | 5.081 (+0.04 %) | 5.192 (-0.00 %) | 9.96 | 13.45 | 0 | 6.4 3.9 8.6 4.0 8.8 4.2 4.1 4.0 3.9 4.2 |
+| base3-media-grid-fling, run 2 | 5.102 (+0.46 %) | 5.227 (+0.67 %) | 10.55 | 13.45 | 0 | 6.4 3.9 8.6 4.0 9.1 4.2 4.1 4.0 3.9 4.2 |
+
+  The other four scenes, one run each, main twice:
+
+| | mean of 240 | p99 | max |
+|---|---|---|---|
+| newmain-search-typing, run 1 | 9.817 (+0.00 %) | 45.63 | 51.79 |
+| newmain-search-typing, run 2 | 9.816 (-0.01 %) | 45.63 | 51.78 |
+| base2-search-typing, run 1 | 9.832 (+0.16 %) | 45.63 | 51.81 |
+| base3-search-typing, run 1 | 9.832 (+0.16 %) | 45.63 | 51.78 |
+| newmain-sticker-grid-fling, run 1 | 8.224 (+0.00 %) | 17.83 | 18.28 |
+| newmain-sticker-grid-fling, run 2 | 8.225 (+0.01 %) | 17.82 | 18.28 |
+| base2-sticker-grid-fling, run 1 | 8.244 (+0.25 %) | 17.88 | 18.31 |
+| base3-sticker-grid-fling, run 1 | 8.242 (+0.22 %) | 17.88 | 18.29 |
+| newmain-chat-fling-live, run 1 | 8.108 (+0.00 %) | 28.84 | 136.51 |
+| newmain-chat-fling-live, run 2 | 8.108 (+0.00 %) | 28.85 | 136.53 |
+| base2-chat-fling-live, run 1 | 8.121 (+0.17 %) | 28.93 | 136.54 |
+| base3-chat-fling-live, run 1 | 8.108 (+0.00 %) | 28.83 | 136.48 |
+| newmain-chat-stream-burst, run 1 | 13.264 (+0.00 %) | 24.74 | 128.99 |
+| newmain-chat-stream-burst, run 2 | 13.264 (-0.00 %) | 24.74 | 128.95 |
+| base2-chat-stream-burst, run 1 | 13.273 (+0.07 %) | 24.75 | 129.01 |
+| base3-chat-stream-burst, run 1 | 13.268 (+0.03 %) | 24.75 | 128.95 |
 
 ## 4. check-base-2 3486d6c4 = check-base-1, check-wheel-20 dc387e29 and main 5985f907
 - **main b692297d does not build on Linux**: LayerHostSlot.swift sets `contentSlot`, which the portable LoomLayerHost does not have. The next commit, 5985f907, is one line and repairs it. So the base is 5985f907, not b692297d.

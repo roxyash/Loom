@@ -1,0 +1,61 @@
+base3-media-grid-fling-QUIET_1 rc 0, parts 890, 149 s, base3 a45148bb1cbabcaecee99fdd3455de0c4f3474b1
+base3-media-grid-zoom-QUIET_1 rc 0, parts 890, 160 s, base3 a45148bb1cbabcaecee99fdd3455de0c4f3474b1
+base3-media-grid-zoom-QUIET_2 rc 0, parts 890, 160 s, base3 a45148bb1cbabcaecee99fdd3455de0c4f3474b1
+base3-media-grid-fling-QUIET_2 rc 0, parts 890, 147 s, base3 a45148bb1cbabcaecee99fdd3455de0c4f3474b1
+newmain-search-typing-QUIET_1 rc 0, parts 890, 149 s, newmain 5985f90707ef070957537444d1c074b5c867bd3f
+base2-search-typing-QUIET_1 rc 0, parts 890, 150 s, base2 3486d6c45fbf322bea60157a2ddaebdf5497b01a
+base3-search-typing-QUIET_1 rc 0, parts 890, 135 s, base3 a45148bb1cbabcaecee99fdd3455de0c4f3474b1
+newmain-search-typing-QUIET_2 rc 0, parts 890, 134 s, newmain 5985f90707ef070957537444d1c074b5c867bd3f
+newmain-sticker-grid-fling-QUIET_1 rc 0, parts 890, 160 s, newmain 5985f90707ef070957537444d1c074b5c867bd3f
+base2-sticker-grid-fling-QUIET_1 rc 0, parts 890, 155 s, base2 3486d6c45fbf322bea60157a2ddaebdf5497b01a
+base3-sticker-grid-fling-QUIET_1 rc 0, parts 890, 157 s, base3 a45148bb1cbabcaecee99fdd3455de0c4f3474b1
+newmain-sticker-grid-fling-QUIET_2 rc 0, parts 890, 155 s, newmain 5985f90707ef070957537444d1c074b5c867bd3f
+newmain-chat-fling-live-QUIET_1 rc 0, parts 890, 163 s, newmain 5985f90707ef070957537444d1c074b5c867bd3f
+base2-chat-fling-live-QUIET_1 rc 0, parts 890, 151 s, base2 3486d6c45fbf322bea60157a2ddaebdf5497b01a
+base3-chat-fling-live-QUIET_1 rc 0, parts 890, 133 s, base3 a45148bb1cbabcaecee99fdd3455de0c4f3474b1
+newmain-chat-fling-live-QUIET_2 rc 0, parts 890, 131 s, newmain 5985f90707ef070957537444d1c074b5c867bd3f
+newmain-chat-stream-burst-QUIET_1 rc 0, parts 890, 191 s, newmain 5985f90707ef070957537444d1c074b5c867bd3f
+base2-chat-stream-burst-QUIET_1 rc 0, parts 890, 193 s, base2 3486d6c45fbf322bea60157a2ddaebdf5497b01a
+base3-chat-stream-burst-QUIET_1 rc 0, parts 890, 186 s, base3 a45148bb1cbabcaecee99fdd3455de0c4f3474b1
+newmain-chat-stream-burst-QUIET_2 rc 0, parts 890, 182 s, newmain 5985f90707ef070957537444d1c074b5c867bd3f
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+base3-media-grid-zoom-QUIET_1               3.898   2.651    6.49   39.59   46.04      10   31.24    228   2.730     2  0.345
+    sspmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmm
+base3-media-grid-fling-QUIET_1              5.081   4.102    9.10    9.96   13.45     240    5.08      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+base3-media-grid-zoom-QUIET_2               3.893   2.618    6.77   39.58   46.05      10   31.27    228   2.723     2  0.345
+    sspmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmmmmpmmmmmmmmmmmmmmmmmmmmm
+base3-media-grid-fling-QUIET_2              5.102   4.139    9.10   10.55   13.45     240    5.10      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+newmain-search-typing-QUIET_1               9.817   7.503   29.81   45.63   51.79     240    9.82      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+base2-search-typing-QUIET_1                 9.832   7.512   29.86   45.63   51.81     240    9.83      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+base3-search-typing-QUIET_1                 9.832   7.512   29.83   45.63   51.78     240    9.83      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+newmain-search-typing-QUIET_2               9.816   7.505   29.82   45.63   51.78     240    9.82      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+newmain-sticker-grid-fling-QUIET_1          8.224   9.891   16.29   17.83   18.28     164   12.03      0   0.000    76  0.010
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+base2-sticker-grid-fling-QUIET_1            8.244   9.907   16.35   17.88   18.31     164   12.06      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+base3-sticker-grid-fling-QUIET_1            8.242   9.909   16.35   17.88   18.29     164   12.06      0   0.000    76  0.011
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+newmain-sticker-grid-fling-QUIET_2          8.225   9.890   16.30   17.82   18.28     164   12.03      0   0.000    76  0.010
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspspspppppppppppspspspspspspspspspspspspspspspspspsps
+newmain-chat-fling-live-QUIET_1             8.108   7.387   15.56   28.84  136.51     240    8.11      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+base2-chat-fling-live-QUIET_1               8.121   7.395   15.58   28.93  136.54     240    8.12      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+base3-chat-fling-live-QUIET_1               8.108   7.378   15.54   28.83  136.48     240    8.11      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+newmain-chat-fling-live-QUIET_2             8.108   7.381   15.56   28.85  136.53     240    8.11      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+newmain-chat-stream-burst-QUIET_1          13.264   9.880   23.86   24.74  128.99     240   13.26      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+base2-chat-stream-burst-QUIET_1            13.273   9.890   23.86   24.75  129.01     240   13.27      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+base3-chat-stream-burst-QUIET_1            13.268   9.883   23.84   24.75  128.95     240   13.27      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+newmain-chat-stream-burst-QUIET_2          13.264   9.878   23.86   24.74  128.95     240   13.26      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
