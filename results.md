@@ -54,6 +54,16 @@ callgrind over the whole run, all threads, lavapipe draws, `JOBS=3 tools/total.s
 
 This is the work of a software driver. On a real graphics card the filled pixels are on the card.
 
+## Peak memory
+`scripts/memory.py 5 SCENE main boxes all2`: peakMegabytes of the bench report (VmHWM), as tools/arena takes it, without --frames, five plays, one play of every package side by side. MB, median (smallest to largest). all2 is check-ready-all 0cfd0bff.
+
+| scene | main | boxes | all |
+|---|---|---|---|
+| media-grid-zoom | 329.0 (327.8 to 329.3) | 326.7 (324.4 to 327.5) | 327.6 (325.9 to 329.1) |
+| media-grid-fling | 276.9 (276.7 to 277.4) | 277.0 (276.9 to 277.6) | 277.2 (276.4 to 277.6) |
+
+Unchanged, all three overlap or nearly so.
+
 ## Pictures
 Steps of 240 whose picture is that of main b692297d, byte for byte (`scripts/pairs.sh`, it runs `tools/pair.sh SCENE - main main+ boxes search all`, wgpu on lavapipe):
 
