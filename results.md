@@ -2,6 +2,13 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
+## check-wheel-25 486396af (check-wheel-24 plus the missing row)
+- Compiles, host library, all Swift sources and all tests, debug, no fix needed.
+- testRowsWithATransitionThatAWheelBuildsDuringAZoomEnterInTheSameStep brought over (branch check-apps-4, 02000383), it builds on bed25979: both cases equal, 22 of 32 moved. **Without the fix it passes too, the same numbers: on this base it does not reach the fault.** The switch asks `endsOutside` of the row again, as before 486396af.
+- Smaller tests of the same kind do not reach it either (scripts/wrapped-rows-test.patch, not pushed as code): rows that are wrappers (`if n >= 0 { tile }`, and an `if` in an `if`), list at the top with wheel -24, -40, -60, then scrolled 300, 500 and 900 first, 3 to 5 and 5 to 3 columns, wheel -40, -60 and +60. 16 cases, 14 to 25 of 32 steps moved, every picture equal with and without the fix. So I can not prove the fix on bed25979, it is only proven on the newer main (verify-base). It was not checked that the two answers of the switch ever differ in these plays.
+- testAZoomThatAClickStartsBetweenTwoFramesMovesFromItsSecondFrameOn: 5 moved in all three cases. **Without `runtime.awaitsAnimation` in `awaitsFlights` it passes too, also 5 in the two cases with views (4 were expected).** So this test does not notice that line. (My own try of the same line on check-wheel-5 gained nothing in the tests either.)
+- Running: all SceneCarryTests, gpui, the complete suite, the runtime tests of LoomCore.
+
 ## check-wheel-24 14f8bdbd
 - Compiles, host library, all Swift sources and all tests, debug, no fix needed.
 - The two new tests first, every step (scripts/carrytests.sh, "differs 0" means every picture equal):

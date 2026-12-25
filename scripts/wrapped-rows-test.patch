@@ -1,0 +1,30 @@
+diff --git a/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift b/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift
+index 53de6605..8d647c0a 100644
+--- a/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift
++++ b/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift
+@@ -394,6 +394,25 @@ final class SceneCarryTests: XCTestCase {
+         }
+     }
+ 
++    func testWrappedRowsThatAWheelBuildsDuringAZoomAreShown() throws {
++        let tile = "ZStack { Rect().fill(n % 2 == 0 ? \"accent\" : \"red\").fillWidth().fillHeight() }.frame(width: \"100%\").aspect(1)"
++        for row in ["if n >= 0 { \(tile) }", "if n >= 0 { if n % 2 == 0 { \(tile) } else { \(tile) } }"] {
++            for (start, from, to, dy) in [(-300.0, 3, 5, -40.0), (-500, 3, 5, -60), (-300, 5, 3, -40), (-500, 5, 3, -60), (-900, 5, 3, 60)] {
++                let source = """
++                state columns = \(from)
++                ScrollView {
++                    LazyGrid(columns: columns, spacing: 2) { for n in range(200) key n { \(row) } }
++                }.fillWidth().fillHeight().background(.background)
++                """
++                try compare(6...30, of: source, carried: 0, "from \(from), at \(start), wheel \(dy)") { step, stage in
++                    if step == 1 { wheel(stage, start) }
++                    if step == 4 { stage.zoom(to, 0.3) }
++                    if step >= 6, step < 16 { wheel(stage, dy) }
++                }
++            }
++        }
++    }
++
+     func testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn() throws {
+         func list(_ content: String) -> String {
+             """
