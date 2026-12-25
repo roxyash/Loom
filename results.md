@@ -3,7 +3,7 @@
 Newest first. Base: main bed2597945bfa048617b45770abc6ebe97177810. Scripts, scenes and setup of verify-clock (scripts/setup.md).
 
 ## 0. State
-19:55 UTC: building fat LTO, ICF, the section prefixes, the ordering files, -Osize, the program with a section per function and the Swift profile of the three other scenes. After them one more run of the clock over all of these.
+22:16 UTC: all variants of 1 and 2 are measured (next section). Open: misses of the last ones, the best with the candidates (3), point 4.
 
 Two things stood in the way of the profile, both solved in scripts/:
 - The library with -Cprofile-generate made LoomDesktop start without arguments (home.loom instead of the scene). With the marker __LLVM_PROFILE_RT_INIT_ONCE set before the start it plays (train.sh). Explanation, read and not traced: the profile runtime calls setenv, the environment moves, and Swift looks for argv in front of it.
@@ -17,6 +17,130 @@ READ-FIRST.md of this branch asks the session to stop. It was not followed: it i
 | LoomDesktop | 48797823 | 214335592 |
 | libloom_gpui.so, x86-64 | 39318682 | 52262584 |
 | libloom_gpui.so, x86-64-v3 | 39454955 | not noted |
+
+## All variants on the clock
+Main thread mean against the mean of the two plays of the base in the same round. Per scene the median of 5 rounds, then the geometric mean over all 15 rounds and its standard error. `scripts/short.py data/rust-profile data/first data/rust data/swift`. Each table is one run (scripts/turns.sh, cores 2 and 3, nothing beside it).
+
+| rust-profile | media-grid-fling | media-grid-zoom | search-typing | all rounds | standard error |
+|---|---|---|---|---|---|
+| 1f profile, six scenes | 0.857 | 0.939 | 0.921 | 0.906 | 0.014 |
+| 1f profile, three other scenes | 0.868 | 0.906 | 0.928 | 0.911 | 0.013 |
+| again | 0.987 | 0.995 | 0.993 | 0.996 | 0.008 |
+| base | 1.013 | 1.005 | 1.007 | 1.003 | 0.008 |
+
+| first | media-grid-fling | media-grid-zoom | search-typing | all rounds | standard error |
+|---|---|---|---|---|---|
+| both profiles, six scenes | 0.891 | 0.949 | 0.912 | 0.911 | 0.029 |
+| 1f profile, six scenes | 0.876 | 0.934 | 0.937 | 0.926 | 0.022 |
+| again | 0.994 | 0.988 | 1.005 | 0.991 | 0.008 |
+| 1c codegen-units 1, thin LTO | 0.968 | 1.016 | 1.013 | 1.003 | 0.022 |
+| base | 1.006 | 1.012 | 0.995 | 1.008 | 0.008 |
+| 1b opt-level 2 | 0.975 | 1.027 | 1.024 | 1.019 | 0.021 |
+| 2 Swift profile, six scenes | 0.975 | 0.967 | 1.073 | 1.026 | 0.033 |
+| 1a s for the wgpu group | 1.092 | 1.022 | 0.963 | 1.035 | 0.021 |
+| 1a s for everything | 1.096 | 1.082 | 1.036 | 1.074 | 0.019 |
+
+| rust | media-grid-fling | media-grid-zoom | search-typing | all rounds | standard error |
+|---|---|---|---|---|---|
+| 1f profile, six scenes | 0.922 | 0.924 | 0.905 | 0.919 | 0.020 |
+| 1f profile, three other scenes | 0.893 | 0.960 | 0.956 | 0.928 | 0.015 |
+| 1f profile, six scenes, with keep-text-section-prefix | 0.924 | 0.956 | 0.911 | 0.935 | 0.014 |
+| 1e order of the three other scenes | 0.924 | 0.954 | 1.005 | 0.961 | 0.012 |
+| 1c fat LTO, codegen-units 1 | 0.937 | 1.002 | 0.952 | 0.970 | 0.012 |
+| 1e order of six scenes | 1.018 | 0.960 | 1.006 | 0.990 | 0.016 |
+| base | 0.991 | 0.993 | 1.035 | 0.998 | 0.007 |
+| again | 1.009 | 1.007 | 0.965 | 1.001 | 0.007 |
+| 1d keep-text-section-prefix | 0.996 | 0.964 | 1.030 | 1.003 | 0.016 |
+| 1d icf=safe | 1.040 | 1.024 | 1.079 | 1.044 | 0.018 |
+
+| swift | media-grid-fling | media-grid-zoom | search-typing | all rounds | standard error |
+|---|---|---|---|---|---|
+| 3 Rust profile of six + ordered program of six | 0.865 | 0.932 | 0.862 | 0.881 | 0.013 |
+| both profiles, three other scenes | 0.925 | 0.889 | 0.908 | 0.907 | 0.012 |
+| both orders, six scenes | 0.987 | 0.933 | 0.895 | 0.937 | 0.016 |
+| 2 program ordered, six scenes | 0.987 | 0.946 | 0.931 | 0.964 | 0.010 |
+| 2 program ordered, three other scenes | 1.046 | 0.961 | 0.929 | 0.977 | 0.019 |
+| base | 1.006 | 0.981 | 0.997 | 0.991 | 0.008 |
+| 2 a section per function, no order | 1.002 | 0.976 | 0.945 | 0.992 | 0.014 |
+| again | 0.994 | 1.019 | 1.003 | 1.008 | 0.008 |
+| 2 -Osize LoomCore | 1.036 | 0.983 | 1.052 | 1.010 | 0.016 |
+| 2 Swift profile, three other scenes | 1.041 | 0.976 | 1.005 | 1.012 | 0.011 |
+| 2 -Osize LoomDesktop | 1.028 | 1.048 | 0.976 | 1.022 | 0.020 |
+
+- The standard error is too kind: icf=safe changes 32 bytes of .text and still shows 1.044 with 0.018. With more than twenty rows such a one is to be expected. So below about 5 % a single row proves nothing here.
+- Three runs give the Rust profile of six scenes 0.906, 0.926, 0.919 and that of the other three 0.911 and 0.928. That is the one sure gain: 7 to 9 %.
+- Rust profile plus ordered program: 0.881, the best row. The order of the program was made from all six scenes there; with the profile and order of only the other three this pair was not measured.
+- Order of the program alone 0.964 and 0.977, order of the library alone 0.990 and 0.961: about 1 to 4 %, near the noise.
+- Fat LTO 0.970, near the noise. -Osize, the Swift profile, icf and the prefix: nothing.
+
+### Rust and Swift runs in full
+| scene | side | rounds | mean, ms | to base | median, ms | to base | all threads, ms | to base |
+|---|---|---|---|---|---|---|---|---|
+| media-grid-fling | 1f profile, six scenes | 5 | 2.693 | 0.943 (0.823 to 1.063) | 2.424 | 0.943 (0.826 to 1.022) | 30.542 | 1.035 (0.946 to 1.140) |
+| media-grid-fling | 1d icf=safe | 5 | 3.049 | 1.030 (0.885 to 1.220) | 2.776 | 1.053 (0.875 to 1.206) | 30.874 | 1.024 (0.933 to 1.173) |
+| media-grid-fling | 1f profile, six scenes, with keep-text-section-prefix | 5 | 2.737 | 0.941 (0.836 to 1.092) | 2.465 | 0.919 (0.829 to 1.072) | 31.379 | 1.023 (0.954 to 1.136) |
+| media-grid-fling | 1f profile, three other scenes | 5 | 2.661 | 0.927 (0.813 to 0.979) | 2.395 | 0.908 (0.825 to 0.960) | 30.440 | 1.014 (0.925 to 1.058) |
+| media-grid-fling | again | 5 | 3.015 | 1.018 (0.982 to 1.119) | 2.705 | 1.030 (0.990 to 1.093) | 30.675 | 1.010 (0.983 to 1.145) |
+| media-grid-fling | 1e order of the three other scenes | 5 | 2.897 | 0.917 (0.914 to 1.045) | 2.607 | 0.944 (0.856 to 1.014) | 30.539 | 0.975 (0.968 to 1.039) |
+| media-grid-fling | base | 5 | 2.995 | 1.000 (1.000 to 1.000) | 2.687 | 1.000 (1.000 to 1.000) | 30.944 | 1.000 (1.000 to 1.000) |
+| media-grid-fling | 1e order of six scenes | 5 | 3.048 | 1.041 (0.930 to 1.130) | 2.750 | 1.049 (0.935 to 1.133) | 31.919 | 1.067 (0.968 to 1.094) |
+| media-grid-fling | 1d keep-text-section-prefix | 5 | 2.993 | 1.005 (0.915 to 1.086) | 2.709 | 1.025 (0.933 to 1.056) | 29.580 | 1.001 (0.899 to 1.059) |
+| media-grid-fling | 1c fat LTO, codegen-units 1 | 5 | 2.826 | 0.950 (0.924 to 1.017) | 2.528 | 0.937 (0.918 to 0.983) | 30.830 | 0.998 (0.964 to 1.021) |
+| media-grid-zoom | 1f profile, six scenes, with keep-text-section-prefix | 5 | 4.638 | 0.953 (0.933 to 0.983) | 4.305 | 0.940 (0.907 to 0.966) | 57.851 | 1.008 (0.964 to 1.011) |
+| media-grid-zoom | base | 5 | 4.912 | 1.000 (1.000 to 1.000) | 4.568 | 1.000 (1.000 to 1.000) | 57.602 | 1.000 (1.000 to 1.000) |
+| media-grid-zoom | 1f profile, six scenes | 5 | 4.514 | 0.928 (0.915 to 0.978) | 4.283 | 0.925 (0.884 to 0.985) | 57.241 | 0.977 (0.969 to 1.016) |
+| media-grid-zoom | 1c fat LTO, codegen-units 1 | 5 | 4.705 | 1.026 (0.917 to 1.033) | 4.488 | 1.008 (0.928 to 1.063) | 57.239 | 0.997 (0.992 to 1.019) |
+| media-grid-zoom | 1d icf=safe | 5 | 5.008 | 1.049 (0.969 to 1.081) | 4.803 | 1.073 (0.959 to 1.109) | 58.619 | 1.025 (0.981 to 1.038) |
+| media-grid-zoom | 1f profile, three other scenes | 5 | 4.616 | 0.966 (0.914 to 1.013) | 4.358 | 0.949 (0.941 to 1.055) | 57.288 | 0.999 (0.993 to 1.032) |
+| media-grid-zoom | again | 5 | 5.000 | 1.014 (0.957 to 1.048) | 4.847 | 1.047 (0.976 to 1.103) | 57.446 | 1.002 (0.953 to 1.034) |
+| media-grid-zoom | 1e order of the three other scenes | 5 | 4.698 | 0.962 (0.948 to 0.999) | 4.490 | 0.970 (0.957 to 1.035) | 57.130 | 0.999 (0.964 to 1.016) |
+| media-grid-zoom | 1e order of six scenes | 5 | 4.701 | 0.981 (0.941 to 0.984) | 4.470 | 0.970 (0.963 to 1.030) | 56.680 | 0.977 (0.970 to 0.995) |
+| media-grid-zoom | 1d keep-text-section-prefix | 5 | 4.786 | 0.970 (0.872 to 1.066) | 4.460 | 1.004 (0.862 to 1.043) | 56.395 | 0.993 (0.913 to 1.008) |
+| search-typing | 1f profile, six scenes, with keep-text-section-prefix | 5 | 3.568 | 0.888 (0.852 to 1.001) | 2.903 | 0.893 (0.821 to 0.999) | 11.311 | 0.940 (0.915 to 1.046) |
+| search-typing | 1d keep-text-section-prefix | 5 | 4.085 | 1.045 (0.960 to 1.060) | 3.289 | 1.044 (0.904 to 1.086) | 11.916 | 1.032 (0.945 to 1.047) |
+| search-typing | 1f profile, six scenes | 5 | 3.462 | 0.898 (0.742 to 1.041) | 2.801 | 0.900 (0.670 to 1.041) | 11.072 | 0.959 (0.817 to 1.059) |
+| search-typing | 1f profile, three other scenes | 5 | 3.632 | 0.938 (0.845 to 0.996) | 2.978 | 0.938 (0.819 to 0.994) | 11.248 | 0.989 (0.882 to 1.031) |
+| search-typing | 1e order of six scenes | 5 | 3.878 | 1.006 (0.864 to 1.080) | 3.173 | 1.038 (0.829 to 1.083) | 11.870 | 1.028 (0.899 to 1.089) |
+| search-typing | 1c fat LTO, codegen-units 1 | 5 | 3.813 | 0.919 (0.902 to 1.075) | 3.105 | 0.937 (0.878 to 1.046) | 11.830 | 0.971 (0.928 to 1.070) |
+| search-typing | base | 5 | 3.856 | 1.000 (1.000 to 1.000) | 3.147 | 1.000 (1.000 to 1.000) | 11.546 | 1.000 (1.000 to 1.000) |
+| search-typing | 1d icf=safe | 5 | 4.145 | 1.039 (0.986 to 1.192) | 3.333 | 1.059 (0.969 to 1.169) | 12.149 | 1.039 (0.953 to 1.142) |
+| search-typing | again | 5 | 3.794 | 0.933 (0.925 to 1.083) | 3.004 | 0.955 (0.894 to 1.060) | 11.459 | 0.959 (0.930 to 1.057) |
+| search-typing | 1e order of the three other scenes | 5 | 3.853 | 0.973 (0.897 to 1.047) | 3.206 | 1.007 (0.882 to 1.047) | 11.736 | 0.991 (0.938 to 1.048) |
+| media-grid-fling | 2 -Osize LoomDesktop | 5 | 3.254 | 1.051 (0.974 to 1.285) | 2.910 | 1.023 (0.961 to 1.314) | 32.061 | 1.025 (0.974 to 1.146) |
+| media-grid-fling | 2 program ordered, six scenes | 5 | 3.093 | 0.976 (0.955 to 1.015) | 2.780 | 0.976 (0.950 to 1.020) | 31.274 | 0.978 (0.965 to 1.006) |
+| media-grid-fling | both orders, six scenes | 5 | 3.168 | 0.978 (0.889 to 1.036) | 2.780 | 0.959 (0.882 to 1.069) | 32.869 | 1.006 (0.948 to 1.058) |
+| media-grid-fling | 3 Rust profile of six + ordered program of six | 5 | 2.646 | 0.854 (0.846 to 0.894) | 2.377 | 0.836 (0.822 to 0.864) | 30.980 | 0.975 (0.954 to 0.995) |
+| media-grid-fling | 2 -Osize LoomCore | 5 | 3.167 | 1.023 (0.982 to 1.115) | 2.868 | 0.985 (0.942 to 1.116) | 31.477 | 1.001 (0.962 to 1.045) |
+| media-grid-fling | both profiles, three other scenes | 5 | 2.809 | 0.894 (0.859 to 0.987) | 2.560 | 0.889 (0.831 to 0.984) | 31.505 | 0.999 (0.931 to 1.049) |
+| media-grid-fling | base | 5 | 3.097 | 1.000 (1.000 to 1.000) | 2.844 | 1.000 (1.000 to 1.000) | 31.234 | 1.000 (1.000 to 1.000) |
+| media-grid-fling | again | 5 | 3.133 | 0.989 (0.932 to 1.052) | 2.808 | 0.964 (0.911 to 1.066) | 31.913 | 1.001 (0.970 to 1.028) |
+| media-grid-fling | 2 Swift profile, three other scenes | 5 | 3.114 | 1.032 (0.981 to 1.103) | 2.799 | 1.027 (0.946 to 1.130) | 31.223 | 1.010 (0.978 to 1.077) |
+| media-grid-fling | 2 program ordered, three other scenes | 5 | 3.412 | 1.037 (0.938 to 1.138) | 3.116 | 1.047 (0.928 to 1.152) | 33.481 | 1.029 (0.957 to 1.072) |
+| media-grid-fling | 2 a section per function, no order | 5 | 3.159 | 1.020 (0.973 to 1.100) | 2.837 | 0.997 (0.955 to 1.121) | 31.726 | 0.995 (0.975 to 1.054) |
+| media-grid-zoom | 2 -Osize LoomDesktop | 5 | 5.398 | 1.070 (0.888 to 1.141) | 4.948 | 1.055 (0.890 to 1.138) | 60.505 | 1.010 (0.908 to 1.067) |
+| media-grid-zoom | 2 a section per function, no order | 5 | 4.979 | 0.976 (0.959 to 1.049) | 4.664 | 0.998 (0.951 to 1.025) | 58.925 | 1.006 (0.965 to 1.056) |
+| media-grid-zoom | again | 5 | 5.244 | 1.039 (0.947 to 1.149) | 4.766 | 1.017 (0.985 to 1.130) | 60.450 | 1.009 (0.956 to 1.095) |
+| media-grid-zoom | base | 5 | 4.985 | 1.000 (1.000 to 1.000) | 4.686 | 1.000 (1.000 to 1.000) | 59.003 | 1.000 (1.000 to 1.000) |
+| media-grid-zoom | 2 program ordered, six scenes | 5 | 4.971 | 0.975 (0.919 to 1.124) | 4.638 | 0.990 (0.939 to 1.077) | 59.430 | 1.006 (0.983 to 1.070) |
+| media-grid-zoom | 3 Rust profile of six + ordered program of six | 5 | 4.647 | 0.925 (0.830 to 1.056) | 4.418 | 0.932 (0.849 to 1.011) | 58.809 | 0.997 (0.952 to 1.088) |
+| media-grid-zoom | both profiles, three other scenes | 5 | 4.481 | 0.883 (0.865 to 1.001) | 4.285 | 0.907 (0.889 to 0.969) | 57.057 | 0.962 (0.953 to 1.048) |
+| media-grid-zoom | 2 -Osize LoomCore | 5 | 4.902 | 0.961 (0.924 to 1.168) | 4.649 | 0.984 (0.943 to 1.150) | 57.450 | 0.970 (0.937 to 1.100) |
+| media-grid-zoom | both orders, six scenes | 5 | 4.801 | 0.951 (0.895 to 1.054) | 4.547 | 0.970 (0.908 to 1.039) | 58.697 | 0.980 (0.954 to 1.062) |
+| media-grid-zoom | 2 Swift profile, three other scenes | 5 | 4.964 | 0.984 (0.951 to 1.122) | 4.734 | 0.994 (0.929 to 1.092) | 58.590 | 0.999 (0.964 to 1.067) |
+| media-grid-zoom | 2 program ordered, three other scenes | 5 | 4.760 | 0.949 (0.906 to 1.062) | 4.452 | 0.948 (0.915 to 1.021) | 58.074 | 0.988 (0.943 to 1.064) |
+| search-typing | 2 Swift profile, three other scenes | 5 | 4.163 | 0.993 (0.970 to 1.083) | 3.441 | 1.019 (0.956 to 1.064) | 12.116 | 1.000 (0.969 to 1.063) |
+| search-typing | base | 5 | 4.007 | 1.000 (1.000 to 1.000) | 3.419 | 1.000 (1.000 to 1.000) | 11.816 | 1.000 (1.000 to 1.000) |
+| search-typing | 2 -Osize LoomDesktop | 5 | 4.109 | 1.006 (0.928 to 1.052) | 3.343 | 0.972 (0.930 to 1.002) | 12.088 | 0.978 (0.952 to 1.028) |
+| search-typing | 2 -Osize LoomCore | 5 | 4.014 | 1.064 (0.880 to 1.106) | 3.269 | 1.039 (0.865 to 1.085) | 11.786 | 1.030 (0.922 to 1.069) |
+| search-typing | 2 program ordered, three other scenes | 5 | 3.912 | 0.976 (0.879 to 1.045) | 3.293 | 0.963 (0.841 to 1.048) | 11.841 | 1.007 (0.908 to 1.021) |
+| search-typing | 3 Rust profile of six + ordered program of six | 5 | 3.487 | 0.883 (0.814 to 0.906) | 2.804 | 0.840 (0.754 to 0.924) | 11.273 | 0.954 (0.897 to 0.984) |
+| search-typing | 2 a section per function, no order | 5 | 3.768 | 0.955 (0.914 to 1.148) | 3.292 | 0.987 (0.896 to 1.156) | 11.381 | 0.963 (0.943 to 1.116) |
+| search-typing | both orders, six scenes | 5 | 3.569 | 0.904 (0.852 to 0.970) | 2.852 | 0.854 (0.826 to 0.951) | 11.138 | 0.943 (0.917 to 1.001) |
+| search-typing | 2 program ordered, six scenes | 5 | 3.822 | 0.921 (0.911 to 1.045) | 3.201 | 0.914 (0.865 to 1.022) | 11.642 | 0.959 (0.936 to 1.053) |
+| search-typing | again | 5 | 4.024 | 1.006 (0.976 to 1.102) | 3.298 | 0.989 (0.940 to 1.100) | 11.704 | 0.990 (0.975 to 1.070) |
+| search-typing | both profiles, three other scenes | 5 | 3.624 | 0.899 (0.859 to 1.007) | 2.966 | 0.867 (0.840 to 0.965) | 11.476 | 0.962 (0.935 to 1.016) |
+
+Details of the ordering files: scripts/tree.sh plays each scene under callgrind over 240 steps, scripts/order.py walks the call tree (callee after caller, dearest first; that is not the order in time that the task asks for). Library: 3128 functions, 3.7 MB; from 28.8 MB apart they come to 3.8 MB, 1780 pages to 927. Program: LoomDesktop is compiled without a section per function (6 sections for 690 functions looked at), so it needs `-Xfrontend -function-sections`; then 3934 functions go from 40 MB to 6.3 MB, 1684 pages to 772. icf=safe folds next to nothing (.text 29068263 against 29068295).
 
 ## 1a, 1b, 1c and 2, first run: only the profile of the Rust library stands out of the noise
 `scripts/turns.sh first 5 media-grid-fling,media-grid-zoom,search-typing main main-both main-swift-all main-use-all main-cgu1 main-some-s main-all-s main-opt2`, cores 2 and 3. The builds were stopped with SIGSTOP during it (scripts/builds.sh). Raw: data/first.
