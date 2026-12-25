@@ -3,6 +3,41 @@ use crate::desktop::{blur::REACH, media};
 use gpui::{Bounds, CornerCurve, Corners, Edges, Pixels, point, px};
 
 const ARC_INSET: f32 = 0.3;
+const LEAST_SHARED: f32 = 1024.;
+const LEAST_WIDTH: f32 = 4.;
+
+type Area = [f32; 4];
+
+#[derive(Default)]
+pub(super) struct Below {
+    photos: Vec<Area>,
+}
+
+impl Below {
+    pub(super) fn note(&mut self, item: &Item, scale: f32) {
+        if let Shape::Image(draw) = &item.shape {
+            self.photos.push(on_device(draw.bounds.intersect(&draw.image).intersect(&item.clip), scale));
+        }
+    }
+
+    pub(super) fn shared(&self, cover: &Item, photo: &Item, scale: f32) -> impl Iterator<Item = Bounds<Pixels>> {
+        let is_solid = matches!(&cover.shape, Shape::Quad(_, radii, Fill::Solid(color), edges, _) if color.a >= 1. && *radii == Corners::default() && *edges == Edges::default());
+        let area = match (&cover.shape, &photo.shape) {
+            (Shape::Quad(bounds, ..), Shape::Image(_)) if is_solid => on_device(keep_thin(*bounds, scale).intersect(&cover.clip), scale),
+            _ => [0.; 4],
+        };
+        self.photos.iter().filter_map(move |photo| {
+            let [left, top, right, bottom] = [photo[0].max(area[0]), photo[1].max(area[1]), photo[2].min(area[2]), photo[3].min(area[3])];
+            let (width, height) = (right - left, bottom - top);
+            (width >= LEAST_WIDTH && height >= LEAST_WIDTH && width * height >= LEAST_SHARED)
+                .then(|| Bounds::from_corners(point(px(left / scale), px(top / scale)), point(px(right / scale), px(bottom / scale))))
+        })
+    }
+}
+
+fn on_device(area: Bounds<Pixels>, scale: f32) -> Area {
+    [area.left(), area.top(), area.right(), area.bottom()].map(|edge| snapped(edge, scale))
+}
 
 impl Item {
     pub(super) fn hidden_by(&self, next: &Item, scale: f32) -> Option<Bounds<Pixels>> {
