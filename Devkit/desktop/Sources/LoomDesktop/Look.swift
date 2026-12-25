@@ -74,6 +74,7 @@ final class Look {
     var digits: CodeDigits?
     var roll: TextRoll?
     var asked: CGSize?
+    var ahead: UInt32?
     let hasParticleOverlay: Bool
     let effect: ShaderEffect?
     let isShaded: Bool

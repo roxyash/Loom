@@ -287,7 +287,7 @@ final class Painter {
         skipsContainers = reusesChildren && !usesBlend && !pinsHeaders && transitions.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
         startRows()
         binding?.start(turn: turn)
-        places?.start(at: time)
+        places?.start(at: time, animations)
         fireTimerEvents.removeAll(keepingCapacity: true)
         turnedSparks = TurnedSparks()
         mediaPlayers.inActiveWindow = glass.keyWindow()
@@ -348,7 +348,10 @@ final class Painter {
 
     func look(_ e: Element) -> Look {
         let kept = e.renderObject
-        if let known = (kept as? Look), known.stamp == e.styleStamp, known.palette == type.generation { return known }
+        if let known = (kept as? Look), known.stamp == e.styleStamp, known.palette == type.generation {
+            if known.ahead != nil { places?.hides(known) }
+            return known
+        }
         let made = Look(e, palette, type.generation)
         if kept == nil || kept is Look { e.renderObject = made }
         made.checkmark = (kept as? Look)?.checkmark
@@ -363,6 +366,7 @@ final class Painter {
             made.first = first?.link === e.link ? first : FirstPicture(e)
         }
         made.asked = (kept as? Look)?.asked
+        if let places, kept == nil || (kept as? Look)?.ahead != nil { places.hides(made) }
         if swappingNodes.indices.contains(Int(e.node)), swappingNodes[Int(e.node)] { made.children = (kept as? Look)?.children ?? SwappedChildren(e) }
         return made
     }
@@ -918,7 +922,7 @@ final class Painter {
     }
 
     private func enter(_ e: Element, _ look: Look, _ shown: Moving?, _ c: Canvas, _ bounds: CGRect, within margin: Double?) -> Bool {
-        places?.enter(c.t, bounds, shown?.frame ?? e.layerFrame, shown == nil ? nil : animations.legs(e), within: margin,
+        places?.enter(c.t, bounds, shown?.frame ?? e.layerFrame, shown == nil ? nil : animations.legs(e), of: e, within: margin,
                       cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty, style: shown == nil ? 0 : animations.style(e)) == true
     }
 
@@ -1187,7 +1191,7 @@ final class Painter {
     }
 
     private func wasShown(_ e: Element) -> Bool {
-        e.renderObject != nil && sequence(first: e, next: \.parent).allSatisfy { ($0.renderObject as? Look)?.hidden != true }
+        e.renderObject != nil && !((e.renderObject as? Look).map(Places.isUnseen) ?? false) && sequence(first: e, next: \.parent).allSatisfy { ($0.renderObject as? Look)?.hidden != true }
     }
 
     private func record(_ e: Element) {
@@ -1918,6 +1922,7 @@ final class Painter {
             return
         }
         if look.asked != size, look.asked == nil || shown == size || !endsOutside(e) { look.asked = size }
+        if look.asked != size { places?.asksAgain() }
         restingSize = look.asked
         draw()
         restingSize = nil
@@ -2102,18 +2107,26 @@ final class Painter {
     func indicator(_ e: Element) -> Double {
         if bar.shown === e { return 1 }
         guard let scrolled, scrolled.element === e else { return 0 }
-        return max(0, min(1, (1.2 - (time - scrolled.at)) / 0.3))
+        return Self.strength(of: scrolled.at, at: time)
     }
+
+    private static func strength(of scrolled: Double, at time: Double) -> Double { max(0, min(1, (1.2 - (time - scrolled)) / 0.3)) }
 
     private func scroller(_ e: Element, _ c: Canvas) {
         let strength = indicator(e)
         guard strength > 0, var knob = Self.scrollIndicator(e) else { return }
-        let ink = palette.ink(.token("text"), "text").faded(0.35 * strength)
+        let full = palette.ink(.token("text"), "text"), ink = full.faded(0.35 * strength)
         if bar.shown === e {
             knob = CGRect(x: knob.minX - 2, y: knob.minY, width: knob.width + 2, height: knob.height)
         } else if let scrolled {
             let age = time - scrolled.at
-            again(age < 0.9 ? 0.9 - age : 1.0 / 60)
+            guard let places else {
+                again(age < 0.9 ? 0.9 - age : 1.0 / 60)
+                return c.fill(knob, Radii(Double(knob.width) / 2), ink)
+            }
+            moves(in: age < 0.9 ? 0.9 - age : 1.0 / 60)
+            let (alpha, at) = (c.alpha, scrolled.at)
+            return places.fades(from: at + 0.9, to: at + 1.2, { full.faded(0.35 * Self.strength(of: at, at: $0)).faded(alpha) }) { c.fill(knob, Radii(Double(knob.width) / 2), ink) }
         }
         c.fill(knob, Radii(Double(knob.width) / 2), ink)
     }

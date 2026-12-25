@@ -854,16 +854,24 @@ fn clip_run_end(items: &[Item], start: usize) -> usize {
 }
 
 impl Scene {
-    pub fn moved(&self, mut place: impl FnMut(usize) -> Option<(Bounds<Pixels>, [f64; 4], [f64; 4])>) -> Option<Scene> {
+    pub fn moved(&self, mut place: impl FnMut(usize) -> Option<(Bounds<Pixels>, [f64; 4], [f64; 4], Option<u32>)>) -> Option<Scene> {
         let sides = |b: &Bounds<Pixels>| [b.left(), b.top(), b.right(), b.bottom()].map(|v| f64::from(f32::from(v)));
         let area = |[left, top, right, bottom]: [f64; 4]| rect(left as f32, top as f32, (right - left) as f32, (bottom - top) as f32);
         let mut items = Vec::with_capacity(self.items().len());
         for (index, item) in self.items().iter().enumerate() {
-            let Some((clip, now, then)) = place(index) else { continue };
+            let Some((clip, now, then, ink)) = place(index) else { continue };
             let keeps = [now[2] - now[0], now[3] - now[1]].iter().zip([then[2] - then[0], then[3] - then[1]]).all(|(a, b)| (a - b).abs() < 1e-9);
             let carried = |b: &Bounds<Pixels>| -> [f64; 4] {
                 let own = sides(b);
-                std::array::from_fn(|i| if keeps { then[i % 2] + super::places::tidy(own[i] - now[i % 2]) } else { then[i] + super::places::tidy(own[i] - now[i]) })
+                std::array::from_fn(|i| {
+                    let most = own[i % 2].abs().max(own[i % 2 + 2].abs());
+                    let off = own[i] - now[i];
+                    match off.abs() <= super::places::noise(most) {
+                        true => then[i],
+                        false if keeps => then[i % 2] + super::places::tidy(own[i] - now[i % 2], most),
+                        false => then[i] + super::places::tidy(off, most),
+                    }
+                })
             };
             let shape = match &item.shape {
                 shape if now == then => replay::moved(shape, Point::default(), |start, _| start)?,
@@ -879,10 +887,15 @@ impl Scene {
                 }
                 Shape::Shadow(bounds, radii, shadow) if keeps => Shape::Shadow(area(carried(bounds)), *radii, shadow.clone()),
                 Shape::Text(id, line, x, baseline, scale, zooms, alpha, color) if keeps => {
-                    let [x, y] = [then[0] + super::places::tidy(f64::from(*x) - now[0]), then[1] + super::places::tidy(f64::from(*baseline) - now[1])];
+                    let [x, y] = [(*x, 0), (*baseline, 1)].map(|(at, i)| then[i] + super::places::tidy(f64::from(at) - now[i], f64::from(at)));
                     Shape::Text(*id, *line, x as f32, y as f32, *scale, *zooms, *alpha, *color)
                 }
                 _ => return None,
+            };
+            let shape = match (shape, ink) {
+                (Shape::Quad(bounds, radii, _, edges, color), Some(ink)) => Shape::Quad(bounds, radii, Fill::Solid(rgba(ink).into()), edges, color),
+                (_, Some(_)) => return None,
+                (shape, None) => shape,
             };
             let made = Item { clip, shape, curve: item.curve };
             if !clip.is_empty() && !made.is_outside() {

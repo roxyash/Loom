@@ -988,9 +988,70 @@ pub fn loom_image_paint(
     opacity: f32,
     grows: f32,
 ) -> bool {
-    let Some(data) = drawn(id, time, [iw, ih], tint, grows) else { return false };
+    let binds = super::places::binds();
+    let data = match binds && super::places::is_ahead() {
+        true => peek(id, tint),
+        false => drawn(id, time, [iw, ih], tint, grows),
+    };
+    if data.is_none() && binds {
+        super::places::loom_flight_asks();
+    }
+    let Some(data) = data else { return false };
+    if binds {
+        super::places::photo(Photo { id, tint, wide: iw, data: data.clone() });
+    }
     stage::image(Draw { bounds: rect(x, y, w, h), image: rect(ix, iy, iw, ih), radii: corners(a, b, c, d), opacity: opacity.clamp(0., 1.), data });
     true
+}
+
+pub struct Photo {
+    id: u32,
+    tint: u32,
+    wide: f32,
+    data: Arc<RenderImage>,
+}
+
+impl Photo {
+    pub fn new(id: u32, tint: u32, wide: f32, data: Arc<RenderImage>) -> Self {
+        Self { id, tint, wide, data }
+    }
+}
+
+fn known(tint: u32) -> u32 {
+    if tint & 0xff == 0 { 0 } else { tint }
+}
+
+fn peek(id: u32, tint: u32) -> Option<Arc<RenderImage>> {
+    STORE.with_borrow(|s| {
+        let media = s.items.get(id.wrapping_sub(1) as usize)?;
+        media.prepared.get(&known(tint)).cloned().or_else(|| prepare(media.pixels.as_ref()?, known(tint)))
+    })
+}
+
+pub fn keep<'a>(photos: impl Iterator<Item = &'a Photo>) {
+    let scale = stage::scale();
+    STORE.with_borrow_mut(|s| {
+        for photo in photos {
+            let Some(media) = s.items.get_mut(photo.id.wrapping_sub(1) as usize) else { continue };
+            media.drawn = media.drawn.max(photo.wide * scale);
+            (media.painted, media.pane, media.idle) = (true, panes::current(), 0);
+            media.used.insert(known(photo.tint));
+            media.prepared.entry(known(photo.tint)).or_insert_with(|| Arc::clone(&photo.data));
+        }
+    });
+}
+
+pub fn sweep_kept(cx: &mut App, window: &mut Window) {
+    let retired = STORE.with_borrow_mut(|s| {
+        retire_idle(s);
+        shrink_unseen(s, CLOSED_PICTURES_BUDGET);
+        let mut retired = std::mem::take(&mut s.retired);
+        remove_live_retirements(s, &mut retired);
+        retired
+    });
+    for image in retired {
+        cx.drop_image(image, Some(window));
+    }
 }
 
 pub fn sides(id: u32) -> (u32, u32) {
