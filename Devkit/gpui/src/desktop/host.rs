@@ -149,7 +149,7 @@ impl PlatformWindow for Pane {
     fn sprite_atlas(&self) -> Rc<dyn PlatformAtlas> { self.0.sprite_atlas() }
     fn is_subpixel_rendering_supported(&self) -> bool { self.0.is_subpixel_rendering_supported() }
     fn gpu_specs(&self) -> Option<GpuSpecs> { self.0.gpu_specs() }
-    fn supports_backdrop_effects(&self) -> bool { self.0.supports_backdrop_effects() }
+    fn supports_backdrop_effects(&self) -> bool { if apart::on() { apart::draws_effects() } else { self.0.supports_backdrop_effects() } }
     fn prepare_effect_shader(&self, _shader: EffectShader, _entry_points: EffectEntryPoints) { self.0.prepare_effect_shader(_shader, _entry_points) }
     fn show_window_menu(&self, _position: Point<Pixels>) { self.0.show_window_menu(_position) }
     fn window_controls(&self) -> WindowControls { self.0.window_controls() }

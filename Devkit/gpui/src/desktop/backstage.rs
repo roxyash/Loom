@@ -102,6 +102,10 @@ impl Easel {
         }))
     }
 
+    pub fn draws_effects(&self) -> bool {
+        self.renderer.borrow().supports_backdrop_effects()
+    }
+
     pub fn fit(&self, size: Size<Pixels>, scale: f32) {
         if (size, scale) == (self.size.get(), self.scale.get()) {
             return;
