@@ -113,6 +113,7 @@ extension Painter {
     private func tiles(of text: HostedText, _ e: Element, _ look: Look, at origin: CGPoint, ink: Ink, _ c: Canvas, _ visible: Area) -> [HostedText.Tile]? {
         if look.tiles?.generation != text.generation { look.tiles = text.tiles.map { (text.generation, $0()) } }
         guard let draw = look.tiles?.draw, let back = c.t.inverse else { return nil }
+        carry.rest()
         var place = origin
         if c.t.isStraight {
             let corner = c.t.apply(origin)

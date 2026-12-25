@@ -22,6 +22,7 @@ extension Typesetter.Placed {
 extension Painter {
     func emoji(_ items: [InlineEmoji.Item], of e: Element, at origin: CGPoint, tint: Ink?) -> [InlineEmoji.Picture?] {
         guard !items.isEmpty, let pictures = mountEmoji?(items, e, origin, tint ?? state(of: e)?.tint) else { return [] }
+        if carry.isLate { carry.halt() } else { carry.rest() }
         let shown = pictures()
         recording?.emoji.append((pictures, shown))
         return shown

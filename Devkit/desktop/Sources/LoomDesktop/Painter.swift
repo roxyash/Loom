@@ -1996,6 +1996,7 @@ final class Painter {
     }
 
     private func draw(_ parts: [LayerPart], _ c: Canvas, at origin: CGPoint) {
+        carry.rest()
         for part in parts {
             if part.dust != nil { spoil() }
             if part.draw(on: c, at: origin, in: window, time: time) { again(Dust.frame) }
