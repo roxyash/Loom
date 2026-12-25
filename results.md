@@ -46,6 +46,16 @@ Program and everything else are the same files as in the base, only the x86-64-v
 | profile of six | 0x16ffc07 = 24116231 | 35012701 |
 | profile of the other three | 0x16a6527 = 23749927 | 34645497 |
 
+Resting steps 20 to 24 of the fling, simulated caches (`scripts/miss.sh`), main thread, per step:
+
+| library | M instructions | I1 misses | code not in 2 MB | data not in 2 MB |
+|---|---|---|---|---|
+| base | 3.990 | 71245 | 16373 | 19122 |
+| profile of six | 3.806 | 58362 | 14461 | 18648 |
+| profile of the other three | 3.811 | 58077 | 14424 | 18984 |
+
+4.6 % fewer instructions, 18 % fewer misses of the first level, 12 % fewer lines of code from beyond 2 MB. The time falls by more than the instructions, but how much of it comes from the place of the code and how much from better code is not separated by this.
+
 Built in about 7.5 (beside the Swift build) and 5 minutes. Profile file: 49 MB.
 
 ## 5. Data of a resting step: what is walked through although little changed (base bed25979)

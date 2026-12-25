@@ -1,0 +1,5 @@
+#!/bin/bash
+# tree.sh SCENE... : callgrind of the package main over the 240 steps with mangled names, main thread, for the ordering file. Two at a time
+R=$HOME/r; export NB=~/nat/Benchmarks/NativeBaseline; m=$NB/out/meter; o=$R/tree-cg; mkdir -p $o; unset WAYLAND_DISPLAY
+one() { s=$1; env DISPLAY=:80 GPUI_RENDERER=wgpu SWIFT_DETERMINISTIC_HASHING=1 LP_NO_RAST=1 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json VK_INSTANCE_LAYERS=VK_LAYER_LOOM_frame_meter VK_LAYER_PATH=$m FRAME_METER_FIRST=30 FRAME_METER_COUNT=240 FRAME_METER_EXIT=1 FRAME_METER_CALLGRIND=1 FRAME_METER_OUT=$o/$s.meter LD_PRELOAD=$m/libframe_meter.so valgrind --tool=callgrind --instr-atstart=no --demangle=no --separate-threads=yes --fair-sched=yes --dump-line=no --callgrind-out-file=$o/$s.cg $R/pkg/main/LoomDesktop --bench $s --frames 240 --json /dev/null > $o/$s.log 2>&1; echo "$s rc $? $(ls -la $o/$s.cg-01 | awk '{print $5}')"; }
+export -f one; export R NB m o; printf '%s\n' "$@" | xargs -P ${JOBS:-2} -I{} bash -c 'one {}'
