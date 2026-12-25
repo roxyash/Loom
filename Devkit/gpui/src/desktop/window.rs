@@ -255,6 +255,7 @@ fn advance(window: &mut Window, cx: &mut App) {
         }
         Beat::Later(_) if flight::mode() == 3 => super::check::ticked(true),
         Beat::New if flight::mode() == 3 => super::check::ticked(false),
+        Beat::New if flight::mode() == 5 => super::places::asked(),
         Beat::Later(_) if flight::mode() == 6 => flight::note('d'),
         Beat::Later(time) if flight::mode() == 5 => {
             let shown = SHOWN.with_borrow(Option::clone).filter(|s| s.window == window.window_handle() && s.scale == window.scale_factor());
@@ -262,6 +263,7 @@ fn advance(window: &mut Window, cx: &mut App) {
                 && let Some(scene) = super::places::moved(time)
             {
                 flight::note('q');
+                super::places::list(&scene);
                 NEXT.set(Some(Shown { scene, ..shown }));
                 window.refresh();
                 return settle(window, cx);
@@ -300,6 +302,7 @@ fn advance(window: &mut Window, cx: &mut App) {
         settle(window, cx);
     } else {
         flight::note('d');
+        super::places::list(&scene);
         NEXT.set(Some(Shown { scene, ..shown }));
         window.refresh();
     }

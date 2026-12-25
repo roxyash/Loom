@@ -1001,7 +1001,11 @@ final class Animations {
 
     func slideLeg(_ e: Element) -> (from: CGPoint, to: CGPoint, pace: Pace)? { slides[ObjectIdentifier(e)].flatMap { $0.element === e ? $0.track.leg : nil } }
 
-    var onlyPlaces: Bool { motions.values.allSatisfy { !$0.dressing && $0.frames == nil && $0.settling == nil } }
+    func style(_ e: Element) -> Int {
+        guard let motion = motion(of: e) else { return 0 }
+        if motion.opacity.running || motion.turn.running || motion.blur.running || motion.frames != nil || motion.settling != nil { return 2 }
+        return motion.dressing ? 1 : 0
+    }
 
     func known(_ e: Element) -> Known { Known(motion: motion(of: e)) }
 

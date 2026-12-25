@@ -239,8 +239,9 @@ final class Painter {
         portableFills = PortableFills(document)
     }
 
-    func again(_ seconds: Double) {
+    func again(_ seconds: Double, moving: Bool = false) {
         spoil()
+        if !moving { places?.hold("o") }
         wake = min(wake ?? seconds, seconds)
     }
 
@@ -250,6 +251,7 @@ final class Painter {
     }
 
     func expect(_ seconds: Double) {
+        places?.hold("c")
         if seconds > 0.05 { wake = min(wake ?? seconds, seconds) } else { paced = min(paced ?? seconds, seconds) }
     }
 
@@ -313,7 +315,8 @@ final class Painter {
         hostMenu?.paint(with: self, over: root, on: canvas)
         glass.end(keepingLast: flights != nil)
         binding?.finish(isChanging: animations.isChanging)
-        places?.finish(isWhole: transitions.isEmpty && animations.onlyPlaces)
+        if !transitions.isEmpty { places?.hold("t") }
+        places?.finish()
         if flights == nil { animations.end() }
         return wake
     }
@@ -658,7 +661,16 @@ final class Painter {
             c.t = canvas.t.moved(frame.origin.x.native, frame.origin.y.native)
             if look.isFrameOnly { return leaf ? () : drawChildren(e, c, visible) }
             let bounds = CGRect(origin: .zero, size: frame.size)
-            if (look.clips || leaf) && !c.t.area(bounds).touches(visible, within: 60) { return cull() }
+            if look.clips || leaf {
+                if let places {
+                    guard places.enter(c.t, bounds, frame, nil, within: 60, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty) else {
+                        places.leave()
+                        return cull()
+                    }
+                } else if !c.t.area(bounds).touches(visible, within: 60) {
+                    return cull()
+                }
+            }
             return paint(e, look, nil, c, bounds, look.radii(e, frame.size), resting: c.place, visible)
         }
         if !raised, let tabs, tabs.pickup === e { return }
@@ -725,10 +737,20 @@ final class Painter {
             animations.note(e, c.place.bounds(bounds), e.kind == .circle ? look.radii(e, frame.size) : shown?.radii.clamped(frame.size) ?? look.radii(e, frame.size))
         }
         let blur = shown?.blur ?? look.blur
-        if (look.clips || leaf) && look.path == nil && !area.touches(visible, within: 60 + 3 * blur * c.t.magnitude) {
-            culled = true
-            return cull()
+        if (look.clips || leaf) && look.path == nil {
+            let margin = 60 + 3 * blur * c.t.magnitude
+            if let places {
+                guard enter(e, look, shown, c, bounds, within: margin) else {
+                    places.leave()
+                    culled = true
+                    return cull()
+                }
+            } else if !area.touches(visible, within: margin) {
+                culled = true
+                return cull()
+            }
         }
+        defer { if places?.take() == true { places?.leave() } }
         let wasGuarded = isGuarded
         isGuarded = wasGuarded || look.guarded
         defer { isGuarded = wasGuarded }
@@ -891,9 +913,14 @@ final class Painter {
         paint(e, look, shown, c, bounds, radii, resting: resting, visible)
     }
 
+    private func enter(_ e: Element, _ look: Look, _ shown: Moving?, _ c: Canvas, _ bounds: CGRect, within margin: Double?) -> Bool {
+        places?.enter(c.t, bounds, shown?.frame ?? e.layerFrame, shown == nil ? nil : animations.legs(e), within: margin,
+                      cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty, style: shown == nil ? 0 : animations.style(e)) == true
+    }
+
     private func paint(_ e: Element, _ look: Look, _ shown: Moving?, _ c: Canvas, _ bounds: CGRect, _ radii: Radii, resting: Affine, _ visible: Area) {
         let leaf = !e.hasChildren
-        places?.enter(c.t, bounds, shown?.frame ?? e.layerFrame, shown == nil ? nil : animations.legs(e))
+        if let places, !places.take() { _ = enter(e, look, shown, c, bounds, within: nil) }
         defer { places?.leave() }
         var finishSurface: (() -> Void)?
         var blurred = false
@@ -941,7 +968,7 @@ final class Painter {
                     var inner = clipped
                     let outer = animations.scrolled
                     if scrolls {
-                        if animations.enter(e) { again(1.0 / 60) }
+                        if animations.enter(e) { again(1.0 / 60, moving: true) }
                         let slide = animations.scrolled.slide
                         (inner.t, inner.viewport) = (clipped.scrolled(e.scrollOffset, slid: slide), c.place)
                         places?.enter(inner.t, slid: animations.slideLeg(e))
@@ -1116,6 +1143,7 @@ final class Painter {
     func animated(_ e: Element) -> Moving? { animated(e, deferringWake: false).look }
 
     private func animated(_ e: Element, deferringWake: Bool) -> (look: Moving?, wakesUnlessCulled: Bool) {
+        if places?.isAhead == true { return (nil, false) }
         animations.follow(e)
         guard animations.covers(e), !isFixture || e.style.scrub != nil else { return (nil, false) }
         let rest = rest(of: e), known = animations.known(e)
@@ -1128,7 +1156,7 @@ final class Painter {
         animations.play(e, rest)
         if shown.running, !animations.stands(e) {
             if deferringWake, animations.canSleepWhenCulled(e) { return (shown.look, true) }
-            again(1.0 / 60)
+            again(1.0 / 60, moving: true)
         }
         return (shown.look, false)
     }

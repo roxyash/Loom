@@ -7,6 +7,7 @@ use std::io::Write;
 const WARM: i32 = 30;
 const LAST: i32 = 245;
 const PHOTOS: std::time::Duration = std::time::Duration::from_millis(300);
+const NOWHERE: Edges = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
 
 type Edges = [f64; 4];
 
@@ -34,12 +35,42 @@ struct Owner {
     shift: [f64; 2],
     center: Leg,
     size: Leg,
+    margin: Option<f64>,
+    cuts: bool,
+    snaps: bool,
+    style: u32,
+    painted: bool,
+    gone: bool,
+}
+
+#[derive(Clone, Copy)]
+struct Spot {
+    edges: Edges,
+    view: Edges,
+    visited: bool,
+    inside: bool,
+}
+
+fn touches(a: Edges, b: Edges, margin: f64) -> bool {
+    a[0] - margin <= b[2] && a[2] + margin >= b[0] && a[1] - margin <= b[3] && a[3] + margin >= b[1]
 }
 
 impl Owner {
-    fn local(&self, progress: &[f64]) -> Edges {
+    fn spot(&self, parent: Spot, progress: &[f64]) -> Spot {
         let ([x, y], [w, h]) = (self.center.at(progress), self.size.at(progress));
-        [x - w / 2., y - h / 2., w, h]
+        let (left, top) = (parent.edges[0] + self.shift[0] + (x - w / 2.), parent.edges[1] + self.shift[1] + (y - h / 2.));
+        let edges = [left, top, left + w, top + h];
+        let visited = parent.inside;
+        let inside = visited && self.margin.is_none_or(|margin| touches(edges, parent.view, margin));
+        let view = match self.cuts {
+            true if touches(parent.view, edges, 0.) => {
+                let [a, b] = [parent.view, edges];
+                [a[0].max(b[0]), a[1].max(b[1]), a[2].min(b[2]), a[3].min(b[3])]
+            }
+            true => NOWHERE,
+            false => parent.view,
+        };
+        Spot { edges, view, visited, inside }
     }
 }
 
@@ -58,15 +89,17 @@ struct Mark {
 #[derive(Default)]
 struct Book {
     owners: Vec<Owner>,
+    spots: Vec<Spot>,
+    trail: Vec<Vec<Spot>>,
+    paces: usize,
+    samples: Vec<Vec<f64>>,
     clips: Vec<Clip>,
     marks: Vec<Mark>,
-    boxes: Vec<Edges>,
-    progress: Vec<f64>,
     open: Vec<usize>,
     cut: Vec<usize>,
     view: Bounds<Pixels>,
     base: stage::Scene,
-    is_whole: bool,
+    why: Option<char>,
 }
 
 type Progress = extern "C" fn(f64, *mut f64, u32) -> bool;
@@ -76,20 +109,28 @@ thread_local! {
     static PROGRESS: Cell<Option<Progress>> = const { Cell::new(None) };
     static BINDS: Cell<bool> = const { Cell::new(false) };
     static TICK: Cell<i32> = const { Cell::new(-WARM) };
-    static SHOTS: RefCell<Option<(Vec<i32>, std::fs::File, String)>> = const { RefCell::new(None) };
-    static DONE: Cell<[u32; 3]> = const { Cell::new([0; 3]) };
+    static SHOTS: RefCell<Option<Shots>> = const { RefCell::new(None) };
+    static WHYS: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
-fn sum(edges: Edges, off: Edges) -> Edges {
-    std::array::from_fn(|i| edges[i] + off[i])
+struct Shots {
+    ticks: Vec<i32>,
+    sums: std::fs::File,
+    items: std::fs::File,
+    path: String,
 }
 
-fn less(edges: Edges, other: Edges) -> Edges {
-    std::array::from_fn(|i| edges[i] - other[i])
+fn sides(b: &Bounds<Pixels>) -> Edges {
+    [b.left(), b.top(), b.right(), b.bottom()].map(|v| f64::from(f32::from(v)))
 }
 
 fn area([left, top, right, bottom]: Edges) -> Bounds<Pixels> {
     stage::rect(left as f32, top as f32, (right - left) as f32, (bottom - top) as f32)
+}
+
+pub fn tidy(off: f64) -> f64 {
+    let near = (off * 256.).round() / 256.;
+    if (near - off).abs() < 1e-3 { near } else { off }
 }
 
 impl Book {
@@ -97,59 +138,122 @@ impl Book {
         self.marks.push(Mark { first, owner: self.open.last().copied(), clip: self.cut.last().copied() });
     }
 
-    fn boxes(&self, progress: &[f64]) -> Vec<Edges> {
-        let mut made: Vec<Edges> = Vec::with_capacity(self.owners.len());
-        for owner in &self.owners {
-            let [x, y, w, h] = owner.local(progress);
-            let from = owner.parent.map_or([0.; 2], |parent| [made[parent][0], made[parent][1]]);
-            let (left, top) = (from[0] + owner.shift[0] + x, from[1] + owner.shift[1] + y);
-            made.push([left, top, left + w, top + h]);
-        }
-        made
+    fn root(&self) -> Spot {
+        Spot { edges: [0.; 4], view: sides(&self.view), visited: true, inside: true }
     }
 
-    fn scene(&self, progress: &[f64]) -> Option<stage::Scene> {
-        let boxes = self.boxes(progress);
+    fn is_plain(&self) -> bool {
+        let ends = self.marks.iter().skip(1).map(|mark| mark.first).chain([self.base.len() as usize]);
+        let mut painted = self.marks.iter().zip(ends).filter(|(mark, end)| *end > mark.first).filter_map(|(mark, _)| mark.owner);
+        painted.all(|owner| {
+            let mut up = self.owners[owner].parent;
+            while let Some(parent) = up {
+                if self.owners[parent].style > 1 {
+                    return false;
+                }
+                up = self.owners[parent].parent;
+            }
+            self.owners[owner].style == 0
+        })
+    }
+
+    fn scene(&mut self, progress: &[f64], is_first: bool) -> Result<stage::Scene, char> {
+        let mut spots: Vec<Spot> = Vec::with_capacity(self.owners.len());
+        for owner in &self.owners {
+            let spot = owner.spot(owner.parent.map_or_else(|| self.root(), |parent| spots[parent]), progress);
+            if spot.inside && !owner.painted {
+                return Err('e');
+            }
+            if spot.visited && owner.gone {
+                return Err('r');
+            }
+            spots.push(spot);
+        }
         let mut clips: Vec<Bounds<Pixels>> = Vec::with_capacity(self.clips.len());
         for clip in &self.clips {
             let outer = clip.parent.map_or(self.view, |parent| clips[parent]);
-            clips.push(outer.intersect(&area(sum(clip.owner.map_or([0.; 4], |owner| boxes[owner]), clip.off))));
+            let edges = clip.owner.map_or([0.; 4], |owner| spots[owner].edges);
+            clips.push(outer.intersect(&area(std::array::from_fn(|i| edges[i] + clip.off[i]))));
         }
         let mut next = 0;
         let mut mark = &Mark { first: 0, owner: None, clip: None };
-        self.base.moved(|item| {
+        let mut why = None;
+        let made = self.base.moved(|item| {
             while next < self.marks.len() && self.marks[next].first <= item {
                 mark = &self.marks[next];
                 next += 1;
             }
-            let zero = [0.; 4];
-            let (now, then) = mark.owner.map_or((zero, zero), |owner| (self.boxes[owner], boxes[owner]));
-            (mark.clip.map_or(self.view, |clip| clips[clip]), now, then)
-        })
+            let clip = mark.clip.map_or(self.view, |clip| clips[clip]);
+            let Some(owner) = mark.owner else { return Some((clip, [0.; 4], [0.; 4])) };
+            let (now, then) = (self.spots[owner].edges, spots[owner].edges);
+            if self.owners[owner].snaps && now != then {
+                why = Some('k');
+            }
+            spots[owner].inside.then_some((clip, now, then))
+        });
+        if let Some(why) = why {
+            return Err(why);
+        }
+        let made = made.ok_or('u')?;
+        if !is_first {
+            for (owner, spot) in self.owners.iter_mut().zip(&spots) {
+                owner.gone |= owner.painted && !spot.visited && owner.margin.is_some();
+            }
+        }
+        Ok(made)
     }
 }
 
 #[ffi_export]
-pub fn loom_flight_enter(numbers: c_slice::Ref<'_, f64>, count: u32) {
+pub fn loom_flight_pace(samples: c_slice::Ref<'_, f64>) {
     BOOK.with_borrow_mut(|book| {
-        let [x, y] = [numbers[0], numbers[1]];
-        let (center, size) = (Leg::new(&numbers[2..7]), Leg::new(&numbers[7..12]));
-        for (leg, now) in [(&center, numbers[12]), (&size, numbers[13])] {
-            if let Some(pace) = leg.pace {
-                book.progress.resize(book.progress.len().max(pace + 1), 0.);
-                book.progress[pace] = now;
-            }
+        book.paces += 1;
+        book.samples.resize_with(samples.len(), Vec::new);
+        for (all, one) in book.samples.iter_mut().zip(samples.iter()) {
+            all.push(*one);
         }
+    });
+}
+
+#[ffi_export]
+pub fn loom_flight_enter(numbers: c_slice::Ref<'_, f64>, count: u32) -> u32 {
+    BOOK.with_borrow_mut(|book| {
         let parent = book.open.last().copied();
-        let mut owner = Owner { parent, shift: [0.; 2], center, size };
-        let [left, top, w, h] = owner.local(&book.progress);
-        let from = parent.map_or([0.; 4], |parent| book.boxes[parent]);
-        owner.shift = [x - from[0] - left, y - from[1] - top];
-        book.boxes.push([x, y, x + w, y + h]);
+        let flags = numbers[13] as u32;
+        let mut owner = Owner {
+            parent,
+            shift: [0.; 2],
+            center: Leg::new(&numbers[2..7]),
+            size: Leg::new(&numbers[7..12]),
+            margin: (numbers[12] >= 0.).then_some(numbers[12]),
+            cuts: flags & 1 > 0,
+            snaps: flags & 2 > 0,
+            style: flags >> 2,
+            painted: false,
+            gone: false,
+        };
+        let samples = numbers[14] as usize;
+        book.samples.resize_with(samples, Vec::new);
+        let mut trail = Vec::with_capacity(samples);
+        for sample in 0..samples {
+            let progress = &book.samples[sample];
+            let from = parent.map_or_else(|| book.root(), |parent| book.trail[parent][sample]);
+            if sample == 0 {
+                let [left, top, ..] = owner.spot(from, progress).edges;
+                owner.shift = [numbers[0] - left, numbers[1] - top];
+            }
+            trail.push(owner.spot(from, progress));
+        }
+        let now = trail[0];
+        owner.painted = trail.iter().any(|spot| spot.inside);
+        let answer = u32::from(owner.painted) | u32::from(now.inside) << 1;
         book.owners.push(owner);
+        book.spots.push(now);
+        book.trail.push(trail);
         book.open.push(book.owners.len() - 1);
         book.note(count as usize);
-    });
+        answer
+    })
 }
 
 #[ffi_export]
@@ -166,9 +270,15 @@ pub fn loom_flight_leave(count: u32) {
 }
 
 #[ffi_export]
-pub fn loom_flight_close(is_whole: bool, progress: extern "C" fn(f64, *mut f64, u32) -> bool) {
-    PROGRESS.set(Some(progress));
-    BOOK.with_borrow_mut(|book| book.is_whole = is_whole);
+pub fn loom_flight_hold(why: u32) {
+    BOOK.with_borrow_mut(|book| book.why = book.why.or(char::from_u32(why)));
+}
+
+#[ffi_export]
+pub fn loom_flight_close(progress: extern "C" fn(f64, *mut f64, u32) -> bool) {
+    if PROGRESS.replace(Some(progress)).is_none() {
+        eprintln!("places: open");
+    }
 }
 
 pub fn binds() -> bool {
@@ -185,10 +295,10 @@ pub fn begin(view: Bounds<Pixels>) {
 pub fn push(clip: Bounds<Pixels>, count: usize) {
     BOOK.with_borrow_mut(|book| {
         let owner = book.open.last().copied();
-        let edges = [clip.left(), clip.top(), clip.right(), clip.bottom()].map(|v| f64::from(f32::from(v)));
-        let off = less(edges, owner.map_or([0.; 4], |owner| book.boxes[owner]));
+        let edges = owner.map_or([0.; 4], |owner| book.spots[owner].edges);
+        let own = sides(&clip);
         let parent = book.cut.last().copied();
-        book.clips.push(Clip { parent, owner, off });
+        book.clips.push(Clip { parent, owner, off: std::array::from_fn(|i| tidy(own[i] - edges[i])) });
         book.cut.push(book.clips.len() - 1);
         book.note(count);
     });
@@ -201,10 +311,16 @@ pub fn pop(count: usize) {
     });
 }
 
-fn done(which: usize) {
-    let mut all = DONE.get();
-    all[which] += 1;
-    DONE.set(all);
+fn because(why: char) {
+    WHYS.with_borrow_mut(|whys| {
+        let at = (TICK.get() + WARM) as usize;
+        while whys.len() < at {
+            whys.push('-');
+        }
+        if whys.len() == at {
+            whys.push(why);
+        }
+    });
 }
 
 pub fn bound(scene: stage::Scene) -> stage::Scene {
@@ -213,14 +329,16 @@ pub fn bound(scene: stage::Scene) -> stage::Scene {
     }
     BOOK.with_borrow_mut(|book| {
         book.base = scene.clone();
-        match book.scene(&book.progress) {
-            Some(made) => {
-                done(0);
+        let progress = book.samples.first().cloned().unwrap_or_default();
+        match book.scene(&progress, true) {
+            Ok(made) => {
+                if book.why.is_none() && !book.is_plain() {
+                    book.why = Some('s');
+                }
                 made
             }
-            None => {
-                done(2);
-                book.is_whole = false;
+            Err(why) => {
+                book.why = Some(why.to_ascii_uppercase());
                 scene
             }
         }
@@ -229,17 +347,24 @@ pub fn bound(scene: stage::Scene) -> stage::Scene {
 
 pub fn moved(time: f64) -> Option<stage::Scene> {
     let progress = PROGRESS.get()?;
-    BOOK.with_borrow(|book| {
-        if !book.is_whole || book.progress.is_empty() {
-            return None;
+    let made = BOOK.with_borrow_mut(|book| {
+        if let Some(why) = book.why {
+            return Err(why);
         }
-        let mut now = vec![0.; book.progress.len()];
-        if !progress(time, now.as_mut_ptr(), now.len() as u32) {
-            return None;
+        let mut now = vec![0.; book.paces];
+        if now.is_empty() || !progress(time, now.as_mut_ptr(), now.len() as u32) {
+            return Err('p');
         }
-        done(1);
-        book.scene(&now)
-    })
+        book.scene(&now, false)
+    });
+    because(made.as_ref().err().copied().unwrap_or('m'));
+    made.ok()
+}
+
+pub fn asked() {
+    if flight::mode() == 5 {
+        because('n');
+    }
 }
 
 pub fn ticked() {
@@ -248,22 +373,36 @@ pub fn ticked() {
         eprintln!("step {}", TICK.get());
     }
     if TICK.get() == LAST {
-        let [bound, moved, refused] = DONE.get();
-        eprintln!("places: bound {bound} moved {moved} refused {refused}");
+        let (owners, items) = BOOK.with_borrow(|book| (book.owners.len(), book.base.len()));
+        WHYS.with_borrow(|whys| eprintln!("places: {owners} owners {items} shapes; from step 0: {}", whys.get(WARM as usize..).unwrap_or(whys)));
     }
     let shoots = SHOTS.with_borrow_mut(|shots| {
         if shots.is_none()
             && let Ok(path) = std::env::var("LOOM_FLIGHT_SHOTS")
         {
             let (list, path) = path.split_once(':').unwrap();
-            let list = list.split(',').map(|v| v.parse().unwrap()).collect();
-            *shots = Some((list, std::fs::File::create(format!("{path}.sums")).unwrap(), path.to_owned()));
+            let file = |end: &str| std::fs::File::create(format!("{path}.{end}")).unwrap();
+            *shots = Some(Shots { ticks: list.split(',').map(|v| v.parse().unwrap()).collect(), sums: file("sums"), items: file("items"), path: path.to_owned() });
         }
         shots.is_some()
     });
-    if shoots && TICK.get() < LAST {
+    if shoots && TICK.get() < LAST && std::env::var_os("LOOM_FLIGHT_PHOTOS").is_none() {
         std::thread::sleep(PHOTOS);
     }
+}
+
+pub fn list(scene: &stage::Scene) {
+    let tick = TICK.get();
+    SHOTS.with_borrow_mut(|shots| {
+        let Some(shots) = shots.as_mut().filter(|_| tick < LAST) else { return };
+        let rows = scene.numbers();
+        let mut bytes: Vec<u8> = [tick, rows.len() as i32].iter().flat_map(|v| v.to_le_bytes()).collect();
+        for (kind, numbers) in rows {
+            bytes.extend((kind as u32 & 15).to_le_bytes());
+            bytes.extend(numbers.iter().flat_map(|v| v.to_le_bytes()));
+        }
+        shots.items.write_all(&bytes).unwrap();
+    });
 }
 
 pub fn shoot(scene: &Scene, pane: &dyn PlatformWindow) {
@@ -272,12 +411,12 @@ pub fn shoot(scene: &Scene, pane: &dyn PlatformWindow) {
         return;
     }
     SHOTS.with_borrow_mut(|shots| {
-        let Some((list, sums, path)) = shots else { return };
+        let Some(shots) = shots else { return };
         let Ok(picture) = pane.render_to_image(scene) else { return };
         let sum = picture.as_bytes().iter().fold(0xcbf2_9ce4_8422_2325u64, |sum, byte| (sum ^ u64::from(*byte)).wrapping_mul(0x100_0000_01b3));
-        writeln!(sums, "{tick} {sum:016x} {} {} {}", scene.len(), picture.size().width.0, picture.size().height.0).unwrap();
-        if list.contains(&tick) {
-            std::fs::write(format!("{path}.{tick}"), picture.as_bytes()).unwrap();
+        writeln!(shots.sums, "{tick} {sum:016x} {} {} {}", scene.len(), picture.size().width.0, picture.size().height.0).unwrap();
+        if shots.ticks.contains(&tick) {
+            std::fs::write(format!("{}.{tick}", shots.path), picture.as_bytes()).unwrap();
         }
     });
 }

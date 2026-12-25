@@ -852,30 +852,33 @@ fn clip_run_end(items: &[Item], start: usize) -> usize {
 }
 
 impl Scene {
-    pub fn moved(&self, mut place: impl FnMut(usize) -> (Bounds<Pixels>, [f64; 4], [f64; 4])) -> Option<Scene> {
+    pub fn moved(&self, mut place: impl FnMut(usize) -> Option<(Bounds<Pixels>, [f64; 4], [f64; 4])>) -> Option<Scene> {
         let sides = |b: &Bounds<Pixels>| [b.left(), b.top(), b.right(), b.bottom()].map(|v| f64::from(f32::from(v)));
         let area = |[left, top, right, bottom]: [f64; 4]| rect(left as f32, top as f32, (right - left) as f32, (bottom - top) as f32);
         let mut items = Vec::with_capacity(self.items().len());
         for (index, item) in self.items().iter().enumerate() {
-            let (clip, now, then) = place(index);
+            let Some((clip, now, then)) = place(index) else { continue };
+            let keeps = [now[2] - now[0], now[3] - now[1]].iter().zip([then[2] - then[0], then[3] - then[1]]).all(|(a, b)| (a - b).abs() < 1e-9);
             let carried = |b: &Bounds<Pixels>| -> [f64; 4] {
                 let own = sides(b);
-                std::array::from_fn(|i| if now[i] == then[i] { own[i] } else { then[i] + (own[i] - now[i]) })
+                std::array::from_fn(|i| if keeps { then[i % 2] + super::places::tidy(own[i] - now[i % 2]) } else { then[i] + super::places::tidy(own[i] - now[i]) })
             };
             let shape = match &item.shape {
+                shape if now == then => replay::moved(shape, Point::default(), |start, _| start)?,
                 Shape::Quad(bounds, radii, fill, edges, color) => Shape::Quad(area(carried(bounds)), *radii, *fill, *edges, *color),
+                Shape::Image(draw) if keeps => Shape::Image(media::Draw { bounds: area(carried(&draw.bounds)), image: area(carried(&draw.image)), radii: draw.radii, opacity: draw.opacity, data: draw.data.clone() }),
                 Shape::Image(draw) => {
                     let (bounds, image) = (carried(&draw.bounds), sides(&draw.image));
-                    let [w, h] = [bounds[2] - bounds[0], bounds[3] - bounds[1]];
                     let aspect = (image[2] - image[0]) / (image[3] - image[1]);
-                    let wide = w.max(h * aspect);
+                    let wide = (bounds[2] - bounds[0]).max((bounds[3] - bounds[1]) * aspect);
                     let (x, y, high) = ((bounds[0] + bounds[2]) / 2., (bounds[1] + bounds[3]) / 2., wide / aspect);
-                    let image = if now == then { image } else { [x - wide / 2., y - high / 2., x + wide / 2., y + high / 2.] };
+                    let image = [x - wide / 2., y - high / 2., x + wide / 2., y + high / 2.];
                     Shape::Image(media::Draw { bounds: area(bounds), image: area(image), radii: draw.radii, opacity: draw.opacity, data: draw.data.clone() })
                 }
-                Shape::Text(id, line, x, baseline, scale, tinted, alpha, color) => {
-                    let [dx, dy] = [then[0] - now[0], then[1] - now[1]];
-                    Shape::Text(*id, *line, (f64::from(*x) + dx) as f32, (f64::from(*baseline) + dy) as f32, *scale, *tinted, *alpha, *color)
+                Shape::Shadow(bounds, radii, shadow) if keeps => Shape::Shadow(area(carried(bounds)), *radii, shadow.clone()),
+                Shape::Text(id, line, x, baseline, scale, zooms, alpha, color) if keeps => {
+                    let [x, y] = [then[0] + super::places::tidy(f64::from(*x) - now[0]), then[1] + super::places::tidy(f64::from(*baseline) - now[1])];
+                    Shape::Text(*id, *line, x as f32, y as f32, *scale, *zooms, *alpha, *color)
                 }
                 _ => return None,
             };

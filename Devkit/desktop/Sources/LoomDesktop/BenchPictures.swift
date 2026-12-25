@@ -130,6 +130,7 @@ final class BenchPictures {
         if let id = ready[key] { return id }
         let id = loom_image_create(), originals = originals
         ready[key] = id
+        if ProcessInfo.processInfo.environment["LOOM_FLIGHT_PHOTOS"] == "now" { return Self.show(originals[number % Self.photos].resized(to: width), as: id) }
         #if os(Linux)
         let didDeliver = { [weak self] in self?.delivered += 1 }
         #endif
