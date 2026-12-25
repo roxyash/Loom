@@ -437,10 +437,8 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     }
 
     func loomRuntimeNeedsFlush(_ runtime: LoomRuntime) {
-        RenderWindows.quietly(false) {
-            needsFlush?()
-            loom_host_redraw()
-        }
+        RenderWindows.quietly(false) { needsFlush?() }
+        RenderWindows.quietly { loom_host_redraw() }
     }
 
     func loomFrames(maxFps: Double, _ tick: @escaping (Double) -> Void) -> () -> Void {
