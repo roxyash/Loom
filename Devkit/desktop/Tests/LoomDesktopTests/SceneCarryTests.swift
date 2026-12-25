@@ -35,7 +35,7 @@ final class SceneCarryTests: XCTestCase {
         func show(_ side: UInt32) {
             let pixels: [UInt8] = (0..<side * side).flatMap { [UInt8(truncatingIfNeeded: $0 &* 37), UInt8(truncatingIfNeeded: $0 &* 91), 140, 255] }
             XCTAssertTrue(loom_image_show(photo, side, side, pixels, pixels.count))
-            loom_host_redraw()
+            RenderWindows.current.redraw()
         }
     }
 
