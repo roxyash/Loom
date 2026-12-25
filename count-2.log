@@ -1,0 +1,17 @@
+now-search-typing-TRY_away rc 0, parts 890, 628 s, now 279864ed6adde79ab5ff4c9cad26522ada12fae7
+now-search-typing-TRY_unseen_calm_away rc 0, parts 890, 631 s, now 279864ed6adde79ab5ff4c9cad26522ada12fae7
+now-search-typing-TRY_ rc 0, parts 890, 636 s, now 279864ed6adde79ab5ff4c9cad26522ada12fae7
+now-search-typing-TRY_calm rc 0, parts 890, 638 s, now 279864ed6adde79ab5ff4c9cad26522ada12fae7
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+now-search-typing-TRY_                      9.925   7.548   30.05   45.59   51.89     240    9.93      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+now-search-typing-TRY_calm                  9.179   6.920   28.41   44.40   50.66     240    9.18      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+now-search-typing-TRY_away                  9.283   7.001   29.73   45.62   51.89     240    9.28      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+now-search-typing-TRY_unseen_calm_away      8.754   6.602   28.21   44.42   50.68     240    8.75      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+
+real	10m37.625s
+user	16m11.314s
+sys	0m8.882s

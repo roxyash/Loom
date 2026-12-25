@@ -1,0 +1,14 @@
+now-chat-fling-live rc 0, parts 890, 629 s, now 279864ed6adde79ab5ff4c9cad26522ada12fae7
+now-chat-fling-live-TRY_unseen_calm_away rc 0, parts 890, 630 s, now 279864ed6adde79ab5ff4c9cad26522ada12fae7
+now-chat-fling-live-TRY_calm_away rc 0, parts 890, 631 s, now 279864ed6adde79ab5ff4c9cad26522ada12fae7
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+now-chat-fling-live                         8.258   7.502   15.65   29.36  136.76     240    8.26      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+now-chat-fling-live-TRY_calm_away           8.258   7.510   15.64   29.35  136.72     240    8.26      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+now-chat-fling-live-TRY_unseen_calm_away    8.256   7.497   15.64   29.37  136.76     240    8.26      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+
+real	10m31.055s
+user	15m24.253s
+sys	0m5.780s

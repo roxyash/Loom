@@ -14,7 +14,25 @@ By the rule set beforehand calm,away is worth building if its pictures are right
 | still | 6.654 | -32.95 % | 30.09 | 7.10 | 0.99 | 3.88 | 4.24 | 47.51 | 50.37 |
 
 Kinds: key f % 10 = 0; wheel f % 60 in 41 to 49 and 51; after the wheel f % 60 in 52 to 59.
-With still 29 of the 240 steps are not painted at all, in the other three runs every step is. Not run yet: no switch a second time, calm alone, away alone, all three, chat-fling-live, pictures.
+With still 29 of the 240 steps are not painted at all, in the other three runs every step is.
+
+## Step 2 and 3: all counts on 279864ed (done)
+`JOBS=4 count.sh now:search-typing:TRY= now:search-typing:TRY=calm now:search-typing:TRY=away now:search-typing:TRY=unseen,calm,away`, `JOBS=3 count.sh now:chat-fling-live now:chat-fling-live:TRY=calm,away now:chat-fling-live:TRY=unseen,calm,away`
+
+| search-typing | mean 240 | against no switch | key 24 | wheel 40 | after the wheel 32 | others 144 |
+|---|---|---|---|---|---|---|
+| no switch, second run | 9.925 | +0.01 % | 32.52 | 9.93 | 5.74 | 7.09 |
+| calm | 9.179 | -7.51 % | 31.04 | 9.15 | 5.12 | 6.44 |
+| away | 9.283 | -6.46 % | 32.15 | 9.12 | 4.92 | 6.49 |
+| unseen,calm,away | 8.754 | -11.79 % | 30.80 | 8.62 | 4.58 | 6.04 |
+
+| chat-fling-live | mean 240 | against no switch | median | p99 | max |
+|---|---|---|---|---|---|
+| no switch | 8.258 | | 7.50 | 29.36 | 136.76 |
+| calm,away | 8.258 | -0.00 % | 7.51 | 29.35 | 136.72 |
+| unseen,calm,away | 8.256 | -0.03 % | 7.50 | 29.37 | 136.76 |
+
+chat-fling-live neither gains nor loses. The noise between two runs of the same package is 0.01 %.
 
 ## Step 1: build (done)
 `prepare.sh origin/check-search-now now` on 279864ed, Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the docker image swift:6.2.3-noble (download.swift.org is blocked here), Rust 1.100.0. The scripts ran without a change. The build took 36 minutes. The mark has its symbol.
