@@ -354,17 +354,20 @@ extension Screen {
         guard session.awaitsRows else { return true }
         guard session.reflowsLater, parent == nil, nested.isEmpty, !runtime.hasPendingChanges else { return false }
         let lists = runtime.lazyForEaches.map { rows in
-            (scroll: sequence(first: rows, next: \.layoutParent).first { $0.kind.isScroll }, places: rows.children.map { (row: $0, frame: $0.frame) })
-        }.map { (scroll: $0.scroll, offset: $0.scroll?.scrollOffset, places: $0.places) }
+            (rows: rows, scroll: sequence(first: rows, next: \.layoutParent).first { $0.kind.isScroll }, count: rows.children.count, span: rows.realizedSpan, places: rows.children.map { (row: $0, frame: $0.frame) })
+        }
+        let offsets = lists.map { $0.scroll?.scrollOffset }
         func endBelow() -> Bool {
             lists.allSatisfy { list in list.scroll.map { $0.contentSize.height >= $0.scrollOffset.y + $0.frame.height + 60 } == true }
         }
         let endedBelow = endBelow()
         session.buildMoreRows()
         relayout()
-        painter.meetRows(in: runtime.lazyForEaches)
-        let stand = lists.allSatisfy { list in list.scroll?.scrollOffset == list.offset && list.places.allSatisfy { $0.row.frame == $0.frame } }
-        return stand && endedBelow && endBelow() && !session.awaitsRows && !runtime.hasPendingChanges
+        guard endedBelow, endBelow(), !session.awaitsRows, !runtime.hasPendingChanges, lists.map({ $0.scroll?.scrollOffset }) == offsets else { return false }
+        for list in lists {
+            guard list.rows.children.count == list.count + painter.meetRows(of: list.rows, beside: list.span), list.places.allSatisfy({ $0.row.frame == $0.frame }) else { return false }
+        }
+        return lists.allSatisfy { list in list.scroll.map(painter.newRowsStayOutside) == true }
     }
 
     private static func holds(_ rows: Element, _ span: ClosedRange<Int>?) -> Bool {
