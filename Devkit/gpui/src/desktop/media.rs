@@ -420,6 +420,10 @@ impl Media {
         frames.saturating_add(reduced)
     }
 
+    fn is_put_away(&self) -> bool {
+        !self.painted && self.prepared.is_empty() && self.used.is_empty() && self.soft.is_empty() && self.texture.is_none() && (self.handle == 0 || self.pixels.is_some())
+    }
+
     fn can_shrink(&self) -> bool {
         let is_shown_smaller = (1..self.size.0.max(self.size.1)).contains(&self.rest);
         let is_seen_elsewhere = self.panes.iter().any(|&pane| pane != panes::current() && panes::is_open(pane));
@@ -776,6 +780,10 @@ fn apply(done: Vec<Done>) -> Vec<Arc<RenderImage>> {
 fn retire_idle(store: &mut Store) {
     for (index, media) in store.items.iter_mut().enumerate() {
         if !media.painted && media.pane != panes::current() && panes::is_open(media.pane) {
+            continue;
+        }
+        if media.is_put_away() {
+            media.idle = media.idle.saturating_add(1);
             continue;
         }
         if media.painted {

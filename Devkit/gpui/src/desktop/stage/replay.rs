@@ -32,6 +32,10 @@ pub struct LoomStretch {
 }
 
 impl Replay {
+    pub(super) fn number(&self) -> u32 {
+        self.number
+    }
+
     pub(super) fn begin(&mut self) {
         self.number = self.number.wrapping_add(1);
         self.open = None;
@@ -118,7 +122,8 @@ impl Stage {
         if items.iter().any(|item| matches!(&item.shape, Shape::Path(outline, _) if by != Point::default() || self.keeps_steps(&outline.area))) {
             return None;
         }
-        let from = self.frame.items.len();
+        let (from, stops) = (self.frame.items.len(), self.frame.stops.len());
+        let mut is_same = by == Point::default() && from == start;
         let mut cuts = last.cuts[last.cuts.partition_point(|(at, _)| (*at as usize) < start)..].iter().peekable();
         for (index, item) in (start..).zip(items) {
             let mut shape = moved(&item.shape, by, |start, len| {
@@ -128,6 +133,7 @@ impl Stage {
             })?;
             if let Shape::Text(_, _, _, _, scale, zooms, ..) = &mut shape {
                 *zooms = self.zooms(*scale);
+                is_same &= *scale == 1.;
             }
             let whole = cuts.next_if(|(at, _)| *at as usize == index).map(|(_, whole)| *whole);
             let clip = match whole {
@@ -142,9 +148,14 @@ impl Stage {
                 self.frame.cuts.push((self.frame.items.len() as u32, clip));
             }
             let clip = if is_cut { shared(&clip, &outer) } else { clip };
+            is_same &= clip == item.clip;
             self.frame.items.push(Item { clip, shape, curve: item.curve });
         }
-        Some(LoomStretch { start: from as u32, end: self.frame.items.len() as u32, whole: true, cut: false, stays: false })
+        let end = self.frame.items.len();
+        if is_same && end > from && self.frame.stops.len() == stops {
+            self.frame.known.push((from as u32, end as u32));
+        }
+        Some(LoomStretch { start: from as u32, end: end as u32, whole: true, cut: false, stays: false })
     }
 }
 
@@ -409,6 +420,29 @@ mod tests {
                 STAGE.with_borrow_mut(|s| *s = painted);
                 (number, row_at) = at;
             }
+        }
+        reset();
+    }
+
+    #[test]
+    fn the_start_that_is_the_same_ends_at_the_first_change() {
+        for (by, color, same) in [(0., 0x101010ff, 5), (0., 0x202020ff, 3), (-1., 0x101010ff, 1)] {
+            reset();
+            let (mut row_at, mut number) = (LoomStretch::default(), 0);
+            let before = frame(|| {
+                row_at = recorded(|| row(50.));
+                loom_quad(0., 0., 9., 9., 0., 0., 0., 0., 0x101010ff, 0., 0);
+                loom_quad(0., 0., 5., 5., 0., 0., 0., 0., 0x303030ff, 0., 0);
+                number = loom_replay_number();
+            });
+            let after = frame(|| {
+                assert!(loom_replay_across(number, row_at.start, row_at.end, 0., by).whole);
+                loom_quad(0., 0., 9., 9., 0., 0., 0., 0., color, 0., 0);
+                loom_quad(0., 0., 5., 5., 0., 0., 0., 0., 0x303030ff, 0., 0);
+            });
+            assert_eq!(after.frame.as_ref().unwrap().known.len(), usize::from(by == 0.));
+            assert_eq!(after.same_start(&before), same);
+            assert_eq!(after.items().iter().zip(before.items()).take_while(|(a, b)| a == b).count(), same);
         }
         reset();
     }

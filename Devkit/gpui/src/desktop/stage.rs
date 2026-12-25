@@ -205,6 +205,8 @@ struct Frame {
     items: Vec<Item>,
     stops: Vec<Stop>,
     cuts: Vec<(u32, Bounds<Pixels>)>,
+    known: Vec<(u32, u32)>,
+    number: u32,
     specks: usize,
 }
 
@@ -272,6 +274,7 @@ impl Drop for Scene {
         frame.items.clear();
         frame.stops.clear();
         frame.cuts.clear();
+        frame.known.clear();
         frame.specks = 0;
         let _ = STAGE.try_with(|stage| {
             if let Ok(mut s) = stage.try_borrow_mut() {
@@ -315,6 +318,7 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
             s.frame = s.spares.swap_remove(best);
         }
         s.frame.cuts.clear();
+        s.frame.known.clear();
         s.frame.specks = 0;
         s.frame.viewport = viewport;
         s.clips.clear();
@@ -331,6 +335,7 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
         s.text_scales.swap(0, 1);
         s.text_scales[0].clear();
         s.replay.begin();
+        s.frame.number = s.replay.number();
     });
 }
 
@@ -388,6 +393,7 @@ pub fn end() -> Scene {
             old.items.clear();
             old.stops.clear();
             old.cuts.clear();
+            old.known.clear();
             s.recycle(old);
         }
         (Scene { frame, cursor: pointer::show(s.cursor) }, s.layers.asks_again())
@@ -849,7 +855,20 @@ impl Scene {
     pub fn same_start(&self, other: &Self) -> usize {
         match (&self.frame, &other.frame) {
             (Some(a), Some(b)) if Rc::ptr_eq(a, b) => a.items.len(),
-            (Some(a), Some(b)) if a.stops == b.stops => a.items.iter().zip(&b.items).take_while(|(a, b)| a == b).count(),
+            (Some(a), Some(b)) if a.stops == b.stops => {
+                let known = if a.number == b.number.wrapping_add(1) { a.known.as_slice() } else { &[] };
+                let (mut known, mut at) = (known.iter().peekable(), 0);
+                while at < a.items.len().min(b.items.len()) {
+                    if let Some((_, end)) = known.next_if(|(start, end)| *start as usize == at && a.items.get(*end as usize - 1) == b.items.get(*end as usize - 1)) {
+                        at = *end as usize;
+                    } else if a.items[at] == b.items[at] {
+                        at += 1;
+                    } else {
+                        break;
+                    }
+                }
+                at
+            }
             _ => 0,
         }
     }
