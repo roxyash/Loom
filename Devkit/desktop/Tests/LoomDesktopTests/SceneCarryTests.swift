@@ -30,6 +30,7 @@ final class SceneCarryTests: XCTestCase {
 
     private struct Film {
         let frame: (Double) -> Void
+        let click: () -> Void
         let step: (Int) -> Bool
     }
 
@@ -71,6 +72,7 @@ final class SceneCarryTests: XCTestCase {
         let album = Album()
         var size: CGSize
         var ahead = 0.0
+        var click: (() -> Void)?
         var screen: Screen { screens[0] }
         #if LOOM_PORTABLE
         var views: [LoomView] = []
@@ -136,7 +138,7 @@ final class SceneCarryTests: XCTestCase {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".png")
         defer { try? FileManager.default.removeItem(at: file) }
         XCTAssertTrue(loom_host_capture(file.path, Float(size.width), Float(size.height), 2, { _, _, scale, _ in SceneCarryTests.film?.frame(Double(scale)) },
-                                        { _, _, _, _, _, _ in }, { _, _, _, _, _ in }, { _, _, _ in }, { SceneCarryTests.film?.step(Int($0)) ?? false }))
+                                        { _, _, _, _, _, _ in SceneCarryTests.film?.click() }, { _, _, _, _, _ in }, { _, _, _ in }, { SceneCarryTests.film?.step(Int($0)) ?? false }))
         return try Data(contentsOf: file)
     }
 
@@ -170,6 +172,9 @@ final class SceneCarryTests: XCTestCase {
             let picture = try self.picture(size, Film(frame: { scale in
                 painted += 1
                 _ = screen.frame(stage.size, scale: scale, time: time)
+            }, click: {
+                stage.click?()
+                stage.click = nil
             }, step: { step in
                 guard step < steps else { return false }
                 time = Double(step + 1) / 120 + stage.ahead
@@ -178,6 +183,7 @@ final class SceneCarryTests: XCTestCase {
                 album.deliver()
                 act(step, stage)
                 loom_host_send_frame(time)
+                if stage.click != nil { loom_host_send_mouse(2, 100, 100, false, 1) }
                 return true
             }))
             return Shown(picture: picture, painted: painted, replayed: stage.screen.painter.replayed, cursor: window.cursor)
@@ -783,6 +789,15 @@ final class SceneCarryTests: XCTestCase {
                     stage.zoom(from, 0)
                 }
                 if step == 2 { stage.zoom(to) }
+            }
+        }
+    }
+
+    func testAZoomThatAClickStartsBetweenTwoFramesMovesFromItsSecondFrameOn() throws {
+        for (name, open) in [("alone", alone(grid)), ("in a view", views([grid])), ("beside a view", views([grid, grid]))] {
+            try compare(3...8, in: open, carried: 5, name) { step, stage in
+                if step == 0 { stage.show(8) }
+                if step == 2 { stage.click = { stage.zoom(5) } }
             }
         }
     }

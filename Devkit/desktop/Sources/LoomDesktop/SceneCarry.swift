@@ -318,7 +318,7 @@ final class SceneCarry {
 }
 
 extension Screen {
-    var awaitsFlights: Bool { painter.animations.awaitsFlights || nested.values.contains(where: \.awaitsFlights) }
+    var awaitsFlights: Bool { runtime.awaitsAnimation || painter.animations.awaitsFlights || nested.values.contains(where: \.awaitsFlights) }
 
     private func followClocks(_ time: Double) {
         clock.follow(time)

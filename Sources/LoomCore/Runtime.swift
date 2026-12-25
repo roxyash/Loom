@@ -5021,6 +5021,8 @@ public final class LoomRuntime {
 
     public var hasPendingChanges: Bool { !changedSlots.isEmpty || pending.needsLayout || !pending.changed.isEmpty || !valueChanges.isEmpty }
 
+    public var awaitsAnimation: Bool { pendingAnimation > 0 && hasPendingChanges }
+
     private func applyChangedSlots() {
         if sourcesStarted && !changedSlots.isEmpty && sourceDeps.intersects(changedSlots) {
             var pass = 0
