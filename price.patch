@@ -1,0 +1,104 @@
+diff --git a/Devkit/gpui/src/desktop/mod.rs b/Devkit/gpui/src/desktop/mod.rs
+index 82685bb8..5a86ada0 100644
+--- a/Devkit/gpui/src/desktop/mod.rs
++++ b/Devkit/gpui/src/desktop/mod.rs
+@@ -1,4 +1,6 @@
+ mod access;
++#[cfg(feature = "capture")]
++mod shots;
+ #[cfg(any(target_os = "linux", target_os = "windows"))]
+ mod address;
+ #[cfg(target_os = "linux")]
+diff --git a/Devkit/gpui/src/desktop/stage.rs b/Devkit/gpui/src/desktop/stage.rs
+index 41db2005..8d50b09a 100644
+--- a/Devkit/gpui/src/desktop/stage.rs
++++ b/Devkit/gpui/src/desktop/stage.rs
+@@ -867,6 +867,9 @@ fn visible_tail(all: &[Item], viewport: Bounds<Pixels>, scale: f32) -> &[Item] {
+     }
+ }
+ 
++#[path = "price.rs"]
++mod price;
++
+ fn clip_run_end(items: &[Item], start: usize) -> usize {
+     let clip = items[start].clip;
+     let mut end = start + 1;
+@@ -886,16 +889,25 @@ impl Scene {
+         let mut last_text: Option<(u32, Rc<text::Block>)> = None;
+         let mut letters = text::Letters::default();
+         let mut i = 0;
++        price::begin(window.scale_factor(), window.viewport_size());
++        price::look(items);
+         while i < items.len() {
+             let end = clip_run_end(items, i);
+             let clip = items[i].clip;
+             let run = &items[i..end];
+             window.with_content_mask(Some(ContentMask { bounds: clip }), |window| {
+                 for (at, item) in (i..).zip(run).filter(|(_, item)| !item.is_outside()) {
++                    let is_hidden = items.get(at + 1).and_then(|next| item.hidden_by(next, window.scale_factor())).is_some();
++                    if price::leaves_out(item, is_hidden) { continue }
+                     let mut paint = |window: &mut Window| match item.curve {
+                         CornerCurve::Circular => item.shape.paint(stops, window, cx, &mut last_text, &mut letters),
+                         curve => window.with_corner_curve(curve, |window| item.shape.paint(stops, window, cx, &mut last_text, &mut letters)),
+                     };
++                    price::veils(at).into_iter().for_each(|bounds| window.paint_quad(fill(bounds, gpui::black())));
++                    if let Some(parts) = price::parts(at) {
++                        parts.into_iter().for_each(|bounds| window.with_content_mask(Some(ContentMask { bounds }), &mut paint));
++                        continue;
++                    }
+                     match items.get(at + 1).and_then(|next| item.hidden_by(next, window.scale_factor())) {
+                         Some(hidden) => hidden::around(clip, hidden).for_each(|bounds| window.with_content_mask(Some(ContentMask { bounds }), &mut paint)),
+                         None => paint(window),
+diff --git a/Devkit/gpui/src/desktop/window.rs b/Devkit/gpui/src/desktop/window.rs
+index 38fb94a0..129c79b0 100644
+--- a/Devkit/gpui/src/desktop/window.rs
++++ b/Devkit/gpui/src/desktop/window.rs
+@@ -209,16 +209,22 @@ pub fn staged_at() -> f64 {
+ }
+ 
+ fn carried_frame(window: &mut Window, cx: &mut App) -> Option<stage::Scene> {
++    #[cfg(feature = "capture")]
++    super::shots::note('a');
+     let time = now();
+     if ASKED.get() || PENDING.with_borrow(|p| p.redraw) || PACED.get().is_some_and(|due| time >= due) || !window.is_visible() || window.is_a11y_active() || access::is_active() {
+         return None;
+     }
++    #[cfg(feature = "capture")]
++    super::shots::note('c');
+     let carried = stage::carry::carried(time)?;
+     media::sweep(cx, window);
+     let scene = carried.into_scene()?;
+     media::read_asked();
+     ARRIVED.take();
+     loom_host_fly();
++    #[cfg(feature = "capture")]
++    super::shots::note('m');
+     Some(scene)
+ }
+ 
+@@ -255,9 +261,16 @@ fn follow(window: &mut Window) {
+     }
+ }
+ 
++#[cfg(feature = "capture")]
++#[inline(never)]
++fn loom_flight_mark(frame: u32) {
++    std::hint::black_box(frame);
++}
++
+ #[cfg(feature = "capture")]
+ fn idles() -> bool {
+     let Some(tick) = TICK.get() else { return false };
++    loom_flight_mark(0);
+     let time = tick();
+     TICK_TIME.set(Some(time));
+     let (asked, arrived) = PENDING.with_borrow_mut(|p| (std::mem::take(&mut p.redraw), std::mem::take(&mut p.arrival)));
+@@ -266,6 +279,8 @@ fn idles() -> bool {
+ }
+ 
+ fn advance(window: &mut Window, cx: &mut App) {
++    #[cfg(feature = "capture")]
++    super::shots::tick(window);
+     let _stage = stages::enter(stages::Stage::Frame);
+     #[cfg(feature = "capture")]
+     if idles() {

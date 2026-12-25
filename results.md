@@ -3,19 +3,28 @@
 Base: check-mix-1 = cfdb4633 (zoom with boxes on main bed25979). Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image swift:6.2.3-noble, Rust 1.100.0, lavapipe of Mesa 25.2.8-0ubuntu0.24.04.5.
 
 - 17:45 UTC: package of cfdb4633 built (Swift 1451 s and library 333 s side by side), it plays. Linked without the lld flags of package.sh, the same Swift program is in every package here. Rust library tests of cfdb4633: 872 passed, 0 failed, 13 ignored. Point 1 is being measured.
-- 17:58 UTC: the counted table of point 1 is running (callgrind over all threads, 4 at a time), since 17:58.
 
-## 1c. Counted prices so far (callgrind, all threads, whole run)
+## 1. The table: what each kind of draw costs in the zoom
 
-`tools/total.sh try2:media-grid-zoom[:LOOM_LEAVE=...]`, M instructions, start and warm-up are in it.
+One kind of draw left out at a time in a throwaway build (`price.patch`, `price.rs`), callgrind over all threads and the whole run (290 steps with warm-up and end), `tools/total.sh try2:media-grid-zoom:LOOM_LEAVE=KIND`, logs/total-1.txt. Main again differs by 0.05 % (verify-boxes). Pixels are those of point 1a. "Clock" = processor time of all threads, section 1b, plus or minus 2 to 4 %.
 
-| left out | all threads | difference | main thread |
-|---|---|---|---|
-| nothing | 81658 | | 2218 |
-| photos | 32561 | -49097 (60.1 %) | 1906 |
-| background of the scroll view | 66052 | -15607 (19.1 %) | 2237 |
+| kind | draws a step | windows a step | M instructions | share | clock |
+|---|---|---|---|---|---|
+| everything, cfdb4633 | | 1.98 | 81658 | 100 % | 100 % |
+| photos | 113.8 | 0.955 | 49097 | 60.1 % | 60 % |
+| background of the scroll view | 1 | 1.000 | 15607 | 19.1 % | 7 % |
+| round boxes, letters, symbols together | 42 | 0.007 without letters | 6082 | 7.4 % | 2 % |
+| boxes that are still painted (photo missing) | 1.8 | 0.021 | not counted alone | | |
+| boxes under photos | 94.5 | 0 (would be 0.954) | 0, dropped by check-mix-1 | | |
+| shadows, paths | 0 | 0 | 0 | | |
+| nothing is drawn at all: clears, present, copies, program | | | 11805 | 14.5 % | 8 % |
+| for comparison: the driver draws no pixel (LP_NO_RAST=1) | | | 11739 | 14.4 % | 19 % |
 
-By the clock the background is about 7 %, not 19 %: its instructions are cheap ones. Both numbers are kept beside each other from here on. The rest of the table is running.
+- There is one pass a step with one sample per pixel. gpui e66a0f5 has no pass with several samples: a path is cut into tiles and its cover is worked out in the shader (wgpu_renderer.rs, `sample_count: 1` everywhere). So no path costs a resolve. In this scene there is no path at all, the symbols come as letters or pictures.
+- No copy of a kept frame: more than 87.5 % of the window change in nearly every step, so gpui draws straight to the target (kept_frame.rs, MOSTLY_CHANGED). Working out the damage is main thread work of gpui and was not counted apart.
+- How often is a pixel painted: 14 % once, 74 % twice, 11 % three times, 0.8 % more often, in the mean 1.98 times. GTK: 1.02 windows of photos over one background, about the same. **The background lies under the photos completely, 86 % of its pixels are covered by later photos.** 12 % of the pixels of the photos are covered by later photos, nearly never a whole photo (3.5 of 114).
+- 88 % of the photo pixels are stretched (the photo flies), 12 % are drawn texel for texel.
+- Photos have no radius, and are drawn with blending and a depth test. Both are fixed in the gpui pipeline "poly_sprites", nothing outside can change them. The same for the division by the alpha of a premultiplied texel, `paint_image` always asks for it.
 
 ## 1b. First prices, by the clock (to look at, the counted table follows)
 

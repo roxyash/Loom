@@ -1,0 +1,10 @@
+threads 25, all 32561.2, main thread 1905.9, others 30655.3 M try2:media-grid-zoom:LOOM_LEAVE=photo rc 0 197 s
+threads 29, all 66051.9, main thread 2237.3, others 63814.6 M try2:media-grid-zoom:LOOM_LEAVE=back rc 0 517 s
+threads 30, all 72821.2, main thread 4102.8, others 68718.4 M try2:media-grid-zoom:LOOM_TRY=veil+back rc 0 520 s
+threads 28, all 81658.5, main thread 2217.6, others 79440.9 M try2:media-grid-zoom rc 0 582 s
+threads 28, all 77642.2, main thread 3475.8, others 74166.4 M try2:media-grid-zoom:LOOM_TRY=veil rc 0 611 s
+threads 27, all 11805.1, main thread 3838.9, others 7966.2 M try2:media-grid-zoom:LOOM_LEAVE=photo+box+round+path+text+shadow+back rc 0 203 s
+threads 27, all 11739.2, main thread 2355.2, others 9384.0 M try2:media-grid-zoom:LP_NO_RAST=1 rc 0 119 s
+threads 28, all 73068.9, main thread 4118.6, others 68950.3 M try2:media-grid-zoom:LOOM_TRY=split rc 0 770 s
+threads 29, all 67910.8, main thread 2831.1, others 65079.6 M try2:media-grid-zoom:LOOM_TRY=back rc 0 788 s
+threads 29, all 75576.4, main thread 1998.5, others 73577.9 M try2:media-grid-zoom:LOOM_LEAVE=round+path+text+shadow rc 0 747 s
