@@ -42,6 +42,7 @@ struct ShownChildren: Sequence, IteratorProtocol {
 enum Trial {
     private static let names = Set((ProcessInfo.processInfo.environment["TRY"] ?? "").split(separator: ",").map(String.init))
     static let away = names.contains("away")
+    static let unseen = names.contains("unseen")
     static let calm = names.contains("calm")
     static let bare = names.contains("norows")
     static let blank = names.contains("nopaint")
@@ -163,6 +164,7 @@ final class Painter {
     }
     private var hidesDividers = false
     private var isCalm = false
+    private var seesTransition = false
     private var skipsContainers = false
     private var replays = false
     var reusesRows = true
@@ -332,7 +334,7 @@ final class Painter {
         replays = reusesRows && isCalm && swells.isEmpty && externalGlassPresses.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil && flights == nil
         if !transitions.isEmpty {
             if !Trial.calm { isCalm = false }
-            again(1.0 / 60)
+            if !Trial.unseen { again(1.0 / 60) }
         }
         skipsContainers = reusesChildren && !holdsContent && !usesBlend && !pinsHeaders && (transitions.isEmpty || Trial.calm) && rowMoves.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
         startRows()
@@ -346,7 +348,9 @@ final class Painter {
         let look = look(root)
         liftedCanvas = nil
         (held, lifted, heldClips, front) = ([], [], [], holdsContent ? (root, canvas) : nil)
+        seesTransition = false
         if !look.hidden, !Trial.blank { draw(root, look, canvas, canvas.t.area(bounds)) }
+        if Trial.unseen, !transitions.isEmpty, seesTransition || !held.isEmpty || !lifted.isEmpty { again(1.0 / 60) }
         if let reorder, let liftedCanvas { lift(reorder, liftedCanvas) }
         if !effectClocks.isEmpty { effectClocks = effectClocks.filter { $0.value.isNeeded } }
         let oldest = oldestTurn
@@ -890,6 +894,10 @@ final class Painter {
         if !raised, let tabs, tabs.pickup === e { return }
         arrive(e, in: canvas.place)
         let moving = transitions.pose(e)
+        if Trial.unseen, !seesTransition, let moving {
+            let rest = canvas.t.area(e.layerFrame), shifted = canvas.t.area(e.layerFrame.offsetBy(dx: moving.offset.x, dy: moving.offset.y))
+            seesTransition = rest.touches(visible, within: 60) || shifted.touches(visible, within: 60)
+        }
         if let offset = moving?.offset { canvas.t = canvas.t.moved(Double(offset.x), Double(offset.y)) }
         if raisedTabs == nil, let tabs, e === tabs.container, e !== tabs.group { drawMarker(tabs, canvas.moved(Double(e.frame.minX), Double(e.frame.minY), opacity: 1)) }
         let leaf = !e.hasChildren
