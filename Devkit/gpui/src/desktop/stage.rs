@@ -118,6 +118,7 @@ struct Outline {
     bounds: Bounds<Pixels>,
     area: Bounds<Pixels>,
     key: u64,
+    steps: Option<Rc<(PathStyleKey, Vec<Step>)>>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -182,6 +183,43 @@ impl CachedPath {
 
     fn outlines(&self, key: u64, style: PathStyleKey, steps: &[Step]) -> bool {
         self.outline.key == key && self.style == style && self.steps == steps
+    }
+}
+
+impl Outline {
+    fn shifted(&self, [across, down]: [f64; 2]) -> Option<Self> {
+        let (style, steps) = &**self.steps.as_ref()?;
+        let at = |x: f32, y: f32| [(f64::from(x) + across) as f32, (f64::from(y) + down) as f32];
+        let steps: Vec<Step> = steps
+            .iter()
+            .map(|step| match *step {
+                Step::Move(x, y) => {
+                    let [x, y] = at(x, y);
+                    Step::Move(x, y)
+                }
+                Step::Line(x, y) => {
+                    let [x, y] = at(x, y);
+                    Step::Line(x, y)
+                }
+                Step::Cubic([ax, ay, bx, by, x, y]) => {
+                    let ([ax, ay], [bx, by], [x, y]) = (at(ax, ay), at(bx, by), at(x, y));
+                    Step::Cubic([ax, ay, bx, by, x, y])
+                }
+                Step::Close => Step::Close,
+            })
+            .collect();
+        let builder = roomy(&steps).with_style(match *style {
+            PathStyleKey::Fill(even_odd) => PathStyle::Fill(FillOptions { fill_rule: if even_odd { FillRule::EvenOdd } else { FillRule::NonZero } }),
+            PathStyleKey::Stroke { width, cap, join, miter } => PathStyle::Stroke(StrokeOptions {
+                line_width: f32::from_bits(width),
+                line_cap: [LineCap::Butt, LineCap::Round, LineCap::Square][cap.min(2) as usize],
+                line_join: [LineJoin::Miter, LineJoin::Round, LineJoin::Bevel][join.min(2) as usize],
+                miter_limit: f32::from_bits(miter),
+            }),
+        });
+        let path = contours(&steps, builder)?;
+        let by = point(px(across as f32), px(down as f32));
+        Some(Self { path, bounds: self.bounds + by, area: self.area + by, key: path_key(*style, &[], &steps), steps: Some(Rc::new((*style, steps))) })
     }
 }
 
@@ -827,6 +865,7 @@ impl Item {
                 own = sides(bounds);
                 radius = radii.top_left.into();
             }
+            Shape::Path(outline, _) => own = sides(&outline.bounds),
             _ => {}
         }
         let clip = sides(&self.clip);
@@ -899,6 +938,7 @@ impl Scene {
                     Shape::Image(media::Draw { bounds: area(bounds), image: area(image), radii: draw.radii, opacity: draw.opacity, data: draw.data.clone() })
                 }
                 Shape::Shadow(bounds, radii, shadow) if keeps => Shape::Shadow(area(carried(bounds)), *radii, shadow.clone()),
+                Shape::Path(outline, fill) if keeps => Shape::Path(outline.shifted([then[0] - now[0], then[1] - now[1]])?, *fill),
                 Shape::Text(id, line, x, baseline, scale, zooms, alpha, color) if keeps => {
                     let [x, y] = [(*x, 0), (*baseline, 1)].map(|(at, i)| then[i] + super::places::tidy(f64::from(at) - now[i], f64::from(at)));
                     Shape::Text(*id, *line, x as f32, y as f32, *scale, *zooms, *alpha, *color)
@@ -1605,7 +1645,8 @@ fn build(s: &mut Stage, style: PathStyleKey, builder: impl FnOnce(PathBuilder, &
         PathStyleKey::Stroke { width, join, miter, .. } => (f32::from_bits(width), if join == 0 { point_reach(&s.steps, f32::from_bits(miter)) } else { STROKE_REACH }),
     };
     let bounds = extent(&s.steps, width / 2.);
-    let outline = Outline { path, bounds, area: bounds.dilate(px(reach * width / 2. + 1.)), key };
+    let steps = (super::places::binds() && s.dash.is_empty()).then(|| Rc::new((style, s.steps.clone())));
+    let outline = Outline { path, bounds, area: bounds.dilate(px(reach * width / 2. + 1.)), key, steps };
     if let Some(index) = set {
         if s.paths.is_empty() {
             s.paths.resize_with(PATH_CACHE_SETS, || [None, None]);

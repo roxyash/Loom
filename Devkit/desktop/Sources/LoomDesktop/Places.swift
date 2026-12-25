@@ -24,6 +24,8 @@ private func loom_flight_fade(_ item: UInt32)
 private func loom_flight_until(_ time: Double)
 @_silgen_name("loom_flight_hold")
 private func loom_flight_hold(_ why: UInt32)
+@_silgen_name("loom_flight_refuse")
+private func loom_flight_refuse(_ why: UInt32)
 @_silgen_name("loom_flight_postpone")
 private func loom_flight_postpone(_ count: UInt32)
 @_silgen_name("loom_flight_late")
@@ -147,10 +149,11 @@ final class Places {
 
     func slides(_ e: Element, at: Double) -> Bool {
         let id = ObjectIdentifier(e), length = Double(e.frame.height), limit = length / 2 - 60
-        guard Self.slides, let slope = slopes[id], slope.element === e else { return false }
+        guard Self.slides, let slope = slopes[id], slope.element === e else { return refuse("1") }
         if !Self.isLate { heading = (id, e.scrollOffset.y < slope.offset.y ? limit : 0, e.scrollOffset.y > slope.offset.y ? limit : 0, .max) }
-        guard var knob = slope.knob, let rect = Painter.scrollIndicator(e), rect.minX == knob.rect.minX, rect.size == knob.rect.size,
-              e.scrollOffset.x == slope.offset.x, abs(Double(e.scrollOffset.y - slope.first.y)) <= limit else { return false }
+        guard abs(Double(e.scrollOffset.y - slope.first.y)) <= limit else { return refuse("4") }
+        guard var knob = slope.knob else { return refuse("2") }
+        guard let rect = Painter.scrollIndicator(e), rect.minX == knob.rect.minX, rect.size == knob.rect.size, e.scrollOffset.x == slope.offset.x else { return refuse("3") }
         func top(_ offset: CGPoint) -> Double { slope.canvas.scrolled(offset, slid: .zero).ty }
         func top(_ rect: CGRect) -> Double { Double(knob.canvas.t.apply(rect.origin).y) }
         loom_flight_slide(slope.owner, top(e.scrollOffset) - top(slope.offset), knob.owner, top(rect) - top(knob.rect), at)
@@ -291,6 +294,11 @@ final class Places {
     }
 
     func hold(_ why: Unicode.Scalar) { loom_flight_hold(why.value) }
+
+    func refuse(_ why: Unicode.Scalar) -> Bool {
+        loom_flight_refuse(why.value)
+        return false
+    }
 
     func finish() {
         if Self.isLate {

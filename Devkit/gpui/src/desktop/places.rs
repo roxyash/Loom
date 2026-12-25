@@ -133,6 +133,7 @@ struct Held {
 
 #[derive(Default)]
 struct Book {
+    all: String,
     laters: Vec<Option<Later>>,
     is_part: bool,
     photos: Vec<(usize, media::Photo)>,
@@ -177,6 +178,8 @@ thread_local! {
     static REACH: Cell<[f64; 2]> = const { Cell::new([0.; 2]) };
     static NEXT: Cell<Option<Option<f64>>> = const { Cell::new(None) };
     static WHYS: RefCell<String> = const { RefCell::new(String::new()) };
+    static ASKED: Cell<char> = const { Cell::new('-') };
+    static ALL: RefCell<Vec<(i32, String)>> = const { RefCell::new(Vec::new()) };
     static AHEAD: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
@@ -619,7 +622,20 @@ pub fn loom_flight_until(time: f64) {
 
 #[ffi_export]
 pub fn loom_flight_hold(why: u32) {
-    BOOK.with_borrow_mut(|book| book.why = book.why.or(char::from_u32(why)));
+    let why = char::from_u32(why).unwrap_or('?');
+    BOOK.with_borrow_mut(|book| {
+        book.why = book.why.or(Some(why));
+        if !book.all.contains(why) {
+            book.all.push(why);
+        }
+    });
+}
+
+#[ffi_export]
+pub fn loom_flight_refuse(why: u32) {
+    if ASKED.get() != 'n' {
+        ASKED.set(char::from_u32(why).unwrap_or('?'));
+    }
 }
 
 #[ffi_export]
@@ -786,12 +802,19 @@ fn moves(time: f64, progress: Progress) -> Result<stage::Scene, char> {
 pub fn moved(time: f64) -> Option<stage::Scene> {
     let made = moves(time, PROGRESS.get()?);
     because(made.as_ref().err().copied().unwrap_or('m'));
+    if let Err(why) = made {
+        let all = BOOK.with_borrow(|book| if book.all.is_empty() { why.to_string() } else { book.all.clone() });
+        ALL.with_borrow_mut(|steps| steps.push((TICK.get(), all)));
+    }
     made.ok()
 }
 
 pub fn asked() {
     if flight::mode() == 5 {
-        because('n');
+        because(match ASKED.take() {
+            '-' | '\0' => 'n',
+            why => why,
+        });
     }
 }
 
@@ -804,6 +827,7 @@ pub fn ticked() {
     if TICK.get() == LAST {
         let (owners, items) = BOOK.with_borrow(|book| (book.owners.len(), book.base.len()));
         WHYS.with_borrow(|whys| eprintln!("places: {owners} owners {items} shapes; from step 0: {}", whys.get(WARM as usize..).unwrap_or(whys)));
+        ALL.with_borrow(|steps| eprintln!("every reason: {}", steps.iter().map(|(step, all)| format!("{step}:{all}")).collect::<Vec<_>>().join(" ")));
         AHEAD.with_borrow(|all| eprintln!("ahead, up to the drawn step: came in / never did:{all}"));
     }
     let shoots = SHOTS.with_borrow_mut(|shots| {
