@@ -7,6 +7,9 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image 
 - Compiles, debug with all tests, no fix needed.
 - testRowsThatAWheelBuildsWhileTheirListFliesAreShown, wheel -12, -15, -18, steps 4 to 24: **passes, every picture is equal** (on check-wheel-6 it differed after step 8 with all three).
 
+### 2. The same test with `meetRows` as on check-wheel-7
+Fails with all three wheels after step 8 (switch by scripts/mut8.py, same build). With the fix it passes and moves 13, 13 and 12 of 26 steps, 6 wanted. So the test reaches its fault.
+
 ## check-wheel-6 3dedac93
 ### a. Compile and gpui tests
 - Host library, all Swift sources and all tests of Devkit/desktop, debug: compile, no fix needed.
