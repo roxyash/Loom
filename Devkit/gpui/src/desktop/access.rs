@@ -400,6 +400,17 @@ fn record_active(was_active: bool, is_active: bool) {
     }
 }
 
+#[cfg(test)]
+pub(super) fn place_for_test(x: f32) {
+    let info = LoomAccessNode { x, y: 0., w: 40., h: 40., role: 1, flags: 0, value: 0., low: 0., high: 0. };
+    loom_access_node(7, 0, info, c"Tile".into(), c"".into(), c"".into());
+}
+
+#[cfg(test)]
+pub(super) fn shown_places() -> Vec<f32> {
+    TREE.with_borrow(|tree| tree.shown.nodes.iter().map(|node| node.info.x).collect())
+}
+
 #[cfg(all(test, target_os = "windows"))]
 pub(super) fn set_active_for_test(active: bool) {
     TREE.with_borrow_mut(|tree| tree.set_active(active));
