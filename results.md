@@ -3,7 +3,9 @@
 Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
 ## check-wheel-20 dc387e29
-**Compiles: host library, all Swift sources and all tests, debug. No fix needed.** Tests are running.
+**Compiles: host library, all Swift sources and all tests, debug. No fix needed.** QuietPointerTests: 11 of 11 pass.
+
+SceneCarryTests, every step: no picture differs so far. **testAWheelDuringAZoomMovesTheKeptScene moves 13 steps with wheel -30, 14 are wanted**; -6 and -14 reach their 16 and 23. The steps follow.
 
 ## check-wheel-18 6f11c377
 - Compiles, debug with all tests, no fix needed.
@@ -107,6 +109,18 @@ The scatter of main is 0.06 % of the mean. The ten dearest steps of main: 34.23 
 
 check-wheel-14 3c82bbc4 (scripts/cg3.sh): tap 12.655 mean, 43.47 p99, 52.00 max, 53 moved; without a tap 3.679 mean, 40.78 p99, 45.54 max, 170 moved.
 
+**With the press fade, check-wheel-18 6f11c377, beside main and check-wheel-10 (scripts/app18.sh):**
+
+| variant | | mean of 240 | median | p95 | p99 | max | moved |
+|---|---|---|---|---|---|---|---|
+| tap | main | 16.079 | 17.94 | 22.08 | 47.64 | 52.02 | 0 |
+| | check-wheel-10 | 12.755 | 17.20 | 22.15 | 43.66 | 52.16 | 53 |
+| | **check-wheel-18** | **4.859 (-70 %)** | 3.05 | 18.70 | 43.59 | **53.75** | 170, mean 3.13 |
+| without a tap | main | 14.418 | 17.18 | 20.98 | 44.66 | 47.52 | 0 |
+| | check-wheel-18 | **3.685 (-74 %)** | 2.56 | 16.68 | 40.85 | 45.70 | 170, mean 2.81 |
+
+One number is worse than main: the dearest single frame with a tap, 53.75 against 52.02 (+3.3 %; check-wheel-10 had 52.16).
+
 ## Step 5: what it costs where nothing flies (check-wheel-14 3c82bbc4 against main bed25979)
 `scripts/cg3.sh`: tools/count.sh, main thread, million user instructions per step, all 240 steps, main twice. Not 3ebe28bb and e45ad74f as first asked, because newer states replaced them.
 
@@ -120,6 +134,9 @@ check-wheel-14 3c82bbc4 (scripts/cg3.sh): tap 12.655 mean, 43.47 p99, 52.00 max,
 | | check-wheel-14 | 9.918 | 7.560 | 30.00 | 45.46 | 51.66 |
 
 search-typing: the same mean, p99 and max a little lower. chat-fling-live: the mean is 0.003 to 0.006 above the two plays of main (0.04 to 0.07 %), the two plays of main are 0.003 apart. So strictly it is a hair above the scatter, p99 is lower. No step is moved in either scene. The later press fade (check-wheel-18) is not in these numbers.
+
+## Step 6: complete LoomDesktop suite on check-wheel-18
+3543 tests without SceneCarryTests, 2 processes side by side: 2 skipped, 1 failing: TabGroupTests.testTheMarkerHasTheLookOfTheMac, line 499, 0.6095 against 0.6308 with 0.001 allowed. Alone it passes 3 of 3 times on check-wheel-10, 18 and 20 each, its whole class passes on 10 and 18, and in the suite of check-wheel-10 it passed. The line compares two values that are read one after the other from a running animation, so a loaded machine is the likely cause. Not proven, and not run on main. ZoneDataTests pass with the program beside the bundle.
 
 ## Step 6: complete LoomDesktop suite on check-wheel-10
 3543 tests without SceneCarryTests (scripts/suite2.sh, 2 processes side by side, other builds beside them): 2 skipped, 1 failing: ZoneDataTests.testTheProgramUsesTheFilesUnlessTheUserNamesAFolder. **That is my copy of the bundle**: the test starts the program `LoomDesktop` beside the bundle and I had not copied it. In the build folder, where the program is, it passes (run on check-wheel-13). DesktopStageTests.testATurnedPictureAndAFadeReachTheScreen passed.

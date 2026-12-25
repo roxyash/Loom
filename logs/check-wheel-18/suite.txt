@@ -1,0 +1,10 @@
+tests 3543
+part n0.aa rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 93.963 (93.963) seconds
+part n1.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 202.616 (202.616) seconds
+part n0.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 123.32 (123.32) seconds
+part n0.ac rc 0 	 Executed 372 tests, with 1 failure (0 unexpected) in 122.28 (122.28) seconds
+part n1.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 196.267 (196.267) seconds
+part n1.ac rc 0 	 Executed 371 tests, with 0 failures (0 unexpected) in 13.236 (13.236) seconds
+failing:
+      1 TabGroupTests.testTheMarkerHasTheLookOfTheMac
+rc done
