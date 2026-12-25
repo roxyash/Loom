@@ -213,6 +213,19 @@ final class MatchedGeometryTests: XCTestCase {
         check(try look(stage).frame, -50, 0, 40, 40)
     }
 
+    func testAViewDeepInsideABlockThatFadesInMovesFromTheFirstFrame() throws {
+        let square = Self.square
+        let stage = try stage("""
+        if on { ZStack(alignment: .topLeading) { VStack(spacing: 0) { \(square).matchedGeometry("m").animation("linear", duration: 1).id("new") } }.margin(leading: 100).transition("fade/1/linear") }
+        else { \(square).matchedGeometry("m") }
+        """)
+        _ = stage.frame(0)
+        XCTAssertNotNil(change(stage, at: 1))
+        check(try look(stage).frame, -100, 0, 40, 40)
+        _ = stage.frame(1.5)
+        check(try look(stage).frame, -50, 0, 40, 40)
+    }
+
     func testTheOldViewIsNotDrawnTwiceInsideABlockThatFadesOut() throws {
         let square = Self.square
         let stage = try stage("""
