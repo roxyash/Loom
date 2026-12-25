@@ -1,6 +1,6 @@
 #!/bin/bash
 # count-qt.sh SCENE... : callgrind for the Qt program, user instructions per step of the 240 steps, main thread and render thread
-# like count.sh of the tools: same flags, same start of the instrumentation, one part per mark. JOBS at a time (default 2). BASIC=1: basic render loop
+# only the main thread is cut into steps (a dump by function takes the thread that calls it), so BASIC=1 is the run where drawing is counted too. Step f is part f + 32. JOBS at a time (default 2). BASIC=1: basic render loop, everything on the main thread
 : "${R:=$HOME/r}"; export R K=${K:-$HOME/kit/tools} H=$(cd "$(dirname "$0")" && pwd)
 export LP_NO_RAST=1 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json QT_QPA_PLATFORM=xcb QT_HASH_SEED=0; unset WAYLAND_DISPLAY
 [ -n "$BASIC" ] && export QSG_RENDER_LOOP=basic

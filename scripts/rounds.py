@@ -29,7 +29,7 @@ def pss(pid):
     except OSError: return None
     return sum(int(l.split()[1]) for l in lines if l.startswith(("Pss:", "SwapPss:"))) / 1024
 def play(side, scene):
-    tag = f"{kind}-{scene}-{side}"; path = (out / f"{tag}.meter").resolve(); path.unlink(missing_ok=True)
+    tag = f"{kind}-{scene}-{side}-{os.environ['DISPLAY'][1:]}"; path = (out / f"{tag}.meter").resolve(); path.unlink(missing_ok=True)
     report = (out / f"{tag}.report").resolve(); report.unlink(missing_ok=True)
     assert not windows(scene), "the display is not empty"
     pinned = ["taskset", "-c", cores] if cores != "-" else []
