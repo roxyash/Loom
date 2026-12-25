@@ -576,12 +576,16 @@ pub fn is_opaque(image: &RenderImage) -> bool {
         }
         let are_opaque = |pixels: &[[u8; 4]]| pixels.iter().fold(u32::MAX, |all, pixel| all & u32::from_le_bytes(*pixel)) >> 24 == 255;
         let opaque = image.as_bytes(0).is_some_and(|bytes| !bytes.is_empty() && bytes.as_chunks::<4>().0.chunks(OPAQUE_BLOCK).all(are_opaque));
-        if known.len() >= 2048 {
-            known.clear();
-        }
-        known.insert(image.id.0, opaque);
+        learn(known, image, opaque);
         opaque
     })
+}
+
+fn learn(known: &mut HashMap<usize, bool>, image: &RenderImage, opaque: bool) {
+    if known.len() >= 2048 {
+        known.clear();
+    }
+    known.insert(image.id.0, opaque);
 }
 
 pub struct Draw {
@@ -628,6 +632,7 @@ impl Draw {
             window.paint_image(bounds, image, self.radii, data, 0, false)
         });
         if let Err(e) = painted {
+            OPAQUE.with_borrow_mut(|known| learn(known, &self.data, false));
             eprintln!("Loom image: {e}");
         }
     }
