@@ -33,6 +33,8 @@ final class SceneCarry {
     private(set) var isLate = false
     private var isResuming = false
     private var waits = false
+    private var isBusy = false
+    private var reopens = false
     private var awaited: (part: UInt32, photo: UInt32)?
     private var time = 0.0
     private var parts: UInt32 = 0
@@ -62,8 +64,8 @@ final class SceneCarry {
     }
 
     func begin(at time: Double, changes: Bool, if isPlain: Bool) {
-        isOpen = isPlain && (changes || flies)
-        (self.time, flies, waits, awaited, parts) = (time, false, false, nil, 0)
+        isOpen = isPlain && (changes || flies || reopens)
+        (self.time, flies, waits, awaited, parts, isBusy, reopens) = (time, false, false, nil, 0, !isPlain, false)
         paces.removeAll(keepingCapacity: true)
         open.removeAll(keepingCapacity: true)
         guard isOpen else { return }
@@ -110,9 +112,9 @@ final class SceneCarry {
     }
 
     func follows(_ isFlight: @autoclosure () -> Bool) -> Bool {
-        guard isOpen, isFlight() else { return false }
-        flies = true
-        return true
+        guard isOpen || isBusy, isFlight() else { return false }
+        if isOpen { flies = true } else { reopens = true }
+        return isOpen
     }
 
     func enter(_ area: Area, flying element: Element? = nil, by scale: Double = 1, slides: Bool = false, margin: Double = .infinity, cuts: Bool = false, snaps: Bool = false, isSeen: Bool = true) {

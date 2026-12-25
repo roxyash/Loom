@@ -289,6 +289,17 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    func testAZoomIsKeptAgainAfterATap() throws {
+        for steps in [13, 14, 20, 60, 90] {
+            try compare(steps, of: tiles(""), carried: min(steps, 72) - 12) { step, stage in
+                let point = CGPoint(x: 120, y: 40)
+                if step == 2 { stage.zoom(5, 0.6) }
+                if step == 5 { stage.screen.down(point, button: 0, clicks: 1, modifiers: 0) }
+                if step == 9 { stage.screen.up(point, button: 0, clicks: 1, modifiers: 0) }
+            }
+        }
+    }
+
     func testAPointerThatHoversOverMovingTilesIsShown() throws {
         let tile = "Rect().fill(\"surface\").hoverColor(\"#0000ff\").fillWidth().fillHeight().margin(6)"
         try disturb(tiles(tile), "hover") { step, stage in
