@@ -149,6 +149,15 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    private func page(_ source: String) -> Opening {
+        { size in
+            let window = try Screen(document: LoomCompiler.compile("Media(\"content\").fillWidth().fillHeight()"), title: "", size: size, state: [:])
+            let screen = try Screen(document: LoomCompiler.compile(source), title: "", size: size, state: [:])
+            window.embedded = { $0 == "content" ? screen : nil }
+            return Stage(window, showing: [screen], size)
+        }
+    }
+
     private func play(_ open: Opening, _ steps: Int, carries: Bool, _ act: (Int, Stage) -> Void) throws -> Shown {
         let size = CGSize(width: 240, height: 320), stage = try open(size), screen = stage.root, photo = stage.photo, album = stage.album
         defer {
@@ -817,7 +826,7 @@ final class SceneCarryTests: XCTestCase {
     }
 
     func testAZoomThatAClickStartsBetweenTwoFramesMovesFromItsSecondFrameOn() throws {
-        for (name, open) in [("alone", alone(grid)), ("in a view", views([grid])), ("beside a view", views([grid, grid]))] {
+        for (name, open) in [("alone", alone(grid)), ("in a page", page(grid)), ("in a view", views([grid])), ("beside a view", views([grid, grid]))] {
             try compare(3...8, in: open, carried: 5, name) { step, stage in
                 if step == 0 { stage.show(8) }
                 if step == 2 { stage.click = { stage.zoom(5) } }
