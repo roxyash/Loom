@@ -39,7 +39,8 @@ Peak memory (VmHWM), five runs in turns, MB, median [min to max]:
 
 All inside the scatter of base against base. The 2 MB less that check-send-1 had in the chat are not there with check-send-3.
 Pictures: 240 of 240 steps equal, byte for byte, in all seven scenes of section 4, base again and send3.
-NOT measured: the doubled pixels of a LARGE turned picture. The pictures that turn in these scenes are small. From reading, `painter::image` clones the pixels, so a picture of N bytes costs N more as long as it is shown, up to the 33.5 MB the author names. No scene here shows that case, so this result does not clear it: a scene with a large turned layer is needed, or an image that shares the pixels (EffectContents takes a Vec today, and the gpui fork stays unchanged). The complete Swift suite was not run again on check-send-3.
+NOT measured: the doubled pixels of a LARGE turned picture. The pictures that turn in these scenes are small. From reading, `painter::image` clones the pixels, so a picture of N bytes costs N more as long as it is shown, up to the 33.5 MB the author names. No scene here shows that case, so this result does not clear it: a scene with a large turned layer is needed, or an image that shares the pixels (EffectContents takes a Vec today, and the gpui fork stays unchanged).
+Complete suite of Devkit/desktop with the host library of 714606b8 (`scripts/suite3.sh`, the marked one): 3559 run, 2 skipped, the same 2 SceneCarryTests fail with the same 13 messages as on the base, nothing else.
 
 ## Summary of check-send-1 (all seven points done)
 
