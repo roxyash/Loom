@@ -12,18 +12,31 @@ Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image swift:6.2.3-nobl
 ## Counts
 The branches are on 5985f907 now, as READ-FIRST and ready.md ask: boxes 3bd4f18f, search 916937fa, again 08f72508, all 6e1c3227. Each tree is the measured one plus the one line of 5985f907, which every measured program had as a patch. So all numbers below hold for them.
 
-media-grid-zoom so far, two plays each: main 13.127, boxes 12.842 (-2.17 %), search 13.122 (-0.03 %), all 12.706 (-3.20 %).
+The media scenes, three plays each (`scripts/rows.py`, p99 and max are means over the plays):
+
+| scene | side | mean | of the plays | to main | median | p95 | p99 | max |
+|---|---|---|---|---|---|---|---|---|
+| media-grid-zoom | main | 13.125 | 13.129, 13.124, 13.123 | | 12.739 | 20.35 | 39.81 | 47.07 |
+| | boxes | 12.841 | 12.844, 12.840, 12.838 | **-2.17 %** | 12.502 | 19.66 | 39.74 | 46.53 |
+| | search | 13.123 | 13.114, 13.130, 13.125 | -0.02 % | 12.738 | 20.20 | 39.82 | 47.07 |
+| | all | 12.706 | 12.709, 12.704, 12.705 | **-3.20 %** | 12.339 | 19.46 | 39.70 | 46.11 |
+| media-grid-fling | main | 5.148 | 5.153, 5.148, 5.143 | | 4.292 | 8.64 | 9.97 | 13.38 |
+| | boxes | 4.962 | 4.947, 4.983, 4.957 | **-3.61 %** | 4.137 | 8.44 | 9.82 | 13.17 |
+| | search | 5.153 | 5.147, 5.153, 5.159 | +0.08 % | 4.293 | 8.61 | 9.78 | 13.40 |
+| | all | 4.971 | 4.963, 4.971, 4.981 | **-3.44 %** | 4.131 | 8.55 | 10.15 | 13.18 |
+
+Three more plays of the fling for main and search are running.
 
 M user instructions of the main thread per step, all 240 steps (`scripts/counts.sh`, `tools/count.sh PKG:SCENE`, table by scripts/rows.py). Main b692297d.
 
 | scene | main | search | all |
 |---|---|---|---|
-| search-typing | 9.816 (first value, main is played twice more) | 8.523 (-13.2 %) | 8.522 (-13.2 %) |
+| search-typing | 9.816 | 8.523 (-13.2 %) | 8.522 (-13.2 %) |
 | chat-fling-live | 8.108, 8.110 | 8.109 (+0.00 %) | 8.101 (-0.10 %) |
 | sticker-grid-fling | 8.225, 8.221 | 8.224 (+0.01 %) | 8.218 (-0.06 %) |
 
 **894f50af and be5ba68b took nothing of the gain of search: 13 % are left, far over the limit of 3 %.** The other scenes are running.
-The first two plays of main in search-typing lost their parts to a collector that a stopped count had left behind. One of the two came out complete (890 parts, 9.816), but it is not used until it is confirmed.
+The first two plays of main in search-typing lost their parts to a collector that a stopped count had left behind. One came out complete (890 parts, 9.816). verify-search has 9.817 to 8.524, -13.17 %, for the same change on b4c0e82a, so main was not played again.
 
 ## Pictures
 Steps of 240 whose picture is that of main b692297d, byte for byte (`scripts/pairs.sh`, it runs `tools/pair.sh SCENE - main main+ boxes search all`, wgpu on lavapipe):

@@ -17,3 +17,57 @@ all-media-grid-zoom-P_2 rc 0, parts 890, 458 s, all 4ab9f1eb20701f987f4ba2bfff52
 main-media-grid-fling-P_3 rc 0, parts 890, 285 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
 main-media-grid-zoom-P_3 rc 0, parts 890, 350 s, main b692297d861a32c10d4fe76d7ef50df4ca03ca18
 boxes-media-grid-fling-P_3 rc 0, parts 890, 275 s, boxes 33071011683a952c1beccc6091d4740f96617df7 program of main
+boxes-media-grid-zoom-P_3 rc 0, parts 890, 348 s, boxes 33071011683a952c1beccc6091d4740f96617df7 program of main
+search-media-grid-fling-P_3 rc 0, parts 890, 245 s, search a272c1f13f666790bbb22e80af7e702e45e51c8e lib main
+all-media-grid-fling-P_3 rc 0, parts 890, 243 s, all 4ab9f1eb20701f987f4ba2bfff52be197005a0fe lib boxes
+search-media-grid-zoom-P_3 rc 0, parts 890, 313 s, search a272c1f13f666790bbb22e80af7e702e45e51c8e lib main
+all-media-grid-zoom-P_3 rc 0, parts 890, 302 s, all 4ab9f1eb20701f987f4ba2bfff52be197005a0fe lib boxes
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-media-grid-zoom-P_1                   13.129  12.717   20.25   39.80   47.04     238   13.24      0   0.000     2  0.349
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-media-grid-fling-P_1                   5.153   4.302    8.65   10.03   13.38     240    5.15      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+boxes-media-grid-zoom-P_1                  12.844  12.503   19.79   39.72   46.57     238   12.95      0   0.000     2  0.347
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+boxes-media-grid-fling-P_1                  4.947   4.133    8.46    9.83   13.16     240    4.95      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search-media-grid-zoom-P_1                 13.114  12.717   20.32   39.84   47.08     238   13.22      0   0.000     2  0.349
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search-media-grid-fling-P_1                 5.147   4.265    8.70    9.86   13.40     240    5.15      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all-media-grid-zoom-P_1                    12.709  12.345   19.49   39.70   46.12     238   12.81      0   0.000     2  0.347
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all-media-grid-fling-P_1                    4.963   4.130    8.57   10.65   13.18     240    4.96      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-media-grid-zoom-P_2                   13.124  12.785   20.55   39.81   47.06     238   13.23      0   0.000     2  0.347
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-media-grid-fling-P_2                   5.148   4.321    8.65    9.71   13.38     240    5.15      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+boxes-media-grid-zoom-P_2                  12.840  12.504   19.60   39.73   46.51     238   12.95      0   0.000     2  0.349
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+boxes-media-grid-fling-P_2                  4.983   4.174    8.46    9.80   13.17     240    4.98      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search-media-grid-zoom-P_2                 13.130  12.782   20.15   39.79   47.05     238   13.24      0   0.000     2  0.345
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search-media-grid-fling-P_2                 5.153   4.319    8.51   10.01   13.39     240    5.15      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all-media-grid-zoom-P_2                    12.704  12.332   19.49   39.69   46.12     238   12.81      0   0.000     2  0.346
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all-media-grid-fling-P_2                    4.971   4.132    8.48    9.46   13.17     240    4.97      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-media-grid-zoom-P_3                   13.123  12.714   20.25   39.82   47.12     238   13.23      0   0.000     2  0.346
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-media-grid-fling-P_3                   5.143   4.253    8.62   10.17   13.37     240    5.14      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+boxes-media-grid-zoom-P_3                  12.838  12.499   19.58   39.75   46.49     238   12.94      0   0.000     2  0.346
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+boxes-media-grid-fling-P_3                  4.957   4.106    8.41    9.83   13.17     240    4.96      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search-media-grid-zoom-P_3                 13.125  12.714   20.13   39.82   47.08     238   13.23      0   0.000     2  0.348
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+search-media-grid-fling-P_3                 5.159   4.294    8.62    9.47   13.40     240    5.16      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all-media-grid-zoom-P_3                    12.705  12.340   19.39   39.72   46.11     238   12.81      0   0.000     2  0.348
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+all-media-grid-fling-P_3                    4.981   4.131    8.60   10.35   13.18     240    4.98      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
