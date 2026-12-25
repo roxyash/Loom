@@ -173,6 +173,7 @@ pub(super) struct Carry {
     lives: Vec<Live>,
     resumed: Option<usize>,
     entered: usize,
+    latest: Option<usize>,
     open_parts: Vec<usize>,
     open_cuts: Vec<usize>,
     is_open: bool,
@@ -446,6 +447,7 @@ impl Carry {
     fn enter(&mut self, part: usize, place: LoomPart, note: &Note, flight: Option<&Flight>) {
         let (Note { first, seat, .. }, parent) = (*note, self.open_parts.last().copied());
         self.open_parts.push(part);
+        self.latest = Some(part);
         if let Some(known) = self.parts.get_mut(part) {
             (known.first, known.seat) = (first, seat);
             return;
@@ -474,7 +476,7 @@ impl Carry {
     fn postpone(&mut self, photo: Option<u32>, note: &Note, clip: Bounds<Pixels>) -> bool {
         let Some(&part) = self.open_parts.last() else { return false };
         let (known, Note { first, seat, .. }) = (&self.parts[part], *note);
-        let is_alone = part + 1 == self.parts.len() && known.first == first && known.seat == seat;
+        let is_alone = self.latest == Some(part) && known.first == first && known.seat == seat;
         self.late.push(Late { part, photo, first, seat, cut: self.open_cuts.last().copied(), clip });
         photo.is_none() || is_alone
     }
@@ -836,6 +838,7 @@ mod tests {
         static LATE: RefCell<Vec<(u32, usize, bool)>> = const { RefCell::new(Vec::new()) };
         static RESUMES: Cell<bool> = const { Cell::new(false) };
         static IS_LATE: Cell<bool> = const { Cell::new(false) };
+        static PHOTO: Cell<u32> = const { Cell::new(0) };
     }
 
     fn eased(start: f64, time: f64) -> f64 {
@@ -1248,6 +1251,44 @@ mod tests {
             }
             assert_same(&moved(time).unwrap(), &grid.alone(time));
         }
+        reset();
+    }
+
+    #[test]
+    fn a_part_that_comes_in_before_its_photo_waits_for_it() {
+        extern "C" fn late(part: u32) {
+            assert_eq!(part, 1);
+            let photo = PHOTO.get();
+            loom_carry_enter(LoomPart { x: 30., y: 100., width: 40., height: 40., margin: 0., is_seen: true, ..LoomPart::default() });
+            if media::is_there(photo) {
+                assert!(media::loom_image_paint(photo, 0., 30., 100., 40., 40., 30., 100., 40., 40., 0., 0., 0., 0., 0, 1., 1.));
+            } else {
+                loom_carry_postpone(photo);
+            }
+            loom_carry_leave();
+        }
+        let _guard = exclusive();
+        reset();
+        let photo = empty_photo();
+        PHOTO.set(photo);
+        begin(rect(0., 0., 200., 200.), 2.);
+        start(late);
+        loom_quad(0., 0., 200., 200., 0., 0., 0., 0., 0x101010ff, 0., 0);
+        let row = Track { from: [-60., 120.], to: [50., 120.], start: Some(0.) };
+        enter(LoomPart { x: -80., y: 100., width: 40., height: 40., margin: f64::INFINITY, is_seen: true, ..LoomPart::default() }, [row, Track::still([40.; 2])], 0.);
+        enter(LoomPart { x: -80., y: 100., width: 40., height: 40., margin: 0., ..LoomPart::default() }, [Track::still([20.; 2]), Track::still([40.; 2])], 0.);
+        loom_carry_postpone(0);
+        loom_carry_leave();
+        enter(LoomPart { x: -80., y: 150., width: 40., height: 40., margin: f64::INFINITY, is_seen: true, ..LoomPart::default() }, [Track::still([20., 70.]), Track::still([40.; 2])], 0.);
+        loom_carry_leave();
+        loom_carry_leave();
+        end();
+        assert_eq!(moved(0.02).unwrap().items().len(), 1);
+        assert_eq!(moved(0.2).unwrap().items().len(), 1);
+        assert!(awaits(photo));
+        show_photo(photo, 4, 4);
+        assert_eq!(moved(0.25).unwrap().items().len(), 2);
+        assert!(!awaits(photo));
         reset();
     }
 
