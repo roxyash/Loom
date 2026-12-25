@@ -422,8 +422,8 @@ impl Media {
 
     fn can_shrink(&self) -> bool {
         let is_shown_smaller = (1..self.size.0.max(self.size.1)).contains(&self.rest);
-        let is_seen_elsewhere = self.panes.iter().any(|&pane| pane != panes::current() && panes::is_open(pane));
-        self.whole && self.idle > 0 && !self.softens && self.wanted.is_none() && is_shown_smaller && !is_seen_elsewhere
+        let is_seen_elsewhere = || self.panes.iter().any(|&pane| pane != panes::current() && panes::is_open(pane));
+        self.whole && self.idle > 0 && !self.softens && self.wanted.is_none() && is_shown_smaller && !is_seen_elsewhere()
     }
 
     fn fit(&mut self, generation: u64, id: u32) {
@@ -791,29 +791,35 @@ fn apply(done: Vec<Done>) -> Vec<Arc<RenderImage>> {
 }
 
 fn retire_idle(store: &mut Store) {
+    let pane = panes::current();
     for (index, media) in store.items.iter_mut().enumerate() {
-        if !media.painted && media.pane != panes::current() && panes::is_open(media.pane) {
+        if !media.painted && media.pane != pane && panes::is_open(media.pane) {
             continue;
         }
         if media.painted {
             media.idle = 0;
             media.drew = std::mem::take(&mut media.drawn);
             media.extent.settle();
-            store.retired.extend(
-                media
-                    .prepared
-                    .extract_if(|key, _| !media.used.contains(key))
-                    .map(|(_, image)| image),
-            );
+            if !media.prepared.keys().eq(&media.used) {
+                store.retired.extend(
+                    media
+                        .prepared
+                        .extract_if(|key, _| !media.used.contains(key))
+                        .map(|(_, image)| image),
+                );
+            }
         } else {
             media.idle = media.idle.saturating_add(1);
-            if media.idle >= crate::budget::PREPARED_IDLE_SWEEPS {
+            if media.idle >= crate::budget::PREPARED_IDLE_SWEEPS && !media.prepared.is_empty() {
                 store
                     .retired
                     .extend(media.prepared.drain().map(|(_, image)| image));
             }
             if media.idle > 1 {
                 media.read_unseen(store.generation, index as u32);
+            }
+            if media.used.is_empty() && media.soft.is_empty() && media.texture.is_none() {
+                continue;
             }
         }
         media.used.clear();
