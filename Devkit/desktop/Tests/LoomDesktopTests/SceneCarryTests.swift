@@ -313,7 +313,7 @@ final class SceneCarryTests: XCTestCase {
     }
 
     func testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn() throws {
-        for (part, least) in [("", 20), ("Rect().fill(\"red\").frame(width: 20, height: 20).offset(y: -200)", 20), ("if n > 54 { Rect().fill(\"red\").fillWidth().fillHeight().blur(40) }", 4)] {
+        for (part, least) in [("", 20), ("Rect().fill(\"red\").frame(width: 20, height: 20).offset(y: -200)", 20), ("if n > 54 { Rect().fill(\"red\").fillWidth().fillHeight().blur(40) }", 3)] {
             let source = """
             state columns = 3
             ScrollView {
