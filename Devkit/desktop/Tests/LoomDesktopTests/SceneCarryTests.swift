@@ -3,7 +3,7 @@ import CLoomHost
 import LoomCompiler
 import LoomCore
 #if LOOM_PORTABLE
-import LoomNavigation
+@testable import LoomNavigation
 @testable import LoomUI
 #endif
 import XCTest
@@ -172,6 +172,7 @@ final class SceneCarryTests: XCTestCase {
         }
         screen.clock.uptime = { time }
         #if LOOM_PORTABLE
+        LoomHostMotion.advance(to: max(LoomHostClock.now, LoomHostMotion.latest) + 100)
         LoomHostMotion.now = { time }
         #endif
         _ = Desktop.main
