@@ -1,0 +1,3 @@
+(apt-get update -qq; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg libasound2-dev libfontconfig-dev libwayland-dev libx11-dev libx11-xcb-dev libxcb-randr0-dev libxcb-xfixes0-dev libxkbcommon-dev libxkbcommon-x11-dev mesa-vulkan-drivers pkg-config xvfb valgrind lld binutils zlib1g-dev llvm-18 clang-18 clang-tools-18 weston sway grim cage xdotool x11-apps wayland-utils wf-recorder strace; echo APT rc $? $(date +%T)) > ~/r/log/apt.log 2>&1 &
+(pgrep dockerd >/dev/null || (nohup dockerd > ~/r/log/dockerd.log 2>&1 &); sleep 8; docker pull swift:6.2.3-noble && docker create --name sw swift:6.2.3-noble && mkdir -p /opt/swift && docker cp sw:/usr /opt/swift/ ; echo DOCKER rc $? $(date +%T)) > ~/r/log/docker.log 2>&1 &
+wait
