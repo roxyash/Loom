@@ -885,6 +885,7 @@ final class Painter {
             isListing = true
             return drawAfresh(e, look, canvas, visible)
         }
+        if carry.isOpen, !row.pictures.isEmpty { return drawAfresh(e, look, canvas, visible) }
         let origin = canvas.t.apply(e.frame.origin)
         if replay(row, setting, at: origin, on: canvas, visible) { return }
         if row.setting != nil, row.age == 0 { postpone(row) }

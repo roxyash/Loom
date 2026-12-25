@@ -217,6 +217,18 @@ final class SceneCarryTests: XCTestCase {
         """
     }
 
+    func testAFrameThatIsAskedForDuringAFlightDoesNotEndIt() throws {
+        let row = "Image(\"photo\").contentMode(\"fill\").frame(width: columns == n ? 90 : 20, height: 20)"
+        for steps in [22, 26, 40] {
+            try compare(steps, of: list(row), carried: min(steps, 44) - 18) { step, stage in
+                if step == 0 { stage.show(8) }
+                if step == 3 { stage.zoom(3, 0) }
+                if step == 10 { stage.zoom(5) }
+                if step == 16 || step == 20 { RenderWindows.current.redraw() }
+            }
+        }
+    }
+
     func testRowsAreReplayedBesideAFlight() throws {
         let flying = "Rect().fill(\"accent\").frame(width: columns == n ? 90 : 20, height: 20)"
         for (row, least) in [(flying, 25), (flying + ".opacity(columns == n ? 0.4 : 1)", 0)] {
