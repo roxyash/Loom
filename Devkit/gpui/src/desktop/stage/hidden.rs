@@ -1,4 +1,4 @@
-use super::{Fill, Item, Shape};
+use super::{Fill, Item, Shape, as_painted, replay::is_within};
 use crate::desktop::{blur::REACH, media};
 use gpui::{Bounds, CornerCurve, Corners, Edges, Pixels, point, px};
 
@@ -24,6 +24,14 @@ impl Item {
         let hidden = inside_exact(&bounds.dilate(-border), &radii, next.curve, &clip, scale, border == Pixels::ZERO)?;
         let drawn = (*casts + shadow.offset).dilate(shadow.spread_radius + shadow.blur_radius * REACH).intersect(&self.clip);
         (area(hidden) * 2. >= area(drawn)).then_some(hidden)
+    }
+
+    pub(super) fn is_under(&self, next: &Item, scale: f32) -> bool {
+        let (Shape::Quad(bounds, ..), Shape::Image(draw)) = (&self.shape, &next.shape) else { return false };
+        if self.clip != next.clip || draw.opacity < 1. || draw.radii != Corners::default() || *bounds != draw.bounds {
+            return false;
+        }
+        is_within(&as_painted(draw.bounds, scale), &as_painted(draw.image, scale)) && media::is_opaque(&draw.data)
     }
 }
 
@@ -151,6 +159,26 @@ mod tests {
             let [_, shadow, quad] = s.frame.items.as_slice() else { panic!("{}", s.frame.items.len()) };
             shadow.hidden_by(quad, scale)
         })
+    }
+
+    #[test]
+    fn a_quad_under_an_opaque_picture_is_left_out() {
+        let _guard = exclusive();
+        let item = |shape: Shape| Item { clip: rect(0., 0., 100., 100.), shape, curve: CornerCurve::Circular };
+        let picture = |alpha: u8, bounds: Bounds<Pixels>| {
+            let pixels = gpui::BgraImage::from_bgra(1, 1, vec![0, 0, 255, alpha]).unwrap();
+            let data = std::sync::Arc::new(gpui::RenderImage::from_frames([gpui::ImageFrame { image: pixels, delay: std::time::Duration::ZERO }]));
+            media::Draw::whole(bounds, data)
+        };
+        let place = rect(10.2, 10.4, 40.2, 40.2);
+        let quad = item(Shape::Quad(place, Corners::default(), Fill::Solid(gpui::black()), Edges::default(), gpui::black()));
+        assert!(quad.is_under(&item(Shape::Image(picture(255, place))), 1.));
+        assert!(!quad.is_under(&item(Shape::Image(picture(254, place))), 1.));
+        assert!(!quad.is_under(&item(Shape::Image(picture(255, rect(10.2, 10.4, 40.2, 30.)))), 1.));
+        assert!(!quad.is_under(&item(Shape::Image(media::Draw { opacity: 0.5, ..picture(255, place) })), 1.));
+        assert!(!quad.is_under(&item(Shape::Image(media::Draw { radii: Corners::all(px(4.)), ..picture(255, place) })), 1.));
+        assert!(!quad.is_under(&item(Shape::Image(media::Draw { image: rect(12., 10.4, 38., 40.2), ..picture(255, place) })), 1.));
+        assert!(!quad.is_under(&Item { clip: rect(0., 0., 30., 30.), ..item(Shape::Image(picture(255, place))) }, 1.));
     }
 
     #[test]
