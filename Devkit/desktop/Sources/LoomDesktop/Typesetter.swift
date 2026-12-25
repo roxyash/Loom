@@ -691,6 +691,14 @@ final class Typesetter: TextMeasurer, LoomSpanTextLayout {
         streamLayouts[key] = layout
     }
 
+    private var seenLetters: Set<[Span]> = []
+    private(set) var repeatedLetters = 0
+    @inline(never) private func newLetters(_ spans: [Span], _ earlier: Split?) -> Split { Split(spans, shaper, id: nextSplitId, growing: earlier) }
+    @inline(never) private func sameLetters(_ spans: [Span], _ earlier: Split?) -> Split {
+        repeatedLetters &+= spans.count
+        return Split(spans, shaper, id: nextSplitId, growing: earlier)
+    }
+
     fileprivate func split(_ spans: [Span], keeps: Bool = true) -> Split {
         let mark = spans.hashValue
         if let made = splits[mark]?.first(where: { $0.spans == spans }) { return made }
@@ -702,7 +710,13 @@ final class Typesetter: TextMeasurer, LoomSpanTextLayout {
         } else {
             nextSplitId &+= 1
             if nextSplitId == 0 { nextSplitId = 1 }
-            made = Split(spans, shaper, id: nextSplitId, growing: earlier)
+            var joined: [Span] = []
+            for span in spans where !span.text.isEmpty {
+                if let last = joined.last, last.attachment == nil, span.attachment == nil, last.face == span.face, last.flags & 1 == span.flags & 1, last.kern == span.kern, last.gap == 0, span.gap == 0 {
+                    joined[joined.count - 1] = Span(text: last.text + span.text, face: span.face, flags: span.flags & 1, kern: span.kern)
+                } else { joined.append(Span(text: span.text, face: span.face, flags: span.flags & 1, gap: span.gap, kern: span.kern, attachment: span.attachment)) }
+            }
+            made = seenLetters.insert(joined).inserted ? newLetters(spans, earlier) : sameLetters(spans, earlier)
         }
         guard keeps, splitLength + made.text.length <= Self.splitCapacity else { return made }
         splitLength += made.text.length
