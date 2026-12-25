@@ -2,10 +2,34 @@
 
 Branch `check-send-0` = 202c13e5 on the zoom candidate e45ad74f. Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image `swift:6.2.3-noble` (/usr copied to /opt/swift), Rust 1.100.0. Below "base" is e45ad74f and "send" is the last commit of `check-send-N`.
 
+## Summary (all seven points done)
+
+- 202c13e5 does not compile, one cause, fixed in check-send-1 = f93009ba.
+- Rust tests 859 passed, 0 failed, 13 ignored. Suite 3559 run, 2 failed (SceneCarryTests), the same 13 messages with the library of the base: a matter of the zoom candidate, not of this commit.
+- Cost of the main thread: at most 0.006 M per step more in seven scenes where runs can be compared, the limit is 0.05.
+- Pictures equal in 240 of 240 steps of seven scenes. Peak memory not higher.
+- As a change that alters nothing today it passes. Before a frame is really sent, four things have to be solved, see 7: two leaks (images, effects) when the last Arc is dropped on another thread, a picture whose pixels were read on one thread is lost for the other, and text blocks are looked up in the state of the recording thread.
+- Not done: macOS and Windows are not compiled or measured. A tiled pattern was not seen in the scenes, only in the Rust tests. Times below are from a software renderer.
+
+## 5. Peak memory, five runs of each side in turns
+
+`scripts/after.sh`: `times.sh SCENE 5 base send base+` (runs base, send, base+ in turns, nothing else on the machine, cores 0-3), peakMegabytes of the report, median [min to max]:
+
+| scene | base | send | base again |
+|---|---|---|---|
+| media-grid-zoom | 336.5 [334.1 to 339.3] | 335.2 [334.9 to 336.3] | 336.4 [336.4 to 336.8] |
+| chat-fling-live | 247.5 [246.2 to 248.0] | 245.5 [244.8 to 245.8] | 247.6 [247.2 to 248.0] |
+
+Zoom: inside the scatter. Chat: 2 MB less, no run of send reaches the lowest run of the base; why was not looked at.
+
 ## 4. Pictures: equal in every step of seven scenes
 
 `scripts/pictures.sh` = `pair.sh SCENE - base base+ send`, all 240 steps, byte for byte. base+ (second run of the base) against base: 240 of 240 in every scene. send against base: 240 of 240 in every scene: media-grid-zoom, media-grid-fling, chat-fling-live, sticker-grid-fling, search-typing, chat-glass-chrome (glass on the screen), nested-cards (a turned picture in all 240 steps; also in chat-fling-live and chat-glass-chrome, see 3).
-Different pictures among the 240: 240, 240, 236, 128, 240, 188, 240. media-grid-zoom moved the kept scene in 222 steps, 12 full because asked, 5 because the scene could not be moved, 1 idle, the same in all three runs, so the kept scene is covered. Not covered by these scenes: a tiled pattern (Shape::Pattern), only by the Rust tests.
+Different pictures among the 240: 240, 240, 236, 128, 240, 188, 240. media-grid-zoom moved the kept scene in 222 steps, 12 full because asked, 5 because the scene could not be moved, 1 idle, the same in all three runs, so the kept scene is covered. A tiled pattern (Shape::Pattern) was not found in the kept callgrind steps of these scenes, so count it as covered by the Rust tests only.
+
+## 3c. media-grid-fling with less load: no extra cost
+
+`JOBS=2 count.sh base:media-grid-fling:LOAD=1 send:media-grid-fling:LOAD=1 ...` (LOAD only names the run), 3 runs each. Base 6.364, 6.364, 6.365, send 6.360, 6.359, 6.360 M per step, p99 12.83 on both sides. Steps 64 to 72 cost the same on both sides in all six runs. So the photos arrive in the same steps when the machine is not full, and the +0.032 of 3b was the time of arrival under load, not the change.
 
 ## 3b. The two scenes with photos, base 6 runs, send 5 runs
 
@@ -16,7 +40,7 @@ Different pictures among the 240: 240, 240, 236, 128, 240, 188, 240. media-grid-
 | media-grid-fling | 6.727 [6.694 to 6.746] | 6.759 [6.675 to 6.791] | +0.032, 0.023 | 12.27 | 12.32 | 196 steps: 6.4437 to 6.4390, -0.005 |
 | media-grid-zoom | 4.785 [4.373 to 5.362] | 4.582 [4.286 to 5.215] | -0.203, 0.231 | 39.36 | 39.37 | 167 steps: 4.4899 to 4.4961, +0.006 |
 
-Under the limit of 0.05 in both, by all steps and by the steps that can be compared. The +0.032 of the fling comes from 2 steps: in steps 68 and 69 four of the five send runs repaint a row (about 7 M instead of 4.1 M), none of the six base runs does. The extra cost is in Swift code (painter 3.913 to 3.948), Window::draw and Scene::paint do not grow (0.743 to 0.739, 0.636 to 0.632). The likely reason is a photo that arrives one step earlier or later, but that is NOT proven: 4 of 5 against 0 of 6 is a lot for chance. A run with another load follows.
+Under the limit of 0.05 in both, by all steps and by the steps that can be compared. The +0.032 of the fling comes from 2 steps: in steps 68 and 69 four of the five send runs repaint a row (about 7 M instead of 4.1 M), none of the six base runs does. The extra cost is in Swift code (painter 3.913 to 3.948), Window::draw and Scene::paint do not grow (0.743 to 0.739, 0.636 to 0.632). The likely reason is a photo that arrives one step earlier or later, but that is NOT proven: 4 of 5 against 0 of 6 is a lot for chance. Settled in 3c.
 
 ## 3. Main thread, M instructions per step, mean of all 240 steps
 

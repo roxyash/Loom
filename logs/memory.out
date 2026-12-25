@@ -1,0 +1,11 @@
+times media-grid-zoom
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+base                                                 60.965 [60.355 to 61.177]    1.650 [1.611 to 1.681]    3.720 [3.631 to 3.783]    7.613 [7.572 to 7.681]          nan [nan to nan]          nan [nan to nan]  336.520 [334.055 to 339.348] 5 runs
+send                                                 60.634 [60.133 to 61.934]    1.661 [1.597 to 1.717]    3.756 [3.508 to 4.196]    7.552 [7.400 to 7.809]          nan [nan to nan]          nan [nan to nan]  335.172 [334.867 to 336.297] 5 runs
+base+                                                60.868 [60.635 to 61.567]    1.645 [1.619 to 1.677]    3.649 [3.614 to 3.810]    7.846 [7.579 to 8.502]          nan [nan to nan]          nan [nan to nan]  336.438 [336.355 to 336.848] 5 runs
+times chat-fling-live
+                                                                  process ms                   main ms                 frame p95                 frame p99                 shown p95                 shown p99                   peak MB
+base                                                 21.060 [20.715 to 21.562]    2.681 [2.605 to 2.717]    2.271 [2.247 to 2.302]    3.293 [3.216 to 3.350]          nan [nan to nan]          nan [nan to nan]  247.523 [246.172 to 247.984] 5 runs
+send                                                 21.003 [20.566 to 21.205]    2.646 [2.547 to 2.710]    2.230 [2.171 to 2.280]    3.250 [3.207 to 3.274]          nan [nan to nan]          nan [nan to nan]  245.527 [244.781 to 245.766] 5 runs
+base+                                                20.803 [20.375 to 21.228]    2.625 [2.500 to 2.652]    2.248 [2.203 to 2.301]    3.285 [3.168 to 3.430]          nan [nan to nan]          nan [nan to nan]  247.613 [247.188 to 248.035] 5 runs
+MEMORY DONE
