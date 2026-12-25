@@ -432,13 +432,15 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
     }
 
     func loomRuntime(_ runtime: LoomRuntime, emitted name: String, args: [Value]) {
-        if let emitted, emitted(name, args) { return }
+        if let emitted, RenderWindows.quietly(false, { emitted(name, args) }) { return }
         Log.note("event \(name)(\(args.map(\.text).joined(separator: ", ")))")
     }
 
     func loomRuntimeNeedsFlush(_ runtime: LoomRuntime) {
-        needsFlush?()
-        loom_host_redraw()
+        RenderWindows.quietly(false) {
+            needsFlush?()
+            loom_host_redraw()
+        }
     }
 
     func loomFrames(maxFps: Double, _ tick: @escaping (Double) -> Void) -> () -> Void {
@@ -2538,6 +2540,10 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
 
     @discardableResult
     func scroll(_ p: CGPoint, dx: Double, dy: Double, precise: Bool, isHeldBack: Bool = false, modifiers: UInt32 = 0) -> Bool {
+        RenderWindows.quietly { scrollQuietly(p, dx: dx, dy: dy, precise: precise, isHeldBack: isHeldBack, modifiers: modifiers) }
+    }
+
+    private func scrollQuietly(_ p: CGPoint, dx: Double, dy: Double, precise: Bool, isHeldBack: Bool, modifiers: UInt32) -> Bool {
         if !isHeldBack { announce(.wheel(dx: dx, dy: dy, precise: precise, momentum: false), at: p) }
         tooltips.dismiss()
         endGlide()

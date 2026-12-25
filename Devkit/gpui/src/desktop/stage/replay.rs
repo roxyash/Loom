@@ -27,6 +27,7 @@ pub struct LoomStretch {
     pub end: u32,
     pub whole: bool,
     pub cut: bool,
+    pub stays: bool,
 }
 
 impl Replay {
@@ -128,7 +129,7 @@ impl Stage {
             }
             self.frame.items.push(Item { clip, shape, curve: item.curve });
         }
-        Some(LoomStretch { start: from as u32, end: self.frame.items.len() as u32, whole: true, cut: false })
+        Some(LoomStretch { start: from as u32, end: self.frame.items.len() as u32, whole: true, cut: false, stays: false })
     }
 }
 
@@ -152,7 +153,8 @@ pub fn loom_record_end() -> LoomStretch {
         let Some(open) = s.replay.open.take() else { return LoomStretch::default() };
         let items = s.frame.items.get(open.start..).unwrap_or_default();
         let whole = open.is_whole && open.depth == s.clips.len() && s.clips.last() == Some(&open.outer) && !s.is_layered() && items.iter().all(moves);
-        LoomStretch { start: open.start as u32, end: s.frame.items.len() as u32, whole, cut: open.is_cut }
+        let stays = items.iter().any(|item| matches!(item.shape, Shape::Path(..)));
+        LoomStretch { start: open.start as u32, end: s.frame.items.len() as u32, whole, cut: open.is_cut, stays }
     })
 }
 

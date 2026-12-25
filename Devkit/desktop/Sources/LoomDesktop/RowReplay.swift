@@ -9,6 +9,7 @@ final class RowRecording {
         let hosted: (name: String, size: CGSize)?
         var isHeld = false
         var isPending = false
+        var next = false
     }
 
     struct Setting: Equatable {
@@ -37,6 +38,7 @@ final class RowRecording {
     var last: CGPoint?
     var visible = Area.nowhere
     var isCut = false
+    var stays = false
     var number: UInt32 = 0
     var record = LoomStretch()
     var age = 0
@@ -50,12 +52,18 @@ final class RowRecording {
     var rests = 0
 
     init(_ element: Element) { self.element = element }
+
+    func marksNext() {
+        if !pictures.isEmpty { pictures[pictures.count - 1].next = true }
+    }
 }
 
 extension Painter {
     func startRows() {
         if rowsShown < rows.count { rows = rows.filter { $0.value.turn == turn - 1 } }
         rowsShown = 0
+        openBand = nil
+        if !bands.isEmpty { bands = bands.filter { $0.value.turn == turn - 1 } }
         lively.removeAll(keepingCapacity: true)
         for var element in [hoverColored, hoverContent, selection?.element] + layers.values.map(\.element) {
             while let e = element {
@@ -90,6 +98,13 @@ extension Painter {
         show(made)
         return made
     }
+
+    func forgetRows() {
+        rows.removeAll()
+        bands.removeAll()
+    }
+
+    func showInBand(_ row: RowRecording) { show(row) }
 
     private func show(_ row: RowRecording) {
         guard row.turn != turn else { return }
@@ -181,6 +196,7 @@ extension Painter {
         row.origin = origin
         row.visible = visible
         row.isCut = row.record.cut || culls != before.1 || !c.t.area(row.element.frame).isInside(visible)
+        row.stays = row.record.stays
         row.number = loom_replay_number()
     }
 

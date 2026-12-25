@@ -2,6 +2,7 @@ import Foundation
 import LoomCore
 
 struct PinnedRow {
+    let row: Element
     let views: [Element]
     let dy: CGFloat
 
@@ -17,7 +18,7 @@ struct PinnedRow {
             if parent.kind == .forEach { return nil }
             node = parent.parent
         }
-        (views, dy) = (loop.stickyViews(in: pin.row), pin.dy)
+        (row, views, dy) = (pin.row, loop.stickyViews(in: pin.row), pin.dy)
     }
 
     func canvas(_ canvas: Canvas, slid: CGFloat) -> Canvas {

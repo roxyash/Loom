@@ -75,7 +75,7 @@ final class Painter {
                 }
             }
         }
-        if hidden != wasHidden { rows.removeAll() }
+        if hidden != wasHidden { forgetRows() }
     }
     func canPressGlass(_ element: Element, in root: Element) -> Bool {
         guard !element.kind.isTransparent, element.kind != .segments, !element.frame.isEmpty,
@@ -159,6 +159,10 @@ final class Painter {
     private(set) var listed = 0
     var rows: [ObjectIdentifier: RowRecording] = [:]
     var recording: RowRecording?
+    var bands: [ObjectIdentifier: RowBand] = [:]
+    var openBand: RowBand?
+    var news = 0
+    var pictureNews = 0
     var spoils = 0
     var culls = 0
     var replayed = 0
@@ -312,7 +316,7 @@ final class Painter {
         cubes.begin(at: time)
         animations.reordered = reorder.flatMap { $0.drag.isActive ? $0.container : nil }
         let exact = followed?.hostRules.fractionalFrameIDs ?? []
-        if exact != exactFrames { rows.removeAll() }
+        if exact != exactFrames { forgetRows() }
         exactFrames = exact
         raisedTabs = tabs?.hasLens == true ? tabs : nil
         isCalm = tilts.isEmpty && cubes.isEmpty && swipes.isEmpty && presses.isEmpty && pressed == nil && fades.isEmpty && reorder == nil && textDrag?.isActive != true && tabs?.isEmpty != false && rowPins?.isFollowing != true && poses.isEmpty && rowMoves.isEmpty && pulses.isEmpty
@@ -324,6 +328,7 @@ final class Painter {
             again(1.0 / 60)
         }
         skipsContainers = reusesChildren && !holdsContent && !usesBlend && !pinsHeaders && transitions.isEmpty && rowMoves.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
+        news = RenderWindows.news
         startRows()
         turnedSparks = TurnedSparks()
         mediaPlayers.inActiveWindow = glass.keyWindow()
@@ -350,6 +355,7 @@ final class Painter {
         awaitsRaised = !held.isEmpty || !presented.isEmpty
         glass.end(keepingLast: oldestTurn < turn)
         if flights == nil, !awaitsRaised, lifted.isEmpty { animations.end() }
+        pictureNews = news
         return wake
     }
 
@@ -405,7 +411,7 @@ final class Painter {
         let next = Set(presentedElements?().map(ObjectIdentifier.init) ?? [])
         guard next != presented else { return }
         presented = next
-        rows.removeAll()
+        forgetRows()
     }
 
     func isPresented(_ e: Element) -> Bool { presented.contains(ObjectIdentifier(e)) }
@@ -524,6 +530,8 @@ final class Painter {
     func showsPlainly(_ e: Element) -> Bool { showsAll(e) && !raises(e) }
 
     private func leadsBelow(_ e: Element) -> Bool { !loweredPaths.isEmpty && loweredPaths[Int(e.node)] && !e.kind.isScroll && !e.isLazy }
+
+    private func showsInOrder(_ e: Element) -> Bool { !raises(e) && !rowMoves.hasLifts }
 
     private func raises(_ e: Element) -> Bool { !raisingPaths.isEmpty && raisingPaths[Int(e.node)] && e.raisesChildren }
 
@@ -745,6 +753,14 @@ final class Painter {
         guard usesBlend, holdsCut(e) else {
             let isListed = isListing
             defer { isListing = isListed }
+            if e.kind == .forEach, !e.isPager, e.layoutParentKind != .fits, showsInOrder(e) {
+                let pinned = pin(around: e)
+                let isBand = drawBand(e, canvas, visible) { child in
+                    let look = look(child)
+                    if pinned?.moves(child) != true, look.isShown(cutting: false) { draw(child, look, canvas, visible) }
+                }
+                if isBand { return }
+            }
             for (child, look) in shownChildren(e) {
                 if replays, let own = child.parent { isListing = isListed || own !== e && isLooped(own, in: e) }
                 draw(child, look, canvas, visible)
@@ -814,7 +830,11 @@ final class Painter {
     private var maskOwner: Element?
     private var isCopying = false
 
-    private var takesRows: Bool { replays && recording == nil && !isCopying && bendCapture == .idle && blurDepth == 0 && maskOwner == nil && shaded == nil && !isGuarded && !hidesDividers }
+    var exactRows: Bool { !exactFrames.isEmpty }
+
+    var drawsAsideOfBand: Bool { drawsGone || raisedTabs != nil || entering != nil || rowMoves.hasLifts || reorder != nil }
+
+    var takesRows: Bool { replays && recording == nil && !isCopying && bendCapture == .idle && blurDepth == 0 && maskOwner == nil && shaded == nil && !isGuarded && !hidesDividers }
 
     func draw(_ e: Element, _ look: Look, _ canvas: Canvas, _ visible: Area, raised: Bool = false) {
         if hidesDividers, e.kind == .divider { return }
@@ -830,8 +850,13 @@ final class Painter {
         }
         if !raised { drawLeaving(transitions.leaving(before: e), of: e.layoutParent, canvas, visible) }
         isListing = false
+        if isListed, let openBand { openBand.rowsSeen += 1 }
         guard isListed, e.hasChildren, takesRows, canvas.t.isEven, let row = row(e) else { return drawAfresh(e, look, canvas, visible, raised: raised) }
-        if isAway(row, on: canvas, visible) { return }
+        if let openBand { openBand.row = row }
+        if isAway(row, on: canvas, visible) {
+            openBand?.isAway = true
+            return
+        }
         guard row.fits, let setting = setting(of: e, on: canvas) else { return drawAfresh(e, look, canvas, visible) }
         guard stands(row) else {
             isListing = true
@@ -2233,7 +2258,10 @@ final class Painter {
         recordPicture(id, hosted: (name, asked), isHeld: held != nil)
         let size = shown.size
         if size.width > 0 { _ = c.image(id, rect, picture: (LoomImagePlacement(mode) ?? .fit).rect(of: size, in: rect), radii, time: time, tint: tint) }
-        if let next = picture?.next { expect(next) }
+        if let next = picture?.next {
+            expect(next)
+            recording?.marksNext()
+        }
         return true
     }
 
