@@ -2,6 +2,12 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
+## check-wheel-6 3dedac93
+### a. Compile and gpui tests
+- Host library, all Swift sources and all tests of Devkit/desktop, debug: compile, no fix needed.
+- `cargo test --lib --locked --features capture`, Devkit/gpui: 862 passed, 0 failed, 13 ignored. Log: logs/cargo-test-check-wheel-6.txt.
+- bf840c88 of check-wheel-5 ("a view that is not painted alone ends a flight", one line in `Painter.media`) is not in check-wheel-6 (it starts at 3c5e2889). Read only: is that on purpose?
+
 ## 7. Lifetime, and the tests with views repeated with a photo that is really shown (check-apps-2, on 62e6fad5)
 check-apps-2: 7f8f4aa0 makes the photo of `play` after the text is prepared. The commit after it adds two tests. No expectation was changed.
 - The 7 tests with views, every step compared: **no picture differs, also with photos.** 5 pass. 2 fail, only for the press fade: pressed 5/24, tap starts the zoom 0/18. (The bundle held the trace, that only writes to stderr.)
