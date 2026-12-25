@@ -1,0 +1,27 @@
+== CARRY_MUT=none
+test result: ok. 896 passed; 0 failed; 18 ignored; 0 measured; 40 filtered out; finished in 129.53s
+== CARRY_MUT=gapphotos
+test desktop::stage::carry::tests::a_part_in_place_is_painted_between_the_shapes_that_fly ... FAILED
+thread 'desktop::stage::carry::tests::a_part_in_place_is_painted_between_the_shapes_that_fly' (9769) panicked at src/desktop/stage/carry.rs:1575:17:
+test result: FAILED. 895 passed; 1 failed; 18 ignored; 0 measured; 40 filtered out; finished in 112.73s
+error: test failed, to rerun pass `--lib`
+== CARRY_MUT=zooms
+test desktop::stage::carry::tests::a_shape_in_place_that_cannot_be_moved_ends_the_kept_scene ... FAILED
+test desktop::stage::soft::tests::a_zooming_letter_in_a_picture_is_rastered_in_the_steps_of_the_window ... FAILED
+thread 'desktop::stage::carry::tests::a_shape_in_place_that_cannot_be_moved_ends_the_kept_scene' (11655) panicked at src/desktop/stage/carry.rs:1659:13:
+thread 'desktop::stage::soft::tests::a_zooming_letter_in_a_picture_is_rastered_in_the_steps_of_the_window' (12865) panicked at src/desktop/stage/soft.rs:3857:9:
+test result: FAILED. 894 passed; 2 failed; 18 ignored; 0 measured; 40 filtered out; finished in 157.27s
+error: test failed, to rerun pass `--lib`
+== CARRY_MUT=noawait
+test desktop::stage::carry::tests::a_photo_that_is_missing_in_a_part_in_place_is_awaited ... FAILED
+thread 'desktop::stage::carry::tests::a_photo_that_is_missing_in_a_part_in_place_is_awaited' (14447) panicked at src/desktop/stage/carry.rs:1618:9:
+test result: FAILED. 895 passed; 1 failed; 18 ignored; 0 measured; 40 filtered out; finished in 130.95s
+error: test failed, to rerun pass `--lib`
+== new
+error[E0277]: the trait bound `f32: From<ScaledPixels>` is not satisfied
+    --> src/desktop/window.rs:2324:103
+     |
+2324 | ...inted_quads().iter().map(|quad| f32::from(quad.bounds.origin.x)).collect()).unwrap();
+--
+error: could not compile `loom-gpui` (lib test) due to 1 previous error; 8 warnings emitted
+rc 101 17:50:01
