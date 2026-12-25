@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:09:43.580
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:09:43.581
+Test Case 'SceneCarryTests.testAVideoInATileKeepsPlayingDuringAZoom' started at 2026-12-25 14:09:43.581
+Test Case 'SceneCarryTests.testAVideoInATileKeepsPlayingDuringAZoom' passed (19.878 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:10:03.459
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.878 (19.878) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:10:03.459
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.878 (19.878) seconds

@@ -1,0 +1,9 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:08:15.421
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:08:15.422
+Test Case 'SceneCarryTests.testACaretInAViewBlinksBesideAZoomInAnotherView' started at 2026-12-25 14:08:15.422
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:155: error: SceneCarryTests.testACaretInAViewBlinksBesideAZoomInAnotherView : XCTAssertGreaterThanOrEqual failed: ("10") is less than ("13") - 
+Test Case 'SceneCarryTests.testACaretInAViewBlinksBesideAZoomInAnotherView' failed (15.742 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 14:08:31.165
+	 Executed 1 test, with 1 failure (0 unexpected) in 15.742 (15.742) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 14:08:31.165
+	 Executed 1 test, with 1 failure (0 unexpected) in 15.742 (15.742) seconds

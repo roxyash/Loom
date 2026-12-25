@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:08:31.371
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:08:31.372
+Test Case 'SceneCarryTests.testAPictureThatWaitsOutsideTheWindowIsShownWhenItComesIn' started at 2026-12-25 14:08:31.372
+Test Case 'SceneCarryTests.testAPictureThatWaitsOutsideTheWindowIsShownWhenItComesIn' passed (96.584 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:10:07.955
+	 Executed 1 test, with 0 failures (0 unexpected) in 96.584 (96.584) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:10:07.955
+	 Executed 1 test, with 0 failures (0 unexpected) in 96.584 (96.584) seconds

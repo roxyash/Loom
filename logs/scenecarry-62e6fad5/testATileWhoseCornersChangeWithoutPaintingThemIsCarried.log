@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:09:33.095
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:09:33.097
+Test Case 'SceneCarryTests.testATileWhoseCornersChangeWithoutPaintingThemIsCarried' started at 2026-12-25 14:09:33.097
+Test Case 'SceneCarryTests.testATileWhoseCornersChangeWithoutPaintingThemIsCarried' passed (33.759 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:10:06.856
+	 Executed 1 test, with 0 failures (0 unexpected) in 33.759 (33.759) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:10:06.856
+	 Executed 1 test, with 0 failures (0 unexpected) in 33.759 (33.759) seconds

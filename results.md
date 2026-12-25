@@ -6,6 +6,28 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image 
 - Host library (release, feature capture), all Swift sources and all tests of Devkit/desktop (`swift build --build-tests -Xswiftc -gnone`, debug): no error.
 - `cargo test --lib --features capture` in Devkit/gpui: running.
 
+## b. SceneCarryTests on check-wheel-5 62e6fad5, debug, each test in its own process, four side by side, once
+**No picture differs, in every single step of every test.** 27 tests: 17 pass, 10 fail, all 10 only for too few moved steps (or the photo fault of the test, see c). Seed 1 after step 29, which differs on 3c5e2889, is equal here, so the fixes repair a real fault. Logs: logs/scenecarry-62e6fad5.
+
+Cause of every failure, from a throwaway trace (scripts/trace.py, the last step count of each test):
+
+| test | moved / wanted | cause |
+|---|---|---|
+| testAZoomInAViewLooksLikeAPaintedOne (3 to 5) | 10/13 | fault of the test: the photo of `play` is dead in tests with views (see c), tiles wait for it. With check-apps-2 it passes |
+| testAZoomBesideOtherViewsLooksLikeAPaintedOne | 10/13, 0/13, 10/13 | the same, passes with check-apps-2 |
+| testAViewThatComesOrGoesDuringAZoomIsShown | 7/10, 7/10 | the same, passes with check-apps-2 |
+| testACaretInAViewBlinksBesideAZoomInAnotherView | 10/13 | the same, passes with check-apps-2 |
+| testAZoomIsKeptAgainAfterATap | 5/24 | the press fade: a tapped tile fades back for 0.2 s after the finger is up (LoomPressFeedback.fadeDuration), `fades` is not empty, `isCalm` is false, so all these frames are painted in full |
+| testAZoomThatStartsWithATapInAViewIsKept | 0/18 | the same. The zoom lasts 0.2 s, the fade too, so nothing is left to move |
+| testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan (pressed) | 4/24, with check-apps-2 5/24 | the same, in the other view |
+| testATapDuringAZoomIsShown | 2/4 twice | the same, a fade longer than the rest of the zoom |
+| testAThemeOrASizeThatChangesDuringAZoomIsShown (size) | 3/4 | a new size ends all flights, 3 steps come before it. The wanted number is one too high |
+| testTheClockMovesOnInACarriedFrame | 11/12 | three tiles that come into the window are refused when they are painted late (`Stage::settle`, carry.rs:669), these frames are full. In this test no photo is ever shown |
+
+**What this means for an app: a zoom that starts with a tap is painted in full for the first 0.2 s, as long as the tile fades back. A zoom of 0.3 s then keeps about a third of its frames, one of 0.2 s none.** The wanted numbers of the tap tests can not be reached without moving a kept scene while something fades.
+
+Second finding: in a view the first frame of a flight is painted in full twice (`interrupt`, then kept). The window's screen starts to paint before the view knows of its animation: `awaitsChange` asks `nextUpdate`, that is only set in the layout of the view, later in the same frame. In a screen of its own it is one frame.
+
 ## c. SceneCarryTests on 3c5e2889 (the new tests, without the fixes), debug, each test in its own process, four side by side, once
 Command: `scripts/carrytests.sh 3c5e2889 BUNDLE LIB SceneCarryTests 4`. The host library is that of c2f5b6a5, its Rust is the same. Logs: logs/scenecarry-3c5e2889. 27 tests: 16 pass, 11 fail.
 
