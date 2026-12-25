@@ -39,6 +39,7 @@ public final class LoomLayoutSession {
     private var layoutScale: CGFloat?
     private var placedGroups: [PlacedRowGroup] = []
     public private(set) var awaitsRows = false
+    public private(set) var reflowsLater = false
     private var laterRows = Set<ObjectIdentifier>()
 
     public init(document: Document, state: [String: Value] = [:], measurer: TextMeasurer,
@@ -255,6 +256,11 @@ public final class LoomLayoutSession {
         return !runtime.document.hasAppearanceHandlers || !runtime.document.handlesAppearance(under: rows.node)
     }
 
+    private func changesWithItsWindow(_ rows: Element, in viewport: CGSize) -> Bool {
+        guard let window = RowWindow(rows, in: viewport), window.length.isFinite, window.scroll != nil, !runtime.hasLoadMore else { return false }
+        return !runtime.document.hasAppearanceHandlers || !runtime.document.handlesAppearance(under: rows.node)
+    }
+
     private func settleVisibleRows(in viewport: CGSize, holding held: [RowAnchor], except kept: Set<ObjectIdentifier>) {
         engine.settlesRows = true
         defer { engine.settlesRows = false }
@@ -263,6 +269,14 @@ public final class LoomLayoutSession {
         if hostRules.buildsRowsAheadLater {
             for rows in runtime.lazyForEaches where rows.realizedSpan == nil {
                 rows.lazyState.openedAhead = opensWithItsWindow(rows, in: viewport) ? 0 : nil
+            }
+            for rows in runtime.lazyForEaches where rows.isLazyGrid && rows.realizedSpan != nil {
+                let columns = rows.gridGeometry?.columns
+                if asked != nil, rows.lazyState.openedAhead == nil, let built = rows.lazyState.builtColumns, built != columns, changesWithItsWindow(rows, in: viewport) {
+                    rows.lazyState.openedAhead = 0
+                    reflowsLater = true
+                }
+                rows.lazyState.builtColumns = columns
             }
         }
         let released = releaseDistantRows(in: viewport)
@@ -282,6 +296,7 @@ public final class LoomLayoutSession {
             guard rows.lazyState.openedAhead != nil, rows.realizedSpan != nil, !rows.isConcealed, !isHeld(rows) else { continue }
             if missesRowsAhead(rows, in: viewport) { awaitsRows = true } else { rows.lazyState.openedAhead = nil }
         }
+        reflowsLater = reflowsLater && awaitsRows
     }
 
     private func missesRowsAhead(_ rows: Element, in viewport: CGSize) -> Bool {

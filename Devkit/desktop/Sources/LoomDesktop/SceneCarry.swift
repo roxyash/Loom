@@ -293,6 +293,7 @@ extension Screen {
     func passes(at time: Double) -> Bool {
         followClocks(time)
         painter.carry.dropLeft()
+        guard buildLaterRows() else { return false }
         guard let scroll = painter.carry.scrolling else { return true }
         let content = scroll.contentSize, offset = scroll.scrollOffset, generation = session.rowGeneration
         let built = runtime.lazyForEaches.map { (rows: $0, span: $0.realizedSpan) }
@@ -302,6 +303,23 @@ extension Screen {
         guard painter.newRowsStayOutside(in: scroll), painter.keptPhotosStayOutside(), !session.runAppearanceHandlers(), !runtime.publishGeometry(feedback: .heldUntilSettled) else { return false }
         loadMore.check(runtime) { _ = runtime.handle("loadMore", [.string($0)]) }
         return !runtime.hasPendingChanges
+    }
+
+    private func buildLaterRows() -> Bool {
+        guard session.awaitsRows else { return true }
+        guard session.reflowsLater, parent == nil, nested.isEmpty, !runtime.hasPendingChanges else { return false }
+        let lists = runtime.lazyForEaches.map { rows in
+            (scroll: sequence(first: rows, next: \.layoutParent).first { $0.kind.isScroll }, places: rows.children.map { (row: $0, frame: $0.frame) })
+        }.map { (scroll: $0.scroll, offset: $0.scroll?.scrollOffset, places: $0.places) }
+        func endBelow() -> Bool {
+            lists.allSatisfy { list in list.scroll.map { $0.contentSize.height >= $0.scrollOffset.y + $0.frame.height + 60 } == true }
+        }
+        let endedBelow = endBelow()
+        session.buildMoreRows()
+        relayout()
+        painter.meetRows(in: runtime.lazyForEaches)
+        let stand = lists.allSatisfy { list in list.scroll?.scrollOffset == list.offset && list.places.allSatisfy { $0.row.frame == $0.frame } }
+        return stand && endedBelow && endBelow() && !session.awaitsRows && !runtime.hasPendingChanges
     }
 
     private static func holds(_ rows: Element, _ span: ClosedRange<Int>?) -> Bool {

@@ -629,7 +629,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
             GlassClock.frame(time)
         }
         painter.time = time
-        if session.awaitsRows, [painter.bar.shown, painter.scrolled?.element].contains(where: { $0.map { painter.indicator($0) > 0 && session.awaitsRows(in: $0, size) } == true }) { finishOpening() }
+        if session.awaitsRows, !session.reflowsLater, [painter.bar.shown, painter.scrolled?.element].contains(where: { $0.map { painter.indicator($0) > 0 && session.awaitsRows(in: $0, size) } == true }) { finishOpening() }
         painter.mediaOffset = clock.mediaOffset
         painter.reducesMotion = reducesMotion
         painter.tilts.pointer = pointer
@@ -732,7 +732,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         }
         for then in overlayEffects.takeFinished() { then() }
         loadMore.check(runtime) { _ = runtime.handle("loadMore", [.string($0)]) }
-        if session.awaitsRows || parent == nil && pinsLag { painter.again(0) }
+        if session.awaitsRows && !(session.reflowsLater && parent == nil && painter.carry.flies) || parent == nil && pinsLag { painter.again(0) }
         #if LOOM_PORTABLE
         if hostingView?.slotsLag == true { loom_host_redraw() }
         #endif
