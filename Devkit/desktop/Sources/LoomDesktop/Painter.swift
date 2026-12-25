@@ -979,7 +979,7 @@ final class Painter {
                         if animations.enter(e) { moves(in: 1.0 / 60) }
                         let slide = animations.scrolled.slide
                         (inner.t, inner.viewport) = (clipped.scrolled(e.scrollOffset, slid: slide), c.place)
-                        places?.enter(inner.t, slid: animations.slideLeg(e))
+                        places?.enter(e, clipped, inner.t, slid: animations.slideLeg(e))
                     }
                     defer { if scrolls { places?.leave() } }
                     drawChildren(e, look, inner, bounds, radii, source ? area : places == nil ? visible.shared(area) : visible)
@@ -2126,7 +2126,7 @@ final class Painter {
             }
             moves(in: age < 0.9 ? 0.9 - age : 1.0 / 60)
             let (alpha, at) = (c.alpha, scrolled.at)
-            return places.fades(from: at + 0.9, to: at + 1.2, { full.faded(0.35 * Self.strength(of: at, at: $0)).faded(alpha) }) { c.fill(knob, Radii(Double(knob.width) / 2), ink) }
+            return places.bar(e, c, knob, at: at, { full.faded(0.35 * Self.strength(of: $0, at: $1)).faded(alpha) }) { c.fill(knob, Radii(Double(knob.width) / 2), ink) }
         }
         c.fill(knob, Radii(Double(knob.width) / 2), ink)
     }

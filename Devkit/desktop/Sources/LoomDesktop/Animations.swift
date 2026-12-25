@@ -1030,6 +1030,10 @@ final class Animations {
 
     func slideLeg(_ e: Element) -> (from: CGPoint, to: CGPoint, pace: Pace)? { slides[ObjectIdentifier(e)].flatMap { $0.element === e ? $0.track.leg : nil } }
 
+    func showed(_ e: Element, at offset: CGPoint) {
+        if lastOffsets[ObjectIdentifier(e)] != nil { lastOffsets[ObjectIdentifier(e)] = offset }
+    }
+
     func style(_ e: Element) -> Int {
         guard let motion = motion(of: e) else { return 0 }
         if motion.opacity.running || motion.turn.running || motion.blur.running || motion.frames != nil || motion.settling != nil { return 2 }

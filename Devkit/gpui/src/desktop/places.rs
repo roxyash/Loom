@@ -122,6 +122,10 @@ struct Book {
     base: stage::Scene,
     why: Option<char>,
     until: Option<f64>,
+    asked: u32,
+    slid: u32,
+    slid_before: u32,
+    bar: Option<f64>,
 }
 
 type Progress = extern "C" fn(f64, *mut f64, u32) -> bool;
@@ -136,6 +140,9 @@ thread_local! {
     static SHOTS: RefCell<Option<Shots>> = const { RefCell::new(None) };
     static FRESH: RefCell<Vec<(u32, bool)>> = const { RefCell::new(Vec::new()) };
     static JUST: Cell<bool> = const { Cell::new(false) };
+    static WHEEL: Cell<bool> = const { Cell::new(false) };
+    static REACH: Cell<[f64; 2]> = const { Cell::new([0.; 2]) };
+    static NEXT: Cell<Option<Option<f64>>> = const { Cell::new(None) };
     static WHYS: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
@@ -281,6 +288,7 @@ impl Book {
                 owner.came |= spot.inside;
             }
             self.seen = spots.iter().map(|spot| spot.inside).collect();
+            self.slid = self.asked;
         }
         Ok(made)
     }
@@ -321,6 +329,7 @@ pub fn loom_flight_enter(numbers: c_slice::Ref<'_, f64>, count: u32) -> u32 {
         let samples = numbers[14] as usize;
         book.samples.resize_with(samples, Vec::new);
         let mut trail = Vec::with_capacity(samples);
+        let [up, down] = REACH.take();
         for sample in 0..samples {
             let progress = &book.samples[sample];
             let from = parent.map_or_else(|| book.root(), |parent| book.trail[parent][sample]);
@@ -328,7 +337,11 @@ pub fn loom_flight_enter(numbers: c_slice::Ref<'_, f64>, count: u32) -> u32 {
                 let [left, top, ..] = owner.spot(from, progress).edges;
                 owner.shift = [numbers[0] - left, numbers[1] - top];
             }
-            trail.push(owner.spot(from, progress));
+            let mut spot = owner.spot(from, progress);
+            if sample > 0 {
+                (spot.view[1], spot.view[3]) = (spot.view[1] - up, spot.view[3] + down);
+            }
+            trail.push(spot);
         }
         let now = trail[0];
         owner.painted = trail.iter().any(|spot| spot.inside);
@@ -451,6 +464,35 @@ pub fn loom_flight_ask(ask: extern "C" fn(u32) -> u32) {
     ASK.set(Some(ask));
 }
 
+#[ffi_export]
+pub fn loom_flight_reach(up: f64, down: f64) {
+    REACH.set([up, down]);
+}
+
+#[ffi_export]
+pub fn loom_flight_slide(owner: u32, by: f64, knob: u32, knob_by: f64, at: f64) {
+    BOOK.with_borrow_mut(|book| {
+        book.owners[owner as usize].shift[1] += by;
+        book.owners[knob as usize].shift[1] += knob_by;
+        book.asked += 1;
+        book.bar = Some(at);
+    });
+    WHEEL.set(true);
+}
+
+#[ffi_export]
+pub fn loom_flight_slid() -> u32 {
+    BOOK.with_borrow(|book| if book.owners.is_empty() { book.slid_before } else { book.slid })
+}
+
+pub fn has_wheel() -> bool {
+    WHEEL.get()
+}
+
+pub fn next() -> Option<Option<f64>> {
+    NEXT.take()
+}
+
 pub fn binds() -> bool {
     BINDS.get()
 }
@@ -459,9 +501,10 @@ pub fn begin(view: Bounds<Pixels>) {
     BINDS.set(flight::mode() == 5);
     if binds() {
         FRESH.take();
+        WHEEL.set(false);
         BOOK.with_borrow_mut(|book| {
             let before = book.owners.iter().map(Owner::fate).collect();
-            *book = Book { view, before, ..Book::default() };
+            *book = Book { view, before, slid_before: book.slid, ..Book::default() };
         });
     }
 }
@@ -529,10 +572,12 @@ fn moves(time: f64, progress: Progress) -> Result<stage::Scene, char> {
         }
         let fresh = FRESH.take();
         let mut now = vec![0.; book.paces + book.fades.len()];
-        let rests = now.is_empty() && !fresh.is_empty();
-        if !rests && !progress(time, now.as_mut_ptr(), now.len() as u32) {
+        let wheel = WHEEL.take();
+        let flies = progress(time, now.as_mut_ptr(), now.len() as u32);
+        if !flies && !wheel && !(now.is_empty() && !fresh.is_empty()) {
             return Err('p');
         }
+        NEXT.set((!flies && wheel).then(|| book.bar.map(|at| time - at).filter(|age| *age < 0.9).map(|age| time + (0.9 - age))));
         for (id, is_first) in fresh {
             book.fill(id, is_first, time)?;
         }

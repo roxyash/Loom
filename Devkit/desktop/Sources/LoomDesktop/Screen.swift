@@ -331,6 +331,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         type = Typesetter(palette: theme, images: images)
         painter = Painter(type: type, images: images, clock: clock, document: document)
         environment.type = type
+        painter.places?.follows(clock)
         let images = images
         environment.sizes = { images.size($0) }
         environment.symbols = { images.drawsSymbol($0) }
@@ -368,6 +369,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         type = Typesetter(palette: theme, images: images)
         painter = Painter(type: type, images: images, clock: clock, document: document)
         environment.type = type
+        painter.places?.follows(clock)
         shade = document.meta["background"]?.asString
         (self.document, self.title, self.state, self.libraries, self.rightToLeft, updates) = (document, title, state, clock.install(in: libraries, for: document), rightToLeft, [:])
         (self.size, initialSize) = (size, size)
@@ -383,7 +385,19 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         return CGSize(width: side("width", scenario.width, isFixture ? 400 : 420), height: side("height", scenario.height, 700))
     }
 
+    private func slidesInPlace(_ e: Element, unless isBlocked: Bool) -> Bool {
+        guard let places = painter.places, places.movesScrolls, let scrolled = painter.scrolled, scrolled.element === e, places.slides(e, at: scrolled.at) else { return false }
+        return !isBlocked && !awaitsFrame && nested.isEmpty && painter.rowPins == nil && painter.flights == nil && documentLiveScroll == nil && slides.isEmpty && elasticEdge == nil && !runtime.hoverHandlers
+    }
+
+    private func settleSlidRows() {
+        guard painter.places?.hasSlid == true else { return }
+        relayout()
+        for rows in runtime.lazyForEaches { for row in rows.children where row.renderObject == nil { _ = painter.look(row) } }
+    }
+
     func change(_ animation: Double, _ body: (LoomRuntime) -> Void) {
+        settleSlidRows()
         if animation > 0 { runtime.animateNextFlush(animation) }
         body(runtime)
     }
@@ -756,7 +770,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
             exitChild(at: nil)
             hoverAfterScroll(childPointer)
         } else if let pointer {
-            if rowsChanged || hoverHandler.element.map(hoverUnavailable) == true { hoverAfterScroll(pointer) }
+            if rowsChanged || hoverHandler.element.map(hoverUnavailable) == true { hoverAfterScroll(pointer, redraws: painter.places?.movesScrolls != true) }
         }
         if nested.values.contains(where: { $0.painter.rowPins?.moved == true }), let p = hoveredChild == nil ? pointer : childPointer { hoverAfterScroll(p) }
         if let child = pinchedChild, !nested.values.contains(where: { $0 === child }) { cancelPinch() }
@@ -1107,7 +1121,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         return cursor(at: pointer) != shownCursor
     }
 
-    private func hover(_ point: CGPoint?, leavingAt: CGPoint? = nil, cause: LoomHoverHandler.Cause = .content, redraws: Bool = true) {
+    private func hover(_ point: CGPoint?, leavingAt: CGPoint? = nil, cause: LoomHoverHandler.Cause = .content, redraws: Bool = true, watchesCursor: Bool = true) {
         if point == nil { shownCursor = nil }
         var acted = redraws
         pointer = point
@@ -1147,7 +1161,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
             acted = true
             runtime.perform(action: $0, on: $1, arguments: $2)
         }, searchAgain: { if point != nil { hover(point) } })
-        if !awaitsFrame { awaitsFrame = acted || pointerChangesPicture }
+        if !awaitsFrame { awaitsFrame = acted || (watchesCursor ? pointerChangesPicture : pointerLook != drawnPointer) }
         if awaitsFrame { loom_host_redraw() }
     }
 
@@ -2607,18 +2621,19 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         let moved = result.steps.last?.targetID ?? scrollRouter.ownerID
         glideOwner = GlideOwner(of: moved, in: elements, field: editor?.id == moved ? editor?.field : nil)
         if precise, parent == nil, result.lockedAxis == .vertical, abs(result.unconsumed) > ElasticEdge.smallestPull { stretchEdge(p, by: -result.unconsumed) }
-        if !result.steps.isEmpty || (parent == nil && pointerChanged) { hoverAfterScroll(p) }
+        let slid = result.steps.count == 1 ? elements[result.steps[0].targetID].map { slidesInPlace($0, unless: titles != nil || editor != nil || result.unconsumed != 0 || pointerChanged || parent != nil) } == true : false
+        if !result.steps.isEmpty || (parent == nil && pointerChanged) { hoverAfterScroll(p, redraws: !slid) }
         return turnsTitles || !result.steps.isEmpty
     }
 
-    func hoverAfterScroll(_ p: CGPoint) {
+    func hoverAfterScroll(_ p: CGPoint, redraws: Bool = true) {
         guard parent == nil || parent?.hoveredChild === self else { return }
         if let child = child(p) {
             enterChild(child, at: p)
             child.hoverAfterScroll(child.local(p))
         } else {
             exitChild(at: p)
-            hover(p)
+            hover(p, redraws: redraws, watchesCursor: redraws)
         }
     }
 

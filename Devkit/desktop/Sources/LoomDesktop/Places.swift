@@ -24,6 +24,12 @@ private func loom_flight_fade(_ item: UInt32)
 private func loom_flight_until(_ time: Double)
 @_silgen_name("loom_flight_hold")
 private func loom_flight_hold(_ why: UInt32)
+@_silgen_name("loom_flight_reach")
+private func loom_flight_reach(_ up: Double, _ down: Double)
+@_silgen_name("loom_flight_slide")
+private func loom_flight_slide(_ owner: UInt32, _ by: Double, _ knob: UInt32, _ knobBy: Double, _ at: Double)
+@_silgen_name("loom_flight_slid")
+private func loom_flight_slid() -> UInt32
 @_silgen_name("loom_flight_close")
 private func loom_flight_close(_ progress: @convention(c) (Double, UnsafeMutablePointer<Double>?, UInt32) -> Bool)
 
@@ -38,6 +44,26 @@ final class Places {
     private static var host: ((String, CGSize) -> HostPicture?)?
     var sends: (String) -> Bool = { _ in false }
     private static var fades: [(starts: Double, ends: Double, ink: (Double) -> Ink)] = []
+    private static let slides = ProcessInfo.processInfo.environment["LOOM_FLIGHT_WHEEL"] != nil
+    private static var ticks: ((Double) -> Void)?
+    private struct Slope {
+        let element: Element
+        let owner: UInt32
+        let canvas: Canvas
+        let first: CGPoint
+        var offset: CGPoint
+        var knob: Knob?
+    }
+    private struct Knob {
+        let owner: UInt32
+        let canvas: Canvas
+        let fade: Int
+        let ink: (Double, Double) -> Ink
+        var rect: CGRect
+    }
+    private var slopes: [ObjectIdentifier: Slope] = [:]
+    private var turns: [(element: Element, offset: CGPoint)] = []
+    private var heading: (element: ObjectIdentifier, up: Double, down: Double, turn: Int)?
     private var time = 0.0
     private var isInside: [Bool] = []
     private var isPending = false
@@ -55,6 +81,11 @@ final class Places {
 
     func start(at time: Double, _ animations: Animations) {
         self.time = time
+        let slid = Int(loom_flight_slid())
+        if slid > 0, slid <= turns.count { animations.showed(turns[slid - 1].element, at: turns[slid - 1].offset) }
+        if let heading, heading.turn <= slid { self.heading = nil }
+        turns.removeAll(keepingCapacity: true)
+        slopes.removeAll(keepingCapacity: true)
         for tile in early where Self.came(tile.owner) { tile.look.asked = tile.size }
         for one in flying where loom_flight_fate(one.owner) & 2 != 0 { animations.land(one.element) }
         for one in unseen { one.look.ahead = Self.came(one.owner) ? nil : .max }
@@ -73,6 +104,51 @@ final class Places {
         later.withUnsafeBufferPointer { loom_flight_pace($0.baseAddress, $0.count) }
         Self.paces.append(pace)
         return Double(Self.paces.count - 1)
+    }
+
+    var movesScrolls: Bool { Self.slides }
+
+    var hasSlid: Bool { !turns.isEmpty && loom_flight_slid() > 0 }
+
+    func follows(_ clock: Clock) {
+        if Self.slides { Self.ticks = { [weak clock] in clock?.advance(to: $0) } }
+    }
+
+    func slides(_ e: Element, at: Double) -> Bool {
+        let id = ObjectIdentifier(e), length = Double(e.frame.height), limit = length / 2 - 60
+        guard Self.slides, let slope = slopes[id], slope.element === e else { return false }
+        heading = (id, e.scrollOffset.y < slope.offset.y ? limit : 0, e.scrollOffset.y > slope.offset.y ? limit : 0, .max)
+        guard var knob = slope.knob, let rect = Painter.scrollIndicator(e), rect.minX == knob.rect.minX, rect.size == knob.rect.size,
+              e.scrollOffset.x == slope.offset.x, abs(Double(e.scrollOffset.y - slope.first.y)) <= limit else { return false }
+        func top(_ offset: CGPoint) -> Double { slope.canvas.scrolled(offset, slid: .zero).ty }
+        func top(_ rect: CGRect) -> Double { Double(knob.canvas.t.apply(rect.origin).y) }
+        loom_flight_slide(slope.owner, top(e.scrollOffset) - top(slope.offset), knob.owner, top(rect) - top(knob.rect), at)
+        let ink = knob.ink
+        Self.fades[knob.fade] = (at + 0.9, at + 1.2, { ink(at, $0) })
+        knob.rect = rect
+        slopes[id]?.offset = e.scrollOffset
+        slopes[id]?.knob = knob
+        turns.append((e, e.scrollOffset))
+        heading?.turn = turns.count
+        return true
+    }
+
+    func bar(_ e: Element, _ c: Canvas, _ rect: CGRect, at: Double, _ ink: @escaping (Double, Double) -> Ink, _ draw: () -> Void) {
+        let owner = entered, fade = Self.fades.count
+        _ = enter(Affine.translation(rect.minX.native, rect.minY.native).then(c.t), CGRect(origin: .zero, size: rect.size), rect, nil, lasts: true)
+        fades(from: at + 0.9, to: at + 1.2, { ink(at, $0) }, draw)
+        leave()
+        if Self.fades.count > fade { slopes[ObjectIdentifier(e)]?.knob = Knob(owner: owner, canvas: c, fade: fade, ink: ink, rect: rect) }
+    }
+
+    func enter(_ e: Element, _ outer: Canvas, _ inner: Affine, slid: (from: CGPoint, to: CGPoint, pace: Pace)?) {
+        let id = ObjectIdentifier(e)
+        if let heading, heading.element == id {
+            loom_flight_reach(heading.up, heading.down)
+            self.heading = nil
+        }
+        slopes[id] = slopes[id] == nil ? Slope(element: e, owner: entered, canvas: outer, first: e.scrollOffset, offset: e.scrollOffset) : nil
+        enter(inner, slid: slid)
     }
 
     func enter(_ inner: Affine, slid: (from: CGPoint, to: CGPoint, pace: Pace)?) {
@@ -162,6 +238,7 @@ final class Places {
             return Places.host?(wanted.name, wanted.size)?.id ?? 0
         }
         loom_flight_close { time, out, count in
+            Places.ticks?(time)
             guard let out, Int(count) == Places.paces.count + Places.fades.count else { return false }
             for index in Places.paces.indices { out[index] = Places.paces[index].progress(at: time) }
             for (index, fade) in Places.fades.enumerated() { out[Places.paces.count + index] = Double(fade.ink(time).packed) }

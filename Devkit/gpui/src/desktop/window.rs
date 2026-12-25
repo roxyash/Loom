@@ -233,7 +233,7 @@ fn beat() -> Beat {
     let asked = PENDING.with_borrow_mut(|p| std::mem::take(&mut p.redraw));
     match DUE.get() {
         _ if asked => Beat::New,
-        _ if super::places::has_photo() => Beat::Later(time),
+        _ if super::places::has_photo() || super::places::has_wheel() => Beat::Later(time),
         _ if flight::flying(time) => Beat::Later(time),
         Some(due) if time >= due => Beat::Later(time),
         _ => Beat::Idle,
@@ -265,6 +265,9 @@ fn advance(window: &mut Window, cx: &mut App) {
             {
                 media::sweep_kept(cx, window);
                 super::places::keep_photos();
+                if let Some(due) = super::places::next() {
+                    DUE.set(due);
+                }
                 flight::note('q');
                 super::places::list(&scene);
                 NEXT.set(Some(Shown { scene, ..shown }));
