@@ -433,6 +433,14 @@ final class RowReplayTests: XCTestCase {
         }
     }
 
+    func testAGrowingViewUnderAScaledParentReachesTheWindow() throws {
+        let view = "if more { Rect().fill(\"red\").frame(width: 24, height: 24).anchor(.bottom).transition(\"grow@1.6/0.4/linear|\") }"
+        let source = "state rows = []\nstate more = false\nZStack(alignment: .topLeading) { VStack(alignment: .leading, spacing: 0) { Rect().fill(\"accent\").frame(width: 9, height: 12.2) for row in rows key row { HStack(spacing: 0) { Rect().fill(\"accent\").frame(width: 3, height: 24) \(view) } } }.scale(10).anchor(.topLeading) }.fillWidth().fillHeight()"
+        try compareMoving(source, steps: [3, 5, 7, 9, 12, 16, 20, 30]) { step, screen in
+            if step == 3 { screen.change(0) { $0.set("more", .bool(true)) } }
+        }
+    }
+
     func testTransitionsUnderAStickyHeaderLookLikePaintedOnes() throws {
         let header = "if row % 6 == 0 { Text(\"Head \\(row)\").fillWidth().frame(height: 30).background(\"highlight\").sticky() }"
         for transition in ["pop", "slideTop@120/0.4/linear|slideTop@120/0.4/linear"] {
