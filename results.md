@@ -2,6 +2,13 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, swift:6.2.3-noble (docker), Rust 1.100.0. Numbers are user instructions of the main thread under callgrind, M = million, mean over all 240 steps unless said otherwise. No times.
 
+## 4c. check-fling-3 and check-fling-4
+
+- check-fling-3 (32b500d7, on check-fling-2): the start of the scene that is byte for byte the start of the scene before is a view of its own that GPUI keeps while nobody notifies it. While the list rests, that is every tile. Mean 3.279, by kind: rest 1.917, rest with selection 2.563, scroll 6.255. Window::draw of a resting step 0.642 to 0.293. Pictures 240 of 240 equal. All 843 tests of `cargo test --lib --features capture` pass.
+- 5302c276 (on that): a row at the edge is recorded whole and moves into the window without being painted again, and a photo that arrives does not postpone the recording of its row. Mean 2.908, scroll 5.359. WRONG PICTURES: 227 of 240 equal. Steps 2 to 6, 46, 50 to 53, 89, 91, 225 differ in 106,892 to 312,688 pixels, largest channel step 228, always the row that comes in at the bottom. Cause: a row within 60 points of the window was recorded without a cut too, so its photos were prepared one step before main does it, and they are visible one step earlier than on main. Not a wrong place and not a wrong pixel of a photo, but not the picture of main. Fixed in the next commit: only a row that is in the window is recorded whole.
+
+Noise of main against main on this machine (`tools/pair.sh SCENE - main main+`): media-grid-fling, media-grid-zoom, chat-fling-live, sticker-grid-fling and emoji-picker-fling 240 of 240. search-typing 0 of 240 in a run beside four builds and counts, 240 of 240 when it ran alone. So search-typing is only compared with little else running.
+
 ## 4b. check-fling-2, one idea per commit
 
 Each line is the state of the branch at that commit, counted as in 4a (`tools/go.sh NAME COMMIT`). Pictures: 240 of 240 equal, byte for byte, for each line.
