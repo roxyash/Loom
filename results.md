@@ -5,6 +5,21 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
 # State after the note of 13:58 UTC: main bed25979 against check-wheel-2 e45ad74f
 Newest first. The parts below this block are about check-carry-2 on main 82acdb12, before that note. check-carry-3 (corner radius) was pushed just before the note was read: ignore it, 2351d407 does the same.
 
+## check-wheel-9 34ec8498, the other four scenes and the memory, main bed25979
+Pictures 240 of 240 equal in all four, 0 steps moved. Mean of 240 steps, M instructions: main / main again / 34ec8498:
+sticker-grid-fling 8.378 / 8.377 / 8.410 (+0.4 %), search-typing 9.919 / 9.917 / 9.963 (+0.4 %), chat-stream-burst 13.279 / 13.278 / 13.293 (+0.1 %), chat-fling-live 8.227 / 8.231 / 8.241 (+0.2 %). Small, but all four above the scatter of main (at most 0.004). Files: counts/, shots/, frames/.
+
+B. Memory, `memory.sh SCENE 5 main carry`: five runs of each side in turns, one program at a time, MB, median (lowest to highest):
+
+| scene | side | VmHWM | private at the end |
+|---|---|---|---|
+| media-grid-zoom | main | 339.3 (338.3 to 340.5) | 335.8 (334.9 to 338.1) |
+| media-grid-zoom | 34ec8498 | 339.5 (339.4 to 340.3) | 336.0 (335.9 to 336.8) |
+| chat-fling-live | main | 249.0 (248.6 to 250.6) | 245.5 (245.1 to 247.4) |
+| chat-fling-live | 34ec8498 | 248.8 (248.4 to 249.9) | 245.3 (244.9 to 247.5) |
+
+No difference beyond the spread of main. Software driver (lavapipe), read every 20 ms and more, so the last value is from shortly before the end. Raw: memory-34ec8498.txt.
+
 ## A. check-wheel-9 34ec8498: media-grid-fling, main bed25979
 Pictures: 240 of 240 equal, main against itself too, 0 steps moved (240 a).
 
