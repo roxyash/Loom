@@ -2298,6 +2298,191 @@ mod tests {
         assert!(other.pending.redraw && !PENDING.take().redraw);
     }
 
+    fn flying_windows(count: usize) -> (TestAppContext, Vec<gpui::AnyWindowHandle>) {
+        forget();
+        surface::recycle();
+        PREPARED.set(0);
+        LATE.set(0);
+        PHOTOS.set([(); 2].map(|_| media::tests::empty_photo()));
+        TEST_TIME.set(Some(10.));
+        install_hooks(flying, mouse, scroll, key);
+        let mut cx = TestAppContext::builder().with_text_system(gpui_platform::current_text_system()).build();
+        let windows: Vec<gpui::AnyWindowHandle> = (0..count).map(|_| cx.open_window(size(px(480.), px(320.)), screen_view).into()).collect();
+        for window in &windows {
+            cx.update_window(*window, |_, window, _| window.activate_window()).unwrap();
+            cx.run_until_parked();
+            cx.update_window(*window, |_, window, cx| window.draw(cx).clear(cx)).unwrap();
+            cx.run_until_parked();
+        }
+        (cx, windows)
+    }
+
+    fn arrives_late() {
+        media::loom_image_push(PHOTOS.get()[0], 4, 4, Some([255; 64].as_slice().into()));
+    }
+
+    fn next_frame(cx: &mut TestAppContext, window: gpui::AnyWindowHandle) -> (bool, u32, Vec<f32>) {
+        let before = PREPARED.get();
+        let is_asked = cx.platform().window(window).unwrap().simulate_scheduled_frame();
+        cx.run_until_parked();
+        let places = cx.update_window(window, |_, window, _| window.painted_quads().iter().map(|quad| quad.bounds.origin.x.0).collect()).unwrap();
+        (is_asked, PREPARED.get() - before, places)
+    }
+
+    fn forget_windows(cx: TestAppContext) {
+        drop(cx);
+        forget();
+        surface::recycle();
+        TEST_TIME.set(None);
+    }
+
+    #[test]
+    fn a_window_that_is_hidden_during_a_flight_shows_the_right_place_when_it_is_back() {
+        let _guard = media::tests::exclusive();
+        let play = |hidden: std::ops::Range<u32>, arrives: bool| {
+            let (mut cx, windows) = flying_windows(1);
+            let frames: Vec<_> = (1..=16)
+                .map(|frame| {
+                    TEST_TIME.set(Some(10. + f64::from(frame) / 120.));
+                    if frame == hidden.start {
+                        cx.platform().window(windows[0]).unwrap().simulate_visibility_change(gpui::WindowVisibility::Hidden);
+                    }
+                    if arrives && frame == hidden.start + 1 {
+                        cx.update_window(windows[0], |_, window, cx| {
+                            first_arrives();
+                            settle(window, cx);
+                        })
+                        .unwrap();
+                    }
+                    if frame == hidden.end {
+                        cx.platform().window(windows[0]).unwrap().simulate_visibility_change(gpui::WindowVisibility::Visible);
+                    }
+                    cx.run_until_parked();
+                    next_frame(&mut cx, windows[0])
+                })
+                .collect();
+            forget_windows(cx);
+            frames
+        };
+        let whole = play(20..21, false);
+        assert!(!whole[15].0);
+        assert_eq!(whole.iter().map(|(_, painted, _)| painted).sum::<u32>(), 1);
+        for hidden in [2..3, 2..4, 3..5, 3..6, 4..9, 3..11] {
+            for arrives in [false, true] {
+                let frames = play(hidden.clone(), arrives);
+                for (frame, (seen, whole)) in (1..).zip(frames.iter().zip(&whole)) {
+                    let name = format!("hidden {hidden:?}, arrives {arrives}, frame {frame}");
+                    if hidden.contains(&frame) {
+                        assert_eq!((seen.1, &seen.2), (0, &frames[hidden.start as usize - 2].2), "{name}");
+                    } else {
+                        assert_eq!(seen.2, whole.2, "{name}");
+                    }
+                }
+                assert!(!frames[15].0, "hidden {hidden:?}, arrives {arrives}");
+                let painted: u32 = frames.iter().map(|(_, painted, _)| painted).sum();
+                assert!(painted <= 2, "hidden {hidden:?}, arrives {arrives}, painted {painted}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_window_that_closes_during_a_flight_is_not_asked_again_and_leaves_the_other_flight_alone() {
+        extern "C" fn shown(id: u32) {
+            assert!(GONE.get() != Some(id));
+            SHOWS.set(id);
+        }
+        extern "C" fn closed(id: u32) {
+            GONE.set(Some(id));
+        }
+        extern "C" fn asked(_: f64) -> bool {
+            assert!(GONE.get() != Some(SHOWS.get()));
+            true
+        }
+        extern "C" fn flying_until_gone(w: f32, h: f32, scale: f32, time: f64) {
+            assert!(asked(time));
+            flying(w, h, scale, time);
+        }
+        thread_local! {
+            static GONE: Cell<Option<u32>> = const { Cell::new(None) };
+            static SHOWS: Cell<u32> = const { Cell::new(0) };
+        }
+        let _guard = media::tests::exclusive();
+        let mut whole = Vec::new();
+        for closing in [None, Some(0), Some(1)] {
+            for at in 1..=7 {
+                for (arrives, wakes) in [(false, false), (true, false), (false, true)] {
+                    GONE.set(None);
+                    let (mut cx, windows) = flying_windows(2);
+                    panes::loom_host_on_window(shown, closed);
+                    install_hooks(flying_until_gone, mouse, scroll, key);
+                    let stays = windows[closing.map_or(0, |closing| 1 - closing)];
+                    let mut frames = Vec::new();
+                    for frame in 1..=9 {
+                        TEST_TIME.set(Some(10. + f64::from(frame) / 120.));
+                        if let Some(closing) = closing.filter(|_| frame == at) {
+                            if wakes {
+                                cx.update_window(windows[closing], |_, window, cx| {
+                                    loom_host_wake(0.1);
+                                    settle(window, cx);
+                                })
+                                .unwrap();
+                            }
+                            cx.update_window(windows[closing], |_, window, _| window.remove_window()).unwrap();
+                            if arrives {
+                                arrives_late();
+                            }
+                            cx.run_until_parked();
+                            assert_eq!(GONE.get(), Some(closing as u32));
+                            assert_eq!(surface::live(), 1);
+                        }
+                        for window in &windows {
+                            if closing.is_none_or(|closing| windows[closing] != *window || frame < at) {
+                                let (_, _, places) = next_frame(&mut cx, *window);
+                                if *window == stays {
+                                    frames.push(places);
+                                }
+                            }
+                        }
+                    }
+                    if closing.is_none() {
+                        whole = frames.clone();
+                    }
+                    assert_eq!(frames, whole, "closing {closing:?} at {at}, arrives {arrives}, wakes {wakes}");
+                    cx.executor().advance_clock(Duration::from_millis(500));
+                    cx.run_until_parked();
+                    for window in &windows {
+                        let _ = cx.update_window(*window, |_, window, _| window.remove_window());
+                        cx.run_until_parked();
+                    }
+                    assert_eq!(surface::live(), 0);
+                    forget_windows(cx);
+                }
+            }
+        }
+        assert!(whole.windows(2).any(|pair| pair[0] != pair[1]));
+    }
+
+    #[test]
+    fn the_last_window_can_close_in_every_frame_of_a_flight() {
+        let _guard = media::tests::exclusive();
+        for at in 1..=7 {
+            let (mut cx, windows) = flying_windows(1);
+            for frame in 1..=at {
+                TEST_TIME.set(Some(10. + f64::from(frame) / 120.));
+                next_frame(&mut cx, windows[0]);
+            }
+            cx.update_window(windows[0], |_, window, _| window.remove_window()).unwrap();
+            cx.run_until_parked();
+            arrives_late();
+            loom_host_redraw();
+            let painted = PREPARED.get();
+            cx.executor().advance_clock(Duration::from_millis(500));
+            cx.run_until_parked();
+            assert_eq!((surface::live(), PREPARED.get()), (0, painted), "{at}");
+            forget_windows(cx);
+        }
+    }
+
     #[test]
     fn the_earlier_of_two_wakes_paints_the_next_frame() {
         extern "C" fn still(_: f32, _: f32, _: f32, _: f64) {

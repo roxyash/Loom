@@ -11,7 +11,7 @@ import XCTest
 final class SceneCarryTests: XCTestCase {
     private final class Window: LoomRenderWindow {
         let id: UInt32 = 0
-        let screen: Screen?
+        var screen: Screen?
         var shown: [Screen] { screen.map { [$0] } ?? [] }
         var stage: DesktopStage? { nil }
         private(set) var cursor: UInt32?
@@ -250,6 +250,66 @@ final class SceneCarryTests: XCTestCase {
                     stage.zoom(from, 0)
                 }
                 if step == 2 { stage.zoom(to) }
+            }
+        }
+    }
+
+    func testAZoomGoesOnAfterFramesThatNobodySaw() throws {
+        for (missed, asks, least) in [(0.05, false, 16), (0.05, true, 14), (0.4, false, 5), (0.4, true, 4)] {
+            try compare(3...24, carried: least, "missed \(missed), asks \(asks)") { step, stage in
+                if step == 0 { stage.show(8) }
+                if step == 2 { stage.zoom(5, 0.2) }
+                if step == 8 {
+                    stage.ahead = missed
+                    if asks { RenderWindows.current.redraw() }
+                }
+            }
+        }
+    }
+
+    func testAWindowThatClosesDuringAZoomLetsItsScreenGo() throws {
+        let size = CGSize(width: 240, height: 320)
+        _ = Desktop.main
+        let outer = RenderWindows.current
+        defer { RenderWindows.current = outer }
+        func play(closesAt closing: Int, asks: Bool, arrives: Bool) throws -> Data {
+            weak var left: Screen?
+            var time = 0.0, painted = 0, paintedAfter = 0, window: Window?
+            let photo = loom_image_create()
+            defer { loom_image_close(photo) }
+            try {
+                let screen = try Screen(document: LoomCompiler.compile(grid), title: "", size: size, state: [:])
+                screen.images.host = { name, _ in name.hasPrefix("photo") ? HostPicture(id: photo) : nil }
+                screen.clock.uptime = { time }
+                (left, window) = (screen, Window(screen))
+            }()
+            RenderWindows.current = try XCTUnwrap(window)
+            let shown = try picture(size, Film(frame: { scale in
+                painted += 1
+                if window?.screen == nil { paintedAfter += 1 }
+                _ = window?.screen?.frame(size, scale: scale, time: time)
+            }, click: {}, step: { step in
+                guard step < 16 else { return false }
+                time = Double(step + 1) / 120
+                if step == 0 { window?.screen?.finishOpening() }
+                if step == 2 { window?.screen?.change(0.3) { $0.set("columns", .int(5)) } }
+                if step == closing {
+                    window?.screen = nil
+                    XCTAssertNil(left, "closed at \(closing)")
+                    if arrives { XCTAssertTrue(loom_image_show(photo, 2, 2, [UInt8](repeating: 200, count: 16), 16)) }
+                    if asks { RenderWindows.current.redraw() }
+                }
+                loom_host_send_frame(time)
+                return true
+            }))
+            if closing < 16 { XCTAssertGreaterThan(paintedAfter, 0, "closed at \(closing)") } else { XCTAssertLessThan(painted, 14) }
+            return shown
+        }
+        let empty = try play(closesAt: 0, asks: true, arrives: false), whole = try play(closesAt: 16, asks: false, arrives: false)
+        XCTAssertNotEqual(empty, whole)
+        for closing in [3, 4, 5, 9, 14] {
+            for (asks, arrives) in [(false, false), (true, false), (false, true)] {
+                XCTAssertEqual(try play(closesAt: closing, asks: asks, arrives: arrives), empty, "closed at \(closing), asks \(asks), arrives \(arrives)")
             }
         }
     }
