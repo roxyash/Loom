@@ -136,6 +136,23 @@ final class SceneCarryTests: XCTestCase {
         }
     }
 
+    func testATileWhoseCornersChangeWithoutPaintingThemIsCarried() throws {
+        let tile = ".aspect(1).cornerRadius(6)"
+        XCTAssertTrue(grid.contains(tile))
+        let source = grid.replacingOccurrences(of: tile, with: ".aspect(1).cornerRadius(columns < 4 ? 6 : 2).animation(.snappy)")
+        for (from, to) in [(3, 5), (5, 3)] {
+            for steps in [4, 7, 12, 20] {
+                try compare(steps, of: source, carried: steps - 5, "\(from) to \(to)") { step, stage in
+                    if step == 0 {
+                        stage.show(8)
+                        stage.zoom(from, 0)
+                    }
+                    if step == 2 { stage.zoom(to) }
+                }
+            }
+        }
+    }
+
     func testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne() throws {
         for seed in 1...12 {
             var chance = Chance(state: UInt64(seed)), acts: [Int: (Stage) -> Void] = [0: { $0.show(8) }], at = 2
