@@ -815,7 +815,9 @@ mod tests {
         fn alone(&self, time: f64) -> Scene {
             let mut other = Stage::default();
             swap(&mut other);
+            let parts = PARTS.get();
             let scene = Self { carries: false, ..self.clone() }.paint(time);
+            PARTS.set(parts);
             swap(&mut other);
             scene
         }
