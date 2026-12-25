@@ -1,0 +1,96 @@
+== off media-grid-zoom
+start +0 ms: 1800x1360 black 100.0 % right edge black 4760 of 5100
+start +100 ms: 1800x1360 black 100.0 % right edge black 4760 of 5100
+start +200 ms: 1800x1360 black 0.0 % right edge black 0 of 5100
+start +300 ms: 1800x1360 black 0.0 % right edge black 0 of 5100
+start +400 ms: 1800x1360 black 0.0 % right edge black 0 of 5100
+while resizing: 1830x1384 black 3.5 % right edge black 2810 of 5190
+while resizing: 1860x1408 black 6.5 % right edge black 4928 of 5280
+while resizing: 1890x1432 black 9.6 % right edge black 5370 of 5370
+after resize: 1900x1440 black 10.5 % right edge black 5040 of 5400
+close sent
+ended rc 0 after 26 ms; 
+== on media-grid-zoom
+start +0 ms: 1800x1360 black 100.0 % right edge black 4760 of 5100
+start +100 ms: 1800x1360 black 100.0 % right edge black 4760 of 5100
+start +200 ms: 1800x1360 black 0.0 % right edge black 0 of 5100
+start +300 ms: 1800x1360 black 0.0 % right edge black 0 of 5100
+start +400 ms: 1800x1360 black 0.0 % right edge black 0 of 5100
+while resizing: 1830x1384 black 3.2 % right edge black 2473 of 5190
+while resizing: 1860x1408 black 6.5 % right edge black 4928 of 5280
+while resizing: 1890x1432 black 9.3 % right edge black 4714 of 5370
+after resize: 1900x1440 black 10.5 % right edge black 5040 of 5400
+close sent
+ended rc 0 after 39 ms; 
+== off media-grid-zoom
+start +0 ms: 1800x1360 black 100.0 % right edge black 4760 of 5100
+start +100 ms: 1800x1360 black 0.0 % right edge black 0 of 5100
+start +200 ms: 1800x1360 black 0.0 % right edge black 0 of 5100
+start +300 ms: 1800x1360 black 0.0 % right edge black 0 of 5100
+start +400 ms: 1800x1360 black 0.0 % right edge black 0 of 5100
+while resizing: 1830x1384 black 3.5 % right edge black 2810 of 5190
+while resizing: 1860x1408 black 6.5 % right edge black 4928 of 5280
+while resizing: 1890x1432 black 9.6 % right edge black 5370 of 5370
+after resize: 1900x1440 black 10.5 % right edge black 5040 of 5400
+close sent
+ended rc 0 after 38 ms; 
+== on media-grid-zoom
+start +0 ms: 1800x1360 black 100.0 % right edge black 4760 of 5100
+start +100 ms: 1800x1360 black 100.0 % right edge black 4760 of 5100
+start +200 ms: 1800x1360 black 0.0 % right edge black 0 of 5100
+start +300 ms: 1800x1360 black 0.0 % right edge black 0 of 5100
+start +400 ms: 1800x1360 black 0.0 % right edge black 0 of 5100
+while resizing: 1830x1384 black 3.2 % right edge black 2468 of 5190
+while resizing: 1860x1408 black 6.3 % right edge black 4590 of 5280
+while resizing: 1890x1432 black 9.3 % right edge black 4714 of 5370
+after resize: 1900x1440 black 10.5 % right edge black 5040 of 5400
+close sent
+ended rc 0 after 26 ms; 
+== off chat-fling-live
+start +0 ms: 960x1360 black 100.0 % right edge black 4760 of 5100
+start +100 ms: 960x1360 black 100.0 % right edge black 4760 of 5100
+start +200 ms: 960x1360 black 0.1 % right edge black 0 of 5100
+start +300 ms: 960x1360 black 0.1 % right edge black 0 of 5100
+start +400 ms: 960x1360 black 0.1 % right edge black 0 of 5100
+while resizing: 990x1384 black 3.8 % right edge black 1796 of 5190
+while resizing: 1020x1408 black 8.4 % right edge black 4264 of 5280
+while resizing: 1050x1432 black 13.4 % right edge black 5370 of 5370
+after resize: 1060x1440 black 14.5 % right edge black 5040 of 5400
+close sent
+ended rc 0 after 21 ms; 
+== on chat-fling-live
+start +0 ms: 960x1360 black 100.0 % right edge black 4760 of 5100
+start +100 ms: 960x1360 black 100.0 % right edge black 4760 of 5100
+start +200 ms: 960x1360 black 0.1 % right edge black 0 of 5100
+start +300 ms: 960x1360 black 0.1 % right edge black 0 of 5100
+start +400 ms: 960x1360 black 0.1 % right edge black 0 of 5100
+while resizing: 990x1384 black 3.8 % right edge black 1796 of 5190
+while resizing: 1020x1408 black 8.4 % right edge black 4236 of 5280
+while resizing: 1050x1432 black 13.4 % right edge black 5370 of 5370
+after resize: 1060x1440 black 14.5 % right edge black 5040 of 5400
+close sent
+ended rc 0 after 26 ms; 
+== off chat-fling-live
+start +0 ms: 960x1360 black 100.0 % right edge black 4760 of 5100
+start +100 ms: 960x1360 black 100.0 % right edge black 4760 of 5100
+start +200 ms: 960x1360 black 0.1 % right edge black 0 of 5100
+start +300 ms: 960x1360 black 0.1 % right edge black 0 of 5100
+start +400 ms: 960x1360 black 0.1 % right edge black 0 of 5100
+while resizing: 990x1384 black 5.0 % right edge black 2810 of 5190
+while resizing: 1020x1408 black 9.2 % right edge black 4928 of 5280
+while resizing: 1050x1432 black 13.4 % right edge black 5370 of 5370
+after resize: 1060x1440 black 14.5 % right edge black 5040 of 5400
+close sent
+ended rc 0 after 24 ms; 
+== on chat-fling-live
+start +0 ms: 960x1360 black 100.0 % right edge black 4760 of 5100
+start +100 ms: 960x1360 black 100.0 % right edge black 4760 of 5100
+start +200 ms: 960x1360 black 0.1 % right edge black 0 of 5100
+start +300 ms: 960x1360 black 0.1 % right edge black 0 of 5100
+start +400 ms: 960x1360 black 0.1 % right edge black 0 of 5100
+while resizing: 990x1384 black 3.8 % right edge black 1797 of 5190
+while resizing: 1020x1408 black 8.4 % right edge black 4267 of 5280
+while resizing: 1050x1432 black 13.4 % right edge black 5370 of 5370
+after resize: 1060x1440 black 14.5 % right edge black 5040 of 5400
+close sent
+ended rc 0 after 25 ms; 

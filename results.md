@@ -1,6 +1,65 @@
 # KEY thread, results on x86_64 (newest first)
 
+880 of 893 Rust tests pass on check-thread-2 (0 failed, 13 ignored in the source).
+
 Machine: Ubuntu 24.04 x86_64, 4 cores, Swift from the Docker image `swift:6.2.3-noble`, Rust 1.100.0.
+
+## Answer (point 4)
+
+| question | answer |
+|---|---|
+| is p99 inside the scatter of off? | YES, frame p95 and p99 in all five scenes, with BOTH ways of pacing, with drawing and without (section 3). |
+| is a frame shown later? | With drawing not in chat, zoom, fling and stickers. In the search p99 is about 2 ms later (15.93 to 17.92 ms), with tick 0 0.8 ms. Without drawing the chat p99 is 2 ms later with overlap and not with tick 0. |
+| is the memory of sticker-grid-fling back? | Only half: +3.4 MB instead of +7.5. NEW: media-grid-zoom needs about 36 MB more. check-thread-2 takes most of that away (+9 left) but costs the stickers +7 again. |
+| which way? | The one without overlap (LOOM_APART_TICK=0) is nowhere clearly worse here and shows frames a little earlier in the chat and the search. So the rule with the display tick can go, `is_busy` becomes "waits or is painted". Not known: a real graphics card, where present may block for a whole refresh; with no overlap main then waits with it. |
+| pictures | equal in all five scenes only with check-thread-2. check-thread-0 differs by one level in the zoom (234 of 240 steps) and in 2 steps of the chat. |
+
+Still open: the memory (zoom +9, stickers +7, chat +4 MB) and the limit of the counts, see 5.
+
+## 6. The six commits, read as the strict maintainer
+
+Tried, not only read, are the points marked (run). The systems (Wayland, Windows, Mac) are left to KEY system, as thread.md says since 17:45.
+
+1. Closing while a frame waits: no dead lock found. Pane::drop closes the box and joins before the X window is destroyed, no lock is held during the join. (run) 4 real windows closed in the middle of zoom and chat with the thread: ended with rc 0 after 25 to 39 ms, without it 21 to 38. But the join has no limit: main waits for the painting that runs, and if present never returns (a hidden window with Fifo) closing hangs. On X11 not seen.
+2. The thread ends with a panic: `Closes` closes the box, send returns false, main paints the next frame. (run, test 8812556e). BUG: an Expose without a new frame showed an empty window, fixed in 8cc6a644 (1d). Left: nobody wakes main when the thread ends, the lost frame stays lost until something asks for a new one.
+3. A texture on the wrong thread: not found. Renderer, atlas and the maps in painter.rs are made and dropped on the painting thread, main only drops plain data. The field order in Canvas is right (renderer before connection). But the atlas of the painter was not told what main drops: other pictures and more memory (2b), a real gap in `media::sweep` and `stage::sweep`.
+4. First frame and resize: not black for longer than without the thread. (run, live.sh, looks every 100 ms: first content after 100 to 200 ms on both sides; after ten resizes in 0.3 s the same share of black, which is the part the bench does not paint). `Link::start` blocks main until the device is open.
+5. A hidden or refused surface: Deferred is tried again every 16 ms for ever, a window that stays Occluded wakes the thread 60 times a second. Needs a limit or a wake.
+6. Which renderer: `open` asks for the driver name gpui_renderer_cpu. With a graphics card and no GPUI_RENDERER the thread never starts. Without a card gpui takes its own processor renderer, and then the thread would start lavapipe instead of it. Upside down for a product, fine for the experiment.
+7. Main's own gpui scene is empty while the thread runs, so everything gpui itself paints on the window is lost: the picture under the pointer while a file is dragged out (`drag_out::layer`, on_drag) and `render_to_image`. Read, not tried.
+8. Every window gets a device and an atlas of its own, gpui shares both between the windows. Price per second window not measured.
+9. `Pane::present` leaves out the inner draw, and with it `set_input_region` after a change of the scale (X11). Loom does not call it today.
+10. host.rs, backstage.rs: about 300 lines hand every method of Platform and PlatformWindow on. The test that reads gpui's source guards it, but each new gpui method is work here. A hook in gpui for "who presents this window" would replace both files; the fork stays pinned, so only a note.
+11. One shared implementation: yes by form. Box, room, pacing and fallback are shared, system.rs is a trait of six small methods, linux.rs has 58 lines. Not quite clean: `open` for other systems lives as a stub in the shared file, and linux.rs means X11 only.
+
+## 5. Counts of the main thread, 92c876b0, M instructions per step, mean of all 240
+
+`count.sh thread:SCENE thread:SCENE:LOOM_APART=1:GPUI_RENDERER=cpu`, base = e45ad74f, send = 714606b8.
+
+| scene | off | on | less | limit (KEY wall on) | base off | wall off |
+|---|---|---|---|---|---|---|
+| chat-fling-live | 8.232 | 4.130 | 4.10 | 4.05: over by 0.08 | 8.237 | 8.110 |
+| sticker-grid-fling | 8.404 | 5.923 | 2.48 | 5.61: over by 0.31 | 8.405 | 8.089 |
+| media-grid-fling | 6.570 | 5.107 | 1.46 | 3.62: over by 1.49 | 6.659 (send 6.677) | 4.979 |
+| search-typing | 9.941 | 5.837 | 4.10 | 6.12: met | not run | 10.283 |
+| media-grid-zoom | 4.725 | 2.692 | 2.03 | none | not run | 12.353 |
+
+Three of four are over the limit, but not because of the thread: it takes away as much as in KEY wall (chat 4.06, stickers 2.48, fling 1.36, search 4.16). The zoom candidate below it is dearer: the base alone already has 6.66 in the fling against 4.98 on KEY wall's main. The difference sits in the Swift painter (`painter` 2.78 to 4.24, Window::draw the same 0.76). That is a question to the zoom candidate: it costs the fling 1.6 M per step on the main thread.
+
+## 3b. Memory with check-thread-2, 3 rounds in turns, peak MB
+
+`times.sh SCENE 3 drop:T drop:LOOM_APART=1:GPUI_RENDERER=cpu:T thread:LOOM_APART=1:GPUI_RENDERER=cpu:T`. Only compare inside this table, the same package was 8 to 10 MB lower than in section 3.
+
+| scene | check-thread-2 off | check-thread-2 on | check-thread-0 on |
+|---|---|---|---|
+| media-grid-zoom | 326.8, 329.0, 332.9 | 337.9, 339.2, 332.0 | 361.8, 366.9, 367.0 |
+| sticker-grid-fling | 246.0, 246.2, 245.7 | 253.1, 252.5, 253.1 | 249.7, 249.2, 249.2 |
+
+So the photos that the painter keeps too long are most of the 36 MB in the zoom. Why the stickers cost more with the list was not looked at; the list keeps every dropped picture alive until the next frame is painted, that may be it.
+
+## 2c. Pictures of the other four scenes with check-thread-2: equal
+
+`window.sh SCENE drop drop:LOOM_APART=1:GPUI_RENDERER=cpu:LOOM_APART_WAIT=1:LOOM_APART_STATS=1`: chat, fling, search and stickers 240 of 240 steps equal, byte for byte, each. Together with 2b all five scenes.
 
 ## 2b. The cause of the zoom pictures, and a fix: check-thread-2 = 240 of 240 equal
 
