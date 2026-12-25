@@ -2368,7 +2368,7 @@ final class Painter {
         guard let shown = held ?? picture else {
             let pending = images.hostHandles(name)
             recording?.pictures.append(RowRecording.Picture(id: 0, stamp: 0, hosted: (name, asked), isPending: pending, isAwaited: pending))
-            if pending, carry.isOpen { carry.wait(for: isPlain ? images.hostAwaited?(name, asked) : nil) }
+            if pending, carry.isOpen || carry.isInPlace { carry.wait(for: isPlain ? images.hostAwaited?(name, asked) : nil) }
             return pending
         }
         let id = shown.id, size = shown.size

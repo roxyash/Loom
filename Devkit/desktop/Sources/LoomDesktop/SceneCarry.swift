@@ -242,6 +242,7 @@ final class SceneCarry {
     }
 
     func wait(for photo: UInt32? = nil) {
+        if isInPlace, let photo { return loom_carry_await(photo) }
         guard isOpen else { return }
         waits = true
         guard let photo, let part = open.last, awaited.map({ $0.part == part }) != false else { return halt() }

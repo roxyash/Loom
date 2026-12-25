@@ -99,6 +99,7 @@ void loom_carry_fly(uint32_t part, LoomLeg center, LoomLeg size);
 uint32_t loom_carry_enter(LoomPart place);
 void loom_carry_leave(void);
 void loom_carry_postpone(uint32_t photo);
+void loom_carry_await(uint32_t photo);
 void loom_carry_photo(uint32_t first, LoomPhoto photo);
 void loom_carry_halt(void);
 void loom_carry_rest(void);
