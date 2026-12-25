@@ -1157,7 +1157,7 @@ final class Animations {
         let dress = curves(s).dress
         if first != nil, look.shadow == nil, s.borderSides.isNull {
             (out.opacity, out.border) = (max(0, min(1, look.opacity)), max(0, look.border))
-            out.radii = motion.radii.aim(look.radii, arrives ? curve : dress, at: time, keeps: keeps, tail: tail)
+            out.radii = motion.radii.aim(look.radii, dress, at: time)
             let dressing = motion.radii.running
             motion.kept = dressing ? nil : (rest, KeptLook(out))
             return present(motion, out, running: moves || dressing)
