@@ -71,6 +71,32 @@ final class GPUIMirrorSpaceTests: XCTestCase {
         }
     }
 
+    func testScrolledContentKeepsItsPlaceAndStaysNearItsOrigin() throws {
+        let area = CGRect(x: 3, y: 5, width: 7, height: 11)
+        for (scale, flipped) in [(1.0, true), (1, false), (2, true), (0.5, false)] as [(CGFloat, Bool)] {
+            for scroll in [0, -1.5, 900, -1_500, -356_000.5] as [CGFloat] {
+                let local = CGAffineTransform(a: scale, b: 0, c: 0, d: flipped ? scale : -scale, tx: 40, ty: 60 + scroll * scale)
+                let space = GPUIMirrorSpace(local: local, surface: CGAffineTransform(translationX: 4, y: 9), clip: CGRect(x: 1, y: 2, width: 300, height: 400), flipped: flipped)
+                let shown = CGRect(x: area.minX, y: (flipped ? 1 : -1) * (area.minY - scroll) - (flipped ? 0 : area.height), width: area.width, height: area.height)
+                let scrolled = try XCTUnwrap(space.scrolled())
+                let own = scrolled.space.rect(shown)
+                assertEqual(own.applying(scrolled.transform), space.rect(shown))
+                assertEqual(scrolled.space.clip.applying(scrolled.transform), space.clip)
+                assertEqual(scrolled.space.surface, scrolled.transform.concatenating(space.surface))
+                XCTAssertLessThan(max(abs(own.minX), abs(own.maxY)), 1_300)
+            }
+        }
+        let small = try XCTUnwrap(GPUIMirrorSpace(local: CGAffineTransform(translationX: 0, y: -20), clip: .zero).scrolled())
+        XCTAssertEqual(small.transform, CGAffineTransform(translationX: 0, y: -20))
+        XCTAssertEqual(small.space.local, .identity)
+        XCTAssertNil(GPUIMirrorSpace(local: CGAffineTransform(scaleX: 0, y: 1), clip: .zero).scrolled())
+    }
+
+    func testOnlyAMovedSurfaceHasAnOffset() {
+        XCTAssertEqual(GPUIMirrorSpace(surface: CGAffineTransform(translationX: 2, y: -3), clip: .zero).surfaceOffset, CGPoint(x: 2, y: -3))
+        XCTAssertNil(GPUIMirrorSpace(surface: CGAffineTransform(a: 1, b: 0.1, c: 0, d: 1, tx: 0, ty: 0), clip: .zero).surfaceOffset)
+    }
+
     func testAOneSidedLayerTurnedAroundFacesAway() {
         for (angle, away) in [(0.2, false), (3.0, true)] {
             let own = layer { $0.transform = LoomTransform3D(rotationAngle: angle, x: 0, y: 1, z: 0); $0.isDoubleSided = false }

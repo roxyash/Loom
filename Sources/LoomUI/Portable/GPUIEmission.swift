@@ -111,13 +111,13 @@ struct GPUIEmission {
     }
 
     private func fits(_ space: GPUIMirrorSpace, in frame: UInt64) -> Bool {
-        space.projection == nil && self.frame + 1 == frame && flipped == space.flipped && (!isSnapped || surface.isIdentity == space.surface.isIdentity)
+        space.projection == nil && self.frame + 1 == frame && flipped == space.flipped && (!isSnapped || (GPUIMirrorSpace.offset(surface) == nil) == (space.surfaceOffset == nil))
     }
 
     func move(to space: GPUIMirrorSpace, in frame: UInt64, scale: CGFloat) -> Move? {
         guard fits(space, in: frame), natives.isEmpty || surface == space.surface else { return nil }
         let shift = shift(to: space, scale: scale)
-        guard shift != .zero || clip != space.clip else { return Move(extent: extent) }
+        guard shift != .zero || clip != space.clip || isSnapped && GPUIMirrorSpace.offset(surface) != space.surfaceOffset else { return Move(extent: extent) }
         guard natives.isEmpty, let shift else { return nil }
         let moved = extent.offsetBy(dx: shift.x, dy: shift.y)
         if !space.clip.intersects(moved), unsupported == 0 { return Move(shift: shift, extent: moved, leaves: true) }
@@ -154,7 +154,8 @@ struct GPUIEmission {
         guard local.a == new.a, local.b == new.b, local.c == new.c, local.d == new.d else { return nil }
         let shift = CGPoint(x: new.tx - local.tx, y: new.ty - local.ty)
         guard isSnapped else { return shift }
-        let x = shift.x * scale, y = shift.y * scale
+        let old = GPUIMirrorSpace.offset(surface) ?? .zero, moved = space.surfaceOffset ?? .zero
+        let x = (shift.x + moved.x - old.x) * scale, y = (shift.y + moved.y - old.y) * scale
         return abs(x - x.rounded()) < 1e-6 && abs(y - y.rounded()) < 1e-6 ? shift : nil
     }
 

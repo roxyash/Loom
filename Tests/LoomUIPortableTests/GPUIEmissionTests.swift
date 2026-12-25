@@ -103,6 +103,16 @@ final class GPUIEmissionTests: XCTestCase {
         XCTAssertEqual(move(layer(), to: space { $0.surface.tx = 1 }), .init(extent: box))
     }
 
+    func testASnappedLayerInAScrolledSpaceIsKeptOnWholePixels() {
+        let snapped = layer(isSnapped: true)
+        XCTAssertEqual(move(snapped, to: space { $0.surface.ty = -3 }), .init(extent: box))
+        XCTAssertEqual(move(snapped, to: space { $0.surface.ty = -2.5 }, scale: 2), .init(extent: box))
+        XCTAssertNil(move(snapped, to: space { $0.surface.ty = -2.5 }))
+        XCTAssertEqual(move(snapped, to: space(y: 0.5) { $0.surface.ty = -2.5 }), .init(shift: CGPoint(x: 0, y: 0.5), extent: box.offsetBy(dx: 0, dy: 0.5)))
+        XCTAssertNil(move(snapped, to: space { $0.surface = CGAffineTransform(scaleX: 0.9, y: 0.9) }))
+        XCTAssertEqual(move(layer(), to: space { $0.surface.ty = -2.5 }), .init(extent: box))
+    }
+
     func testAMovingLayerKeepsWhatItsTransformHolds() {
         let old = CGAffineTransform(translationX: 10, y: 10), new = CGAffineTransform(a: 0, b: 1, c: -1, d: 0, tx: 50, ty: 20)
         let records: [Record] = [.wrap(.transform(old)), .content, .wrap(.endTransform)]

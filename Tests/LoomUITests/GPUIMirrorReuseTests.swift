@@ -502,6 +502,42 @@ final class GPUIMirrorReuseTests: XCTestCase {
         }
     }
 
+    func testAScrolledListSendsOnlyWhereItsContentIs() throws {
+        let icon = try picture(0.5)
+        let root = makeRoot(), scroll = ScrollLayer()
+        scroll.delegate = LoomActionlessDelegate.shared
+        scroll.frame = CGRect(x: 10, y: 10, width: 180, height: 140)
+        root.addSublayer(scroll)
+        let content = scroll.content
+        content.bounds = CGRect(x: 0, y: 0, width: 180, height: 400_000)
+        for index in 0 ..< 60 {
+            let row = box(CGRect(x: 0, y: 300_000 + CGFloat(index) * 25, width: 180, height: 25), color(0.9, 1, 1), in: content)
+            box(CGRect(x: 2, y: 2.5, width: 20, height: 20), color(1, 0, 0), in: row).cornerRadius = 10
+            let bubble = box(CGRect(x: 30, y: 3, width: 101, height: 19), nil, in: row)
+            bubble.contents = icon
+            bubble.contentsCenter = CGRect(x: 0.4, y: 0.4, width: 0.2, height: 0.2)
+        }
+        let mirror = GPUIMirror()
+        func scroll(to offset: CGFloat) { content.position = CGPoint(x: 0, y: -300_000 - offset) }
+        scroll(to: 300)
+        check(mirror, root, "start")
+        for step in 1 ... 20 {
+            scroll(to: 300 + CGFloat(step))
+            check(mirror, root, "whole step \(step)")
+        }
+        scroll(to: 330)
+        check(mirror, root, "a new row")
+        scroll(to: 331)
+        let sent = mirror.frame(root: root, size: size, scale: 2, time: 1)
+        XCTAssertLessThanOrEqual(records(sent.data).count, 6)
+        shown = nil
+        check(mirror, root, "the same place")
+        for offset in [331.25, 340.6, 1_100, 200, 0] as [CGFloat] {
+            scroll(to: offset)
+            check(mirror, root, "offset \(offset)")
+        }
+    }
+
     func testSeveralChildChangesInOneFrameMatchAFreshWalk() {
         for seed in 1 ... 8 {
             var generator = Seeded(state: UInt64(seed) &* 32_452_843)

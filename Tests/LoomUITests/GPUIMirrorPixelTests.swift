@@ -75,6 +75,26 @@ final class GPUIMirrorPixelTests: GPUIPixelTestCase {
         }
     }
 
+    func testScrolledContent() throws {
+        let root = makeRoot(), scroll = ScrollLayer()
+        scroll.delegate = LoomActionlessDelegate.shared
+        scroll.frame = CGRect(x: 10, y: 10, width: 130, height: 90)
+        root.addSublayer(scroll)
+        let content = scroll.content
+        content.contentsScale = scale
+        content.bounds = CGRect(x: 0, y: 0, width: 130, height: 400_000)
+        content.position = CGPoint(x: 0, y: -300_007.5)
+        let image = try picture(24, 24)
+        for index in 0 ..< 5 {
+            let row = box(CGRect(x: 0, y: 300_000 + CGFloat(index) * 25, width: 130, height: 25), index % 2 == 0 ? color(0.8, 0.9, 1) : nil, in: content)
+            box(CGRect(x: 4, y: 2, width: 20, height: 20), color(1, 0, 0), in: row).cornerRadius = 10
+            let stretched = box(CGRect(x: 30, y: 3, width: 81, height: 19), nil, in: row)
+            stretched.contents = image
+            stretched.contentsCenter = CGRect(x: 0.25, y: 0.25, width: 0.5, height: 0.5)
+        }
+        try compare(root, "scrolled")
+    }
+
     func testOpacityAndTransforms() throws {
         let root = makeRoot()
         let group = box(CGRect(x: 10, y: 10, width: 60, height: 60), color(1, 0, 0), in: root)

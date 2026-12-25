@@ -54,6 +54,11 @@ struct GPUIMirrorSpace {
     }
 
     var scale: CGFloat { abs(local.a) }
+    var surfaceOffset: CGPoint? { Self.offset(surface) }
+
+    static func offset(_ surface: CGAffineTransform) -> CGPoint? {
+        surface.a == 1 && surface.b == 0 && surface.c == 0 && surface.d == 1 ? CGPoint(x: surface.tx, y: surface.ty) : nil
+    }
 
     static func isAligned(_ upright: CGAffineTransform) -> Bool {
         let tolerance = 1e-7 * (abs(upright.a) + abs(upright.d))
@@ -75,6 +80,21 @@ struct GPUIMirrorSpace {
         next.surface = transform.concatenating(surface)
         next.clip = clip.applying(transform.inverted())
         return (transform, next)
+    }
+
+    private static let page: CGFloat = 2048
+
+    func scrolled() -> (transform: CGAffineTransform, space: GPUIMirrorSpace)? {
+        guard var pushed = pushed() else { return nil }
+        let own = pushed.transform
+        let page = CGPoint(x: (-own.tx / own.a / Self.page).rounded() * Self.page, y: (-own.ty / own.d / Self.page).rounded() * Self.page)
+        guard page != .zero else { return pushed }
+        pushed.transform = CGAffineTransform(translationX: page.x, y: page.y).concatenating(own)
+        pushed.space.local.tx -= page.x
+        pushed.space.local.ty -= page.y
+        pushed.space.surface = pushed.transform.concatenating(surface)
+        pushed.space.clip = clip.applying(pushed.transform.inverted())
+        return pushed
     }
 
     func child(_ bounds: CGRect, anchor: CGPoint, position: CGPoint, flips: Bool) -> GPUIMirrorSpace {
