@@ -55,6 +55,8 @@ extension Painter {
         guard dims || !fades.isEmpty else { return }
         let shown = fades.opacity(e, to: dims ? Double(e.style.pressOpacity) : 1, at: time)
         c.alpha *= shown.value
-        if shown.isRunning { again(1.0 / 60, endsScene: !carry.isInPlace) }
+        guard shown.isRunning else { return }
+        if carry.isInPlace { spoilRecording() } else { spoil() }
+        setWake(1.0 / 60)
     }
 }

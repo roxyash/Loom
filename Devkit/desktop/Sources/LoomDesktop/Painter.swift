@@ -281,10 +281,12 @@ final class Painter {
         portableFills = PortableFills(document)
     }
 
-    func again(_ seconds: Double, endsScene: Bool = true) {
-        if endsScene { spoil() } else { spoilRecording() }
-        wake = min(wake ?? seconds, seconds)
+    func again(_ seconds: Double) {
+        spoil()
+        setWake(seconds)
     }
+
+    func setWake(_ seconds: Double) { wake = min(wake ?? seconds, seconds) }
 
     func pace(_ seconds: Double) {
         spoil()
