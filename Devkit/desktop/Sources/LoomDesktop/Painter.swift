@@ -50,8 +50,8 @@ enum Tries {
         var sums: [String: (Int, Int, Int, Set<ObjectIdentifier>)] = [:]
         for (e, bytes, made) in measured {
             let top = sequence(first: e, next: \.parent).reduce(e) { $1 }
-            let y = Painter.window(e).ty
-            let place = top !== root ? "gone" : y + Double(e.frame.height) < 0 ? "above" : y > Double(size.height) ? "below" : "shown"
+            let at = Painter.window(e), y = at.ty
+            let place = top !== root ? "gone" : y + Double(e.frame.height) < 0 ? "above" : y > Double(size.height) ? "below" : at.tx > Double(size.width) ? "right" : "shown"
             var sum = sums[place + (made > 0 ? " new" : " known")] ?? (0, 0, 0, [])
             (sum.0, sum.1, sum.2) = (sum.0 + 1, sum.1 + bytes, sum.2 + made)
             sum.3.insert(ObjectIdentifier(e))
