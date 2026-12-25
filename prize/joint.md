@@ -1,6 +1,6 @@
 # KEY joint: does the zoom together with the second thread hold in time and memory?
 
-Branch `check-joint-0` = 2437b403: the finished EXPERIMENT of the zoom plus the second thread, on the unchanged gpui fork. Throwaway code with switches, never a pull request. Without switches the program is main 156c80c6. Read prize/wall.md with all its corrections first: they hold here too (Cargo.lock lacks loom_x11_surface, so `cargo fetch` and a commit `check-joint-1`; the branch has its own tick mark; pictures only through window.sh; tools/hold runs beside the program).
+Branch `check-joint-0` = 4d1b2330: the finished EXPERIMENT of the zoom plus the second thread, on the unchanged gpui fork. Throwaway code with switches, never a pull request. Without switches the program is main 156c80c6. Read prize/wall.md with all its corrections first: they hold here too (Cargo.lock is already right in this branch; it has its own tick mark and an empty shots.rs so that prepare.sh skips its hooks; pictures only through window.sh; tools/hold runs beside the program).
 
 Three modes of ONE build, scene media-grid-zoom:
 - off: no switch
