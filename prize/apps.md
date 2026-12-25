@@ -1,5 +1,7 @@
 # KEY apps: the zoom inside a real app window, not only in the bench
 
+STATE 18:10 UTC: `check-wheel-18` = 6f11c377 in place of check-wheel-17, which does not compile (Flights.swift:273 passes `painter.again` as a value). Everything of STATE 18:00 below holds for check-wheel-18.
+
 STATE 18:00 UTC, comes before everything below: `check-wheel-17` = 5e435b8d is check-wheel-16 plus three commits. Take it for everything that has not begun. Nothing of it is compiled (Rust and Swift), smallest fix if needed, say what it was.
 - 99e9763e: a 3D scene outside the window is passed over like a picture. Scene3D has to move 8 steps in testAPictureThatIsNotDrawnOutsideTheWindowIsShownWhenItFliesIn (it was 0). It touches painting outside a flight too: run the tests of Scene3D and Loom3D in LoomDesktop.
 - f2344f1b: 07759990 is out with its test and the field `snaps`, because your finding is right, no list with round corners is ever moved.
