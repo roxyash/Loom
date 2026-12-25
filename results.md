@@ -2,7 +2,8 @@
 
 Short: 5.244 to 2.595 M per step on main bed25979 (50.5 % less), all 240 pictures equal byte for byte, branch check-fling-4 (5713b46a). check-fling-5 is the same on the newest main in few commits.
 
-Now: building the Release packages of b692297d and of check-fling-5 on it, since 16:36 UTC. b692297d because the other finished pieces (KEY ready) stand on it too. Guards are being taken out one by one beside it.
+Now: Release packages of the newest main and of check-fling-5 on it are being built, since 16:36 UTC (4 cores, tests run beside it). Guards are being taken out one by one. The base is 5985f907, the commit after b692297d: with b692297d alone the tests of LoomUI don't compile on Linux (`LoomLayerHost has no member contentSlot`), 5985f907 adds that one line and nothing else. The app itself is the same.
+Found on the way: the picture tests written for the band drew no picture at all (the pixels had the wrong type and were refused), so three guards looked useless. The tests now ask for a visible change first and are being repeated.
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, swift:6.2.3-noble (docker), Rust 1.100.0. Numbers are user instructions of the main thread under callgrind, M = million, mean over all 240 steps unless said otherwise. No times.
 
