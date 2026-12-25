@@ -7,6 +7,7 @@ if [ -d "$tree" ]; then git -C "$tree" checkout -q -f --detach "$ref"; git -C "$
 cd "$tree"; d=Devkit/gpui/src/desktop
 grep -q loom_flight_mark $d/window.rs || { git apply "$t/mark.patch" 2>/dev/null || git apply "$t/mark-new.patch" 2>/dev/null || git apply "$t/mark-b69.patch"; }
 [ -e $d/shots.rs ] || { python3 -I "$t/shots.py" $d/window.rs $d/mod.rs; cp "$t/shots.rs" $d/shots.rs; }
+! git merge-base --is-ancestor b692297d "$ref" || grep -q contentSlot Sources/LoomUI/Portable/PortableLayers.swift || git apply "$t/linux-build-5985f907.patch"
 git diff --stat; [ "${ONLY_TREE:-}" = 1 ] && exit 0
 (cd Devkit/desktop && LOOM_HOST_AVX2=0 ./package.sh) > "$R/log/package-$2.log" 2>&1 || { grep -E "error" -A6 "$R/log/package-$2.log" | head -100; tail -5 "$R/log/package-$2.log"; exit 1; }
 rm -rf "$R/pkg/$2"; cp -a Devkit/desktop/dist/LoomDesktop "$R/pkg/$2"; echo "$2 $ref" | tee "$R/pkg/$2/commit"

@@ -1,0 +1,18 @@
+commit 5985f90707ef070957537444d1c074b5c867bd3f
+Author: tmacos <>
+Date:   Fri Dec 25 20:08:06 2026 +0400
+
+    LoomUI builds on Linux and Windows again: the portable layer host has the content slot that hosted documents set since 8221c0406
+
+diff --git a/Sources/LoomUI/Portable/PortableLayers.swift b/Sources/LoomUI/Portable/PortableLayers.swift
+index 5e709728..d1afa169 100644
+--- a/Sources/LoomUI/Portable/PortableLayers.swift
++++ b/Sources/LoomUI/Portable/PortableLayers.swift
+@@ -602,6 +602,7 @@ public final class LoomLayerHost {
+     public private(set) var intrinsicSize = CGSize.zero
+     public let foreground = LoomPlaneLayer.make()
+     weak var foregroundSlot: LoomLayerHostSlot?
++    weak var contentSlot: LoomLayerHostSlot?
+     private var arranging = false
+ 
+     public init(document: Document, context: LoomUIContext, initialState: [String: Value] = [:], size: CGSize = .zero, images: LoomImageSource? = nil,
