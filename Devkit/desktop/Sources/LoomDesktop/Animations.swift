@@ -992,6 +992,7 @@ final class Animations {
     }
 
     private func found(_ e: Element) -> Motion? {
+        guard !motions.isEmpty else { return nil }
         let id = ObjectIdentifier(e)
         if let latest, latest.id == id { return latest.motion }
         let motion = motions[id]
