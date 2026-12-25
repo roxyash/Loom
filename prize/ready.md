@@ -1,5 +1,12 @@
 # KEY ready: the small finished pieces of #1384 as clean branches on the newest main, and all of them together
 
+STATE 00:15 UTC (26 December by these labels), on b1268d89: pictures equal in all scenes, very good. After the counts and the texts one more small piece, found by KEY clock (verify-clock, section 4): **`media::sweep` walks over every picture the document ever opened, in every frame** (Devkit/gpui/src/desktop/media.rs, `retire_idle` line 775 and `shrink_unseen` line 808 of 5985f907). In a resting step of the fling these two are the largest misses after memcpy, 847 and 311 cache lines of 13,412, and in an app that runs all day the list only grows.
+Branch `check-ready-sweep` on 5985f907:
+1. Which pictures can the walk not change any more? By reading: not painted since the last sweep, `prepared` empty, `idle` past PREPARED_IDLE_SWEEPS and past what `read_unseen` and `fit` still do with it, nothing soft or a texture to retire. Note that `idle` also orders the pictures in `shrink_unseen` and that a picture of a closed pane is treated in another way (`panes::is_open`). A list of the pictures that are still awake (added when painted, opened, filled by `apply`, or when their pane closes) and a sum of the bytes that is kept up to date in place of the walk of `shrink_unseen`. If keeping the sum right in all places costs more than ten lines, leave `shrink_unseen` as it is, but let it walk only when something changed.
+2. A test that a picture that rests is not visited, and the tests that exist for retire_idle, shrink_unseen and closed panes unchanged. One test with random paint, close, idle and memory limits, old way against new way, same retired pictures in the same frame.
+3. Count: the six scenes; and one run where 2,000 pictures were opened and 20 are shown, instructions of a resting step before and after. If the six scenes win less than 0.3 % and the long run is not clearly better, say so and leave it.
+One commit, one page of text like the others.
+
 STATE 21:30 UTC, comes before everything below:
 - You found it yourself: 5985f907 instead of b692297d is right everywhere, also as the base of the branches (then the throwaway line is not needed any more).
 - The gain of the search on the newer main is known (verify-search 1df7013e, section F): search-typing 9.817 to 8.524 M, **-13.17 %**, chat-fling-live 8.108 to 8.107, pictures 240 of 240 in both. Don't count these two again. Left for `check-ready-search`: sticker-grid-fling, media-grid-zoom, media-grid-fling (six plays each side) and the four test classes.
