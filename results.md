@@ -21,7 +21,29 @@ C moved 5 of 12, wanted 5: beside a view
 C moved 29 of 38, wanted 16: the old size first
 C moved 29 of 38, wanted 16: the new size first
 ```
-- Running: all SceneCarryTests, gpui, the runtime tests of LoomCore, the complete suite, the app window.
+- The rest of the tests ran on check-wheel-25, one Swift line later.
+- **The app window against main: both plays 240 of 240 equal, byte for byte. Moved: 174 with a tap (170 before), 175 without (170 before).**
+
+| variant | | mean of 240 | median | p95 | p99 | max | moved | full |
+|---|---|---|---|---|---|---|---|---|
+| tap | main | 16.079 | 17.94 | 22.08 | 47.64 | 52.02 | 0 | 200 |
+| | check-wheel-21 | 4.744 | 2.98 | 18.44 | 40.44 | 53.49 | 170 | 30 |
+| | **check-wheel-24** | **4.500 (-72 % against main)** | 2.99 | 17.07 | 42.31 | **53.75** | 174 | 26 |
+| without a tap | main | 14.418 | 17.18 | 20.98 | 44.66 | 47.52 | 0 | 185 |
+| | check-wheel-21 | 3.577 | 2.50 | 16.78 | 37.72 | 45.61 | 170 | 15 |
+| | **check-wheel-24** | **3.318 (-77 %)** | 2.48 | 5.45 | 38.00 | **49.04** | 175 | 10 |
+
+With a tap, main / check-wheel-21 / check-wheel-24:
+
+| zoom | press 1 | press 2 | press 3 | change frame | frame after it | next one |
+|---|---|---|---|---|---|---|
+| 1 | 10.4 / 10.5 / 10.5 | 10.5 / 10.7 / 10.6 | 9.1 / 9.1 / 9.1 | 50.2 / 46.2 / 52.2 | **52.0 / 53.5 / 53.7** | 19.3 / 4.5 / 4.5 |
+| 2 | 16.9 / 17.0 / 17.0 | 17.1 / 17.1 / 17.3 | 16.9 / 17.0 / 17.2 | 47.6 / 40.4 / 42.3 | 23.3 / 24.7 / 5.7 | 22.4 / 5.2 / 3.0 |
+| 3 | 11.4 / 11.3 / 11.5 | 10.9 / 10.8 / 10.9 | 10.9 / 10.9 / 10.9 | 37.4 / 31.3 / 33.0 | 17.3 / 18.5 / 4.3 | 17.0 / 4.1 / 2.3 |
+| 4 | 16.9 / 17.0 / 17.0 | 17.0 / 17.3 / 17.1 | 17.0 / 17.1 / 17.1 | 46.5 / 39.3 / 41.3 | 23.1 / 24.5 / 5.6 | 22.4 / 5.1 / 3.0 |
+| 5 | 11.3 / 11.3 / 11.3 | 10.8 / 10.8 / 10.9 | 10.8 / 10.9 / 10.9 | 37.2 / 31.4 / 33.0 | 17.2 / 18.4 / 4.5 | 17.0 / 4.0 / 2.3 |
+
+In zoom 2 to 5 the frame after the change is moved now. **In the first zoom it is still painted in full, and it stays the dearest frame, above main: 53.75 against 52.02 with a tap. Without a tap the max went up to 49.04, above the 47.52 of main.** The picture tool marks that step with "a", so a frame was asked for. It is the step in which the photos in the new size arrive for the first time, in the later zooms they are there already. So the guess of the author fits, but who asks was not traced.
 
 ## check-wheel-22 a2d9be31
 - Compiles, debug with all tests, no fix needed.
