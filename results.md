@@ -3,7 +3,7 @@
 Newest first. Times are ms per step of the main thread, 240 steps, cores 2 and 3, nothing else running, unless a line says otherwise.
 
 ## 0. State
-check-mix-2 d8b826d7: building since 17:20 UTC, then its table with the second thread off and on. Beside it the Rust library of 5713b46a alone with other compiler settings (smaller code), as a test of section 3.
+check-mix-2 d8b826d7: building since 17:20 UTC, then its table with the second thread off and on. The test with smaller code was not built when KEY cold took the compiler settings over (work-notes 23:50), it is stopped. `scripts/library.sh` builds the Rust library alone and lays it into a copy of a package, KEY cold can take it.
 
 ## 4. The step of LoomDesktop does not fit into the 2 MB cache of its core, GTK's does (step 3d)
 
