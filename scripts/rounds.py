@@ -19,7 +19,7 @@ def command(side, scene, report):
     if not side.startswith("gtk"): return [*call, "--bench", scene, "--frames", str(FRAMES), "--json", report]
     return [*call, "--scene", scene, "--data", str(data), "--frames", str(FRAMES), "--settle", "620"]
 def environment(side, path, leave):
-    e = dict(os.environ, GDK_BACKEND="x11", GTK_A11Y="none", VK_INSTANCE_LAYERS="VK_LAYER_LOOM_frame_meter", VK_LAYER_PATH=str(meter), LD_PRELOAD=str(meter / "libframe_meter.so"),
+    e = dict(os.environ, GDK_BACKEND="x11", GTK_A11Y="none", VK_INSTANCE_LAYERS="VK_LAYER_LOOM_frame_meter", VK_LAYER_PATH=str(meter), LD_PRELOAD=" ".join([str(meter / "libframe_meter.so"), *os.environ.get("MORE_PRELOAD", "").split()]),
              FRAME_METER_OUT=str(path), FRAME_METER_FIRST=str(FIRST), FRAME_METER_COUNT=str(FRAMES))
     e.pop("WAYLAND_DISPLAY", None)
     if side.startswith("gtk"): e["GSK_RENDERER"] = "vulkan"

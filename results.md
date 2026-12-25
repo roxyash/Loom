@@ -2,6 +2,9 @@
 
 Newest first. Times are ms per step of the main thread, 240 steps, cores 2 and 3, nothing else running, unless a line says otherwise.
 
+## 0. State
+check-mix-2 d8b826d7: building, since 17:20 UTC. The split of the time (step 3) is being read meanwhile.
+
 ## 2. First table: main and the three candidates against GTK 4.20 (17:03 to 17:09 UTC)
 
 `scripts/candidates.sh`, 5 rounds in turns, cores 2 and 3, nothing else running. "loom" = main bed25979, "candidate" = 5713b46a in the fling, c888aafc in the zoom, e31b8079 in the search. Raw: data/candidates. All ratios are the median of the ratios of one round (least to greatest), so they can differ a little from the quotient of the two medians.
