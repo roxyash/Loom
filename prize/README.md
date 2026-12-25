@@ -1,4 +1,4 @@
-**25 December, 17:42 UTC: the owner closes the round and saves the budget. READ-FIRST.md on your verify branch says what your last piece is, or that your session ends now. It comes before every STATE in this folder. Nobody starts a new session or a new idea.**
+**25 December, 17:50 UTC: the owner has decided to go on, but only with what closes the three conditions that are left (fling main thread, zoom time of all threads, mean and p99). READ-FIRST.md on your verify branch says what your piece is. It comes before every STATE in this folder. The sessions change, keep, tap, search2, cold, thread, system, carry, whole have ended.**
 
 # Work on issue #1384: LoomDesktop on Linux against native apps
 
