@@ -4,6 +4,53 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, Swift from the Docker image `swift:6.2.3-noble`, Rust 1.100.0.
 
+## 3c. A second set of 5 rounds: without overlap is as good or better, so the overlap is out (check-thread-3)
+
+`set2.sh`, 92c876b0, with drawing, order in every round: tick 0, off, on. 75 runs, none failed. Shown p99 with tick 0 against overlap: chat 23.52 to 27.79, zoom 35.79 to 38.82, fling 39.44 to 41.48, search 18.16 to 20.46, stickers 11.78 to 11.99: as good or better in all five, as in section 3. Main thread, process and frame p99 are inside each other's ranges. The one price: wallMs in the chat is 4480 against 4288 and in the search 4288 against 4160, that is the value of off, so the overlap only won time over off.
+`check-thread-3` takes the overlap out: `is_busy` is "waits or is painted", LOOM_APART_TICK, the refresh interval and `took` are gone (28 lines in, 39 out). The 17 tests of apart pass, main_begins_a_frame_only_when_the_last_one_was_taken now expects exactly one frame instead of one or two.
+The search and sticker rows of this set are slower than in section 3 on ALL sides (search off main 2.94 against 2.43): the machine changed, compare only inside the set.
+
+
+#### Set 2, with drawing, chat-fling-live
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| off | 2.04 [2.01 to 2.36] | 14.81 [14.67 to 15.95] | 1.97 [1.86 to 2.29] | 3.05 [2.84 to 3.57] | 4448 [4352 to 4656] | 8.30 [8.13 to 8.93] | 16.50 [15.79 to 18.47] | 21.89 [20.77 to 24.08] | 239.89 [239.68 to 240.11] | 237 [237 to 237] | 5 |
+| on | 1.02 [0.94 to 1.20] | 14.66 [13.91 to 15.98] | 1.99 [1.80 to 2.14] | 2.90 [2.62 to 3.46] | 4288 [4256 to 4368] | 8.45 [7.88 to 9.49] | 18.84 [17.96 to 20.97] | 27.79 [25.44 to 36.71] | 244.37 [244.31 to 245.70] | 237 [237 to 237] | 5 |
+| on, tick 0 | 1.06 [0.99 to 1.13] | 14.85 [14.48 to 15.53] | 1.96 [1.88 to 2.08] | 2.91 [2.80 to 3.23] | 4480 [4416 to 4528] | 8.28 [7.94 to 8.98] | 17.41 [17.16 to 17.57] | 23.52 [22.32 to 24.16] | 244.27 [244.01 to 244.45] | 237 [237 to 237] | 5 |
+
+#### Set 2, with drawing, media-grid-fling
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| off | 2.06 [1.88 to 2.26] | 25.40 [24.21 to 25.96] | 2.66 [2.48 to 2.74] | 3.03 [2.93 to 3.30] | 5744 [5632 to 5776] | 6.96 [6.51 to 7.54] | 35.02 [32.73 to 36.56] | 39.35 [37.67 to 40.89] | 275.36 [274.96 to 275.72] | 240 [240 to 240] | 5 |
+| on | 1.34 [1.20 to 1.44] | 24.92 [23.63 to 26.04] | 2.62 [2.40 to 2.81] | 3.18 [2.96 to 3.32] | 5680 [5520 to 5824] | 6.81 [6.32 to 7.37] | 34.15 [33.08 to 38.23] | 41.48 [37.43 to 41.88] | 275.58 [275.36 to 277.57] | 240 [240 to 240] | 5 |
+| on, tick 0 | 1.38 [1.27 to 1.50] | 25.41 [24.54 to 26.92] | 2.56 [2.43 to 2.77] | 3.01 [2.94 to 3.21] | 5776 [5680 to 5872] | 7.08 [6.59 to 7.82] | 35.08 [33.96 to 37.41] | 39.44 [39.00 to 43.82] | 275.53 [274.88 to 275.75] | 240 [240 to 240] | 5 |
+
+#### Set 2, with drawing, media-grid-zoom
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| off | 1.52 [1.49 to 1.69] | 47.63 [46.89 to 52.34] | 3.39 [3.20 to 3.72] | 6.95 [6.35 to 8.29] | 8352 [8288 to 8672] | 22.32 [22.05 to 24.02] | 32.52 [30.70 to 36.78] | 38.69 [37.59 to 43.96] | 331.91 [330.41 to 334.45] | 238 [238 to 238] | 5 |
+| on | 0.78 [0.75 to 0.79] | 48.55 [47.29 to 48.86] | 3.29 [3.19 to 3.37] | 6.57 [6.23 to 6.75] | 8320 [8224 to 8352] | 22.60 [21.73 to 23.52] | 32.07 [30.53 to 33.74] | 38.82 [37.98 to 41.41] | 368.04 [367.25 to 369.49] | 238 [238 to 238] | 5 |
+| on, tick 0 | 0.76 [0.75 to 0.79] | 47.77 [47.18 to 49.64] | 3.19 [2.99 to 3.38] | 6.50 [6.39 to 6.63] | 8320 [8224 to 8384] | 22.36 [22.14 to 23.61] | 31.09 [29.40 to 32.97] | 35.79 [33.18 to 40.02] | 367.40 [365.25 to 370.12] | 238 [238 to 238] | 5 |
+
+#### Set 2, with drawing, search-typing
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| off | 2.94 [2.34 to 3.10] | 9.52 [8.38 to 10.43] | 5.63 [5.03 to 7.71] | 10.20 [8.25 to 11.89] | 4288 [4176 to 4400] | 6.17 [5.28 to 7.02] | 14.30 [12.81 to 16.42] | 17.56 [15.58 to 20.58] | 200.55 [200.06 to 200.66] | 240 [240 to 240] | 5 |
+| on | 1.76 [1.41 to 2.01] | 9.74 [8.20 to 11.29] | 6.16 [4.98 to 7.64] | 10.20 [8.36 to 15.39] | 4160 [4160 to 4208] | 6.52 [5.26 to 7.79] | 15.43 [13.00 to 19.81] | 20.46 [16.70 to 25.31] | 198.70 [198.23 to 199.59] | 240 [240 to 240] | 5 |
+| on, tick 0 | 1.62 [1.47 to 1.99] | 9.11 [8.42 to 10.77] | 5.84 [5.13 to 6.62] | 9.87 [8.85 to 11.40] | 4288 [4240 to 4432] | 6.23 [5.49 to 7.29] | 14.99 [13.80 to 16.66] | 18.16 [17.83 to 21.84] | 198.57 [198.21 to 200.03] | 240 [240 to 240] | 5 |
+
+#### Set 2, with drawing, sticker-grid-fling
+
+| run | main ms | process ms | frame p95 | frame p99 | wallMs | shown median | shown p95 | shown p99 | peak MB | shown lines | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| off | 2.31 [2.10 to 2.46] | 9.72 [8.80 to 10.35] | 2.81 [2.54 to 3.09] | 3.05 [2.96 to 3.86] | 4160 [4160 to 4160] | 10.02 [9.02 to 10.67] | 11.92 [10.29 to 12.90] | 13.01 [10.67 to 14.25] | 246.84 [246.71 to 247.14] | 145 [145 to 145] | 5 |
+| on | 1.37 [1.25 to 1.54] | 9.14 [8.45 to 10.00] | 2.56 [2.36 to 2.85] | 3.02 [2.57 to 3.45] | 4160 [4160 to 4160] | 9.44 [8.54 to 10.19] | 10.66 [9.61 to 11.94] | 11.99 [11.34 to 13.54] | 250.55 [250.33 to 250.75] | 145 [145 to 145] | 5 |
+| on, tick 0 | 1.41 [1.36 to 1.65] | 9.27 [8.98 to 10.71] | 2.58 [2.53 to 3.10] | 2.97 [2.84 to 3.84] | 4160 [4160 to 4160] | 9.63 [9.22 to 10.94] | 10.72 [10.19 to 13.52] | 11.78 [10.88 to 14.65] | 250.30 [250.22 to 250.76] | 145 [145 to 145] | 5 |
+
 ## Answer (point 4)
 
 | question | answer |
