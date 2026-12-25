@@ -1,0 +1,560 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling cfg-if v1.0.5
+   Compiling serde_core v1.0.230
+   Compiling libc v0.2.192
+   Compiling bitflags v2.13.2
+   Compiling autocfg v1.5.2
+   Compiling smallvec v1.16.7
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling once_cell v1.21.4
+   Compiling libm v0.2.16
+   Compiling log v0.4.35
+   Compiling pin-project-lite v0.2.19
+   Compiling rustix v1.1.6
+   Compiling linux-raw-sys v0.12.1
+   Compiling futures-core v0.3.34
+   Compiling pkg-config v0.3.34
+   Compiling foldhash v0.2.0
+   Compiling num-traits v0.2.19
+   Compiling crossbeam-utils v0.8.23
+   Compiling synstructure v0.14.0
+   Compiling serde v1.0.230
+   Compiling serde_derive v1.0.230
+   Compiling bytemuck_derive v1.12.1
+   Compiling bytemuck v1.25.2
+   Compiling memchr v2.8.4
+   Compiling winnow v1.0.5
+   Compiling futures-io v0.3.34
+   Compiling stable_deref_trait v1.2.1
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerofrom v0.1.8
+   Compiling fastrand v2.5.0
+   Compiling parking v2.2.1
+   Compiling rand_core v0.10.1
+   Compiling libloading v0.8.9
+   Compiling getrandom v0.4.4
+   Compiling hashbrown v0.17.2
+   Compiling slab v0.4.12
+   Compiling yoke v0.8.4
+   Compiling scopeguard v1.2.0
+   Compiling zerocopy v0.8.66
+   Compiling equivalent v1.0.3
+   Compiling concurrent-queue v2.5.0
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling zerocopy-derive v0.8.66
+   Compiling indexmap v2.15.0
+   Compiling find-msvc-tools v0.1.18
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling shlex v2.0.1
+   Compiling toml_edit v0.25.22+spec-1.1.0
+   Compiling cc v1.15.0
+   Compiling dlib v0.5.3
+   Compiling futures-lite v2.7.0
+   Compiling event-listener v5.4.2
+   Compiling enumflags2_derive v0.7.12
+   Compiling event-listener-strategy v0.5.4
+   Compiling proc-macro-crate v3.5.0
+   Compiling zvariant_utils v4.2.0
+   Compiling zeroize_derive v1.5.0
+   Compiling zerovec-derive v0.11.7
+   Compiling wayland-sys v0.31.11
+   Compiling arrayvec v0.7.9
+   Compiling zeroize v1.9.2
+   Compiling zvariant_derive v5.15.1
+   Compiling zerovec v0.11.9
+   Compiling displaydoc v0.2.7
+   Compiling typenum v1.20.1
+   Compiling simd-adler32 v0.3.10
+   Compiling static_assertions v1.1.0
+   Compiling async-task v4.8.0
+   Compiling cfg_aliases v0.2.2
+   Compiling writeable v0.6.4
+   Compiling sha1_smol v1.0.1
+   Compiling uuid v1.29.3
+   Compiling hybrid-array v0.4.16
+   Compiling async-channel v2.5.0
+   Compiling zcheapstr v1.4.0
+   Compiling endi v1.1.1
+   Compiling adler2 v2.0.1
+   Compiling atomic-waker v1.1.2
+   Compiling tinystr v0.8.5
+   Compiling piper v0.2.5
+   Compiling tracing-attributes v0.1.32
+   Compiling futures-sink v0.3.34
+   Compiling version_check v0.9.5
+   Compiling tracing-core v0.1.37
+   Compiling litemap v0.8.3
+   Compiling icu_locale_core v2.4.0
+   Compiling tracing v0.1.45
+   Compiling blocking v1.7.0
+   Compiling futures-channel v0.3.34
+   Compiling miniz_oxide v0.9.1
+   Compiling potential_utf v0.1.6
+   Compiling zerotrie v0.2.5
+   Compiling enumflags2 v0.7.12
+   Compiling polling v3.12.0
+   Compiling futures-macro v0.3.34
+   Compiling crc32fast v1.5.6
+   Compiling thiserror v2.0.21
+   Compiling utf_types v1.0.0
+   Compiling parking_lot_core v0.9.12
+   Compiling raw-window-handle v0.6.2
+   Compiling futures-task v0.3.34
+   Compiling utf8_iter v1.1.0
+   Compiling futures-util v0.3.34
+   Compiling zvariant v5.15.1
+   Compiling icu_provider v2.4.0
+   Compiling wayland-backend v0.3.17
+   Compiling lock_api v0.4.14
+   Compiling thiserror-impl v2.0.21
+   Compiling async-io v2.7.0
+   Compiling getrandom v0.3.4
+   Compiling bit-vec v0.10.2
+   Compiling bit-set v0.11.1
+   Compiling zbus_names v4.3.5
+   Compiling quick-xml v0.41.0
+   Compiling icu_collections v2.4.0
+   Compiling crypto-common v0.2.2
+   Compiling font-types v0.12.7
+   Compiling siphasher v1.0.5
+   Compiling icu_properties_data v2.4.0
+   Compiling downcast-rs v1.2.1
+   Compiling icu_normalizer_data v2.4.0
+   Compiling cpufeatures v0.3.2
+   Compiling scoped-tls v1.0.1
+   Compiling syn v1.0.109
+   Compiling wayland-client v0.31.15
+   Compiling read-fonts v0.47.0
+   Compiling wayland-scanner v0.31.11
+   Compiling parking_lot v0.12.5
+   Compiling flate2 v1.1.11
+   Compiling async-lock v3.5.0
+   Compiling serde_repr v0.1.21
+   Compiling async-trait v0.1.92
+   Compiling ordered-stream v0.2.1
+   Compiling errno v0.3.15
+   Compiling rustc-hash v1.1.0
+   Compiling crossbeam-epoch v0.9.21
+   Compiling hex v0.4.3
+   Compiling itoa v1.0.19
+   Compiling anyhow v1.0.105
+   Compiling zmij v1.0.23
+   Compiling unicode-segmentation v1.14.0
+   Compiling naga-types v31.0.1
+   Compiling signal-hook-registry v1.4.9
+   Compiling rand_core v0.9.5
+   Compiling slotmap v1.1.1
+   Compiling miniz_oxide v0.8.9
+   Compiling naga v31.0.1
+   Compiling fdeflate v0.3.7
+   Compiling ppv-lite86 v0.2.21
+   Compiling roxmltree v0.21.3
+   Compiling profiling-procmacros v1.0.18
+   Compiling serde_json v1.0.157
+   Compiling byteorder v1.5.1
+   Compiling unicode-width v0.2.3
+   Compiling crossbeam-deque v0.8.8
+   Compiling pastey v0.2.3
+   Compiling cmov v0.5.4
+   Compiling filtra_types v0.1.1
+   Compiling macro_rules_attribute-proc_macro v0.2.3
+   Compiling regex-syntax v0.8.12
+   Compiling float-cmp v0.9.0
+   Compiling thiserror v1.0.69
+   Compiling ash v0.38.0+1.3.281
+   Compiling strict-num v0.1.1
+   Compiling macro_rules_attribute v0.2.3
+   Compiling ctutils v0.4.9
+   Compiling codespan-reporting v0.13.1
+   Compiling profiling v1.0.18
+   Compiling rand_chacha v0.9.0
+   Compiling png v0.18.1
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling skrifa v0.50.0
+   Compiling async-signal v0.2.15
+   Compiling zbus_xml v5.2.1
+   Compiling futures-executor v0.3.34
+   Compiling block-buffer v0.12.3
+   Compiling half v2.7.1
+   Compiling polycool v0.4.0
+   Compiling aho-corasick v1.1.5
+   Compiling thiserror-impl v1.0.69
+   Compiling enumn v0.1.14
+   Compiling core_maths v0.1.1
+   Compiling spirv v0.4.0+sdk-1.4.341.0
+   Compiling allocator-api2 v0.2.22
+   Compiling ref-cast v1.0.27
+   Compiling rayon-core v1.13.0
+   Compiling core_detect v1.0.0
+   Compiling icu_locale_fallback_data v2.4.0
+   Compiling khronos-egl v6.0.0
+   Compiling const-oid v0.10.3
+   Compiling rustversion v1.0.23
+   Compiling crunchy v0.2.4
+   Compiling semver v1.0.28
+   Compiling arrayref v0.3.9
+   Compiling tiny-skia-path v0.12.0
+   Compiling rustc_version v0.4.1
+   Compiling digest v0.11.3
+   Compiling hashbrown v0.16.1
+   Compiling accesskit v0.25.2
+   Compiling regex-automata v0.4.19
+   Compiling kurbo v0.13.2
+   Compiling futures v0.3.34
+   Compiling zbus-lockstep v0.5.2
+   Compiling async-process v2.6.0
+   Compiling idna_adapter v1.2.2
+   Compiling rand v0.9.5
+   Compiling wgpu-types v31.0.1
+   Compiling filtra_core v0.1.1
+   Compiling zbus_macros v5.19.0
+   Compiling wgpu-hal v31.0.1
+   Compiling async-executor v1.14.1
+   Compiling async-broadcast v0.7.2
+   Compiling tempfile v3.27.0
+   Compiling lock_api v0.5.0
+   Compiling zbus_utils v6.2.0
+   Compiling pin-project-internal v1.2.0
+   Compiling ref-cast-impl v1.0.27
+   Compiling async-recursion v1.2.0
+   Compiling num-integer v0.1.47
+   Compiling euclid v0.22.14
+   Compiling serde_derive_internals v0.30.0
+   Compiling parking_lot_core v0.10.0
+   Compiling gpui v0.3.0 (https://github.com/TelegramMessenger/gpui?rev=e66a0f5de1dda84b5acd9c23f458ed5cfb6fdef6#e66a0f5d)
+   Compiling tiny-keccak v2.0.2
+   Compiling unicode-bidi v0.3.18
+   Compiling unicode-script v0.5.9
+   Compiling heck v0.5.0
+   Compiling bytes v1.12.2
+   Compiling gimli v0.34.1
+   Compiling heapless v0.9.4
+   Compiling percent-encoding v2.3.2
+   Compiling either v1.19.0
+   Compiling utf8parse v0.2.2
+   Compiling rustc-hash v2.1.5
+   Compiling presser v0.3.1
+   Compiling icu_segmenter_data v2.4.0
+   Compiling fearless_simd v1.4.0
+   Compiling addr2line v0.27.1
+   Compiling gpu-allocator v0.28.0
+   Compiling phf_shared v0.14.0
+   Compiling anstyle-parse v1.0.1
+   Compiling form_urlencoded v1.2.3
+   Compiling http v1.6.0
+   Compiling schemars_derive v1.2.3
+   Compiling parking_lot v0.13.0
+   Compiling zbus v5.19.0
+   Compiling pin-project v1.2.0
+   Compiling wgpu-naga-bridge v31.0.1
+   Compiling idna v1.1.0
+   Compiling filtra_kernels v0.1.1
+   Compiling svgtypes v0.16.2
+   Compiling zbus-lockstep-macros v0.5.2
+   Compiling regex v1.13.2
+   Compiling pathfinder_simd v0.5.7
+   Compiling hash32 v0.3.1
+   Compiling harfrust v0.16.2
+   Compiling convert_case v0.11.0
+   Compiling convert_case v0.10.0
+   Compiling wgpu-sync v31.0.1
+   Compiling block-padding v0.4.2
+   Compiling freetype-sys v0.20.1
+   Compiling object v0.40.0
+   Compiling font-types v0.11.3
+   Compiling ordered-float v5.5.1
+   Compiling yeslogic-fontconfig-sys v6.0.2
+   Compiling simplecss v0.2.2
+   Compiling smol_str v0.3.7
+   Compiling wait-timeout v0.2.1
+   Compiling glow v0.18.0
+   Compiling imagesize v0.15.0
+   Compiling fnv v1.0.7
+   Compiling data-url v0.3.2
+   Compiling unicode-vo v0.1.0
+   Compiling quick-error v1.2.3
+   Compiling jiff-core v1.1.1
+   Compiling xmlwriter v0.1.0
+   Compiling pico-args v0.5.0
+   Compiling dyn-clone v1.0.20
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling base64 v0.23.1
+   Compiling anstyle-query v1.1.6
+   Compiling colorchoice v1.0.6
+   Compiling paste v1.0.15
+   Compiling rustc-demangle v0.1.28
+   Compiling renderdoc-sys v1.1.0
+   Compiling anstyle v1.0.15
+   Compiling anstream v1.0.1
+   Compiling backtrace v0.3.77
+   Compiling phf_generator v0.14.0
+   Compiling usvg v0.51.0
+   Compiling jiff v1.1.1
+   Compiling schemars v1.2.3
+   Compiling rusty-fork v0.3.1
+   Compiling read-fonts v0.37.0
+   Compiling inout v0.2.6
+   Compiling derive_more-impl v2.1.1
+   Compiling proptest-macro v0.6.0
+   Compiling encoding_rs v0.8.44
+   Compiling icu_locale_fallback v2.4.0
+   Compiling env_filter v2.1.0
+   Compiling atspi-common v0.13.0
+   Compiling filtra v0.1.1
+   Compiling rayon v1.12.0
+   Compiling url v2.5.9
+   Compiling http-body v1.1.0
+   Compiling strum_macros v0.28.0
+   Compiling lyon_geom v1.0.20
+   Compiling tiny-skia v0.12.0
+   Compiling wayland-protocols v0.32.13
+   Compiling chacha20 v0.10.2
+   Compiling wgpu-core v31.0.1
+   Compiling rand v0.10.5
+   Compiling rand_xorshift v0.5.0
+   Compiling crossbeam-queue v0.3.14
+   Compiling rgb v0.8.53
+   Compiling gpui_derive_refineable v0.3.0 (https://github.com/TelegramMessenger/gpui?rev=e66a0f5de1dda84b5acd9c23f458ed5cfb6fdef6#e66a0f5d)
+   Compiling zocket v0.2.1
+   Compiling web-time v1.1.0
+   Compiling fixedbitset v0.5.9
+   Compiling unarray v0.1.4
+   Compiling litrs v1.1.0
+   Compiling async-task v4.8.0 (https://github.com/Veykril/async-task?rev=e91a66cfe9fbdbebe189d86a30d7957cececdc71#e91a66cf)
+   Compiling pollster v0.2.5
+   Compiling atomic v0.5.3
+   Compiling option-ext v0.2.0
+   Compiling dirs-sys v0.5.0
+   Compiling postage v0.5.0
+   Compiling gpui_scheduler v0.3.0 (https://github.com/TelegramMessenger/gpui?rev=e66a0f5de1dda84b5acd9c23f458ed5cfb6fdef6#e66a0f5d)
+   Compiling document-features v0.2.12
+   Compiling futures-concurrency v7.7.1
+   Compiling proptest v1.12.0
+   Compiling gpui_refineable v0.3.0 (https://github.com/TelegramMessenger/gpui?rev=e66a0f5de1dda84b5acd9c23f458ed5cfb6fdef6#e66a0f5d)
+   Compiling zruntime v0.2.5
+   Compiling resvg v0.51.0
+   Compiling strum v0.28.0
+   Compiling lyon_path v1.0.19
+   Compiling icu_segmenter v2.4.0
+   Compiling gpui_http_client v0.3.0 (https://github.com/TelegramMessenger/gpui?rev=e66a0f5de1dda84b5acd9c23f458ed5cfb6fdef6#e66a0f5d)
+   Compiling gpui_sum_tree v0.3.0 (https://github.com/TelegramMessenger/gpui?rev=e66a0f5de1dda84b5acd9c23f458ed5cfb6fdef6#e66a0f5d)
+   Compiling env_logger v0.11.13
+   Compiling const-random-macro v0.1.18
+   Compiling derive_more v2.1.1
+   Compiling cipher v0.5.3
+   Compiling gpui_shared_string v0.3.0 (https://github.com/TelegramMessenger/gpui?rev=e66a0f5de1dda84b5acd9c23f458ed5cfb6fdef6#e66a0f5d)
+   Compiling phf_macros v0.14.0
+   Compiling wgpu-core-deps-linux-android-bsd v31.0.1
+   Compiling gpui_util v0.3.0 (https://github.com/TelegramMessenger/gpui?rev=e66a0f5de1dda84b5acd9c23f458ed5cfb6fdef6#e66a0f5d)
+   Compiling taffy v0.16.1
+   Compiling itertools v0.14.0
+   Compiling gpui-macros v0.3.0 (https://github.com/TelegramMessenger/gpui?rev=e66a0f5de1dda84b5acd9c23f458ed5cfb6fdef6#e66a0f5d)
+   Compiling etagere v0.3.1
+   Compiling num-iter v0.1.46
+   Compiling num-bigint v0.4.8
+   Compiling zbus_macros v6.8.0
+   Compiling hmac v0.13.0
+   Compiling ttf-parser v0.25.1
+   Compiling fontconfig-parser v0.5.9
+   Compiling ext-trait-proc_macros v1.0.1
+   Compiling spin v0.10.1
+   Compiling ahash v0.8.17
+   Compiling wgpu v31.0.1
+   Compiling hashlink v0.12.3
+   Compiling memmap2 v0.9.12
+   Compiling num_cpus v1.17.0
+   Compiling zeno v0.3.3
+   Compiling seahash v4.1.0
+   Compiling macro_rules_attribute-proc_macro v0.1.3
+   Compiling tinyvec v1.13.3
+   Compiling yazi v0.2.2
+   Compiling pollster v1.0.3
+   Compiling multiversion_no_op v1.0.0
+   Compiling xim-parser v0.2.1 (https://github.com/zed-industries/xim-rs.git?rev=16f35a2c881b815a2b6cdfd6687988e84f8447d8#16f35a2c)
+   Compiling num-bigint-dig v0.9.1
+   Compiling as-raw-xcb-connection v1.0.1
+   Compiling xcursor v0.3.12
+   Compiling waker-fn v1.2.0
+   Compiling same-file v1.0.6
+   Compiling inventory v0.3.27
+   Compiling prettyplease v0.1.25
+   Compiling simdutf8 v0.1.5
+   Compiling zed-font-kit v0.14.1-zed (https://github.com/zed-industries/font-kit?rev=94b0f28166665e8fd2f53ff6d268a14955c82269#94b0f281)
+   Compiling walkdir v2.5.1
+   Compiling swash v0.2.11
+   Compiling fontdb v0.23.0
+   Compiling phf v0.14.0
+   Compiling ext-trait v1.0.1
+   Compiling zbus v6.8.0
+   Compiling num-rational v0.4.2
+   Compiling pathfinder_geometry v0.5.1
+   Compiling const-random v0.1.20
+   Compiling dirs v6.0.0
+   Compiling atspi-proxies v0.13.0
+   Compiling harfrust v0.5.2
+   Compiling skrifa v0.40.0
+   Compiling zgvariant_derive v2.0.0
+   Compiling accesskit_consumer v0.39.3
+   Compiling gethostname v1.1.0
+   Compiling num-complex v0.4.6
+   Compiling alsa-sys v0.3.1
+   Compiling serde_bytes v0.11.19
+   Compiling is-docker v0.2.0
+   Compiling float-ord v0.3.2
+   Compiling self_cell v1.3.0
+   Compiling cpubits v0.1.1
+   Compiling linebender_resource_handle v0.1.1
+   Compiling rangemap v1.10.0
+   Compiling lazy_static v1.5.1
+   Compiling x11rb-protocol v0.13.2
+   Compiling sys-locale v0.3.2
+   Compiling gpui_renderer_cpu v0.3.0 (https://github.com/TelegramMessenger/gpui?rev=e66a0f5de1dda84b5acd9c23f458ed5cfb6fdef6#e66a0f5d)
+   Compiling unicode-linebreak v0.1.5
+   Compiling cosmic-text v0.19.0
+   Compiling aes v0.9.4
+   Compiling zgvariant v2.0.0
+   Compiling is-wsl v0.4.0
+   Compiling num v0.4.3
+   Compiling accesskit_atspi_common v0.21.2
+   Compiling atspi v0.29.0
+   Compiling ashpd v0.14.3
+   Compiling x11rb v0.13.2
+   Compiling extension-traits v1.0.1
+   Compiling xim-ctext v0.3.0 (https://github.com/zed-industries/xim-rs.git?rev=16f35a2c881b815a2b6cdfd6687988e84f8447d8#16f35a2c)
+   Compiling macro_rules_attribute v0.1.3
+   Compiling pbkdf2 v0.13.0
+   Compiling hkdf v0.13.0
+   Compiling cbc v0.2.1
+   Compiling sha2 v0.11.3
+   Compiling md-5 v0.11.0
+   Compiling with_builtin_macros-proc_macros v0.0.3
+   Compiling async-fs v2.3.0
+   Compiling calloop v0.14.5
+   Compiling zune-core v0.5.6
+   Compiling quick-error v2.0.1
+   Compiling hashbrown v0.14.5
+   Compiling byteorder-lite v0.1.0
+   Compiling pxfm v0.2.2
+   Compiling safer-ffi v0.1.13
+   Compiling unicode-properties v0.1.5
+   Compiling xkeysym v0.2.1
+   Compiling subtle v2.6.1
+   Compiling oo7 v0.7.3
+   Compiling moxcms v0.8.2
+   Compiling xkbcommon v0.9.0
+   Compiling gpui_renderer_wgpu v0.3.0 (https://github.com/TelegramMessenger/gpui?rev=e66a0f5de1dda84b5acd9c23f458ed5cfb6fdef6#e66a0f5d)
+   Compiling zed-xim v0.4.0-zed (https://github.com/zed-industries/xim-rs.git?rev=16f35a2c881b815a2b6cdfd6687988e84f8447d8#16f35a2c)
+   Compiling image-webp v0.2.5
+   Compiling zune-jpeg v0.5.19
+   Compiling calloop-wayland-source v0.4.2
+   Compiling with_builtin_macros v0.0.3
+   Compiling safer_ffi-proc_macros v0.1.13
+   Compiling uninit v0.5.1
+   Compiling accesskit_unix v0.24.2
+   Compiling open v5.4.5
+   Compiling wayland-cursor v0.31.14
+   Compiling wayland-protocols-wlr v0.3.12
+   Compiling wayland-protocols-plasma v0.3.12
+   Compiling filedescriptor v0.8.3
+   Compiling cpal v0.16.0
+   Compiling unwind_safe v0.1.0
+   Compiling extern-c v0.1.0
+   Compiling enum-primitive-derive v0.3.0
+   Compiling alsa v0.9.1
+   Compiling gpui_platform_linux v0.3.0 (https://github.com/TelegramMessenger/gpui?rev=e66a0f5de1dda84b5acd9c23f458ed5cfb6fdef6#e66a0f5d)
+   Compiling image v0.25.10
+   Compiling ffmpeg-sidecar v2.7.1
+   Compiling mio v1.2.6
+   Compiling uoctl v1.0.2
+   Compiling loom-gpui v0.1.0 (/root/r/tree-test/Devkit/gpui)
+   Compiling dasp_sample v0.11.0
+   Compiling bitflags v1.3.2
+   Compiling tlottie v1.0.6 (https://github.com/dkaraush/tlottie?rev=92df98dc209bc39b1e567ec74a8c86a0af5239de#92df98dc)
+   Compiling linuxvideo v0.3.5
+   Compiling pulseaudio v0.3.2
+   Compiling gpui_platform v0.3.0 (https://github.com/TelegramMessenger/gpui?rev=e66a0f5de1dda84b5acd9c23f458ed5cfb6fdef6#e66a0f5d)
+   Compiling loom_wayland_window v0.1.0 (/root/r/tree-test/Devkit/gpui/wayland_window)
+   Compiling loom_media v0.1.0 (/root/r/tree-test/Devkit/media)
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+  --> /root/r/tree-test/Devkit/media/src/stickers.rs:59:22
+   |
+59 |         if self.room.fetch_update(Relaxed, Relaxed, take).is_err() {
+   |                      ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+59 -         if self.room.fetch_update(Relaxed, Relaxed, take).is_err() {
+59 +         if self.room.try_update(Relaxed, Relaxed, take).is_err() {
+   |
+
+warning: `loom_media` (lib) generated 1 warning (run `cargo fix --lib -p loom_media` to apply 1 suggestion)
+warning: unused import: `loom_glass_supported`
+ --> src/desktop/stage/layer.rs:1:84
+  |
+1 | use super::{Fill, Group, Item, LoomSpeck, Shape, Stage, corners, group::MAX_DEPTH, loom_glass_supported, on_pixels, rect, soft, stage...
+  |                                                                                    ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `size`
+ --> src/desktop/text.rs:4:113
+  |
+4 |     SUBPIXEL_VARIANTS_X, TextAlign, TextRun, TextSystem, Window, WindowTextSystem, fill, font, point, px, rgba, size,
+  |                                                                                                                 ^^^^
+
+warning: use of deprecated method `gpui::App::read_from_clipboard`: use read_clipboard(ClipboardKind::Standard) instead
+   --> src/desktop/webkit.rs:163:60
+    |
+163 |     let pasted = if down && control && key.key == "v" { cx.read_from_clipboard().and_then(|item| item.text()) } else { None };
+    |                                                            ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: variable does not need to be mutable
+   --> src/desktop/stage/soft/still.rs:225:13
+    |
+225 | ...   let mut draw = |layers: &mut Self, cells: &[[i32; 4]]| group.draw_within(cells, [width, height], resolution, &layers.drawn, &...
+    |           ----^^^^
+    |           |
+    |           help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `event` is never read
+  --> src/desktop/notifications.rs:30:5
+   |
+28 | struct Notifications {
+   |        ------------- field in this struct
+29 |     connection: Connection,
+30 |     event: Event,
+   |     ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `block` is never used
+   --> src/desktop/text.rs:996:8
+    |
+548 | impl<'a> Shaper<'a> {
+    | ------------------- method in this implementation
+...
+996 |     fn block(&self, rows: &[Row], base: &Style, known: Option<&Block>) -> Block {
+    |        ^^^^^
+
+warning: method `paint` is never used
+    --> src/desktop/text.rs:1742:12
+     |
+1689 | impl Block {
+     | ---------- method in this implementation
+...
+1742 |     pub fn paint(&self, line: usize, x: f32, baseline: f32, scale: f32, zooms: bool, opacity: f32, ink: Option<Hsla>, window: &mut...
+     |            ^^^^^
+
+warning: `loom-gpui` (lib) generated 7 warnings (run `cargo fix --lib -p loom-gpui` to apply 3 suggestions)
+    Finished `release` profile [optimized] target(s) in 30m 53s
+rc 0 17:55:17

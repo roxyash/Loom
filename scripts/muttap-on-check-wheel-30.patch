@@ -1,0 +1,38 @@
+diff --git a/Devkit/desktop/Sources/LoomDesktop/Painter.swift b/Devkit/desktop/Sources/LoomDesktop/Painter.swift
+index 16ebd32a..e0630687 100644
+--- a/Devkit/desktop/Sources/LoomDesktop/Painter.swift
++++ b/Devkit/desktop/Sources/LoomDesktop/Painter.swift
+@@ -2368,7 +2368,7 @@ final class Painter {
+         guard let shown = held ?? picture else {
+             let pending = images.hostHandles(name)
+             recording?.pictures.append(RowRecording.Picture(id: 0, stamp: 0, hosted: (name, asked), isPending: pending, isAwaited: pending))
+-            if pending, carry.isOpen || carry.isInPlace { carry.wait(for: isPlain ? images.hostAwaited?(name, asked) : nil) }
++            if pending, carry.isOpen || carry.isInPlace && ProcessInfo.processInfo.environment["CARRY_MUT"] != "await" { carry.wait(for: isPlain ? images.hostAwaited?(name, asked) : nil) }
+             return pending
+         }
+         let id = shown.id, size = shown.size
+diff --git a/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift b/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift
+index 90ce9ce1..dcf656c5 100644
+--- a/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift
++++ b/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift
+@@ -210,6 +210,7 @@ final class SceneCarryTests: XCTestCase {
+                 return (carried, painted)
+             }
+         }
++        fputs("C moved \(painted.painted - carried.painted) of \(painted.painted), wanted \(least): \(name.prefix(60))\n", stderr)
+         XCTAssertGreaterThanOrEqual(painted.painted - carried.painted, least, name)
+         return (carried, painted)
+     }
+diff --git a/Devkit/gpui/src/desktop/stage/carry.rs b/Devkit/gpui/src/desktop/stage/carry.rs
+index 2bfd1740..7a2990d3 100644
+--- a/Devkit/gpui/src/desktop/stage/carry.rs
++++ b/Devkit/gpui/src/desktop/stage/carry.rs
+@@ -608,7 +608,7 @@ pub fn awaits(photo: u32) -> bool {
+     stage(|s| {
+         let Carry { kept, notes, late, awaited, .. } = &s.carry;
+         let is_noted = |note: &Note| matches!(note.event, Event::Postpone(Some(noted), _) if noted == photo);
+-        kept.is_some() && (awaited.contains(&photo) || notes.iter().any(is_noted) || late.iter().any(|late| late.photo == Some(photo)))
++        kept.is_some() && (awaited.contains(&photo) && !std::env::var("CARRY_MUT").is_ok_and(|out| out == "await") || notes.iter().any(is_noted) || late.iter().any(|late| late.photo == Some(photo)))
+     })
+ }
+ 

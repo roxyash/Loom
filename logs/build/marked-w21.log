@@ -1,0 +1,82 @@
+   Compiling loom-gpui v0.1.0 (/root/r/tree-w21/Devkit/gpui)
+   Compiling loom_media v0.1.0 (/root/r/tree-w21/Devkit/media)
+   Compiling loom_wayland_window v0.1.0 (/root/r/tree-w21/Devkit/gpui/wayland_window)
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+  --> /root/r/tree-w21/Devkit/media/src/stickers.rs:59:22
+   |
+59 |         if self.room.fetch_update(Relaxed, Relaxed, take).is_err() {
+   |                      ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+59 -         if self.room.fetch_update(Relaxed, Relaxed, take).is_err() {
+59 +         if self.room.try_update(Relaxed, Relaxed, take).is_err() {
+   |
+
+warning: `loom_media` (lib) generated 1 warning (run `cargo fix --lib -p loom_media` to apply 1 suggestion)
+warning: unused import: `loom_glass_supported`
+ --> src/desktop/stage/layer.rs:1:84
+  |
+1 | use super::{Fill, Group, Item, LoomSpeck, Shape, Stage, corners, group::MAX_DEPTH, loom_glass_supported, on_pixels, rect, soft, stage...
+  |                                                                                    ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `size`
+ --> src/desktop/text.rs:4:113
+  |
+4 |     SUBPIXEL_VARIANTS_X, TextAlign, TextRun, TextSystem, Window, WindowTextSystem, fill, font, point, px, rgba, size,
+  |                                                                                                                 ^^^^
+
+warning: use of deprecated method `gpui::App::read_from_clipboard`: use read_clipboard(ClipboardKind::Standard) instead
+   --> src/desktop/webkit.rs:163:60
+    |
+163 |     let pasted = if down && control && key.key == "v" { cx.read_from_clipboard().and_then(|item| item.text()) } else { None };
+    |                                                            ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: variable does not need to be mutable
+   --> src/desktop/stage/soft/still.rs:225:13
+    |
+225 | ...   let mut draw = |layers: &mut Self, cells: &[[i32; 4]]| group.draw_within(cells, [width, height], resolution, &layers.drawn, &...
+    |           ----^^^^
+    |           |
+    |           help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `event` is never read
+  --> src/desktop/notifications.rs:30:5
+   |
+28 | struct Notifications {
+   |        ------------- field in this struct
+29 |     connection: Connection,
+30 |     event: Event,
+   |     ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `block` is never used
+   --> src/desktop/text.rs:996:8
+    |
+548 | impl<'a> Shaper<'a> {
+    | ------------------- method in this implementation
+...
+996 |     fn block(&self, rows: &[Row], base: &Style, known: Option<&Block>) -> Block {
+    |        ^^^^^
+
+warning: method `paint` is never used
+    --> src/desktop/text.rs:1742:12
+     |
+1689 | impl Block {
+     | ---------- method in this implementation
+...
+1742 |     pub fn paint(&self, line: usize, x: f32, baseline: f32, scale: f32, zooms: bool, opacity: f32, ink: Option<Hsla>, window: &mut...
+     |            ^^^^^
+
+warning: `loom-gpui` (lib) generated 7 warnings (run `cargo fix --lib -p loom-gpui` to apply 3 suggestions)
+    Finished `release` profile [optimized] target(s) in 4m 59s
+w21 mark 1 sum fe555f1e07a6 17:44:21
+rc 0
