@@ -16,6 +16,23 @@ Branch `check-boxes-0` = f0481c48 on main bed25979. Ubuntu 24.04 x86_64, 4 cores
 - Pictures of media-grid-zoom, `tools/pair.sh media-grid-zoom - main main+ boxes`: main against main 240 of 240 equal, f0481c48 against main 240 of 240 equal, byte for byte.
 - One defect found and fixed on check-boxes-1, see section 6.
 
+## 3. Pictures
+
+Steps of 240 whose picture is that of main bed25979, byte for byte (`scripts/pairs.sh`, it runs `tools/pair.sh SCENE - main main+ boxes fixed`; the processor renderer with `GPUI_RENDERER=cpu`):
+
+| scene | main again | f0481c48 | bab29742 |
+|---|---|---|---|
+| media-grid-zoom | 240 | 240 | not run |
+| media-grid-fling | 240 | 240 | 240 |
+| chat-fling-live | 240 | 240 | 240 |
+| sticker-grid-fling | 240 | 240 | 240 |
+| search-typing | 240 | 240 | 240 |
+| chat-stream-burst | 240 | 240 | 240 |
+| media-grid-zoom, processor renderer | 240 | 240 | 240 |
+| media-grid-fling, processor renderer | 240 | 240 | 240 |
+
+No step differs anywhere, so the shared atlas moved no photo in these scenes. The processor renderer was really in use: none of its 240 pictures of media-grid-zoom has the checksum of the wgpu one. wgpu here is the software driver lavapipe.
+
 ## 7a. With the calm commit, check-boxes-2 = a88fc05d (16080139 cherry-picked on check-boxes-1)
 
 Cherry-picked without a conflict, compiles. Rust library tests: 860 listed, 847 passed, 0 failed, 13 ignored. This run also has all of check-boxes-1 in it.
