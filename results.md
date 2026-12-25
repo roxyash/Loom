@@ -2,9 +2,78 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, Swift from the Docker image `swift:6.2.3-noble`, Rust 1.100.0. "system-0" is 369655e8 (`check-system-0`), "base" is 714606b8 (`check-send-3`).
 
-Orders of STATE 23:40, going on: `check-system-2` = b99f4b14 (check-system-1, check-thread-2 merged in, one painter for all windows, text settings on Windows). Building the package, since 17:55.
+## Orders of STATE 23:40, `check-system-2` = b99f4b14
+check-system-1, then a merge with check-thread-2 = 6f0a8442 (10338694), then two commits: 4ae92a20 one painter and one device for all windows, b99f4b14 the text settings on Windows. 904 Rust tests listed, 890 passed, 0 failed, 14 ignored, the tests of apart 8 of 8 times. Types right on Windows for each of the two commits (`--features desktop` for the first, `--tests --features capture` for the second).
 
-## Summary (all seven points done, last code: `check-system-1` = f43eb1fd)
+Pictures of all 240 steps are running, since 17:50.
+## 8. Order 1: one painting thread with one device for all windows
+What gpui offers: `GpuContext` on Linux is an Rc, so it can be shared between windows of ONE thread only, and gpui does that on main. It holds the device and the pipelines, the atlas stays one per window. `D3D11Session` on Windows can be cloned and gives the renderers of all windows one device. On the Mac the pipelines are shared per thread. So the way is one thread, not one device handed around.
+
+The bound, before the code: a second window costs 0.7 MB when main paints both (X11, wgpu), 18.7 with a thread per window. So about 18 of the 18.7 MB can go. The 9 MB of the first window are the device of the thread beside main's own, they stay as long as main's window makes a device too. With `GPUI_RENDERER=cpu`, where main makes none, the first window costs 26.7 MB more (9.7 to 36.4), the second 18.6.
+
+Private memory (Pss_Anon) in MB, X11, software driver, `still.sh PKG 3 x11 TAG --render-thread`, three runs each, side by side:
+
+| | one window | two windows | the second costs |
+|---|---|---|---|
+| a thread per window, 10338694 | 45.0 to 45.5 | 63.8 to 63.9 | 18.7 |
+| one thread, b99f4b14 | 45.1 to 45.5 | 45.5 to 46.1 | 0.5 |
+| option off, b99f4b14 | not run | 36.5 to 36.8 | |
+
+Threads of the program with two windows: 59 to 48. Peak resident memory with two windows: 197 to 198 MB before, 177 to 180 after.
+
+How: `Studio` on main holds the thread as long as a window has a link. Every window is a `Room` with its own slot, the slots ring one `Bell`. The kept pictures of groups and the enlarged photos are swapped per window, as `panes` does on main. The step of the system is small: a weak thread local on Linux and on Windows.
+
+What it costs, so that nobody is surprised:
+- A window whose picture hangs in the driver holds up all others. Therefore Wayland without Mailbox gets no thread now: main paints, stderr says so (`offers_mailbox`). Only the case that Mailbox is there was run. MESA_VK_WSI_PRESENT_MODE=fifo forces Fifo behind the back of that question, so with it the hang is still there and ends after 2 s as in point 5 (one-fifo: 2.0 s, one-mailbox: 0.1 s). A window that opens later gets a fresh thread, tested.
+- A painter that panics ends the thread for all windows, main paints them all then. Tested in Rust.
+- Two windows that move at the same time share one core for the painting. Not measured. With one Fifo surface each and two screens with different rates the slower one may set the pace, as gpui has it on main today. Not measured either, no graphics card here.
+By hand (3a and 4a again with this library): X11 12 of 12 pictures equal to off, Wayland 12 of 13, the 13th is the scroll bar that fades.
+
+## 9. Order 2: text on Windows
+`Smoothing::of_the_system` reads gamma, both contrasts and the order of the subpixels from the rendering parameters of DirectWrite, the calls of direct_write.rs 67 to 81. No fixed number is left. ONLY TYPE-CHECKED, never run on Windows.
+gpui keeps its own reading private and the crate dwrote has no safe function for it, so this is one new `unsafe` block of ten lines. It goes against the limit "no new unsafe code"; I put it in `windows_shell`, where the repository keeps such calls. If that is not wanted, b99f4b14 can be left out alone, 4ae92a20 has the old numbers.
+
+## 10. Order 3: Front and Behind as two types: left as it is
+Counted: PlatformWindow has 65 methods without a default. A type of its own for Behind has to write them all, about 40 of them on Linux, one line each, beside the 14 that differ. What would go is 14 questions to `stand()`, on lines that stay, and about 15 lines of `Side`. So about 60 lines more, not fewer.
+
+## 11. Order 4: what goes out before a first request
+The branch adds 2803 lines to 714606b8, lock files not counted. Out go:
+- `times.rs`, 63 lines, with LOOM_APART_TIMES and _STATS
+- LOOM_APART, _WAIT, _TICK, `Settings`, `setting`, `is_set`, `is_timed` in apart.rs, and the lines that call times.rs in apart.rs, host.rs, room.rs, slot.rs (`shown`) and window.rs (`began`, `ticked`): about 50 lines, counted by reading
+- the fake compositor of wayland.rs with the one test that uses it: 103 lines
+- after KEY thread's point 1 `took`, `is_painting` against a tick and TICK
+About 2590 lines stay, about 800 of them tests. The largest piece is host.rs with 330 lines without its test, then backstage.rs with 170, both the price of the fork that stays.
+
+## 12. Order 5: the smallest step for the Mac (read only, nothing compiled or run)
+Paths: `metal_renderer.rs` = gpui_renderer_metal/src, `window.rs` and `drawable_request.rs` = gpui_platform_macos/src of the pinned fork e66a0f5.
+
+Which surface: a CAMetalLayer of its own, put as a sublayer above main's.
+- Main's own layer is not reachable. `MacWindow` keeps its renderer private, `make_backing_layer` (window.rs 3923) hands the layer only to AppKit, and `PlatformWindow` gives out no more than the NSView (`window_handle`, window.rs 2835). One could ask the view for its layer, but main's renderer goes on setting drawableSize (`set_frame_size`, window.rs 3934), presentsWithTransaction (3831, 3842, 3977, 3988) and opaque on it, and it fetches drawables of it ahead on a worker (drawable_request.rs 220 to 262). Two owners of one layer is what the other systems avoid as well, so the same shape: a child above, main paints nothing.
+- Presenting a CAMetalLayer from another thread is allowed by Metal, and the fork itself calls nextDrawable off main (`unsafe impl Send for Layer`, drawable_request.rs 48).
+
+What is public in the fork: everything the Easel needs. `MetalRenderer::new(pool, transparent, use_display_p3)` (metal_renderer.rs 275) makes a layer, a device and a renderer, `from_layer` (289) takes a layer that exists, `layer()` (551), `sprite_atlas` (562), `gpu_specs` (574), `supports_backdrop_effects` (568, always true), `set_presents_with_transaction` (589), `update_drawable_size` (596), `draw` (621). gpui_renderer_metal is a dependency of Devkit/gpui on the Mac already. Pipelines are shared between the renderers of one thread by a weak thread local (424 to 430), so one painter for all windows, as on `check-system-2`, gets that without a line of code. The atlas stays one per renderer.
+What is missing: `draw` returns nothing. When nextDrawable gives none (728 to 735, after about a second) it writes to the log and returns, so the Easel would have to say Presented for a picture that was not shown. Two ways without the fork: count `FrameEvent::Presented` of the public `observer` (238), or ask the layer for a drawable first and hand it to `draw_with_drawable` (631), which gives a real Deferred. The second is smaller.
+Subpixels: false, gpui on the Mac draws gray text.
+
+The change of size without a torn frame:
+- gpui does it with a transaction: AppKit calls `display_layer` (window.rs 3972), the renderer is switched to presentsWithTransaction, draws, waits for older frames (metal_renderer.rs 707 to 712), commits, waits until scheduled and presents inside the transaction of main (784 to 787).
+- With the thread the frame of the new size comes from another thread. presentsWithTransaction there ties the picture to the transaction of the thread that presents, not to main's, so the switch alone does not help. The smallest right way with the parts of this branch: `Mount::fit` on main sets the frame of the sublayer with actions off, `Link::send` already waits up to 100 ms for the frame of a new size, and both happen inside AppKit's resize callback, so the transaction of main ends after the frame was presented. Until the drawable of the new size is there, contentsGravity topLeft keeps the old picture unstretched, as main's view does (window.rs 1333). If the 100 ms run out, one frame shows the old picture with a strip of the window's background. Whether the two really land in the same refresh has to be seen on a Mac, I can't tell it from reading.
+- `fit` must turn off the autoresizing mask that `configure_layer` sets (300 to 325), otherwise AppKit stretches the layer before the thread knows. contentsScale has to be set as well.
+
+Input: a sublayer has no view, so it takes no events. The point about input is empty on the Mac, `Mount` needs only fit and the removal.
+`needs_main`: false. main_presented and abandon: the defaults. A layer that is still used by the thread is kept alive by its retain count.
+
+What it costs:
+- New unsafe: getting the NSView out of the raw handle, addSublayer, and a Send wrapper for the layer (CAMetalLayer is not Send in objc2, the fork wraps it too). About 40 lines in a small crate like linux_surface, and about 60 lines `system/macos.rs`: open, Canvas, Mount. That is a guess from the size of the Linux files.
+- Against the rule "no new unsafe code" of the limits, as linux_surface was. The maintainers have to agree once for all three.
+- `--render-thread` then has to be told apart from the Mac app: README says the Mac app draws its documents with LoomUI. LoomDesktop itself runs on the Mac with gpui, and that is where the option would work.
+
+Open and only visible on a Mac: the order of the layer against native views (gpui puts them beneath its own layer and makes it transparent, 696 to 703, so with a child above they would vanish), direct to display presentation with two layers, and a window on two displays.
+
+## 13. STATE 18:50: when the painter ends, on real windows
+`after.sh crash x11` and `after.sh crash wayland`: b99f4b14 plus a throwaway line that panics when a file exists (scripts/crash.sh). Scroll, panic, one wheel step, uncover (X11: another window over it, Wayland: hidden and shown), a click, the wheel. The five pictures are equal to those without the option, pixel for pixel, on both systems. On X11 the child window is gone (0 children). So main paints again and nothing dead stays above it. The step in which it panics was followed by a frame of its own here; that nobody wakes main when no frame follows is KEY thread's point 4.
+
+## Summary of the first seven points (code: `check-system-1` = f43eb1fd)
 
 - Compiles on Linux without a fix, types are right for Windows and macOS. f43eb1fd: 898 tests listed, 884 passed, 0 failed, 14 ignored, the ignored X11 test passes by hand, the tests of apart 10 of 10 times.
 - X11 and Wayland (headless sway, scale 1, 1.25, 2) work: scroll, resize, menu, hide, cover, full screen, close, two windows, clicks and wheel. Equal pictures in the fling and the search. The zoom, and a few pixels of the chat, differ by one level (two in one step), as KEY thread found before these four commits.
