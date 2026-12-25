@@ -154,6 +154,7 @@ thread_local! {
     static REACH: Cell<[f64; 2]> = const { Cell::new([0.; 2]) };
     static NEXT: Cell<Option<Option<f64>>> = const { Cell::new(None) };
     static WHYS: RefCell<String> = const { RefCell::new(String::new()) };
+    static AHEAD: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
 struct Shots {
@@ -563,6 +564,11 @@ pub fn begin(view: Bounds<Pixels>) {
         FRESH.take();
         WHEEL.set(false);
         BOOK.with_borrow_mut(|book| {
+            let ahead = book.owners.iter().zip(&book.spots).filter(|(owner, spot)| owner.painted && !spot.inside);
+            let (met, missed): (Vec<_>, Vec<_>) = ahead.partition(|(owner, _)| owner.came);
+            if !met.is_empty() || !missed.is_empty() {
+                AHEAD.with_borrow_mut(|all| all.push_str(&format!(" {}:{}/{}", TICK.get(), met.len(), missed.len())));
+            }
             let before = book.owners.iter().map(Owner::fate).collect();
             *book = Book { view, before, slid_before: book.slid, ..Book::default() };
         });
@@ -678,6 +684,7 @@ pub fn ticked() {
     if TICK.get() == LAST {
         let (owners, items) = BOOK.with_borrow(|book| (book.owners.len(), book.base.len()));
         WHYS.with_borrow(|whys| eprintln!("places: {owners} owners {items} shapes; from step 0: {}", whys.get(WARM as usize..).unwrap_or(whys)));
+        AHEAD.with_borrow(|all| eprintln!("ahead, up to the drawn step: came in / never did:{all}"));
     }
     let shoots = SHOTS.with_borrow_mut(|shots| {
         if shots.is_none()
