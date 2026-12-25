@@ -24,7 +24,7 @@ final class LandProbeTests: XCTestCase {
         let orders = ["change land", "land change", "change draw land", "change draw change land", "change draw land change", "change layout land", "layout land change layout", "change draw land draw change", "change layout land change", "change draw jump land", "jump land", "change land land", "change draw land layout change layout"]
         var out = ""
         for (name, part, modifiers) in parts {
-            for order in orders {
+            for order in orders { for early in [true, false] {
                 let source = """
                 state on = false
                 on turn() { withAnimation(1) { on = !on } }
@@ -39,14 +39,15 @@ final class LandProbeTests: XCTestCase {
                 let screen = try XCTUnwrap(view.surface as? Screen)
                 screen.clock.uptime = { 1 }
                 var time = 0.0
-                func draw() throws {
+                func draw(_ observes: Bool = true) throws {
                     screen.frame(view.frame.size, scale: 1, time: time)
+                    guard observes else { return }
                     for id in ["glass", "other"] {
                         let e = try XCTUnwrap(view.element(id: id)), a = screen.painter.animations
-                        out += "\(name)|\(order)|\(time)|\(id)|\(a.covers(e)) \(a.moves(e)) \(a.slides(e)) \(a.displaces(e)) \(a.slid(e))|\(screen.painter.shown(e))\n"
+                        out += "\(name)|\(order) \(early ? "observed" : "unseen")|\(time)|\(id)|\(a.covers(e)) \(a.moves(e)) \(a.slides(e)) \(a.displaces(e)) \(a.slid(e))|\(screen.painter.shown(e))\n"
                     }
                 }
-                try draw()
+                try draw(early)
                 time = 1
                 for step in order.split(separator: " ") {
                     switch step {
@@ -54,11 +55,11 @@ final class LandProbeTests: XCTestCase {
                     case "jump": XCTAssertTrue(view.runtime.handle("jump", []))
                     case "land": view.removeLayerAnimations(id: "glass")
                     case "layout": _ = screen.session.layout(in: view.frame.size)
-                    default: try draw(); time += 0.4
+                    default: try draw(early); time += 0.4
                     }
                 }
                 for _ in 0..<6 { try draw(); time += 0.3 }
-            }
+            } }
         }
         try out.write(toFile: try XCTUnwrap(ProcessInfo.processInfo.environment["LAND_TRACE"]), atomically: true, encoding: .utf8)
     }
