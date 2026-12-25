@@ -1,0 +1,26 @@
+n0.aa.log 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 131.577 (131.577) seconds
+n0.ab.log 	 Executed 700 tests, with 0 failures (0 unexpected) in 108.556 (108.556) seconds
+n0.ac.log 	 Executed 632 tests, with 1 test skipped and 0 failures (0 unexpected) in 98.797 (98.797) seconds
+n1.aa.log 	 Executed 700 tests, with 0 failures (0 unexpected) in 60.024 (60.024) seconds
+n1.ab.log 	 Executed 700 tests, with 20 failures (0 unexpected) in 723.603 (723.603) seconds
+SceneCarryTests.swift:214: error: SceneCarryTests.testACaretInAViewBlinksBesideAZoomInAnotherView : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("13") - 
+SceneCarryTests.swift:214: error: SceneCarryTests.testAChangeInAnotherViewThatComesWithPhotosIsShown : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - change first true
+SceneCarryTests.swift:214: error: SceneCarryTests.testAChangeInAnotherViewThatComesWithPhotosIsShown : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("8") - change first false
+SceneCarryTests.swift:214: error: SceneCarryTests.testAViewThatComesOrGoesDuringAZoomIsShown : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("10") - hidden
+SceneCarryTests.swift:214: error: SceneCarryTests.testAViewThatComesOrGoesDuringAZoomIsShown : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("10") - removed
+SceneCarryTests.swift:214: error: SceneCarryTests.testAViewThatIsLetGoWhileItFliesIsGone : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("3") - let go
+SceneCarryTests.swift:214: error: SceneCarryTests.testAViewThatIsReplacedWhileItFliesShowsTheNewOne : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("3") - replaced, flies false
+SceneCarryTests.swift:214: error: SceneCarryTests.testAViewThatIsReplacedWhileItFliesShowsTheNewOne : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("10") - replaced, flies true
+SceneCarryTests.swift:214: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("24") - pressed
+SceneCarryTests.swift:214: error: SceneCarryTests.testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("22") - blended
+SceneCarryTests.swift:214: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("13") - [0]
+SceneCarryTests.swift:214: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("13") - [1]
+SceneCarryTests.swift:214: error: SceneCarryTests.testAZoomBesideOtherViewsLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("13") - [0, 1]
+SceneCarryTests.swift:214: error: SceneCarryTests.testAZoomInAViewLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("13") - 3 to 5
+SceneCarryTests.swift:214: error: SceneCarryTests.testAZoomInAViewLooksLikeAPaintedOne : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("13") - 5 to 3
+SceneCarryTests.swift:214: error: SceneCarryTests.testAZoomThatAClickStartsBetweenTwoFramesMovesFromItsSecondFrameOn : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("5") - in a view
+SceneCarryTests.swift:214: error: SceneCarryTests.testAZoomThatAClickStartsBetweenTwoFramesMovesFromItsSecondFrameOn : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("5") - beside a view
+SceneCarryTests.swift:214: error: SceneCarryTests.testAZoomThatStartsWithATapInAViewIsKept : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("18") - 
+SceneCarryTests.swift:214: error: SceneCarryTests.testPhotosOfAViewThatArriveDuringAZoomAreShown : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("10") - 
+SceneCarryTests.swift:214: error: SceneCarryTests.testRowsThatAWheelBuildsDuringAZoomAreShownWhenALaterStepBringsThemIn : XCTAssertGreaterThanOrEqual failed: ("3") is less than ("4") - if n > 54 { Rect().fill("red").fillWidth().fillHeight().blur(40) }
+n1.ac.log 	 Executed 481 tests, with 0 failures (0 unexpected) in 67.11 (67.11) seconds
