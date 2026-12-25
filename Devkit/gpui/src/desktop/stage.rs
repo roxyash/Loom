@@ -112,12 +112,23 @@ enum Shape {
     Group(Group, Bounds<Pixels>),
 }
 
+impl Shape {
+    fn refill(&mut self, first: u32) {
+        match self {
+            Self::Quad(_, _, Fill::Gradient { start, .. }, ..) | Self::Path(_, Fill::Gradient { start, .. }) | Self::Blend(_, _, _, Fill::Gradient { start, .. }) => *start += first,
+            Self::Masked(shape, _) => shape.refill(first),
+            _ => {}
+        }
+    }
+}
+
 #[derive(Clone)]
 struct Outline {
     path: Path,
     bounds: Bounds<Pixels>,
     area: Bounds<Pixels>,
     key: u64,
+    steps: Option<Rc<(PathStyleKey, Vec<Step>)>>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -182,6 +193,43 @@ impl CachedPath {
 
     fn outlines(&self, key: u64, style: PathStyleKey, steps: &[Step]) -> bool {
         self.outline.key == key && self.style == style && self.steps == steps
+    }
+}
+
+impl Outline {
+    fn shifted(&self, [across, down]: [f64; 2]) -> Option<Self> {
+        let (style, steps) = &**self.steps.as_ref()?;
+        let at = |x: f32, y: f32| [(f64::from(x) + across) as f32, (f64::from(y) + down) as f32];
+        let steps: Vec<Step> = steps
+            .iter()
+            .map(|step| match *step {
+                Step::Move(x, y) => {
+                    let [x, y] = at(x, y);
+                    Step::Move(x, y)
+                }
+                Step::Line(x, y) => {
+                    let [x, y] = at(x, y);
+                    Step::Line(x, y)
+                }
+                Step::Cubic([ax, ay, bx, by, x, y]) => {
+                    let ([ax, ay], [bx, by], [x, y]) = (at(ax, ay), at(bx, by), at(x, y));
+                    Step::Cubic([ax, ay, bx, by, x, y])
+                }
+                Step::Close => Step::Close,
+            })
+            .collect();
+        let builder = roomy(&steps).with_style(match *style {
+            PathStyleKey::Fill(even_odd) => PathStyle::Fill(FillOptions { fill_rule: if even_odd { FillRule::EvenOdd } else { FillRule::NonZero } }),
+            PathStyleKey::Stroke { width, cap, join, miter } => PathStyle::Stroke(StrokeOptions {
+                line_width: f32::from_bits(width),
+                line_cap: [LineCap::Butt, LineCap::Round, LineCap::Square][cap.min(2) as usize],
+                line_join: [LineJoin::Miter, LineJoin::Round, LineJoin::Bevel][join.min(2) as usize],
+                miter_limit: f32::from_bits(miter),
+            }),
+        });
+        let path = contours(&steps, builder)?;
+        let by = point(px(across as f32), px(down as f32));
+        Some(Self { path, bounds: self.bounds + by, area: self.area + by, key: path_key(*style, &[], &steps), steps: Some(Rc::new((*style, steps))) })
     }
 }
 
@@ -361,7 +409,7 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
         s.frame.specks = 0;
         s.clips.clear();
         s.clips.push(viewport);
-        super::places::begin(viewport);
+        let mut last = super::places::begin(viewport);
         s.stops.clear();
         s.angle = 0.;
         s.steps.clear();
@@ -374,6 +422,9 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
         s.text_scales.swap(0, 1);
         s.text_scales[0].clear();
         s.replay.begin();
+        if super::places::binds() {
+            drop(s.replay.keep(last.frame.take()));
+        }
     });
 }
 
@@ -876,6 +927,7 @@ impl Item {
                 own = sides(bounds);
                 radius = radii.top_left.into();
             }
+            Shape::Path(outline, _) => own = sides(&outline.bounds),
             _ => {}
         }
         let clip = sides(&self.clip);
@@ -894,6 +946,7 @@ impl Item {
         match &self.shape {
             Shape::Quad(bounds, ..) => !bounds.intersects(&self.clip),
             Shape::Image(draw) => !draw.bounds.intersects(&self.clip),
+            Shape::Turned(turned) => !turned.bounds().intersects(&self.clip),
             _ => false,
         }
     }
@@ -948,6 +1001,8 @@ impl Scene {
                     Shape::Image(media::Draw { bounds: area(bounds), image: area(image), radii: draw.radii, opacity: draw.opacity, data: draw.data.clone() })
                 }
                 Shape::Shadow(bounds, radii, shadow) if keeps => Shape::Shadow(area(carried(bounds)), *radii, shadow.clone()),
+                Shape::Path(outline, fill) if keeps => Shape::Path(outline.shifted([then[0] - now[0], then[1] - now[1]])?, *fill),
+                Shape::Group(group, bounds) if keeps => Shape::Group(*group, area(carried(bounds))),
                 Shape::Text(id, line, x, baseline, scale, zooms, alpha, color) if keeps => {
                     let [x, y] = [(*x, 0), (*baseline, 1)].map(|(at, i)| then[i] + super::places::tidy(f64::from(at) - now[i], f64::from(at)));
                     Shape::Text(*id, *line, x as f32, y as f32, *scale, *zooms, *alpha, *color)
@@ -977,21 +1032,15 @@ impl Scene {
         Rc::get_mut(kept)
     }
 
-    pub(super) fn splice(&mut self, at: usize, mut part: Frame) -> Option<usize> {
+    pub(super) fn splice(&mut self, range: std::ops::Range<usize>, mut part: Frame) -> Option<usize> {
         let (frame, count) = (self.owned()?, part.items.len());
+        let first = frame.stops.len() as u32;
         if !part.stops.is_empty() {
-            let first = frame.stops.len() as u32;
-            for item in &mut part.items {
-                match &mut item.shape {
-                    Shape::Quad(_, _, Fill::Gradient { start, .. }, ..) => *start += first,
-                    Shape::Quad(..) | Shape::Image(_) | Shape::Text(..) => {}
-                    _ => return None,
-                }
-            }
+            part.items.iter_mut().for_each(|item| item.shape.refill(first));
             frame.stops.append(&mut part.stops);
         }
         frame.specks += part.specks;
-        drop(frame.items.splice(at..at, part.items));
+        drop(frame.items.splice(range, part.items));
         Some(count)
     }
 
@@ -1010,7 +1059,7 @@ impl Scene {
     }
 
     pub fn numbers(&self) -> Vec<(u64, [f32; 18])> {
-        self.items().iter().map(|item| (item.key(), item.numbers())).collect()
+        self.items().iter().filter(|item| !item.is_outside()).map(|item| (item.key(), item.numbers())).collect()
     }
 
     pub fn texts(&self, seen: &mut impl FnMut(u32)) {
@@ -1677,7 +1726,8 @@ fn build(s: &mut Stage, style: PathStyleKey, builder: impl FnOnce(PathBuilder, &
         PathStyleKey::Stroke { width, join, miter, .. } => (f32::from_bits(width), if join == 0 { point_reach(&s.steps, f32::from_bits(miter)) } else { STROKE_REACH }),
     };
     let bounds = extent(&s.steps, width / 2.);
-    let outline = Outline { path, bounds, area: bounds.dilate(px(reach * width / 2. + 1.)), key };
+    let steps = (super::places::binds() && s.dash.is_empty()).then(|| Rc::new((style, s.steps.clone())));
+    let outline = Outline { path, bounds, area: bounds.dilate(px(reach * width / 2. + 1.)), key, steps };
     if let Some(index) = set {
         if s.paths.is_empty() {
             s.paths.resize_with(PATH_CACHE_SETS, || [None, None]);

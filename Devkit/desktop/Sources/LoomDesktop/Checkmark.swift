@@ -11,7 +11,7 @@ final class Checkmark {
     init(_ e: Element) { link = e.link }
 
     func update(_ e: Element, turn: Int, at time: Double) {
-        let selected = e.style.value != 0, follows = turn == self.turn + 1 && link === e.link
+        let selected = e.style.value != 0, follows = (turn == self.turn + 1 || turn == self.turn && Places.isRepainting) && link === e.link
         (link, self.turn) = (e.link, turn)
         if !follows {
             (isOn, start) = (selected, -.infinity)

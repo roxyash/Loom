@@ -387,7 +387,9 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
 
     private func slidesInPlace(_ e: Element, unless isBlocked: Bool) -> Bool {
         guard let places = painter.places, places.movesScrolls, let scrolled = painter.scrolled, scrolled.element === e, places.slides(e, at: scrolled.at) else { return false }
-        return !isBlocked && !awaitsFrame && nested.isEmpty && painter.rowPins == nil && painter.flights == nil && documentLiveScroll == nil && slides.isEmpty && elasticEdge == nil && !runtime.hoverHandlers
+        let blocks: [(Bool, Unicode.Scalar)] = [(isBlocked, "5"), (awaitsFrame, "6"), (!nested.isEmpty, "7"), (painter.rowPins != nil, "8"),
+                                                (painter.flights != nil || documentLiveScroll != nil || !slides.isEmpty || elasticEdge != nil, "9"), (runtime.hoverHandlers, "0")]
+        return blocks.first { $0.0 }.map { places.refuse($0.1) } ?? true
     }
 
     private func settleSlidRows() {
@@ -398,6 +400,7 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
 
     func change(_ animation: Double, _ body: (LoomRuntime) -> Void) {
         settleSlidRows()
+        _ = painter.places?.refuse("n")
         if animation > 0 { runtime.animateNextFlush(animation) }
         body(runtime)
     }

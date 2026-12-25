@@ -1,5 +1,5 @@
 use super::{Fill, Frame, Group, Item, Shape, Stage, stage};
-use crate::desktop::{media::Draw, window::loom_host_redraw};
+use crate::desktop::{media::Draw, places, window::loom_host_redraw};
 use gpui::{Bounds, Pixels, Point, point, px};
 use safer_ffi::prelude::*;
 use std::{rc::Rc, sync::Arc};
@@ -143,6 +143,9 @@ pub fn loom_record_begin() {
         let outer = s.clips.last().copied().unwrap_or_default();
         let is_whole = !s.is_layered() && s.blend.is_none() && s.stops.is_empty() && !outer.is_empty();
         s.replay.open = Some(Open { start: s.frame.items.len(), depth: s.clips.len(), outer, is_whole, is_cut: false });
+        if places::binds() {
+            places::begin_row(s.frame.items.len());
+        }
     });
 }
 
@@ -151,19 +154,23 @@ pub fn loom_record_end() -> LoomStretch {
     stage(|s| {
         let Some(open) = s.replay.open.take() else { return LoomStretch::default() };
         let items = s.frame.items.get(open.start..).unwrap_or_default();
-        let whole = open.is_whole && open.depth == s.clips.len() && s.clips.last() == Some(&open.outer) && !s.is_layered() && items.iter().all(moves);
+        let is_kept = !places::binds() || places::end_row(s.frame.items.len());
+        let whole = is_kept && open.is_whole && open.depth == s.clips.len() && s.clips.last() == Some(&open.outer) && !s.is_layered() && items.iter().all(moves);
         LoomStretch { start: open.start as u32, end: s.frame.items.len() as u32, whole, cut: open.is_cut }
     })
 }
 
 #[ffi_export]
 pub fn loom_replay(number: u32, start: u32, end: u32, dx: f32, dy: f32) -> LoomStretch {
+    let key = [start as usize, end as usize];
+    let kept = if places::binds() { places::row(key, (dx, dy) == (0., 0.)) } else { Some(key[0]..key[1]) };
+    let Some(kept) = kept else { return LoomStretch::default() };
     let (shown, zooms) = stage(|s| {
         if s.replay.number != number.wrapping_add(1) {
             return (LoomStretch::default(), false);
         }
         let (items, stops, scales) = (s.frame.items.len(), s.frame.stops.len(), s.text_scales[0].len());
-        let Some(shown) = s.replay(start as usize, end as usize, point(px(dx), px(dy))) else {
+        let Some(shown) = s.replay(kept.start, kept.end, point(px(dx), px(dy))) else {
             s.frame.items.truncate(items);
             s.frame.stops.truncate(stops);
             s.text_scales[0].truncate(scales);
@@ -171,6 +178,9 @@ pub fn loom_replay(number: u32, start: u32, end: u32, dx: f32, dy: f32) -> LoomS
         };
         (shown, s.frame.items[items..].iter().any(|item| matches!(item.shape, Shape::Text(_, _, _, _, _, true, ..))))
     });
+    if shown.whole && places::binds() {
+        places::copy_row(key, [dx, dy], shown.start as usize);
+    }
     if zooms {
         loom_host_redraw();
     }
