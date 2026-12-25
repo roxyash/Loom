@@ -1,5 +1,20 @@
 # search: which switch makes search-typing cheap?
 
+## A. check-search-1 (c180e10b) against main 56fd92cd
+The second commit asks for a running transition once per frame instead of at every view. The GPUI library is the same file in both packages.
+`JOBS=3 count.sh SIDE:search-typing SIDE:chat-fling-live SIDE:sticker-grid-fling SIDE:media-grid-zoom SIDE:media-grid-fling`, main and flag (= c180e10b), and `pair.sh SCENE - main main+ flag`
+
+| scene | main | c180e10b | difference | pictures equal to main |
+|---|---|---|---|---|
+| search-typing | 9.939 (again 9.939) | 8.744 | **-12.02 %** | 240 of 240 |
+| chat-fling-live | 8.265 | 8.265 | -0.00 % | 240 of 240 |
+| sticker-grid-fling | 8.403 | 8.404 | +0.02 % | 240 of 240 |
+| media-grid-zoom | 13.170 | 13.177 | +0.05 % | not asked |
+| media-grid-fling | 5.358 | 5.390 | +0.6 %, see below | not asked |
+
+search-typing by kind of step: key 32.54 to 30.76, wheel 9.81 to 8.49, after the wheel 5.77 to 4.60, others 7.13 to 6.07. p99 45.78 to 44.54, max 52.11 to 50.88. The 0.36 % more in chat-fling-live of the first commit is gone.
+In the two media scenes photos arrive from another thread, so single steps are up to 1.9 M apart in both directions. A second play of both sides is to say whether the 0.6 % is more than that.
+
 ## Clean version against newest main (56fd92cd, both packages have the same GPUI library)
 `JOBS=3 count.sh main:search-typing main:chat-fling-live main:search-typing:TRY=again` (main does not know TRY, so that is a second run), `JOBS=2 count.sh clean:search-typing clean:chat-fling-live`, `pair.sh SCENE - main main+ clean`
 
