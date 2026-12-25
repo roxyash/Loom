@@ -129,9 +129,11 @@ final class Transitions {
     }
 
     func pose(_ e: Element) -> Pose? {
-        guard !moving.isEmpty, let motion = moving[ObjectIdentifier(e)], motion.link === e.link else { return nil }
+        guard !moving.isEmpty, let motion = moving[ObjectIdentifier(e)], motion.link === e.link, motion.moves(at: time) else { return nil }
         return motion.pose(at: time)
     }
+
+    func hasLeft(_ e: Element) -> Bool { moving[ObjectIdentifier(e)]?.exit?.isOver(at: time) == true }
 
     func changes(_ e: Element) -> Bool { !isEmpty && (pose(e) != nil || hosts.contains(ObjectIdentifier(e))) }
 

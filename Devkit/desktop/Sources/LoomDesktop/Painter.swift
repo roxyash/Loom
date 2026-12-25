@@ -1007,6 +1007,7 @@ final class Painter {
             (goneForeground, drawsGone, isListing) = outer
             for e in elements {
                 live(canvas.t.area(e.layerFrame), inPlace: true) { [unowned self] time in
+                    if transitions.hasLeft(e) { return }
                     let outer = (goneForeground, drawsGone, isListing), scrolled = strips.count
                     (goneForeground, drawsGone, isListing) = (color, true, false)
                     animations.painting(at: time) { draw(e, look(e), canvas, visible) }
