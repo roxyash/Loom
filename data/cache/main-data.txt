@@ -1,0 +1,115 @@
+all 19122
+   2441 __memcpy_avx_unaligned_erms
+   1029 swift_retain
+    913 loom_gpui::desktop::media::retire_idle
+    851 $s8LoomCore0A10HeaderPinsC07mayHoldC0ySbAA7ElementCF
+    662 $s11LoomDesktop7PainterC6replay__2at2on_SbAA12RowRecordingC_AH7SettingV10Foundation7CGPointVAA6CanvasVAA4AreaVtF
+    626 <loom_gpui::desktop::stage::Stage>::replay
+    609 $s8LoomCore7ElementC10styleStamps6UInt32Vvg
+    605 $s8LoomCore7ElementC12renderObjectyXlSgvg
+    380 $s11LoomDesktop7PainterC3rowyAA12RowRecordingCSg0A4Core7ElementCF
+    351 $s11LoomDesktop7PainterC8drawOnce33_E71665CC3FD70F6DC93A19FC6E06890ELLyy0A4Core7ElementC_AA6CanvasVAA4AreaVtF'2
+    312 0x0000000000081240
+    295 $s8LoomCore7ElementC11hasChildrenSbvg
+    288 malloc_consolidate
+    286 loom_gpui::desktop::media::shrink_unseen
+    231 free
+    230 <gpui::scene::damage::FrameDamage>::advance
+    211 $s8LoomCore7ElementC19effectiveForegroundAA8ColorRefOSgvg
+    207 $s8LoomCore7ElementC5frame10Foundation6CGRectVvg
+    185 $s11LoomDesktop7PainterC6isAway_2on_SbAA12RowRecordingC_AA6CanvasVAA4AreaVtF
+    178 <gpui::scene::bounds_tree::BoundsTree>::insert_indexed
+    177 0x000000000009e760
+    172 <hashbrown::raw::RawExtractIf<(u32, alloc::sync::Arc<gpui::assets::RenderImage>), alloc::alloc::Global>>::next::<<hashbrown::map::ExtractIf<u32, alloc::sync::Arc<gpui::assets::RenderImage>, loom_gpui:
+    171 <alloc::vec::Vec<loom_gpui::desktop::media::soft::Soft>>::retain_mut::<<loom_gpui::desktop::media::Media>::retire_soft::{closure#0}>
+    171 <gpui::scene::Scene>::push_primitive_owned
+    170 _int_malloc
+    168 __memset_avx2_unaligned_erms
+    166 _int_free
+    160 <core::slice::iter::Iter<loom_gpui::desktop::stage::Item> as core::iter::traits::iterator::Iterator>::any::<<loom_gpui::desktop::stage::Stage>::replay::{closure#0}>
+    138 $s11LoomDesktop6CanvasVwcp
+    136 <hashbrown::map::HashMap<alloc::sync::Arc<gpui::text_system::line_layout::CacheKey>, gpui::text_system::line_layout::CachedLine, rustc_hash::FxBuildHasher>>::retain::<<gpui::text_system::line_layout::
+    125 $s11LoomDesktop10TypesetterC5sweepyyF
+    103 0x000000000008cb30
+    103 0x000000000007a5c0
+     94 $s8LoomCore0A7RuntimeC21discardParkedLazyRows33_416962FA1BBEC6F4A88258C0015BFE68LL7readingyAA7SlotSetV_tF
+     89 <gpui::window::image_atlas::WindowImageAtlasCache>::record_tile
+     87 $s11LoomDesktop7PainterC10drawAfresh33_E71665CC3FD70F6DC93A19FC6E06890ELL____6raisedy0A4Core7ElementC_AA4LookCAA6CanvasVAA4AreaVSbtF'2
+     84 $s11LoomDesktop7PainterC4lookyAA4LookC0A4Core7ElementCF
+     82 <std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&u32>
+     78 <loom_gpui::desktop::text::Block>::area
+     76 malloc
+     72 $s11LoomDesktop7PainterC4draw____6raisedy0A4Core7ElementC_AA4LookCAA6CanvasVAA4AreaVSbtF'2
+     69 <hashbrown::map::HashMap<gpui::platform::AtlasKey, gpui::platform::AtlasEntry, rustc_hash::FxBuildHasher>>::rustc_entry
+     68 swift_beginAccess
+     68 <gpui::window::Window>::paint_glyph
+     67 $ss22__RawDictionaryStorageC4find_9hashValues10_HashTableV6BucketV6bucket_Sb5foundtx_SitSHRzlFSO_Tg5Tm
+== callers of free
+    307 0x00000000122bb2e0
+     10 <wgpu_hal::vulkan::Queue as wgpu_hal::Queue>::submit
+     10 swift_slowDealloc
+      8 core::ptr::drop_glue::<wgpu_core::track::Tracker>
+      8 <alloc::vec::Vec<ash::vk::definitions::CommandBuffer> as alloc::vec::spec_extend::SpecExtend<ash::vk::definitions::CommandBuffer, core::iter::adapters::map::Map<core::iter::adapters::map::Map<alloc::v
+      6 core::ptr::drop_glue::<loom_gpui::desktop::text::Storage>
+      5 core::ptr::drop_glue::<wgpu_core::command::InnerCommandEncoder>
+      4 <gpui::window::frame_records::FrameRecords>::clear_paint_sparse_lanes
+      4 core::ptr::drop_glue::<wgpu_core::track::texture::TextureStateSet>
+== callers of _int_malloc
+    361 _int_realloc
+    115 malloc
+     14 calloc
+== callers of _int_realloc
+    439 realloc
+== callers of _int_free
+    192 free
+      0 _int_realloc
+== callers of malloc
+     72 swift_slowAlloc
+     62 0x00000000122ba620
+     13 0x0000000005fb8210
+     13 <alloc::raw_vec::RawVecInner>::finish_grow
+      5 0x0000000008a233f0
+      2 <wgpu_core::resource::Texture>::create_view
+      2 <gpui::scene::damage::FrameDamage>::advance
+      2 alloc::boxed::box_new_uninit
+      2 <alloc::collections::btree::map::entry::VacantEntry<rangemap::range_wrapper::RangeStartWrapper<usize>, cosmic_text::attrs::AttrsOwned>>::insert_entry
+== callers of __memcpy_avx_unaligned_erms
+   1183 <gpui::scene::painted_frame::PaintedFrame>::record
+    348 <gpui_renderer_wgpu::wgpu_renderer::WgpuRendererCore>::write_instances_with_paths
+     90 $s11LoomDesktop7PainterC10drawAfresh33_E71665CC3FD70F6DC93A19FC6E06890ELL____6raisedy0A4Core7ElementC_AA4LookCAA6CanvasVAA4AreaVSbtF'2
+     79 0x0000000008a236b0
+     48 $sSNsSxRzSZ6StrideRpzrlE5IndexOwcpTm
+     41 $s11LoomDesktop7PainterC5paint33_E71665CC3FD70F6DC93A19FC6E06890ELL______7resting_y0A4Core7ElementC_AA4LookCAA6MovingCSgAA6CanvasV10Foundation6CGRectVAA5RadiiVAA6AffineVAA4AreaVtF'2
+     40 <wgpu_core::device::queue::Queue>::maintain
+     40 <gpui::window::frame_records::FrameRecords>::walk_paint_sparse::<smallvec::SmallVec<[gpui::window::image_atlas::ImageTileKey; 2]>, <gpui::window::frame_records::FrameRecords>::collect_painted_images::
+     37 $s11LoomDesktop7PainterC4draw____6raisedy0A4Core7ElementC_AA4LookCAA6CanvasVAA4AreaVSbtF'2
+== callers of __memset_avx2_unaligned_erms
+     56 0x00000000122b9970
+     26 0x0000000008a23740
+     24 <alloc::vec::Vec<alloc::sync::Arc<gpui::assets::RenderImage>>>::extend_desugared::<core::iter::adapters::map::Map<std::collections::hash::map::Drain<u32, alloc::sync::Arc<gpui::assets::RenderImage>>, 
+     20 read_fonts::ps::charstring::evaluate::<(&[u8], &read_fonts::ps::cff::index::Index, &read_fonts::ps::cff::index::Index, &read_fonts::ps::cff::index::Index), skrifa::outline::cff::hint::HintingSink<read
+     13 <skrifa::outline::cff::TopDict>::new
+      7 <zeno::raster::Rasterizer<zeno::raster::HeapStorage>>::curve_to
+      6 loom_gpui::desktop::media::retire_idle
+      3 <gpui_renderer_wgpu::cosmic_text_system::CosmicTextSystem as gpui::platform::PlatformTextSystem>::rasterize_glyph
+      3 <gpui_renderer_wgpu::wgpu_renderer::effect::Effects>::upload
+== callers of swift_retain
+    585 $s8LoomCore7ElementC12renderObjectyXlSgvg
+    185 $s11LoomDesktop7PainterC8drawOnce33_E71665CC3FD70F6DC93A19FC6E06890ELLyy0A4Core7ElementC_AA6CanvasVAA4AreaVtF'2
+     97 $s8LoomCore7ElementC8childrenSayACGvg
+     42 $s8LoomCore0A7RuntimeC21discardParkedLazyRows33_416962FA1BBEC6F4A88258C0015BFE68LL7readingyAA7SlotSetV_tF
+     29 $s11LoomDesktop7PainterC6replay__2at2on_SbAA12RowRecordingC_AH7SettingV10Foundation7CGPointVAA6CanvasVAA4AreaVtF
+     25 $s11LoomDesktop7PainterC3rowyAA12RowRecordingCSg0A4Core7ElementCF
+     12 $s11LoomDesktop10TypesetterC3KeyVwcp
+      9 $s8LoomCore0A13LayoutSessionC19visibleRowsByScroll33_B0A504CD1722843053A04D2C6069694ELL6exceptSayAC07VisibleF0AELLVGShySOG_tF
+      5 $s11LoomDesktop7PainterC4text33_E71665CC3FD70F6DC93A19FC6E06890ELLyy0A4Core7ElementC_AA4LookCAA6CanvasV10Foundation6CGRectVAM6CGSizeVAA4AreaVtF
+== callers of swift_release
+     18 swift_bridgeObjectRelease
+     15 $s8LoomCore0A13LayoutSessionC6layout2inAA7ElementC10Foundation6CGSizeV_tF
+     14 $s8LoomCore0A13LayoutSessionC14PlacedRowGroup33_B0A504CD1722843053A04D2C6069694ELLVwxx
+      8 swift::metadataimpl::ValueWitnesses<swift::metadataimpl::SwiftRetainableBox>::destroy(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)
+      8 $s11LoomDesktop6ScreenC5frame33_2464E8DAB5D34D7ED38124F16EC93C2ELL_5scale4time2on04rootC06numbery10Foundation6CGSizeV_S2dAA6CanvasVACs6UInt64VtF
+      7 $s11LoomDesktop7PainterC8drawOnce33_E71665CC3FD70F6DC93A19FC6E06890ELLyy0A4Core7ElementC_AA6CanvasVAA4AreaVtF'2
+      6 $s11LoomDesktop6ScreenC12keptElements33_2464E8DAB5D34D7ED38124F16EC93C2ELLSay0A4Core7ElementCGvg
+      5 $ss22_ContiguousArrayBufferV20_consumeAndCreateNew14bufferIsUnique15minimumCapacity13growForAppendAByxGSb_SiSbtFSs_Tg5
+      4 $s8LoomCore7ElementC11stickyViews2inSayACGAC_tF
