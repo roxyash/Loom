@@ -1,0 +1,10 @@
+Test Suite 'Selected tests' started at 2026-12-25 15:04:49.108
+Test Suite 'SceneCarryTests' started at 2026-12-25 15:04:49.110
+Test Case 'SceneCarryTests.testWhatWaitsInALayerComesInWithTheLayer' started at 2026-12-25 15:04:49.110
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:182: error: SceneCarryTests.testWhatWaitsInALayerComesInWithTheLayer : failed - opacity(0.5) differs after step 21
+T moved 14 of 42, wanted 6: blur(4)
+Test Case 'SceneCarryTests.testWhatWaitsInALayerComesInWithTheLayer' failed (3.577 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 15:04:52.687
+	 Executed 1 test, with 1 failure (0 unexpected) in 3.577 (3.577) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 15:04:52.687
+	 Executed 1 test, with 1 failure (0 unexpected) in 3.577 (3.577) seconds

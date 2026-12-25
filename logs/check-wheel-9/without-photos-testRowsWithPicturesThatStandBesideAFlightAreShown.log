@@ -1,0 +1,13 @@
+Test Suite 'Selected tests' started at 2026-12-25 15:04:53.375
+Test Suite 'SceneCarryTests' started at 2026-12-25 15:04:53.377
+Test Case 'SceneCarryTests.testRowsWithPicturesThatStandBesideAFlightAreShown' started at 2026-12-25 15:04:53.377
+T moved 0 of 9, wanted 0: 
+T moved 0 of 28, wanted 11: change 0
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:187: error: SceneCarryTests.testRowsWithPicturesThatStandBesideAFlightAreShown : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("11") - change 0
+T moved 0 of 28, wanted 11: change 10
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:187: error: SceneCarryTests.testRowsWithPicturesThatStandBesideAFlightAreShown : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("11") - change 10
+Test Case 'SceneCarryTests.testRowsWithPicturesThatStandBesideAFlightAreShown' failed (6.015 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 15:04:59.391
+	 Executed 1 test, with 2 failures (0 unexpected) in 6.015 (6.015) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 15:04:59.391
+	 Executed 1 test, with 2 failures (0 unexpected) in 6.015 (6.015) seconds

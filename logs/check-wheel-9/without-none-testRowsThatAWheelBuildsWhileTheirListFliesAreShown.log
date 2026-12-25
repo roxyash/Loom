@@ -1,0 +1,11 @@
+Test Suite 'Selected tests' started at 2026-12-25 15:04:54.553
+Test Suite 'SceneCarryTests' started at 2026-12-25 15:04:54.554
+Test Case 'SceneCarryTests.testRowsThatAWheelBuildsWhileTheirListFliesAreShown' started at 2026-12-25 15:04:54.554
+T moved 13 of 26, wanted 6: wheel -12.0
+T moved 13 of 26, wanted 6: wheel -15.0
+T moved 12 of 26, wanted 6: wheel -18.0
+Test Case 'SceneCarryTests.testRowsThatAWheelBuildsWhileTheirListFliesAreShown' passed (6.903 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 15:05:01.457
+	 Executed 1 test, with 0 failures (0 unexpected) in 6.903 (6.903) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 15:05:01.457
+	 Executed 1 test, with 0 failures (0 unexpected) in 6.903 (6.903) seconds

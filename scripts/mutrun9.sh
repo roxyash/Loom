@@ -1,0 +1,4 @@
+. ~/kit/env.sh; export LD_LIBRARY_PATH=$R/lib-tree-trace VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1); cd $R/tree-test/Devkit/desktop; mkdir -p $R/mut9
+one() { IFS=: read -r m t <<< "$1"; CARRY_MUT=$m $R/bundle-mut9/LoomDesktopPackageTests.xctest LoomDesktopTests.SceneCarryTests/$t > $R/mut9/$m-$t.log 2>&1; echo "out '$m' $t: $(grep Executed $R/mut9/$m-$t.log | tail -1 | grep -oE 'with.*unexp')"; grep -E 'error:|^T moved' $R/mut9/$m-$t.log | sed -E 's/.*error: [^:]* : //; s/^/      /' | cut -c1-200; }
+export -f one; L=testWhatWaitsInALayerComesInWithTheLayer P=testRowsWithPicturesThatStandBesideAFlightAreShown W=testRowsThatAWheelBuildsWhileTheirListFliesAreShown
+printf '%s\n' none:$L layer:$L none:$P row:$P photos:$P none:$W rows:$W | xargs -P 3 -I{} bash -c 'x=$(one {}); echo "$x"'

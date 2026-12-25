@@ -1,0 +1,10 @@
+Test Suite 'Selected tests' started at 2026-12-25 15:04:49.070
+Test Suite 'SceneCarryTests' started at 2026-12-25 15:04:49.071
+Test Case 'SceneCarryTests.testWhatWaitsInALayerComesInWithTheLayer' started at 2026-12-25 15:04:49.071
+T moved 14 of 42, wanted 6: opacity(0.5)
+T moved 14 of 42, wanted 6: blur(4)
+Test Case 'SceneCarryTests.testWhatWaitsInALayerComesInWithTheLayer' passed (4.2 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 15:04:53.271
+	 Executed 1 test, with 0 failures (0 unexpected) in 4.2 (4.2) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 15:04:53.271
+	 Executed 1 test, with 0 failures (0 unexpected) in 4.2 (4.2) seconds
