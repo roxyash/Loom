@@ -1,5 +1,5 @@
 use super::{Fill, Frame, Group, Item, Shape, Stage, stage};
-use crate::desktop::{media::Draw, window::loom_host_redraw};
+use crate::desktop::{media::{Draw, LoomPhoto}, window::loom_host_redraw};
 use gpui::{Bounds, Pixels, Point, point, px};
 use safer_ffi::prelude::*;
 use std::{rc::Rc, sync::Arc};
@@ -9,6 +9,7 @@ pub(super) struct Replay {
     number: u32,
     last: Option<Rc<Frame>>,
     open: Option<Open>,
+    photos: Vec<LoomPhoto>,
     is_lost: bool,
 }
 
@@ -43,6 +44,12 @@ impl Replay {
 
     pub(super) fn is_lost(&self) -> bool {
         self.is_lost
+    }
+
+    pub(super) fn record(&mut self, item: usize, photo: LoomPhoto) {
+        if let Some(open) = &self.open {
+            self.photos.push(LoomPhoto { item: (item - open.start) as u32, ..photo });
+        }
     }
 
     pub(super) fn lose(&mut self) {
@@ -135,8 +142,6 @@ impl Stage {
             }
             self.frame.items.push(Item { clip, shape, curve: item.curve });
         }
-        let photos = last.photos[last.photos.partition_point(|(item, _)| *item < start)..].iter().take_while(|(item, _)| *item < end);
-        self.frame.photos.extend(photos.map(|(item, photo)| (item - start + from, *photo)));
         Some(LoomStretch { start: from as u32, end: self.frame.items.len() as u32, whole: true, cut: false })
     }
 }
@@ -151,6 +156,7 @@ pub fn loom_record_begin() {
     stage(|s| {
         let outer = s.clips.last().copied().unwrap_or_default();
         let is_whole = !s.is_layered() && s.blend.is_none() && s.stops.is_empty() && !outer.is_empty();
+        s.replay.photos.clear();
         s.replay.open = Some(Open { start: s.frame.items.len(), depth: s.clips.len(), outer, is_whole, is_cut: false });
     });
 }
@@ -163,6 +169,11 @@ pub fn loom_record_end() -> LoomStretch {
         let whole = open.is_whole && open.depth == s.clips.len() && s.clips.last() == Some(&open.outer) && !s.is_layered() && items.iter().all(moves);
         LoomStretch { start: open.start as u32, end: s.frame.items.len() as u32, whole, cut: open.is_cut }
     })
+}
+
+#[ffi_export]
+pub fn loom_record_photo(index: u32) -> LoomPhoto {
+    stage(|s| s.replay.photos.get(index as usize).copied().unwrap_or_default())
 }
 
 #[ffi_export]
@@ -179,7 +190,7 @@ pub fn loom_replay(number: u32, start: u32, end: u32, dx: f32, dy: f32) -> LoomS
             return (LoomStretch::default(), false);
         };
         if s.carry.is_open() {
-            s.carry.copied(&s.frame, items, s.clips.last().copied().unwrap_or_default());
+            s.carry.copied(&s.frame.items[items..], items, s.clips.last().copied().unwrap_or_default());
         }
         (shown, s.frame.items[items..].iter().any(|item| matches!(item.shape, Shape::Text(_, _, _, _, _, true, ..))))
     });

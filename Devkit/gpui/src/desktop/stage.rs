@@ -204,7 +204,6 @@ struct Frame {
     viewport: Bounds<Pixels>,
     items: Vec<Item>,
     stops: Vec<Stop>,
-    photos: Vec<(usize, media::Photo)>,
     specks: usize,
 }
 
@@ -272,7 +271,6 @@ impl Drop for Scene {
         }
         frame.items.clear();
         frame.stops.clear();
-        frame.photos.clear();
         frame.specks = 0;
         let _ = STAGE.try_with(|stage| {
             if let Ok(mut s) = stage.try_borrow_mut() {
@@ -305,7 +303,6 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
         s.layers.begin();
         s.frame.items.clear();
         s.frame.stops.clear();
-        s.frame.photos.clear();
         if s.frame.items.capacity() == 0
             && let Some(best) = s
                 .spares
@@ -393,7 +390,6 @@ pub fn end() -> Scene {
         if let Some(mut old) = s.replay.keep(frame.clone()).and_then(|old| Rc::try_unwrap(old).ok()) {
             old.items.clear();
             old.stops.clear();
-            old.photos.clear();
             s.recycle(old);
         }
         (Scene { frame, cursor: pointer::show(s.cursor) }, s.layers.asks_again())
@@ -1046,7 +1042,7 @@ pub fn image(draw: media::Draw) {
     });
 }
 
-pub fn photo(photo: media::Photo, draw: media::Draw) {
+pub fn photo(photo: media::LoomPhoto, draw: media::Draw) {
     stage(|s| {
         if s.carry.is_open() {
             s.carry.photo(photo);
@@ -1054,7 +1050,7 @@ pub fn photo(photo: media::Photo, draw: media::Draw) {
         let first = s.frame.items.len();
         s.push(Some(draw.bounds), Shape::Image(draw));
         if s.frame.items.len() > first && !s.is_layered() {
-            s.frame.photos.push((first, photo));
+            s.replay.record(first, photo);
         }
     });
 }

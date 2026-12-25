@@ -3,7 +3,7 @@ mod shapes;
 
 use self::shapes::{Sides, area, carried_shape, follow, sides, touches};
 use super::{Frame, Item, Scene, Shape, Stop, replay, stage};
-use crate::desktop::{media::{self, Photo}, pointer, window};
+use crate::desktop::{media::{self, LoomPhoto}, pointer, window};
 use gpui::{Bounds, Pixels, Size};
 use safer_ffi::prelude::*;
 use std::{iter::successors, mem::take, rc::Rc};
@@ -121,7 +121,7 @@ struct Aside {
     part: Option<usize>,
     cut: Option<usize>,
     item: Option<Item>,
-    photo: Option<Photo>,
+    photo: Option<LoomPhoto>,
 }
 
 struct Live {
@@ -153,7 +153,8 @@ pub(super) struct Carry {
     cuts: Vec<Cut>,
     marks: Vec<Mark>,
     asides: Vec<Aside>,
-    photo: Option<Photo>,
+    photo: Option<LoomPhoto>,
+    photos: Vec<LoomPhoto>,
     stops: Vec<Stop>,
     late: Vec<Late>,
     lives: Vec<Live>,
@@ -176,7 +177,7 @@ pub(super) struct Carry {
 #[derive(Default)]
 pub struct Carried {
     frame: Frame,
-    photos: Vec<(Option<usize>, Size<Pixels>, Photo)>,
+    photos: Vec<(Option<usize>, Size<Pixels>, LoomPhoto)>,
 }
 
 impl Part {
@@ -208,6 +209,7 @@ impl Carry {
         self.cuts.clear();
         self.marks.clear();
         self.asides.clear();
+        self.photos.clear();
         self.stops.clear();
         self.late.clear();
         self.lives.clear();
@@ -262,11 +264,9 @@ impl Carry {
         self.note(first, Event::Uncut);
     }
 
-    pub(super) fn copied(&mut self, frame: &Frame, first: usize, clip: Bounds<Pixels>) {
+    pub(super) fn copied(&mut self, items: &[Item], first: usize, clip: Bounds<Pixels>) {
         self.note(first, Event::Rest);
-        let (items, photos) = (&frame.items[first..], &frame.photos[frame.photos.partition_point(|(item, _)| *item < first)..]);
-        let images = items.iter().filter(|item| matches!(item.shape, Shape::Image(_))).count();
-        if images != photos.len() || photos.iter().any(|(_, photo)| photo.plays()) || items.iter().any(|item| matches!(item.shape, Shape::Group(..))) {
+        if items.iter().any(|item| matches!(item.shape, Shape::Group(..))) {
             self.lose();
         }
         for (index, item) in (first..).zip(items).filter(|(_, item)| item.clip != clip) {
@@ -275,7 +275,7 @@ impl Carry {
         }
     }
 
-    pub(super) fn photo(&mut self, photo: Photo) {
+    pub(super) fn photo(&mut self, photo: LoomPhoto) {
         if photo.plays() {
             self.lose();
         }
@@ -285,6 +285,7 @@ impl Carry {
     pub(super) fn keep(&mut self, first: usize, item: Item, is_shown: bool) -> Option<Item> {
         let photo = self.photo.take();
         if is_shown && !self.is_late {
+            self.photos.extend(photo.map(|photo| LoomPhoto { item: first as u32, ..photo }));
             return Some(item);
         }
         self.asides.push(Aside { first, note: self.notes.len(), part: None, cut: None, item: Some(item), photo });
@@ -453,7 +454,7 @@ impl Carry {
         carried.frame.viewport = whole.viewport;
         carried.frame.items.reserve(whole.items.len());
         carried.frame.stops.extend_from_slice(if self.stops.is_empty() { &whole.stops } else { &self.stops });
-        let (mut asides, mut marks, mut photos) = (self.asides.iter().peekable(), self.marks.iter().peekable(), whole.photos.iter().peekable());
+        let (mut asides, mut marks, mut photos) = (self.asides.iter().peekable(), self.marks.iter().peekable(), self.photos.iter().peekable());
         let mut mark = Mark::default();
         let place = |part: Option<usize>, cut: Option<usize>| {
             let sides = part.map_or(Some(([0.; 4], [0.; 4])), |part| spots[part].inside.then(|| (self.parts[part].spot.sides, spots[part].sides)));
@@ -474,7 +475,7 @@ impl Carry {
             while let Some(next) = marks.next_if(|mark| mark.first <= index) {
                 mark = *next;
             }
-            let photo = photos.next_if(|(item, _)| *item == index).map(|(_, photo)| *photo);
+            let photo = photos.next_if(|photo| photo.item as usize == index).copied();
             carried.add(item, photo, place(mark.part, mark.cut))?;
         }
         for aside in asides {
@@ -489,12 +490,12 @@ impl Carry {
 }
 
 impl Carried {
-    fn add(&mut self, item: &Item, photo: Option<Photo>, place: Option<(Sides, Sides, Bounds<Pixels>)>) -> Option<()> {
+    fn add(&mut self, item: &Item, photo: Option<LoomPhoto>, place: Option<(Sides, Sides, Bounds<Pixels>)>) -> Option<()> {
         let Some((now, then, clip)) = place else { return Some(()) };
-        if clip != item.clip && matches!(item.shape, Shape::Path(..)) {
+        if clip != item.clip && matches!(item.shape, Shape::Path(..)) || photo.is_none() && matches!(item.shape, Shape::Image(_)) {
             return None;
         }
-        let item = Item { clip, shape: carried_shape(&item.shape, photo.is_some(), &now, &then)?, curve: item.curve };
+        let item = Item { clip, shape: carried_shape(&item.shape, &now, &then)?, curve: item.curve };
         let is_shown = !clip.is_empty() && !item.is_outside();
         if let (Some(photo), Shape::Image(draw)) = (photo, &item.shape) {
             self.photos.push((is_shown.then_some(self.frame.items.len()), draw.image.size, photo));
@@ -508,7 +509,7 @@ impl Carried {
     pub fn into_scene(self) -> Option<Scene> {
         let Self { mut frame, photos } = self;
         for (item, size, photo) in photos {
-            let data = photo.drawn(size.width.into(), size.height.into())?;
+            let data = photo.drawn(0., size.width.into(), size.height.into())?;
             if let Some(Shape::Image(draw)) = item.map(|item| &mut frame.items[item].shape) {
                 draw.data = data;
             }
@@ -576,6 +577,18 @@ pub fn loom_carry_begin(pass: extern "C" fn(f64) -> bool, progress: extern "C" f
     stage(|s| {
         let view = s.frame.viewport;
         s.carry.open(view, Calls { pass, progress, fly, paint }, window::staged_at());
+    });
+}
+
+#[ffi_export]
+pub fn loom_carry_photo(first: u32, photo: LoomPhoto) {
+    stage(|s| {
+        if photo.plays() {
+            s.carry.lose();
+        }
+        if s.carry.is_open {
+            s.carry.photos.push(LoomPhoto { item: first + photo.item, ..photo });
+        }
     });
 }
 
@@ -664,8 +677,8 @@ mod tests {
         stage::{
             Stage, begin, end, layer::{loom_fade_begin, loom_fade_end, loom_round_begin, loom_round_end}, loom_clip_pop, loom_clip_push, loom_gradient, loom_gradient_stop,
             loom_group_begin, loom_group_end, loom_path_begin, loom_path_close, loom_path_fill, loom_path_line, loom_path_move, loom_quad, loom_shadow, loom_text_paint,
-            replay::{LoomStretch, loom_record_begin, loom_record_end, loom_replay, loom_replay_number}, rect, reset, soft::{loom_blur_begin, loom_blur_end, loom_reveal_begin,
-            loom_reveal_end, loom_shade_begin, loom_shade_end}, swap,
+            replay::{LoomStretch, loom_record_begin, loom_record_end, loom_record_photo, loom_replay, loom_replay_number}, rect, reset, soft::{loom_blur_begin, loom_blur_end,
+            loom_reveal_begin, loom_reveal_end, loom_shade_begin, loom_shade_end}, swap,
         },
     };
     use std::cell::{Cell, RefCell};
@@ -1342,25 +1355,31 @@ mod tests {
         reset();
         let photo = hosted_photo(6, 4);
         let center = Track { from: [50., 30.], to: [150., 30.], start: Some(0.) };
-        let frame = |time: f64, replayed: Option<(u32, LoomStretch)>, by: f32| {
+        let frame = |time: f64, replayed: Option<(u32, LoomStretch, LoomPhoto)>, by: f32| {
             begin(rect(0., 0., 200., 200.), 2.);
             start(nothing);
             let (x, y) = (center.at(time)[0] - 20., 120. + by);
             enter(part(x + 20., 40., 60.), [center, Track::still([40.; 2])], time);
             quad(x as f32, 40.);
             loom_carry_leave();
-            let stretch = match replayed {
-                Some((number, stretch)) => loom_replay(number, stretch.start, stretch.end, 0., by),
+            let (stretch, picture) = match replayed {
+                Some((number, stretch, picture)) => {
+                    let stretch = loom_replay(number, stretch.start, stretch.end, 0., by);
+                    loom_carry_photo(stretch.start, picture);
+                    (stretch, picture)
+                }
                 None => {
                     loom_record_begin();
                     loom_quad(10., y, 100., 40., 6., 6., 6., 6., 0x3390ecff, 0., 0);
                     assert!(media::loom_image_paint(photo, 0., 15., y + 5., 30., 20., 15., y + 5., 30., 20., 0., 0., 0., 0., 0, 1., 1.));
-                    loom_record_end()
+                    let (picture, none) = (loom_record_photo(0), loom_record_photo(1));
+                    assert_eq!((picture.id, picture.item, none.id), (photo, 1, 0));
+                    (loom_record_end(), picture)
                 }
             };
             assert!(stretch.whole);
             let number = loom_replay_number();
-            (end(), (number, stretch))
+            (end(), (number, stretch, picture))
         };
         let (_, recorded) = frame(0., None, 0.);
         let (_, recorded) = frame(0.05, Some(recorded), -10.);
@@ -1422,11 +1441,11 @@ mod tests {
         grid.zoom(4, 2.);
         grid.paint(2.);
         assert!(moved(2. + TICK).is_some());
-        assert!(stage(|s| !s.carry.asides.is_empty() && s.carry.kept.as_ref().is_some_and(|kept| !kept.photos.is_empty())));
+        assert!(stage(|s| !s.carry.asides.is_empty() && !s.carry.photos.is_empty()));
         Grid { carries: false, ..grid }.paint(2. + LASTS);
         assert!(stage(|s| {
-            let Carry { kept, sent, asides, late, lives, notes, parts, .. } = &s.carry;
-            kept.is_none() && [sent.capacity(), asides.capacity(), late.capacity(), lives.capacity(), notes.capacity(), parts.capacity()] == [0; 6]
+            let Carry { kept, sent, asides, photos, late, lives, notes, parts, .. } = &s.carry;
+            kept.is_none() && [sent.capacity(), asides.capacity(), photos.capacity(), late.capacity(), lives.capacity(), notes.capacity(), parts.capacity()] == [0; 7]
         }));
         reset();
     }

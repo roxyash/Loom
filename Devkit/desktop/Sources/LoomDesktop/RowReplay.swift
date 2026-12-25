@@ -42,6 +42,7 @@ final class RowRecording {
     var record = LoomStretch()
     var age = 0
     var pictures: [Picture] = []
+    var photos: [LoomPhoto] = []
     var notes: [Images.Note] = []
     var blocks: [TextBlock] = []
     var wait = 1
@@ -143,7 +144,10 @@ extension Painter {
         }
         let record = loom_replay(row.number, row.record.start, row.record.end, Float(dx.rounded() / c.scale), Float(dy.rounded() / c.scale))
         guard record.whole else { return false }
-        if row.isCut, carry.isOpen { carry.hold() }
+        if carry.isOpen {
+            if row.isCut { carry.hold() }
+            row.photos.forEach { loom_carry_photo(record.start, $0) }
+        }
         row.record = record
         row.number = loom_replay_number()
         row.origin = origin
@@ -181,6 +185,7 @@ extension Painter {
         guard row.record.whole, spoils == before.0 else {
             return postpone(row)
         }
+        row.photos = Array((0...).lazy.map { loom_record_photo($0) }.prefix { $0.id > 0 })
         row.setting = setting
         row.origin = origin
         row.visible = visible
