@@ -885,6 +885,8 @@ impl Scene {
         group::begin_frame();
         let mut last_text: Option<(u32, Rc<text::Block>)> = None;
         let mut letters = text::Letters::default();
+        let scale = window.scale_factor();
+        let mut below = hidden::draws_on_the_processor(window).then(hidden::Below::default);
         let mut i = 0;
         while i < items.len() {
             let end = clip_run_end(items, i);
@@ -897,8 +899,16 @@ impl Scene {
                         curve => window.with_corner_curve(curve, |window| item.shape.paint(stops, window, cx, &mut last_text, &mut letters)),
                     };
                     match items.get(at + 1).and_then(|next| item.hidden_by(next, window.scale_factor())) {
-                        Some(hidden) => hidden::around(clip, hidden).for_each(|bounds| window.with_content_mask(Some(ContentMask { bounds }), &mut paint)),
+                        Some(hidden) => {
+                            hidden::around(clip, hidden).for_each(|bounds| window.with_content_mask(Some(ContentMask { bounds }), &mut paint));
+                            if let Some(below) = &below {
+                                below.paint_shared(item, scale, window);
+                            }
+                        }
                         None => paint(window),
+                    }
+                    if let Some(below) = &mut below {
+                        below.note(item, scale);
                     }
                 }
             });
