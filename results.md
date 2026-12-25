@@ -6,7 +6,10 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
 Zoom check-proof-2, search, boxes, second thread and fling check-fling-5, one commit each, on main 5985f907. Compiled. Pictures equal to main in the three scenes with the thread off, and equal to that with the thread on: 240 of 240 everywhere. Thread on: `LOOM_APART=1 GPUI_RENDERER=cpu LOOM_APART_TICK=0`. Built and measured is ce84d264, ca0a8aec adds one test and the switch it needs.
 
 ## State 19:03 UTC
-Next: the complete LoomDesktop suite, then counts with the thread on and the three other scenes.
+Running: counts with the thread on, counts and pictures of the three other scenes.
+
+## 9. The complete LoomDesktop suite on ca0a8aec
+**3935 tests, 0 failures, 2 skipped.** `scripts/suite.sh ~/r/tree-t0/Devkit/desktop full 4`, debug build, 4 processes, host library of ce84d264 (release, capture, with the mark; the Rust sources of both commits are the same). These tests have no X window, the second thread does not run in them.
 
 ## 8. Pictures with the second thread on, ce84d264
 `ONE=1 tools/window.sh SCENE all2 all2+ all2:LOOM_APART=1:GPUI_RENDERER=cpu:LOOM_APART_TICK=0:LOOM_APART_WAIT=1:LOOM_APART_STATS=1`, read from the X server, byte for byte (logs/window-*.txt).
@@ -42,7 +45,7 @@ In the zoom 228 steps are moved (2.424 M), 10 painted (31.05 M), 2 idle. Its p99
 ## 5. Swift tests of check-all-2 ce84d264, debug, each class or test in a process of its own (scripts/classes.sh)
 `check-all-2` = ca0a8aec is ce84d264 plus one commit: a test of a wheel in a zoom and a zoom in a fling (each step to 54, against a window without bands and without a kept scene), and the switch `reusesBands` it needs. It passes. Everything measured is ce84d264.
 
-58 processes: RowBandTests 12, RowReplayTests, TransitionTests 38, AnimationTests 125, MatchedGeometryTests 24, RestingPaintTests 8, PinnedHeaderTests 28, BlendReachTests 6 and every test of SceneCarryTests. All pass except the first form of that test, which compared with a window that reuses no row, see the next point. logs/swift/classes-all2.txt. The complete suite did not run.
+58 processes: RowBandTests 12, RowReplayTests, TransitionTests 38, AnimationTests 125, MatchedGeometryTests 24, RestingPaintTests 8, PinnedHeaderTests 28, BlendReachTests 6 and every test of SceneCarryTests. All pass except the first form of that test, which compared with a window that reuses no row, see the next point. logs/swift/classes-all2.txt.
 
 **A fault that is in main 5985f907 already, found by the new test: a zoom that starts while the list scrolls shows tiles at their old size.** 3 columns, a wheel in every step from step 1, a change to 5 columns at step 6: from step 9 on three tiles that the wheel brings in are drawn 146 wide in place of 93, up to 8000 pixels of 153600 with a difference of up to 219. Only when rows are reused (`reusesRows`, the way the app runs), against the same window that paints all rows. Main alone: probe/ProbeTests.swift, probe/main-9-*.png. check-all-2 with and without bands and with and without a kept scene shows the same picture as each other, so none of the pieces brings or changes it. Not repaired here: it is main's. Whether one of the bench scenes reaches it was not checked. What I read, not proved: a tile outside the window that is painted ends its motion there (cull), a row that is passed over (isAway) keeps it.
 
