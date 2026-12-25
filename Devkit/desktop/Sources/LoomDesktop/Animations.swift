@@ -1113,9 +1113,9 @@ final class Animations {
             let playing = motion.frames?.apply(e, to: &output, palette: palette, at: time, host: host, ends: ends) == true
             return (Moving(output), playing || motion.settling != nil || running)
         }
-        let first = known.motion == nil ? model() : nil
-        guard let motion = known.motion ?? first.flatMap({ left(e, $0) }) else {
-            let look = first ?? model(), made = track(e, look)
+        let first = known.motion == nil ? KeptLook(model()) : nil
+        guard let motion = known.motion ?? first.flatMap({ left(e, $0.shown) }) else {
+            let look = first?.shown ?? model(), made = track(e, look)
             return present(made, look, running: made.running)
         }
         keep(motion)
@@ -1143,7 +1143,7 @@ final class Animations {
             let shown = Moving(kept, frame)
             return motion.plays(rest) ? present(motion, shown.shown, running: moves) : (shown, moves)
         }
-        let look = first ?? model()
+        let look = first?.shown ?? model()
         var out = look
         out.frame = frame
         let dress = curves(s).dress
