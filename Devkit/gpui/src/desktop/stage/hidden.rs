@@ -35,7 +35,7 @@ impl Item {
             from_x <= left && from_y <= top && to_x >= right && to_y >= bottom
         };
         self.clip == next.clip && !next.is_outside() && draw.opacity >= 1. && draw.radii == Corners::default()
-            && spans(draw.bounds) && spans(draw.image) && media::is_opaque(&draw.data)
+            && spans(draw.bounds) && spans(draw.image) && media::stays_opaque(&draw.data)
     }
 }
 
@@ -319,6 +319,7 @@ mod tests {
             };
             let image = BgraImage::keep_premultiplied(40, 30, (0..40 * 30).flat_map(texel).collect()).unwrap();
             let data = Arc::new(RenderImage::from_frames([ImageFrame { image, delay: Duration::ZERO }]));
+            assert!(!media::stays_opaque(&data));
             let [under, at, image, under_clip, clip] = [self.under, self.at, self.image, self.clips[0], self.clips[1]].map(|[x, y, w, h]| rect(x, y, w, h));
             let color = |color| rgba(color).into();
             let quad = Shape::Quad(under, Corners::all(px(self.under_radius)), Fill::Solid(color(self.under_color)), Edges::all(px(self.under_radius / 4.)), color(0x2040ffff));

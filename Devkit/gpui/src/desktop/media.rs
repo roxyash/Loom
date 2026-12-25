@@ -566,22 +566,37 @@ impl Store {
 
 thread_local! {
     static STORE: RefCell<Store> = RefCell::default();
-    static OPAQUE: RefCell<HashMap<usize, bool>> = RefCell::default();
+    static OPAQUE: RefCell<HashMap<usize, Option<bool>>> = RefCell::default();
 }
 
 pub fn is_opaque(image: &RenderImage) -> bool {
     OPAQUE.with_borrow_mut(|known| {
-        if let Some(&opaque) = known.get(&image.id.0) {
+        if let Some(&Some(opaque)) = known.get(&image.id.0) {
             return opaque;
         }
         let are_opaque = |pixels: &[[u8; 4]]| pixels.iter().fold(u32::MAX, |all, pixel| all & u32::from_le_bytes(*pixel)) >> 24 == 255;
         let opaque = image.as_bytes(0).is_some_and(|bytes| !bytes.is_empty() && bytes.as_chunks::<4>().0.chunks(OPAQUE_BLOCK).all(are_opaque));
-        if known.len() >= 2048 {
-            known.clear();
-        }
-        known.insert(image.id.0, opaque);
+        learn(known, image, Some(opaque));
         opaque
     })
+}
+
+pub fn stays_opaque(image: &RenderImage) -> bool {
+    match OPAQUE.with_borrow(|known| known.get(&image.id.0).copied()) {
+        Some(Some(opaque)) => opaque,
+        Some(None) => is_opaque(image),
+        None => {
+            OPAQUE.with_borrow_mut(|known| learn(known, image, None));
+            false
+        }
+    }
+}
+
+fn learn(known: &mut HashMap<usize, Option<bool>>, image: &RenderImage, opaque: Option<bool>) {
+    if known.len() >= 2048 {
+        known.clear();
+    }
+    known.insert(image.id.0, opaque);
 }
 
 pub struct Draw {
@@ -1164,6 +1179,9 @@ pub mod tests {
         for at in [0, OPAQUE_BLOCK - 1, OPAQUE_BLOCK, OPAQUE_BLOCK * 2, 40 * 60 - 1] {
             assert!(!is_opaque(&picture(Some(at))), "{at}");
         }
+        let [shown, clear] = [None, Some(OPAQUE_BLOCK)].map(picture);
+        assert_eq!([0; 3].map(|_| stays_opaque(&shown)), [false, true, true]);
+        assert_eq!([0; 3].map(|_| stays_opaque(&clear)), [false; 3]);
     }
 
     fn open_sample() -> u64 {
