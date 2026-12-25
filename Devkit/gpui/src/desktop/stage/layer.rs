@@ -1,4 +1,4 @@
-use super::{Fill, Group, Item, LoomSpeck, Shape, Stage, corners, group::MAX_DEPTH, loom_glass_supported, on_pixels, rect, soft, stage, text};
+use super::{Fill, Group, Item, LoomSpeck, Shape, Stage, corners, group::MAX_DEPTH, loom_glass_supported, on_pixels, rect, soft, stage};
 use crate::desktop::{blend::Blend, blur::REACH};
 use gpui::{Bounds, CornerCurve, Corners, Edges, Hsla, Pixels, Point, point, px, size};
 use safer_ffi::prelude::*;
@@ -40,8 +40,8 @@ fn reach(item: &Item) -> Option<Reach> {
         Shape::Shadow(bounds, _, shadow) if shadow.inset => same(*bounds)?,
         Shape::Shadow(bounds, _, shadow) => same((*bounds + shadow.offset).dilate(shadow.spread_radius + shadow.blur_radius * REACH))?,
         Shape::Path(outline, _) => same(outline.area)?,
-        Shape::Text(id, line, x, baseline, scale, ..) => {
-            let block = text::block(*id)?;
+        Shape::Text(block, line, x, baseline, scale, ..) => {
+            let block = block.as_ref()?;
             Reach { drawn: block.area(*line as usize, *x, *baseline, *scale)?, ink: block.ink(*line as usize, *x, *baseline, *scale)? }
         }
         Shape::Image(draw) => same(draw.bounds.intersect(&draw.image))?,

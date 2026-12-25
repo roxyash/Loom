@@ -1,10 +1,11 @@
 pub mod soft;
 
+use super::{bitmap::Bitmap, painter};
 use gpui::{
-    BackdropEffect, Bounds, Corners, EffectBinding, EffectBlend, EffectImage, EffectShader,
+    BackdropEffect, Bounds, Corners, EffectBinding, EffectBlend, EffectShader,
     EffectStep, EffectTarget, Hsla, Pixels, Rgba, ScaledPixels, Window,
 };
-use std::{rc::Rc, sync::{LazyLock, OnceLock}};
+use std::{rc::Rc, sync::{Arc, LazyLock, OnceLock}};
 
 const SHADER: EffectShader = EffectShader {
     label: "blend",
@@ -42,8 +43,7 @@ pub struct Pattern {
     pub tile: Bounds<Pixels>,
     pub columns: u32,
     pub opacity: f32,
-    pub id: u64,
-    pub picture: Rc<EffectImage>,
+    pub picture: Arc<Bitmap>,
 }
 
 impl PartialEq for Pattern {
@@ -54,7 +54,7 @@ impl PartialEq for Pattern {
             && self.tile == other.tile
             && self.columns == other.columns
             && self.opacity == other.opacity
-            && Rc::ptr_eq(&self.picture, &other.picture)
+            && Arc::ptr_eq(&self.picture, &other.picture)
     }
 }
 
@@ -78,7 +78,7 @@ impl Pattern {
         params[20] = self.columns as f32;
         params[21] = self.opacity;
         let extra = [
-            EffectBinding::Image(Rc::clone(&self.picture)),
+            EffectBinding::Image(painter::image(&self.picture)),
             EffectBinding::LinearSampler,
         ];
         draw(PATTERN, "pattern_frag", area, params, extra, window);
@@ -967,12 +967,10 @@ mod tests {
     fn a_tiled_picture_is_mixed_like_a_color_and_keeps_to_its_tiles() {
         let shot = shot("pattern", 64., || {
             use super::super::stage::{corners, pattern, rect};
-            use gpui::{EffectContents, EffectFormat, EffectImage, EffectTexture};
             quad(0., 0., 64., 0x3366ccff);
             loom_quad(0., 32., 64., 32., 0., 0., 0., 0., 0xe0a040ff, 0., 0);
             let left = [0x20, 0x60, 0xc0, 0xff];
             let pixels = (0..64).flat_map(|i| if i % 8 < 4 { left } else { [0; 4] }).collect();
-            let texture = EffectTexture { size: [8, 8], format: EffectFormat::Rgba8Unorm, mip_levels: 1 };
             pattern(super::Pattern {
                 blend: super::Blend::new(8, false).unwrap(),
                 bounds: rect(0., 0., 64., 64.),
@@ -980,8 +978,7 @@ mod tests {
                 tile: rect(8., 16., 16., 40.),
                 columns: 2,
                 opacity: 1.,
-                id: 1,
-                picture: std::rc::Rc::new(EffectImage { texture, contents: EffectContents::Pixels(pixels) }),
+                picture: super::Bitmap::new([8, 8], pixels),
             });
         });
         let all = [

@@ -1,11 +1,8 @@
-use super::{blend::area, stage::rect};
+use super::{bitmap::Bitmap, blend::area, painter, stage::rect};
 use gpui::{
-    BackdropEffect, Bounds, EffectBinding, EffectBlend, EffectImage, EffectShader, EffectStep, EffectTarget, Pixels, Window, px,
+    BackdropEffect, Bounds, EffectBinding, EffectBlend, EffectShader, EffectStep, EffectTarget, Pixels, Window, px,
 };
-use std::{
-    rc::Rc,
-    sync::atomic::{AtomicU64, Ordering},
-};
+use std::{rc::Rc, sync::Arc};
 use tiny_skia::Transform;
 
 pub const MAX_CLIPS: usize = 4;
@@ -14,12 +11,6 @@ const NEAR: f32 = 1e-3;
 const FAR: f32 = 1e5;
 
 const SHADER: EffectShader = EffectShader { label: "turn", source: include_str!("turn.wgsl"), half_source: None };
-
-static NEXT_TURNED_ID: AtomicU64 = AtomicU64::new(1);
-
-pub(crate) fn next_id() -> u64 {
-    NEXT_TURNED_ID.fetch_add(1, Ordering::Relaxed)
-}
 
 #[derive(Clone, Copy, PartialEq)]
 pub struct Placement {
@@ -77,24 +68,23 @@ impl Placement {
 }
 
 pub struct Turned {
-    pub id: u64,
     pub place: Placement,
     pub reach: Bounds<Pixels>,
-    pub picture: Rc<EffectImage>,
+    pub picture: Arc<Bitmap>,
     pub clips: Vec<(Bounds<Pixels>, [f32; 4])>,
     pub opacity: f32,
 }
 
 impl PartialEq for Turned {
     fn eq(&self, other: &Self) -> bool {
-        self.id == other.id && self.place == other.place && self.clips == other.clips && self.opacity == other.opacity && Rc::ptr_eq(&self.picture, &other.picture)
+        self.place == other.place && self.clips == other.clips && self.opacity == other.opacity && Arc::ptr_eq(&self.picture, &other.picture)
     }
 }
 
 impl Turned {
-    pub fn new(id: u64, place: Placement, picture: Rc<EffectImage>, clips: Vec<(Bounds<Pixels>, [f32; 4])>, opacity: f32, clip: Bounds<Pixels>) -> Self {
-        let [w, h] = picture.texture.size.map(|side| side as f32);
-        Self { id, place, reach: place.area([0., 0., w, h]).unwrap_or(clip), picture, clips, opacity }
+    pub fn new(place: Placement, picture: Arc<Bitmap>, clips: Vec<(Bounds<Pixels>, [f32; 4])>, opacity: f32, clip: Bounds<Pixels>) -> Self {
+        let [w, h] = picture.size.map(|side| side as f32);
+        Self { place, reach: place.area([0., 0., w, h]).unwrap_or(clip), picture, clips, opacity }
     }
 
     pub fn bounds(&self) -> Bounds<Pixels> {
@@ -105,11 +95,11 @@ impl Turned {
         let scale = window.scale_factor();
         let Some(area) = area(self.bounds().dilate(px(1. / scale)), scale) else { return };
         let mut params = if self.place.is_flat() {
-            let [w, h] = self.picture.texture.size.map(|side| side as f32);
+            let [w, h] = self.picture.size.map(|side| side as f32);
             let Some(back) = self.place.flat.post_scale(scale, scale).invert().map(|t| t.post_scale(1. / w, 1. / h)) else { return };
             vec![back.sx, back.kx, back.tx, self.clips.len() as f32, back.ky, back.sy, back.ty, self.opacity, 0., 0., 0., 0.]
         } else {
-            let Some([across, down, depth]) = self.place.back(scale, self.picture.texture.size.map(|side| side as f32)) else { return };
+            let Some([across, down, depth]) = self.place.back(scale, self.picture.size.map(|side| side as f32)) else { return };
             [(across, self.clips.len() as f32), (down, self.opacity), (depth, 1.)].iter().flat_map(|([x, y, z], last)| [*x, *y, *z, *last]).collect()
         };
         for (clip, radii) in &self.clips {
@@ -124,7 +114,7 @@ impl Turned {
                 shader: SHADER,
                 vertex: "turn_vert",
                 fragment: "turn_frag",
-                bindings: vec![EffectBinding::Uniform(params.into()), EffectBinding::Image(Rc::clone(&self.picture)), EffectBinding::LinearSampler],
+                bindings: vec![EffectBinding::Uniform(params.into()), EffectBinding::Image(painter::image(&self.picture)), EffectBinding::LinearSampler],
                 target: EffectTarget::Frame,
                 blend: EffectBlend::SourceOver,
                 vertices: 0..3,
