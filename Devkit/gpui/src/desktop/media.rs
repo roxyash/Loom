@@ -988,8 +988,18 @@ pub fn loom_image_paint(
     opacity: f32,
     grows: f32,
 ) -> bool {
+    let Some(data) = drawn(id, time, [iw, ih], tint, grows) else { return false };
+    stage::image(Draw { bounds: rect(x, y, w, h), image: rect(ix, iy, iw, ih), radii: corners(a, b, c, d), opacity: opacity.clamp(0., 1.), data });
+    true
+}
+
+pub fn sides(id: u32) -> (u32, u32) {
+    STORE.with_borrow(|s| s.items.get(id.wrapping_sub(1) as usize).map_or((0, 0), |media| media.size))
+}
+
+pub fn drawn(id: u32, time: f64, [iw, ih]: [f32; 2], tint: u32, grows: f32) -> Option<Arc<RenderImage>> {
     let shown = [iw, ih].map(|side| side * stage::scale());
-    let data = STORE.with_borrow_mut(|s| {
+    STORE.with_borrow_mut(|s| {
         let index = id.wrapping_sub(1);
         let media = s.items.get_mut(index as usize)?;
         if media.handle == 0 && media.pixels.is_none() {
@@ -1037,10 +1047,7 @@ pub fn loom_image_paint(
         }
         media.prepared.insert(tint, image.clone());
         Some(image)
-    });
-    let Some(data) = data else { return false };
-    stage::image(Draw { bounds: rect(x, y, w, h), image: rect(ix, iy, iw, ih), radii: corners(a, b, c, d), opacity: opacity.clamp(0., 1.), data });
-    true
+    })
 }
 
 #[ffi_export]

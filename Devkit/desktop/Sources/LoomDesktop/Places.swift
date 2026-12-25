@@ -6,6 +6,8 @@ import LoomCore
 private func loom_flight_pace(_ samples: UnsafePointer<Double>?, _ size: Int)
 @_silgen_name("loom_flight_enter")
 private func loom_flight_enter(_ numbers: UnsafePointer<Double>?, _ size: Int, _ count: UInt32) -> UInt32
+@_silgen_name("loom_flight_await")
+private func loom_flight_await(_ id: UInt32, _ numbers: UnsafePointer<Float>?, _ size: Int, _ tint: UInt32, _ count: UInt32)
 @_silgen_name("loom_flight_leave")
 private func loom_flight_leave(_ count: UInt32)
 @_silgen_name("loom_flight_count")
@@ -70,6 +72,13 @@ final class Places {
         isInside.removeLast()
         isPending = false
         loom_flight_leave(loom_flight_count())
+    }
+
+    func expects(_ id: UInt32, _ c: Canvas, _ rect: CGRect, _ radii: Radii, fills: Bool, tint: Ink?) {
+        let (r, round) = c.shaped(rect, radii)
+        guard r.width > 0, r.height > 0 else { return }
+        let numbers = [r.left, r.top, r.width, r.height, round.tl, round.tr, round.br, round.bl, c.alpha, max(1, 1 / c.t.magnitude), fills ? 1 : 0].map { Float($0) }
+        numbers.withUnsafeBufferPointer { loom_flight_await(id, $0.baseAddress, $0.count, tint?.packed ?? 0, loom_flight_count()) }
     }
 
     func hold(_ why: Unicode.Scalar) { loom_flight_hold(why.value) }

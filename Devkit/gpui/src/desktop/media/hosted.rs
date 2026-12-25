@@ -47,6 +47,7 @@ fn show(id: u32, width: u32, height: u32, bgra: Vec<u8>) -> bool {
         let Some(pixels) = Pixmap::from_bgra(width, height, bgra) else { return false };
         s.last_ticket = ticket;
         media.host_ticket = ticket;
+        crate::desktop::places::shown(id, media.size == (0, 0));
         media.size = (width, height);
         media.pixels = Some(if shares { s.still_images.intern(pixels) } else { pixels });
         media.tick += 1;

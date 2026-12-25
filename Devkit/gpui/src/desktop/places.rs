@@ -1,4 +1,4 @@
-use super::{flight, stage};
+use super::{flight, media, stage};
 use gpui::{Bounds, Pixels, PlatformWindow, Scene};
 use safer_ffi::prelude::*;
 use std::cell::{Cell, RefCell};
@@ -86,8 +86,18 @@ struct Mark {
     clip: Option<usize>,
 }
 
+#[derive(Clone, Copy)]
+struct Wait {
+    id: u32,
+    at: usize,
+    after: usize,
+    numbers: [f32; 11],
+    tint: u32,
+}
+
 #[derive(Default)]
 struct Book {
+    waits: Vec<Wait>,
     owners: Vec<Owner>,
     spots: Vec<Spot>,
     trail: Vec<Vec<Spot>>,
@@ -110,6 +120,8 @@ thread_local! {
     static BINDS: Cell<bool> = const { Cell::new(false) };
     static TICK: Cell<i32> = const { Cell::new(-WARM) };
     static SHOTS: RefCell<Option<Shots>> = const { RefCell::new(None) };
+    static FRESH: RefCell<Vec<(u32, bool)>> = const { RefCell::new(Vec::new()) };
+    static JUST: Cell<bool> = const { Cell::new(false) };
     static WHYS: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
@@ -140,6 +152,33 @@ impl Book {
 
     fn root(&self) -> Spot {
         Spot { edges: [0.; 4], view: sides(&self.view), visited: true, inside: true }
+    }
+
+    fn fill(&mut self, id: u32, is_first: bool, time: f64) -> Result<(), char> {
+        if !is_first {
+            return Err('x');
+        }
+        for index in 0..self.waits.len() {
+            if self.waits[index].id != id {
+                continue;
+            }
+            let Wait { at, after, numbers: [x, y, w, h, a, b, c, d, opacity, grows, fills], tint, .. } = self.waits[index];
+            let (wide, high) = media::sides(id);
+            let aspect = f64::from(wide) / f64::from(high);
+            let width = f64::from(w).max(f64::from(h) * aspect);
+            let (iw, ih) = (width as f32, (width / aspect) as f32);
+            if fills == 0. {
+                return Err('x');
+            }
+            let data = media::drawn(id, time, [iw, ih], tint, grows).ok_or('x')?;
+            let image = stage::rect(x + (w - iw) / 2., y + (h - ih) / 2., iw, ih);
+            let draw = media::Draw { bounds: stage::rect(x, y, w, h), image, radii: stage::corners(a, b, c, d), opacity, data };
+            self.base = self.base.with_image(at, draw).ok_or('u')?;
+            self.marks[after + 1..].iter_mut().for_each(|mark| mark.first += 1);
+            self.waits[index].id = 0;
+            self.waits[index + 1..].iter_mut().for_each(|wait| wait.at += 1);
+        }
+        Ok(())
     }
 
     fn is_plain(&self) -> bool {
@@ -257,6 +296,29 @@ pub fn loom_flight_enter(numbers: c_slice::Ref<'_, f64>, count: u32) -> u32 {
 }
 
 #[ffi_export]
+pub fn loom_flight_await(id: u32, numbers: c_slice::Ref<'_, f32>, tint: u32, count: u32) {
+    BOOK.with_borrow_mut(|book| {
+        let after = book.marks.len().saturating_sub(1);
+        book.waits.push(Wait { id, at: count as usize, after, numbers: std::array::from_fn(|i| numbers[i]), tint });
+    });
+}
+
+pub fn shown(id: u32, is_first: bool) {
+    if flight::mode() == 5 && std::env::var_os("LOOM_FLIGHT_SPLICE").is_some() {
+        FRESH.with_borrow_mut(|fresh| fresh.push((id, is_first)));
+        JUST.set(true);
+    }
+}
+
+pub fn takes_photo() -> bool {
+    JUST.take()
+}
+
+pub fn has_photo() -> bool {
+    FRESH.with_borrow(|fresh| !fresh.is_empty())
+}
+
+#[ffi_export]
 pub fn loom_flight_count() -> u32 {
     stage::count()
 }
@@ -288,6 +350,7 @@ pub fn binds() -> bool {
 pub fn begin(view: Bounds<Pixels>) {
     BINDS.set(flight::mode() == 5);
     if binds() {
+        FRESH.take();
         BOOK.with_borrow_mut(|book| *book = Book { view, ..Book::default() });
     }
 }
@@ -350,6 +413,9 @@ pub fn moved(time: f64) -> Option<stage::Scene> {
     let made = BOOK.with_borrow_mut(|book| {
         if let Some(why) = book.why {
             return Err(why);
+        }
+        for (id, is_first) in FRESH.take() {
+            book.fill(id, is_first, time)?;
         }
         let mut now = vec![0.; book.paces];
         if now.is_empty() || !progress(time, now.as_mut_ptr(), now.len() as u32) {

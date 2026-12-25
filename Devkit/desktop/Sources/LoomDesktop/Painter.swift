@@ -1926,7 +1926,11 @@ final class Painter {
         let id = shown.id
         recordPicture(id, hosted: (name, asked), isHeld: held != nil)
         let size = CGSize(width: Double(loom_image_width(id)) / shown.scale, height: Double(loom_image_height(id)) / shown.scale)
-        if size.width > 0 { _ = c.image(id, rect, picture: (LoomImagePlacement(mode) ?? .fit).rect(of: size, in: rect), radii, time: time, tint: tint) }
+        if size.width > 0 {
+            _ = c.image(id, rect, picture: (LoomImagePlacement(mode) ?? .fit).rect(of: size, in: rect), radii, time: time, tint: tint)
+        } else if let places {
+            places.expects(id, c, rect, radii, fills: LoomImagePlacement(mode) == .fill, tint: tint)
+        }
         if let next = picture?.next { expect(next) }
         return true
     }

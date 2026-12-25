@@ -232,7 +232,7 @@ fn beat() -> Beat {
     TICK_TIME.set(Some(time));
     let asked = PENDING.with_borrow_mut(|p| std::mem::take(&mut p.redraw));
     match DUE.get() {
-        _ if asked => Beat::New,
+        due if asked || super::places::has_photo() && due.is_none_or(|due| time < due) => Beat::New,
         _ if flight::flying(time) => Beat::Later(time),
         Some(due) if time >= due => Beat::Later(time),
         _ => Beat::Idle,
@@ -1324,6 +1324,9 @@ pub fn retain_probe_text() {
 
 #[ffi_export]
 pub fn loom_host_redraw() {
+    if super::places::takes_photo() {
+        return;
+    }
     PENDING.with_borrow_mut(|p| p.redraw = true);
 }
 
