@@ -1,0 +1,66 @@
+/root/r/clean/Devkit/desktop/.build/x86_64-unknown-linux-gnu/debug/CLoomHost.build/host.c.o:host.c:function watch_main_queue:(.text+0xfb): error: undefined reference to 'loom_host_signal'
+/root/r/clean/Devkit/desktop/Sources/LoomDesktop/Access.swift:107: error: undefined reference to 'loom_access_node'
+/root/r/clean/Devkit/desktop/Sources/LoomDesktop/Access.swift:109: error: undefined reference to 'loom_access_action'
+rc 0
+MUT=x TransitionTests rc 0 Executed 38 tests, with 0 failures | 
+MUT=x ChildSwapTests rc 0 Executed 10 tests, with 0 failures | 
+MUT=x MatchedGeometryTests rc 0 Executed 23 tests, with 0 failures | 
+MUT=x PinnedHeaderTests rc 0 Executed 28 tests, with 0 failures | 
+MUT=p TransitionTests rc 1 Executed 38 tests, with 106 failures |  2 TransitionTests.testAFadeWithoutSidesLeavesOnlyWithAnAnimatedUpdate : 1 TransitionTests.testALeavingViewStaysInPlaceWhileItsSiblingsSlide : 2 TransitionTests.testAPlainViewTakesTheDurationOfTheScreenOrOfTheApp : 2 TransitionTests.testAViewFadesInAndOutAndThenAsksForNoFrame : 2 TransitionTests.testAViewRemovedWhileItEntersLeavesFromWhereItIs : 15 TransitionTests.testAViewRemovedWhileItMovesLeavesFromItsScaleAndPlace : 2 TransitionTests.testAViewThatReturnsEntersWhileTheOldOneLeaves : 2 TransitionTests.testAViewWithOnlyOneSidePlaysTheOtherInAnAnimatedUpdate : 3 TransitionTests.testAnAnimatedUpdateFadesAPlainViewInAndOut : 1 TransitionTests.testAnUpdateWithStructuralAnimationFadesAViewOut : 40 TransitionTests.testEveryKindEntersOnItsOwnCurve : 20 TransitionTests.testEveryKindLeavesOnItsOwnCurve : 2 TransitionTests.testGrowAndShrinkScaleAroundTheMiddle : 4 TransitionTests.testNoneOnAParentWithoutALayerStopsTheFadeOfItsNewViews : 1 TransitionTests.testReduceMotionPlaysTransitionsAsTheMacDoes : 2 TransitionTests.testRowsThatComeAndGoFadeInTheirPlaces : 1 TransitionTests.testTwoUpdatesBeforeAFrameFadeOutOnlyWhatWasDrawn : 4 TransitionTests.testViewsAtTheTopOfADocumentFadeOutInTheirPlaces : 
+MUT=p MatchedGeometryTests rc 0 Executed 23 tests, with 0 failures | 
+MUT=x OpeningRowsTests rc 0 Executed 7 tests, with 0 failures | 
+MUT=p ChildSwapTests rc 0 Executed 10 tests, with 0 failures | 
+MUT=p PinnedHeaderTests rc 0 Executed 28 tests, with 0 failures | 
+MUT=p OpeningRowsTests rc 0 Executed 7 tests, with 0 failures | 
+MUT=g TransitionTests rc 0 Executed 38 tests, with 0 failures | 
+MUT=g MatchedGeometryTests rc 0 Executed 23 tests, with 0 failures | 
+MUT=g PinnedHeaderTests rc 0 Executed 28 tests, with 0 failures | 
+MUT=g ChildSwapTests rc 0 Executed 10 tests, with 0 failures | 
+MUT=g OpeningRowsTests rc 0 Executed 7 tests, with 0 failures | 
+MUT=x RowReplayTests rc 1 Executed 42 tests, with 13 failures |  1 RowReplayTests.testAGrowingViewUnderAScaledParentReachesTheWindow : 12 RowReplayTests.testTurnedOnly : 
+MUT=p RowReplayTests rc 1 Executed 42 tests, with 207 failures |  1 RowReplayTests.testAGrowingViewUnderAScaledParentReachesTheWindow : 84 RowReplayTests.testTransitionsInAScrollViewLookLikePaintedOnes : 30 RowReplayTests.testTransitionsInsideRowsLookLikePaintedOnes : 33 RowReplayTests.testTransitionsThatReachTheWindowFromARowOutsideIt : 15 RowReplayTests.testTransitionsUnderAStickyHeaderLookLikePaintedOnes : 28 RowReplayTests.testTransitionsUnderClippedAndBlendedParentsLookLikePaintedOnes : 16 RowReplayTests.testTurnedOnly : 
+MUT=l TransitionTests rc 1 Executed 38 tests, with 42 failures |  2 TransitionTests.testAFadeWithItsOwnAnimationLeavesWithoutAnAnimatedUpdate : 2 TransitionTests.testAFadeWithoutSidesLeavesOnlyWithAnAnimatedUpdate : 2 TransitionTests.testANewBranchFadesEachViewWithALayerAndLeavesAsOne : 2 TransitionTests.testAViewFadesInAndOutAndThenAsksForNoFrame : 2 TransitionTests.testAViewRemovedWhileItEntersLeavesFromWhereItIs : 3 TransitionTests.testAViewRemovedWhileItMovesLeavesFromItsScaleAndPlace : 2 TransitionTests.testAViewThatReturnsEntersWhileTheOldOneLeaves : 1 TransitionTests.testAViewWithOnlyOneSidePlaysTheOtherInAnAnimatedUpdate : 2 TransitionTests.testAnAnimatedUpdateFadesAPlainViewInAndOut : 1 TransitionTests.testAnExitEndsBeforeTheEntranceItInterrupts : 2 TransitionTests.testAnUpdateWithStructuralAnimationFadesAViewOut : 14 TransitionTests.testEveryKindLeavesOnItsOwnCurve : 1 TransitionTests.testGrowAndShrinkScaleAroundTheMiddle : 3 TransitionTests.testNoneOnAParentWithoutALayerStopsTheFadeOfItsNewViews : 1 TransitionTests.testOnlyTheRootOfARemovedBranchPlaysItsExit : 2 TransitionTests.testViewsAtTheTopOfADocumentFadeOutInTheirPlaces : 
+MUT=l MatchedGeometryTests rc 1 Executed 23 tests, with 2 failures |  2 MatchedGeometryTests.testTransitionsPlayWhenThereIsNothingToMoveOutOfOrNoAnimation : 
+MUT=l ChildSwapTests rc 0 Executed 10 tests, with 0 failures | 
+MUT=l PinnedHeaderTests rc 0 Executed 28 tests, with 0 failures | 
+MUT=l OpeningRowsTests rc 0 Executed 7 tests, with 0 failures | 
+MUT=c TransitionTests rc 1 Executed 38 tests, with 42 failures |  2 TransitionTests.testAFadeWithItsOwnAnimationLeavesWithoutAnAnimatedUpdate : 2 TransitionTests.testAFadeWithoutSidesLeavesOnlyWithAnAnimatedUpdate : 2 TransitionTests.testANewBranchFadesEachViewWithALayerAndLeavesAsOne : 2 TransitionTests.testAViewFadesInAndOutAndThenAsksForNoFrame : 2 TransitionTests.testAViewRemovedWhileItEntersLeavesFromWhereItIs : 3 TransitionTests.testAViewRemovedWhileItMovesLeavesFromItsScaleAndPlace : 2 TransitionTests.testAViewThatReturnsEntersWhileTheOldOneLeaves : 1 TransitionTests.testAViewWithOnlyOneSidePlaysTheOtherInAnAnimatedUpdate : 2 TransitionTests.testAnAnimatedUpdateFadesAPlainViewInAndOut : 1 TransitionTests.testAnExitEndsBeforeTheEntranceItInterrupts : 2 TransitionTests.testAnUpdateWithStructuralAnimationFadesAViewOut : 14 TransitionTests.testEveryKindLeavesOnItsOwnCurve : 1 TransitionTests.testGrowAndShrinkScaleAroundTheMiddle : 3 TransitionTests.testNoneOnAParentWithoutALayerStopsTheFadeOfItsNewViews : 1 TransitionTests.testOnlyTheRootOfARemovedBranchPlaysItsExit : 2 TransitionTests.testViewsAtTheTopOfADocumentFadeOutInTheirPlaces : 
+MUT=g RowReplayTests rc 1 Executed 42 tests, with 13 failures |  1 RowReplayTests.testAGrowingViewUnderAScaledParentReachesTheWindow : 12 RowReplayTests.testTurnedOnly : 
+MUT=c MatchedGeometryTests rc 1 Executed 23 tests, with 2 failures |  2 MatchedGeometryTests.testTransitionsPlayWhenThereIsNothingToMoveOutOfOrNoAnimation : 
+MUT=c ChildSwapTests rc 0 Executed 10 tests, with 0 failures | 
+MUT=c PinnedHeaderTests rc 0 Executed 28 tests, with 0 failures | 
+MUT=c OpeningRowsTests rc 0 Executed 7 tests, with 0 failures | 
+MUT=h TransitionTests rc 0 Executed 38 tests, with 0 failures | 
+MUT=h MatchedGeometryTests rc 0 Executed 23 tests, with 0 failures | 
+MUT=h PinnedHeaderTests rc 0 Executed 28 tests, with 0 failures | 
+MUT=h ChildSwapTests rc 0 Executed 10 tests, with 0 failures | 
+MUT=l RowReplayTests rc 1 Executed 42 tests, with 28 failures |  1 RowReplayTests.testAGrowingViewUnderAScaledParentReachesTheWindow : 15 RowReplayTests.testTransitionsThatReachTheWindowFromARowOutsideIt : 12 RowReplayTests.testTurnedOnly : 
+MUT=h OpeningRowsTests rc 0 Executed 7 tests, with 0 failures | 
+MUT=o TransitionTests rc 0 Executed 38 tests, with 0 failures | 
+MUT=o MatchedGeometryTests rc 0 Executed 23 tests, with 0 failures | 
+MUT=o PinnedHeaderTests rc 0 Executed 28 tests, with 0 failures | 
+MUT=o ChildSwapTests rc 0 Executed 10 tests, with 0 failures | 
+MUT=o OpeningRowsTests rc 0 Executed 7 tests, with 0 failures | 
+MUT=c RowReplayTests rc 1 Executed 42 tests, with 39 failures |  1 RowReplayTests.testAGrowingViewUnderAScaledParentReachesTheWindow : 6 RowReplayTests.testListedChildrenLookLikeWalkedOnes : 5 RowReplayTests.testListedChildrenOfRandomViewsLookLikeWalkedOnes : 15 RowReplayTests.testTransitionsThatReachTheWindowFromARowOutsideIt : 12 RowReplayTests.testTurnedOnly : 
+MUT=s TransitionTests rc 0 Executed 38 tests, with 0 failures | 
+MUT=s MatchedGeometryTests rc 0 Executed 23 tests, with 0 failures | 
+MUT=s PinnedHeaderTests rc 0 Executed 28 tests, with 0 failures | 
+MUT=s ChildSwapTests rc 0 Executed 10 tests, with 0 failures | 
+MUT=h RowReplayTests rc 1 Executed 42 tests, with 15 failures |  1 RowReplayTests.testAGrowingViewUnderAScaledParentReachesTheWindow : 2 RowReplayTests.testTransitionsThatReachTheWindowFromARowOutsideIt : 12 RowReplayTests.testTurnedOnly : 
+MUT=s OpeningRowsTests rc 0 Executed 7 tests, with 0 failures | 
+MUT=z TransitionTests rc 0 Executed 38 tests, with 0 failures | 
+MUT=z MatchedGeometryTests rc 0 Executed 23 tests, with 0 failures | 
+MUT=o RowReplayTests rc 1 Executed 42 tests, with 25 failures |  1 RowReplayTests.testAGrowingViewUnderAScaledParentReachesTheWindow : 3 RowReplayTests.testTransitionsInAScrollViewLookLikePaintedOnes : 4 RowReplayTests.testTransitionsInsideRowsLookLikePaintedOnes : 5 RowReplayTests.testTransitionsThatReachTheWindowFromARowOutsideIt : 12 RowReplayTests.testTurnedOnly : 
+MUT=z ChildSwapTests rc 0 Executed 10 tests, with 0 failures | 
+MUT=z PinnedHeaderTests rc 0 Executed 28 tests, with 0 failures | 
+MUT=z OpeningRowsTests rc 0 Executed 7 tests, with 0 failures | 
+MUT=m TransitionTests rc 0 Executed 38 tests, with 0 failures | 
+MUT=m MatchedGeometryTests rc 0 Executed 23 tests, with 0 failures | 
+MUT=m PinnedHeaderTests rc 0 Executed 28 tests, with 0 failures | 
+MUT=m ChildSwapTests rc 0 Executed 10 tests, with 0 failures | 
+MUT=s RowReplayTests rc 1 Executed 42 tests, with 18 failures |  1 RowReplayTests.testAGrowingViewUnderAScaledParentReachesTheWindow : 5 RowReplayTests.testTransitionsThatReachTheWindowFromARowOutsideIt : 12 RowReplayTests.testTurnedOnly : 
+MUT=m OpeningRowsTests rc 0 Executed 7 tests, with 0 failures | 
+MUT=z RowReplayTests rc 1 Executed 42 tests, with 13 failures |  1 RowReplayTests.testAGrowingViewUnderAScaledParentReachesTheWindow : 12 RowReplayTests.testTurnedOnly : 
+MUT=m RowReplayTests rc 1 Executed 42 tests, with 14 failures |  1 RowReplayTests.testAGrowingViewUnderAScaledParentReachesTheWindow : 1 RowReplayTests.testAStripWithTransitionsAboveAListLooksLikeAPaintedOne : 12 RowReplayTests.testTurnedOnly : 
+
+[exited with code 0]

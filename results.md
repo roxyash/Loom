@@ -15,6 +15,26 @@ The second commit asks for a running transition once per frame instead of at eve
 search-typing by kind of step: key 32.54 to 30.76, wheel 9.81 to 8.49, after the wheel 5.77 to 4.60, others 7.13 to 6.07. p99 45.78 to 44.54, max 52.11 to 50.88. The 0.36 % more in chat-fling-live of the first commit is gone.
 In the two media scenes photos arrive from another thread, so single steps are up to 1.9 M apart in both directions. A second play of both sides is to say whether the 0.6 % is more than that.
 
+## C. Every guard taken out, with the tests that are in the branch
+On main 7b555569 with the branch on it. One guard at a time out of the code, then the classes RowReplayTests, TransitionTests, MatchedGeometryTests, PinnedHeaderTests, ChildSwapTests and OpeningRowsTests (`guard.sh`, output in guard-1.txt and guard-2.txt). Failed assertions per class; the classes not named passed. With nothing taken out all pass.
+
+| guard | without it a test fails? | which |
+|---|---|---|
+| a view with a pose does not take the short way | yes | RowReplayTests 190, TransitionTests 106 |
+| leaving(lastIn:) in the short loop over children | yes | RowReplayTests 15, TransitionTests 42, MatchedGeometryTests 2 |
+| leaving(lastIn:) in the skipping of containers | yes | RowReplayTests 26, TransitionTests 42, MatchedGeometryTests 2 |
+| a row that hosts a leaving view is drawn | yes | RowReplayTests 2 |
+| a row with a view that has an offset is drawn | yes | RowReplayTests 12 |
+| a row whose views grow by more than 16 points is drawn | yes | RowReplayTests 10 |
+| the growth is multiplied by the scale of the parents | **no, now yes** | new test testAGrowingViewUnderAScaledParentReachesTheWindow, 5 |
+| no short way in documents with matched geometry | **no** | no test noticed it, nor a new one written for it, so the guard is taken out |
+| the whole gain (behaviour of main) | yes | RowReplayTests 1, containers are not skipped |
+
+guard-1.txt also counts 12 failures of a throwaway test of the turned stack (D) and 1 of the scaled test, which had a wrong modifier then. They are not in the table.
+
+## D. The fault under `.rotation(4)`
+650c97ce is in 7b555569, and the difference is still there, also with the behaviour of main. **A person cannot see it**: at 260x300 it is 1 to 10 pixels of 78000, and the largest step of a channel is 1 of 255 (`turned.py`). Smallest document found: rows with a text on a plate in a turned stack; without text no picture differs. It is a test on branch check-turned-rows-0 (f931ab48). Nothing in it is worth sending before the launch. The cause was not looked for.
+
 ## Clean version against newest main (56fd92cd, both packages have the same GPUI library)
 `JOBS=3 count.sh main:search-typing main:chat-fling-live main:search-typing:TRY=again` (main does not know TRY, so that is a second run), `JOBS=2 count.sh clean:search-typing clean:chat-fling-live`, `pair.sh SCENE - main main+ clean`
 

@@ -1,0 +1,17 @@
+rc 0
+deep x: 0
+deep g: 0
+deep m: 0
+scaled x: 0
+scaled z: 5
+RowReplayTests.testAGrowingViewUnderAScaledParentReachesTheWindow : XCTAssertEqual failed: ("2310 bytes") is not equal to ("2316 bytes") - step 5
+RowReplayTests.testAGrowingViewUnderAScaledParentReachesTheWindow : XCTAssertEqual failed: ("2310 bytes") is not equal to ("2318 bytes") - step 7
+RowReplayTests.testAGrowingViewUnderAScaledParentReachesTheWindow : XCTAssertEqual failed: ("2318 bytes") is not equal to ("2326 bytes") - step 9
+scaled s: 5
+RowReplayTests.testAGrowingViewUnderAScaledParentReachesTheWindow : XCTAssertEqual failed: ("2310 bytes") is not equal to ("2316 bytes") - step 5
+RowReplayTests.testAGrowingViewUnderAScaledParentReachesTheWindow : XCTAssertEqual failed: ("2310 bytes") is not equal to ("2318 bytes") - step 7
+RowReplayTests.testAGrowingViewUnderAScaledParentReachesTheWindow : XCTAssertEqual failed: ("2318 bytes") is not equal to ("2326 bytes") - step 9
+	 Executed 1 test, with 0 failures (0 unexpected) in 4.709 (4.709) seconds
+0
+
+[exited with code 0]
