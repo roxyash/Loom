@@ -364,10 +364,18 @@ final class Painter {
             && game == nil && confetti == nil && physicsLetters == nil && carriedRow == nil
     }
 
+    private var paintsAlone: Bool { bendCapture == .idle && blurDepth == 0 && maskOwner == nil && shaded == nil && !isCopying && !drawsGone && entering == nil }
+
     private func postpone(_ e: Element, _ canvas: Canvas, _ visible: Area) {
         cull()
-        guard bendCapture == .idle, blurDepth == 0, maskOwner == nil, shaded == nil, !isCopying, !drawsGone, entering == nil else { return }
-        carry.postpone(e, canvas, visible)
+        if paintsAlone { carry.postpone(e, canvas, visible) }
+    }
+
+    private func leave(_ e: Element, _ canvas: Canvas, _ visible: Area) {
+        if let photo = carry.missing() {
+            if paintsAlone { carry.postpone(e, canvas, visible, photo: photo) } else { carry.wait() }
+        }
+        carry.leave()
     }
 
     private func fly(_ flight: @autoclosure () -> Animations.Flight?) {
@@ -905,7 +913,7 @@ final class Painter {
             if look.isFrameOnly { return leaf ? () : drawChildren(e, c, visible) }
             let bounds = CGRect(origin: .zero, size: frame.size)
             let isCarrying = carry.isOpen && (look.clips || leaf)
-            defer { if isCarrying { carry.leave() } }
+            defer { if isCarrying { leave(e, canvas, visible) } }
             if isCarrying {
                 guard carry.enter(e, c.t.area(bounds), margin: 60, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty) else { return postpone(e, canvas, visible) }
             } else if (look.clips || leaf) && !c.t.area(bounds).touches(visible, within: 60) { return cull() }
@@ -986,7 +994,7 @@ final class Painter {
         let flight = carry.isOpen && shown != nil ? animations.flight(of: e) : nil
         if carry.isOpen, bend != nil || look.guarded || look.isFractional || !c.t.isEven || shown != nil && (flight == nil || c.t != canvas.t.moved(frame.origin.x.native, frame.origin.y.native)) { carry.halt() }
         let isCarrying = carry.isOpen
-        defer { if isCarrying { carry.leave() } }
+        defer { if isCarrying { leave(e, canvas, visible) } }
         if isCarrying {
             let margin = (look.clips || leaf) && look.path == nil ? 60 + 3 * blur * c.t.magnitude : .infinity
             guard carry.enter(e, area, flight, by: canvas.t.a, margin: margin, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty) else {
@@ -2286,7 +2294,7 @@ final class Painter {
         let id = shown.id
         recordPicture(id, hosted: (name, asked), isHeld: held != nil)
         let size = shown.size
-        if size.width > 0 { _ = c.image(id, rect, picture: (LoomImagePlacement(mode) ?? .fit).rect(of: size, in: rect), radii, time: time, tint: tint) } else { carry.wait() }
+        if size.width > 0 { _ = c.image(id, rect, picture: (LoomImagePlacement(mode) ?? .fit).rect(of: size, in: rect), radii, time: time, tint: tint) } else { carry.wait(for: first == nil && tint == nil ? id : nil) }
         if let next = picture?.next { expect(next) }
         return true
     }

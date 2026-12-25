@@ -95,7 +95,7 @@ uint32_t loom_carry_curve(double progress, double lasts);
 void loom_carry_until(double seconds);
 bool loom_carry_enter(LoomPart part);
 void loom_carry_leave(void);
-void loom_carry_postpone(void);
+void loom_carry_postpone(uint32_t photo);
 void loom_carry_halt(void);
 void loom_carry_rest(void);
 bool loom_carry_lasts(void);

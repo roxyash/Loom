@@ -15,6 +15,7 @@ final class SceneCarry {
     private(set) var flies = false
     private var isResuming = false
     private var waits = false
+    private var awaited: (part: UInt32, photo: UInt32)?
     private var time = 0.0
     private var parts: UInt32 = 0
     private var open: [UInt32] = []
@@ -33,7 +34,7 @@ final class SceneCarry {
 
     func begin(at time: Double, changes: Bool, if isPlain: Bool) {
         isOpen = isPlain && (changes || flies)
-        (self.time, flies, waits, parts) = (time, false, false, 0)
+        (self.time, flies, waits, awaited, parts) = (time, false, false, nil, 0)
         paces.removeAll(keepingCapacity: true)
         open.removeAll(keepingCapacity: true)
         guard isOpen else { return }
@@ -102,10 +103,17 @@ final class SceneCarry {
         loom_carry_halt()
     }
 
-    func wait() {
+    func wait(for photo: UInt32? = nil) {
         guard isOpen else { return }
         waits = true
-        halt()
+        guard let photo, let part = open.last, awaited.map({ $0.part == part }) != false else { return halt() }
+        awaited = (part, photo)
+    }
+
+    func missing() -> UInt32? {
+        guard let missing = awaited, missing.part == open.last else { return nil }
+        awaited = nil
+        return missing.photo
     }
 
     func last(until pace: Pace?) {
@@ -113,14 +121,14 @@ final class SceneCarry {
         if let pace { loom_carry_until(pace.end - time) } else { halt() }
     }
 
-    func postpone(_ e: Element, _ canvas: Canvas, _ visible: Area) {
+    func postpone(_ e: Element, _ canvas: Canvas, _ visible: Area, photo: UInt32 = 0) {
         guard let part = open.last else { return }
         let parent = open.dropLast().last
-        if settings.last.map({ $0.parent == parent && $0.setting.visible == visible && $0.setting.canvas.t == canvas.t && $0.setting.canvas.alpha == canvas.alpha }) != true {
+        if parent == nil || settings.last.map({ $0.parent == parent && $0.setting.visible == visible && $0.setting.canvas.t == canvas.t && $0.setting.canvas.alpha == canvas.alpha }) != true {
             settings.append((parent, (canvas, visible)))
         }
         late.append(Late(part: part, element: e, setting: settings.count - 1))
-        loom_carry_postpone()
+        loom_carry_postpone(photo)
     }
 
     func resuming(_ part: UInt32, _ paint: (Element, Setting) -> Void) {

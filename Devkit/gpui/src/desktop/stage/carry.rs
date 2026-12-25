@@ -1,5 +1,5 @@
 use super::{Fill, Frame, Item, Scene, Shape, Stage, Stop, rect, replay, stage};
-use crate::desktop::{media::{Draw, Photo}, pointer, window};
+use crate::desktop::{media::{self, Draw, Photo}, pointer, window};
 use gpui::{Bounds, Corners, Pixels, Point, Size};
 use safer_ffi::prelude::*;
 use std::{mem::{replace, take}, rc::Rc, sync::Arc};
@@ -65,6 +65,8 @@ struct Part {
     shift: [f64; 2],
     spot: Spot,
     left: bool,
+    first: usize,
+    seat: usize,
 }
 
 struct Cut {
@@ -90,6 +92,7 @@ struct Aside {
 
 struct Late {
     part: usize,
+    photo: Option<u32>,
     first: usize,
     seat: usize,
     cut: Option<usize>,
@@ -99,6 +102,7 @@ struct Late {
 struct Held {
     at: usize,
     late: Late,
+    lates: usize,
     curves: usize,
     asides: Vec<Aside>,
     clips: Vec<Bounds<Pixels>>,
@@ -283,12 +287,13 @@ impl Carry {
 
     fn enter(&mut self, place: LoomPart, first: usize) -> bool {
         if let Some(part) = self.resumed.take() {
+            (self.parts[part].first, self.parts[part].seat) = (first, self.asides.len());
             self.open_parts.push(part);
             return true;
         }
         let parent = self.open_parts.last().copied();
         let from = parent.map_or_else(|| self.root(), |parent| self.parts[parent].spot);
-        let mut part = Part { parent, place, shift: [0.; 2], spot: from, left: false };
+        let mut part = Part { parent, place, shift: [0.; 2], spot: from, left: false, first, seat: self.asides.len() };
         let [left, top, ..] = part.at(&from, &self.now).sides;
         part.shift = [place.x - left, place.y - top];
         part.spot = part.at(&from, &self.now);
@@ -350,10 +355,13 @@ impl Carry {
         None
     }
 
-    fn postpone(&mut self, first: usize, clip: Bounds<Pixels>) {
-        if let Some(&part) = self.open_parts.last() {
-            self.late.push(Late { part, first, seat: self.asides.len(), cut: self.open_cuts.last().copied(), clip });
+    fn postpone(&mut self, photo: Option<u32>, first: usize, clip: Bounds<Pixels>) {
+        let Some(&part) = self.open_parts.last() else { return };
+        let (known, seat) = (&self.parts[part], self.asides.len());
+        if photo.is_some() && (part + 1 < self.parts.len() || known.first != first || known.seat != seat) {
+            return self.lose();
         }
+        self.late.push(Late { part, photo, first, seat, cut: self.open_cuts.last().copied(), clip });
     }
 
     pub(super) fn close(&mut self, frame: Option<&Rc<Frame>>) {
@@ -377,7 +385,7 @@ impl Carry {
             }
             self.spots.push(spot);
         }
-        Some(None)
+        Some(self.late.iter().find(|late| self.spots[late.part].inside && late.photo.is_some_and(media::is_there)).map(|late| late.part))
     }
 
     fn clips(&self, clips: &mut Vec<Bounds<Pixels>>) -> Option<()> {
@@ -486,11 +494,11 @@ impl Stage {
         carry.open_parts.extend(carry.parts[part].parent);
         carry.open_cuts.extend(late.cut);
         let (clips, frame) = (replace(&mut self.clips, vec![late.clip]), replace(&mut self.frame, frame));
-        Some(Held { at, late, curves: carry.ends.len(), asides: take(&mut carry.asides), clips, frame })
+        Some(Held { at, late, lates: carry.late.len(), curves: carry.ends.len(), asides: take(&mut carry.asides), clips, frame })
     }
 
     fn settle(&mut self, held: Held) {
-        let Held { at, late: Late { first, seat, .. }, curves, mut asides, clips, frame } = held;
+        let Held { at, late: Late { first, seat, .. }, lates, curves, mut asides, clips, frame } = held;
         let carry = &mut self.carry;
         carry.stops = replace(&mut self.frame, frame).stops;
         self.clips = clips;
@@ -498,8 +506,9 @@ impl Stage {
         if !is_whole {
             (carry.kept, carry.lasts) = (None, false);
         }
-        let count = carry.asides.len();
+        let (count, nested) = (carry.asides.len(), carry.late.split_off(lates));
         carry.late[at..].iter_mut().for_each(|late| late.seat += count);
+        drop(carry.late.splice(at..at, nested.into_iter().map(|late| Late { first, seat: late.seat + seat, ..late })));
         drop(asides.splice(seat..seat, carry.asides.drain(..).map(|aside| Aside { first, ..aside })));
         carry.asides = asides;
         (carry.is_open, carry.is_late, carry.resumed) = (false, false, None);
@@ -569,10 +578,10 @@ pub fn loom_carry_leave() {
 }
 
 #[ffi_export]
-pub fn loom_carry_postpone() {
+pub fn loom_carry_postpone(photo: u32) {
     stage(|s| {
         let clip = s.clips.last().copied().unwrap_or_default();
-        s.carry.postpone(s.frame.items.len(), clip);
+        s.carry.postpone((photo > 0).then_some(photo), s.frame.items.len(), clip);
     });
 }
 
@@ -595,7 +604,7 @@ pub fn loom_carry_left(part: u32) -> bool {
 mod tests {
     use super::*;
     use crate::desktop::{
-        media::{self, tests::{exclusive, hosted_photo}},
+        media::{self, tests::{empty_photo, exclusive, hosted_photo, show_photo}},
         stage::{
             begin, end, layer::{loom_fade_begin, loom_fade_end}, loom_clip_pop, loom_clip_push, loom_gradient, loom_gradient_stop, loom_group_begin, loom_group_end, loom_path_begin,
             loom_path_close, loom_path_fill, loom_path_line, loom_path_move, loom_quad, loom_shadow, loom_text_paint, replay::{LoomStretch, loom_record_begin, loom_record_end, loom_replay, loom_replay_number},
@@ -612,7 +621,7 @@ mod tests {
         static STARTS: RefCell<Vec<f64>> = const { RefCell::new(Vec::new()) };
         static PAINTED: RefCell<Option<(Grid, f64)>> = const { RefCell::new(None) };
         static PARTS: Cell<u32> = const { Cell::new(0) };
-        static LATE: RefCell<Vec<(u32, usize)>> = const { RefCell::new(Vec::new()) };
+        static LATE: RefCell<Vec<(u32, usize, bool)>> = const { RefCell::new(Vec::new()) };
     }
 
     fn eased(start: f64, time: f64) -> f64 {
@@ -629,10 +638,11 @@ mod tests {
     }
 
     extern "C" fn late(part: u32) {
-        let index = LATE.with_borrow(|late| late.iter().find(|(known, _)| *known == part).map(|(_, index)| *index));
+        let (_, index, is_photo) = LATE.with_borrow(|late| late.iter().rev().find(|(known, ..)| *known == part).copied()).unwrap();
+        PARTS.set(PARTS.get() - 1);
         PAINTED.with_borrow(|painted| {
             let (grid, time) = painted.as_ref().unwrap();
-            grid.piece(index.unwrap(), *time);
+            if is_photo { grid.photo(index, *time) } else { grid.piece(index, *time) }
         });
     }
 
@@ -688,7 +698,7 @@ mod tests {
         tiles: Vec<Tile>,
         columns: usize,
         offset: f64,
-        photo: Option<u32>,
+        photos: Vec<u32>,
         carries: bool,
     }
 
@@ -704,7 +714,7 @@ mod tests {
                 let (center, size, badge) = Self::places(columns, index);
                 Tile { center: Track::still(center), size: Track::still(size), badge: Track::still(badge) }
             });
-            Self { tiles: tiles.collect(), columns, offset, photo: None, carries: true }
+            Self { tiles: tiles.collect(), columns, offset, photos: Vec::new(), carries: true }
         }
 
         fn zoom(&mut self, columns: usize, time: f64) {
@@ -756,22 +766,40 @@ mod tests {
             let part = PARTS.get();
             if self.enter(left, top, &tile.center, &tile.size, 60., time) {
                 PARTS.set(PARTS.get() + 1);
-                self.tile(tile, left, top, [width, height], time);
+                self.tile(index, left, top, [width, height], time);
             } else if self.carries {
                 PARTS.set(part + 1);
-                LATE.with_borrow_mut(|late| late.push((part, index)));
-                loom_carry_postpone();
+                LATE.with_borrow_mut(|late| late.push((part, index, false)));
+                loom_carry_postpone(0);
             }
             self.leave();
         }
 
-        fn tile(&self, tile: &Tile, left: f64, top: f64, [width, height]: [f64; 2], time: f64) {
-            let [x, y, w, h] = [left, top, width, height].map(|side| side as f32);
-            loom_quad(x, y, w, h, 4., 4., 4., 4., 0x3390ecff, 0., 0);
-            if let Some(photo) = self.photo {
+        fn photo(&self, index: usize, time: f64) {
+            let (tile, photo) = (&self.tiles[index], self.photos[index % self.photos.len()]);
+            let ([x, y], [width, height]) = (tile.center.at(time), tile.size.at(time));
+            let (left, top, part) = (x - width / 2., y - height / 2. - self.offset, PARTS.get());
+            let half = |size: [f64; 2]| size.map(|side| side / 2.);
+            let center = Track { from: half(tile.size.from), to: half(tile.size.to), start: tile.size.start };
+            self.enter(left, top, &center, &tile.size, f64::INFINITY, time);
+            PARTS.set(part + 1);
+            if media::is_there(photo) {
                 let wide = width.max(height * 1.5);
+                let [x, y, w, h] = [left, top, width, height].map(|side| side as f32);
                 let [ix, iy, iw, ih] = [left + (width - wide) / 2., top + (height - wide / 1.5) / 2., wide, wide / 1.5].map(|side| side as f32);
                 assert!(media::loom_image_paint(photo, time, x, y, w, h, ix, iy, iw, ih, 4., 4., 4., 4., 0, 1., 1.));
+            } else if self.carries {
+                LATE.with_borrow_mut(|late| late.push((part, index, true)));
+                loom_carry_postpone(photo);
+            }
+            self.leave();
+        }
+
+        fn tile(&self, index: usize, left: f64, top: f64, [width, height]: [f64; 2], time: f64) {
+            let ([x, y, w, h], tile) = ([left, top, width, height].map(|side| side as f32), &self.tiles[index]);
+            loom_quad(x, y, w, h, 4., 4., 4., 4., 0x3390ecff, 0., 0);
+            if !self.photos.is_empty() {
+                self.photo(index, time);
             }
             let badge = tile.badge.at(time);
             let (across, down) = (left + badge[0] - 12., top + badge[1] - 6.);
@@ -821,7 +849,7 @@ mod tests {
         reset();
         let photo = hosted_photo(6, 4);
         for (from, to, offset) in [(3, 4, 0.), (4, 5, 210.), (5, 4, 210.), (4, 3, 77.5)] {
-            let mut grid = Grid { photo: Some(photo), ..Grid::new(60, from, offset) };
+            let mut grid = Grid { photos: vec![photo], ..Grid::new(60, from, offset) };
             grid.zoom(to, 2.);
             assert!(grid.paint(2.) == grid.alone(2.));
             for time in (1..36).map(|step| 2. + f64::from(step) * TICK) {
@@ -834,8 +862,10 @@ mod tests {
 
     #[test]
     fn a_grid_interrupted_at_any_moment_stays_where_it_would_be_painted() {
+        let _guard = exclusive();
         reset();
-        let (mut grid, mut seed, mut moves) = (Grid::new(40, 3, 50.), 1u32, 0);
+        let mut grid = Grid { photos: (0..23).map(|_| empty_photo()).collect(), ..Grid::new(40, 3, 50.) };
+        let (mut seed, mut moves, mut arrived) = (1u32, 0, 0);
         for step in 1..1500 {
             let time = f64::from(step) * TICK;
             seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
@@ -846,6 +876,10 @@ mod tests {
             if chance % 29 == 0 {
                 grid.offset = f64::from(chance % 300) / 2.;
             }
+            if chance % 31 == 0 && arrived < grid.photos.len() {
+                show_photo(grid.photos[arrived], 6, 4);
+                arrived += 1;
+            }
             let is_asked = chance % 13 == 0 || chance % 29 == 0;
             match moved(time).filter(|_| !is_asked) {
                 Some(scene) => {
@@ -855,7 +889,7 @@ mod tests {
                 None => assert!(grid.paint(time) == grid.alone(time)),
             }
         }
-        assert!(moves > 600, "{moves}");
+        assert!(moves > 600 && arrived == grid.photos.len(), "{moves} {arrived}");
         reset();
     }
 
@@ -943,6 +977,26 @@ mod tests {
     fn a_part_that_comes_in_is_painted() {
         assert!(flown(false, -10., |part| part, |_, _| panic!("the part is outside")).is_none());
         assert!(flown(false, -200., |part| part, quad).is_some());
+    }
+
+    #[test]
+    fn a_photo_that_arrives_during_a_flight_is_shown() {
+        let _guard = exclusive();
+        reset();
+        let photos = [empty_photo(), empty_photo(), hosted_photo(6, 4)];
+        let mut grid = Grid { photos: photos.to_vec(), ..Grid::new(60, 3, 0.) };
+        grid.zoom(5, 2.);
+        assert!(grid.paint(2.) == grid.alone(2.));
+        for step in 1..36 {
+            let time = 2. + f64::from(step) * TICK;
+            match step {
+                7 => show_photo(photos[1], 6, 4),
+                20 => show_photo(photos[0], 6, 4),
+                _ => {}
+            }
+            assert_same(&moved(time).unwrap(), &grid.alone(time));
+        }
+        reset();
     }
 
     #[test]

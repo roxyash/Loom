@@ -957,6 +957,10 @@ fn read<T: Default>(id: u32, f: impl FnOnce(&Media) -> T) -> T {
     STORE.with_borrow(|s| s.items.get(id.wrapping_sub(1) as usize).map_or_else(T::default, f))
 }
 
+pub fn is_there(id: u32) -> bool {
+    read(id, |media| media.size.0 > 0)
+}
+
 #[ffi_export]
 pub fn loom_image_state(id: u32) -> u32 {
     read(id, |m| if m.failed { 2 } else { u32::from(m.handle != 0 || m.pixels.is_some()) })
@@ -1132,9 +1136,17 @@ pub mod tests {
         TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner())
     }
 
-    pub fn hosted_photo(width: u32, height: u32) -> u32 {
-        let id = hosted::loom_image_create();
+    pub fn empty_photo() -> u32 {
+        hosted::loom_image_create()
+    }
+
+    pub fn show_photo(id: u32, width: u32, height: u32) {
         assert!(hosted::loom_image_push(id, width, height, Some(vec![255; (width * height * 4) as usize].as_slice().into())));
+    }
+
+    pub fn hosted_photo(width: u32, height: u32) -> u32 {
+        let id = empty_photo();
+        show_photo(id, width, height);
         id
     }
 
