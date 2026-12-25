@@ -3,7 +3,84 @@
 Newest first. Times are ms per step of the main thread, 240 steps, cores 2 and 3, nothing else running, unless a line says otherwise.
 
 ## 0. State
-check-mix-2 d8b826d7: building since 17:20 UTC, then its table with the second thread off and on. The test with smaller code was not built when KEY cold took the compiler settings over (work-notes 23:50), it is stopped. `scripts/library.sh` builds the Rust library alone and lays it into a copy of a package, KEY cold can take it.
+17:42 UTC: table done (section 5). Running: the split of "on" by parts, then its cache misses and its pictures.
+
+## 5. The table of the issue: check-mix-2 with the second thread off and on, against GTK 4.20 (17:32 to 17:41 UTC)
+
+**With the second thread on 9 of 12 conditions are met, main meets 7.** Main thread mean is met in the zoom (0.95, all five rounds) and the search (0.74, all five), in the fling it is level: 1.01, one round to the other side of 1.00 is enough (0.95 to 1.04). Not met: the time of all threads in the zoom, mean 1.16 and p99 1.19, with and without the thread.
+
+`scripts/mix.sh`, 5 rounds in turns, cores 2 and 3, nothing else running. check-mix-2 d8b826d7 compiled as it is, there is no check-mix-3. main bed25979, fling 5713b46a, search e31b8079. off = no switch, on = `LOOM_APART=1 GPUI_RENDERER=cpu LOOM_APART_TICK=0`. Each cell: median in ms or MB, then the ratio to GTK as median of the ratios of one round (least to greatest). Raw: data/mix.
+
+| scene | condition | GTK 4.20 | main | off | on | fling | search |
+|---|---|---|---|---|---|---|---|
+| media-grid-zoom | frame time, all threads, mean | 40.27 | 50.54: 1.26 (1.24 to 1.27) **not met** | 46.90: 1.16 (1.13 to 1.19) **not met** | 46.78: 1.16 (1.16 to 1.18) **not met** |  |  |
+| media-grid-zoom | frame time, all threads, p99 | 66.37 | 77.24: 1.19 (1.13 to 1.34) **not met** | 78.94: 1.20 (1.16 to 1.30) **not met** | 76.98: 1.19 (1.13 to 1.23) **not met** |  |  |
+| media-grid-zoom | main thread, mean | 0.86 | 3.52: 4.13 (3.99 to 4.20) **not met** | 1.56: 1.81 (1.73 to 1.91) **not met** | 0.82: 0.95 (0.95 to 0.97) met |  |  |
+| media-grid-zoom | peak memory | 374.47 | 325.34: 0.87 (0.86 to 0.87) met | 333.85: 0.89 (0.89 to 0.90) met | 340.67: 0.91 (0.90 to 0.91) met |  |  |
+| media-grid-fling | frame time, all threads, mean | 79.38 | 26.10: 0.33 (0.33 to 0.33) met | 24.31: 0.31 (0.30 to 0.31) met | 24.82: 0.31 (0.30 to 0.32) met | 23.78: 0.30 (0.30 to 0.31) met |  |
+| media-grid-fling | frame time, all threads, p99 | 228.96 | 69.57: 0.31 (0.28 to 0.32) met | 64.84: 0.28 (0.26 to 0.29) met | 65.40: 0.29 (0.27 to 0.29) met | 64.49: 0.28 (0.26 to 0.29) met |  |
+| media-grid-fling | main thread, mean | 1.21 | 1.99: 1.64 (1.63 to 1.65) **not met** | 1.90: 1.58 (1.53 to 1.61) **not met** | 1.23: 1.01 (0.95 to 1.04) **not met**, some rounds the other way | 1.47: 1.22 (1.21 to 1.24) **not met** |  |
+| media-grid-fling | peak memory | 369.65 | 275.89: 0.75 (0.75 to 0.75) met | 284.28: 0.77 (0.77 to 0.77) met | 283.85: 0.77 (0.76 to 0.77) met | 282.84: 0.77 (0.76 to 0.77) met |  |
+| search-typing | frame time, all threads, mean | 10.42 | 9.72: 0.94 (0.92 to 1.03) met, some rounds the other way | 9.71: 0.93 (0.91 to 0.96) met | 9.69: 0.93 (0.91 to 0.94) met |  | 9.40: 0.92 (0.89 to 0.94) met |
+| search-typing | frame time, all threads, p99 | 35.53 | 22.19: 0.64 (0.62 to 0.76) met | 22.65: 0.64 (0.62 to 0.66) met | 22.38: 0.64 (0.62 to 0.68) met |  | 22.73: 0.66 (0.62 to 0.69) met |
+| search-typing | main thread, mean | 2.13 | 2.63: 1.25 (1.21 to 1.48) **not met** | 2.64: 1.22 (1.22 to 1.28) **not met** | 1.57: 0.74 (0.71 to 0.75) met |  | 2.46: 1.17 (1.13 to 1.24) **not met** |
+| search-typing | peak memory | 239.34 | 200.44: 0.84 (0.84 to 0.84) met | 209.65: 0.88 (0.88 to 0.88) met | 207.97: 0.87 (0.87 to 0.87) met |  | 210.15: 0.88 (0.88 to 0.88) met |
+
+Met: main 7 of 12, off 7 of 12, on 9 of 12, fling 3 of 4, search 3 of 4.
+
+- **check-mix-2 does not hold the fling candidate.** Alone, without the thread, 5713b46a takes the fling from main's 1.64 to 1.22. The thread takes off's 1.58 to 1.01. The two were not measured together.
+- The thread moves time, it does not save any: all threads on / off is 1.01, 1.01 and 0.98.
+- Zoom, all threads: 6.5 ms more than GTK. 2.9 ms of it are not in the driver's threads (4.57 against 1.65 ms), and that is mostly the worker that scales the photos of the bench (other code in the GTK program, see verify-gtk). The other 3.7 ms are the driver's threads (42.29 against 38.61).
+- The boxes under opaque photos (in check-mix-2) take 0.90 to 0.94 of main's all-thread time in the zoom: 1.26 to 1.16. In the first table check-wheel-10 without them stood at 0.98 of main.
+- Peak memory of on in the zoom: 7 MB above off here, KEY thread had 36 MB on its own machine. Still 0.91 of GTK.
+- p95 of the main thread stays above GTK with the thread too (fling 1.19, zoom 1.42, search 1.60), and so does the zoom's p99 (1.35).
+
+Pictures of the zoom, thread off, `tools/window.sh media-grid-zoom main main+ mix`: 240 of 240 steps equal to main, byte for byte, main against main too.
+
+| scene | value | on | off | on / off | gtk-4.20 | on / gtk-4.20 |
+|---|---|---|---|---|---|---|
+| media-grid-fling | main thread, median | 0.90 | 1.54 | 0.58 (0.55 to 0.60) | 0.69 | 1.34 (1.21 to 1.37) |
+| media-grid-fling | main thread, mean | 1.23 | 1.90 | 0.65 (0.62 to 0.66) | 1.21 | 1.01 (0.95 to 1.04) |
+| media-grid-fling | main thread, p95 | 2.69 | 3.57 | 0.75 (0.73 to 0.78) | 2.26 | 1.19 (1.11 to 1.23) |
+| media-grid-fling | main thread, p99 | 3.08 | 4.02 | 0.76 (0.73 to 0.80) | 18.04 | 0.17 (0.15 to 0.18) |
+| media-grid-fling | all threads but the driver's, mean | 3.86 | 3.79 | 1.02 (0.98 to 1.05) | 1.76 | 2.20 (2.07 to 2.26) |
+| media-grid-fling | all threads, mean | 24.82 | 24.31 | 1.01 (0.97 to 1.03) | 79.38 | 0.31 (0.30 to 0.32) |
+| media-grid-fling | all threads, p99 | 65.40 | 64.84 | 1.01 (0.96 to 1.08) | 228.96 | 0.29 (0.27 to 0.29) |
+| media-grid-fling | threads of the driver, mean | 20.96 | 20.54 | 1.01 (0.97 to 1.02) | 77.62 | 0.27 (0.26 to 0.27) |
+| media-grid-fling | peak memory, MB | 283.85 | 284.28 | 1.00 (0.99 to 1.00) | 369.65 | 0.77 (0.76 to 0.77) |
+| media-grid-zoom | main thread, median | 0.42 | 1.07 | 0.39 (0.37 to 0.41) | 0.63 | 0.64 (0.63 to 0.68) |
+| media-grid-zoom | main thread, mean | 0.82 | 1.56 | 0.53 (0.49 to 0.55) | 0.86 | 0.95 (0.95 to 0.97) |
+| media-grid-zoom | main thread, p95 | 2.38 | 4.73 | 0.50 (0.44 to 0.70) | 1.61 | 1.42 (1.34 to 1.84) |
+| media-grid-zoom | main thread, p99 | 6.99 | 9.77 | 0.72 (0.68 to 0.82) | 5.63 | 1.35 (1.21 to 1.39) |
+| media-grid-zoom | all threads but the driver's, mean | 4.57 | 4.47 | 1.03 (1.00 to 1.04) | 1.65 | 2.75 (2.70 to 2.83) |
+| media-grid-zoom | all threads, mean | 46.78 | 46.90 | 1.01 (0.98 to 1.02) | 40.27 | 1.16 (1.16 to 1.18) |
+| media-grid-zoom | all threads, p99 | 76.98 | 78.94 | 0.99 (0.87 to 1.00) | 66.37 | 1.19 (1.13 to 1.23) |
+| media-grid-zoom | threads of the driver, mean | 42.29 | 42.43 | 1.01 (0.97 to 1.02) | 38.61 | 1.10 (1.09 to 1.11) |
+| media-grid-zoom | peak memory, MB | 340.67 | 333.85 | 1.02 (1.00 to 1.03) | 374.47 | 0.91 (0.90 to 0.91) |
+| search-typing | main thread, median | 0.87 | 2.10 | 0.41 (0.39 to 0.43) | 1.23 | 0.69 (0.66 to 0.73) |
+| search-typing | main thread, mean | 1.57 | 2.64 | 0.59 (0.58 to 0.62) | 2.13 | 0.74 (0.71 to 0.75) |
+| search-typing | main thread, p95 | 5.60 | 7.20 | 0.74 (0.71 to 0.80) | 3.47 | 1.60 (1.28 to 1.72) |
+| search-typing | main thread, p99 | 9.44 | 10.79 | 0.87 (0.85 to 0.98) | 23.33 | 0.40 (0.38 to 0.45) |
+| search-typing | all threads but the driver's, mean | 2.72 | 2.65 | 1.02 (1.00 to 1.06) | 2.13 | 1.29 (1.24 to 1.30) |
+| search-typing | all threads, mean | 9.69 | 9.71 | 0.98 (0.98 to 1.02) | 10.42 | 0.93 (0.91 to 0.94) |
+| search-typing | all threads, p99 | 22.38 | 22.65 | 1.02 (0.97 to 1.04) | 35.53 | 0.64 (0.62 to 0.68) |
+| search-typing | threads of the driver, mean | 6.95 | 7.06 | 0.97 (0.97 to 1.01) | 8.31 | 0.84 (0.81 to 0.85) |
+| search-typing | peak memory, MB | 207.97 | 209.65 | 0.99 (0.99 to 0.99) | 239.34 | 0.87 (0.87 to 0.87) |
+
+| scene | side | thread clock, ms | user, ms | system, ms | minor faults | major faults | voluntary switches | involuntary switches |
+|---|---|---|---|---|---|---|---|---|
+| media-grid-fling | main | 1.99 | 1.79 | 0.16 | 2.09 | 0.00 | 3.77 | 0.15 |
+| media-grid-fling | off | 1.90 | 1.73 | 0.18 | 2.04 | 0.00 | 3.80 | 0.12 |
+| media-grid-fling | on | 1.23 | 1.13 | 0.06 | 0.26 | 0.00 | 1.84 | 0.12 |
+| media-grid-fling | gtk-4.20 | 1.21 | 0.90 | 0.31 | 50.65 | 0.00 | 5.52 | 0.15 |
+| media-grid-zoom | main | 3.52 | 3.32 | 0.23 | 28.49 | 0.00 | 3.71 | 0.32 |
+| media-grid-zoom | off | 1.56 | 1.29 | 0.24 | 29.05 | 0.00 | 3.67 | 0.23 |
+| media-grid-zoom | on | 0.82 | 0.70 | 0.10 | 16.05 | 0.00 | 3.15 | 0.05 |
+| media-grid-zoom | gtk-4.20 | 0.86 | 0.66 | 0.21 | 75.92 | 0.00 | 5.02 | 0.09 |
+| search-typing | main | 2.63 | 2.48 | 0.14 | 9.53 | 0.00 | 3.92 | 0.03 |
+| search-typing | off | 2.64 | 2.48 | 0.15 | 9.59 | 0.00 | 3.94 | 0.03 |
+| search-typing | on | 1.57 | 1.54 | 0.07 | 3.52 | 0.00 | 1.29 | 0.02 |
+| search-typing | gtk-4.20 | 2.13 | 2.00 | 0.17 | 21.62 | 0.00 | 5.25 | 0.10 |
 
 ## 4. The step of LoomDesktop does not fit into the 2 MB cache of its core, GTK's does (step 3d)
 
