@@ -2,6 +2,17 @@
 
 Branch `check-send-0` = 202c13e5 on the zoom candidate e45ad74f. Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image `swift:6.2.3-noble` (/usr copied to /opt/swift), Rust 1.100.0. Below "base" is e45ad74f and "send" is the last commit of `check-send-N`.
 
+## 3b. The two scenes with photos, base 6 runs, send 5 runs
+
+`scripts/more.sh`, read with `scripts/scatter.py`, `scripts/window.py`, `scripts/who.py`. Mean of all 240 steps, M per step:
+
+| scene | base (6 runs) | send (5 runs) | send - base, standard error | p99 base | p99 send | the steps in which no run repaints more than another |
+|---|---|---|---|---|---|---|
+| media-grid-fling | 6.727 [6.694 to 6.746] | 6.759 [6.675 to 6.791] | +0.032, 0.023 | 12.27 | 12.32 | 196 steps: 6.4437 to 6.4390, -0.005 |
+| media-grid-zoom | 4.785 [4.373 to 5.362] | 4.582 [4.286 to 5.215] | -0.203, 0.231 | 39.36 | 39.37 | 167 steps: 4.4899 to 4.4961, +0.006 |
+
+Under the limit of 0.05 in both, by all steps and by the steps that can be compared. The +0.032 of the fling comes from 2 steps: in steps 68 and 69 four of the five send runs repaint a row (about 7 M instead of 4.1 M), none of the six base runs does. The extra cost is in Swift code (painter 3.913 to 3.948), Window::draw and Scene::paint do not grow (0.743 to 0.739, 0.636 to 0.632). The likely reason is a photo that arrives one step earlier or later, but that is NOT proven: 4 of 5 against 0 of 6 is a lot for chance. A run with another load follows.
+
 ## 3. Main thread, M instructions per step, mean of all 240 steps
 
 `scripts/counts.sh` (tools/count.sh, 4 at a time): base:SCENE, base:SCENE:AGAIN=1 (the second run of the same package), send:SCENE. base = e45ad74f, send = f93009ba, same Swift program, only libloom_gpui.so differs, both with thin LTO as in package.sh. (A first library without thin LTO was thrown away before any number was taken from it.)
@@ -16,7 +27,7 @@ Branch `check-send-0` = 202c13e5 on the zoom candidate e45ad74f. Ubuntu 24.04 x8
 | media-grid-zoom | 5.362 | 5.117 | 5.215 | -0.147 | 39.35 | 39.37 | 39.37 |
 | media-grid-fling | 6.730 | 6.735 | 6.788 | +0.059 | 12.65 | 12.28 | 12.89 |
 
-The first five are far under the limit of 0.05. The two scenes with photos cannot be judged from one run: photos arrive at another frame in every run, single steps differ by up to 11 M between two runs of the base. The median of the differences step by step is -0.002 (zoom) and -0.006 (fling). More runs follow.
+The first five are far under the limit of 0.05. The two scenes with photos cannot be judged from one run: photos arrive at another frame in every run, single steps differ by up to 11 M between two runs of the base. The median of the differences step by step is -0.002 (zoom) and -0.006 (fling). More runs: 3b.
 A turned picture is painted by the base in 224 steps of chat-fling-live, 120 of chat-glass-chrome and 240 of nested-cards (Turned::paint in callgrind; in send this function is inlined and has no symbol).
 
 ## 6. Complete suite of Devkit/desktop, f93009ba: 3559 run, 2 skipped, 2 failed, both fail on the base too
