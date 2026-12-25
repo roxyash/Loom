@@ -131,15 +131,63 @@ struct Part {
     clip: Bounds<Pixels>,
 }
 
+#[derive(Clone)]
+enum Note {
+    Enter { at: [f64; 2], frame: [f64; 4], margin: f64, flags: u32, count: usize },
+    Leave(usize),
+    Push(Bounds<Pixels>, usize),
+    Pop(usize),
+    Await(Wait),
+    Later(Bounds<Pixels>, usize),
+    Photo(media::Photo),
+    Asks,
+    Begin(usize),
+    End(bool, Bounds<Pixels>, usize),
+}
+
+impl Note {
+    fn moved(&self, by: [f32; 2], from: usize, to: usize) -> Self {
+        let (at, shift) = (|count: usize| count - from + to, gpui::point(gpui::px(by[0]), gpui::px(by[1])));
+        match self {
+            Self::Enter { at: [x, y], frame, margin, flags, count } => {
+                Self::Enter { at: [x + f64::from(by[0]), y + f64::from(by[1])], frame: *frame, margin: *margin, flags: *flags, count: at(*count) }
+            }
+            Self::Leave(count) => Self::Leave(at(*count)),
+            Self::Push(clip, count) => Self::Push(*clip + shift, at(*count)),
+            Self::Pop(count) => Self::Pop(at(*count)),
+            Self::Await(wait) => {
+                let numbers = std::array::from_fn(|i| wait.numbers[i] + by.get(i).copied().unwrap_or_default());
+                Self::Await(Wait { at: at(wait.at), numbers, ..*wait })
+            }
+            Self::Later(clip, count) => Self::Later(*clip + shift, at(*count)),
+            Self::Photo(photo) => Self::Photo(photo.clone()),
+            Self::Asks => Self::Asks,
+            Self::Begin(count) => Self::Begin(at(*count)),
+            Self::End(rests, clip, count) => Self::End(*rests, *clip + shift, at(*count)),
+        }
+    }
+}
+
+struct Flight {
+    owner: usize,
+    center: Option<Leg>,
+    size: Option<Leg>,
+}
+
+#[derive(Clone)]
 struct Row {
     key: [usize; 2],
     items: std::ops::Range<usize>,
-    marks: std::ops::Range<usize>,
-    owners: std::ops::Range<usize>,
-    clips: std::ops::Range<usize>,
+    notes: std::ops::Range<usize>,
     laters: std::ops::Range<usize>,
-    parent: Option<usize>,
-    others: [usize; 4],
+    fades: usize,
+    is_spent: bool,
+}
+
+#[derive(Default)]
+struct Last {
+    rows: Vec<Row>,
+    notes: Vec<Note>,
 }
 
 struct Held {
@@ -159,7 +207,13 @@ struct Book {
     parts: Vec<Option<Part>>,
     rows: Vec<Row>,
     row: Option<Row>,
-    last: Option<Box<Book>>,
+    last: Last,
+    notes: Vec<Note>,
+    flights: Vec<Flight>,
+    flown: usize,
+    entered: usize,
+    postponed: usize,
+    is_built: bool,
     has_moved: bool,
     is_part: bool,
     is_styled: bool,
@@ -196,6 +250,7 @@ thread_local! {
     static PROGRESS: Cell<Option<Progress>> = const { Cell::new(None) };
     static ASK: Cell<Option<Asking>> = const { Cell::new(None) };
     static LATE: Cell<Option<Paint>> = const { Cell::new(None) };
+    static BUILD: Cell<Option<extern "C" fn()>> = const { Cell::new(None) };
     static AGAIN: Cell<Option<Again>> = const { Cell::new(None) };
     static BINDS: Cell<bool> = const { Cell::new(false) };
     static TICK: Cell<i32> = const { Cell::new(-WARM) };
@@ -408,13 +463,12 @@ impl Book {
             add(&mut later.after, marks);
         }
         for row in &mut self.rows {
-            if row.marks.start >= first {
+            row.is_spent |= (row.items.start..=row.items.end).contains(&at);
+            if row.items.start >= at {
                 add(&mut row.items.start, items);
-                add(&mut row.marks.start, marks);
             }
-            if row.marks.end > first {
+            if row.items.end > at {
                 add(&mut row.items.end, items);
-                add(&mut row.marks.end, marks);
             }
         }
         for part in self.parts.iter_mut().flatten() {
@@ -428,78 +482,130 @@ impl Book {
         }
     }
 
-    fn others(&self) -> [usize; 4] {
-        [self.paces, self.fades.len(), self.parts.len(), self.waits.len()]
+    fn take(&mut self, note: Note) {
+        if self.is_part { self.read(&note) } else { self.notes.push(note) }
+    }
+
+    fn read(&mut self, note: &Note) {
+        match note {
+            Note::Enter { at, frame, margin, flags, count } => self.enter(*at, *frame, *margin, *flags, *count),
+            Note::Leave(count) => {
+                self.open.pop();
+                self.note(*count);
+            }
+            Note::Push(clip, count) => {
+                let owner = self.open.last().copied();
+                let edges = owner.map_or([0.; 4], |owner| self.spots[owner].edges);
+                let own = sides(clip);
+                let parent = self.cut.last().copied();
+                self.clips.push(Clip { parent, owner, off: std::array::from_fn(|i| tidy(own[i] - edges[i], own[i])) });
+                self.cut.push(self.clips.len() - 1);
+                self.note(*count);
+            }
+            Note::Pop(count) => {
+                self.cut.pop();
+                self.note(*count);
+            }
+            Note::Await(wait) => self.waits.push(Wait { owner: self.open.last().copied(), after: self.marks.len().saturating_sub(1), ..*wait }),
+            Note::Later(clip, count) => {
+                let Some(&owner) = self.open.last() else { return };
+                self.owners[owner].later = Some(self.laters.len());
+                self.laters.push(Some(Later { owner, at: *count, after: self.marks.len() - 1, cut: self.cut.last().copied(), clip: *clip }));
+            }
+            Note::Photo(photo) => {
+                if let Some(&owner) = self.open.last() {
+                    self.photos.push((owner, photo.clone()));
+                }
+            }
+            Note::Asks => {
+                if let Some(&owner) = self.open.last() {
+                    self.owners[owner].asks = true;
+                }
+            }
+            Note::Begin(count) => self.begun.push([*count, self.marks.len(), self.owners.len()]),
+            Note::End(rests, clip, count) => {
+                let Some([at, first, owner]) = self.begun.pop().filter(|_| *rests) else { return };
+                self.parts.iter_mut().filter(|part| part.as_ref().is_some_and(|part| part.first >= first)).for_each(|part| *part = None);
+                let (parent, cut) = (self.open.last().copied(), self.cut.last().copied());
+                self.parts.push(Some(Part { at, items: count - at, first, marks: self.marks.len() - first, owners: owner..self.owners.len(), parent, cut, clip: *clip }));
+            }
+        }
+    }
+
+    fn enter(&mut self, at: [f64; 2], [across, down, wide, high]: [f64; 4], margin: f64, flags: u32, count: usize) {
+        let still = |at: [f64; 2]| Leg { from: at, to: at, pace: None };
+        let (mut center, mut size) = (still([across, down]), still([wide, high]));
+        if let Some(flight) = self.flights.get(self.flown).filter(|flight| flight.owner == self.owners.len()) {
+            (center, size) = (flight.center.unwrap_or(center), flight.size.unwrap_or(size));
+            self.flown += 1;
+        }
+        let parent = self.open.last().copied();
+        let from = parent.map_or_else(|| self.root(), |parent| self.spots[parent]);
+        let ([x, y], [w, h]) = (center.at(&self.start, false), size.at(&self.start, false));
+        let mut owner = Owner {
+            parent,
+            shift: [at[0] - (from.edges[0] + (x - w / 2.)), at[1] - (from.edges[1] + (y - h / 2.))],
+            center,
+            size,
+            margin: (margin >= 0.).then_some(margin),
+            cuts: flags & 1 > 0,
+            snaps: flags & 2 > 0,
+            lasts: flags & 4 > 0,
+            style: flags >> 4,
+            painted: self.is_part || flags & 8 > 0,
+            ahead: false,
+            gone: false,
+            came: false,
+            asks: false,
+            later: None,
+        };
+        let now = owner.spot(from, &self.start);
+        (owner.ahead, owner.gone, owner.came) = (!now.visited, !now.visited, now.inside);
+        self.is_styled |= owner.style > 0;
+        self.owners.push(owner);
+        self.spots.push(now);
+        self.open.push(self.owners.len() - 1);
+        self.note(count);
+    }
+
+    fn build(&mut self) {
+        let notes = std::mem::take(&mut self.notes);
+        notes.iter().for_each(|note| self.read(note));
+        (self.notes, self.is_built) = (notes, true);
+        if !self.is_plain() {
+            self.why = Some('s');
+        }
     }
 
     fn begin_row(&mut self, at: usize) {
-        let [marks, owners, clips, laters] = [self.marks.len(), self.owners.len(), self.clips.len(), self.laters.len()].map(|from| from..from);
-        self.row = Some(Row { key: [at, at], items: at..at, marks, owners, clips, laters, parent: self.open.last().copied(), others: self.others() });
+        let (notes, laters) = (self.notes.len(), self.postponed);
+        self.row = Some(Row { key: [at, at], items: at..at, notes: notes..notes, laters: laters..laters, fades: self.fades.len(), is_spent: false });
     }
 
     fn end_row(&mut self, at: usize) -> bool {
         let Some(mut row) = self.row.take() else { return false };
-        let ([paces, fades, parts, _], [.., waits]) = (self.others(), row.others);
-        let is_plain = [paces, fades, parts] == row.others[..3] && !self.owners[row.owners.start..].iter().any(|owner| owner.asks) && !self.waits[waits..].iter().any(|wait| wait.wish > 0 || wait.later > 0);
+        let asks = |note: &Note| match note {
+            Note::Asks | Note::End(true, ..) => true,
+            Note::Await(wait) => wait.wish > 0 || wait.later > 0,
+            _ => false,
+        };
+        let is_plain = self.fades.len() == row.fades && !self.notes[row.notes.start..].iter().any(asks);
         if is_plain && at > row.items.start {
-            (row.key[1], row.items.end, row.marks.end, row.owners.end) = (at, at, self.marks.len(), self.owners.len());
-            (row.clips.end, row.laters.end) = (self.clips.len(), self.laters.len());
+            (row.key[1], row.items.end, row.notes.end, row.laters.end) = (at, at, self.notes.len(), self.postponed);
             self.rows.push(row);
         }
         is_plain
     }
 
-    fn row(&self, key: [usize; 2], is_still: bool) -> Option<&Row> {
-        let row = &self.rows[self.rows.binary_search_by_key(&key, |row| row.key).ok()?];
-        let keeps_laters = row.laters.is_empty() || is_still && self.laters[row.laters.clone()].iter().all(Option::is_some);
-        (keeps_laters && row.items.len() == key[1] - key[0]).then_some(row)
-    }
-
-    fn copy(&mut self, last: &Book, row: &Row, by: [f64; 2], at: usize) {
-        let (parent, cut) = (self.open.last().copied(), self.cut.last().copied());
-        let edges = |book: &Book, owner: Option<usize>| owner.map_or([0.; 4], |owner| book.spots[owner].edges);
-        let (now, then) = (edges(self, parent), edges(last, row.parent));
-        let off = |i: usize| by[i % 2] - (now[i] - then[i]);
-        let (marks, owners, clips, laters) = (self.marks.len(), self.owners.len(), self.clips.len(), self.laters.len());
-        let own = |index: Option<usize>, range: &std::ops::Range<usize>, first: usize| index.filter(|index| range.contains(index)).map(|index| index - range.start + first);
-        for owner in &last.owners[row.owners.clone()] {
-            let mut owner = Owner { parent: own(owner.parent, &row.owners, owners), later: own(owner.later, &row.laters, laters), ..*owner };
-            if owner.parent.is_none() {
-                (owner.parent, owner.shift) = (parent, [owner.shift[0] + off(0), owner.shift[1] + off(1)]);
-            }
-            let spot = owner.spot(owner.parent.map_or_else(|| self.root(), |parent| self.spots[parent]), &self.start);
-            (owner.ahead, owner.gone, owner.came) = (!spot.visited, !spot.visited, spot.inside);
-            self.is_styled |= owner.style > 0;
-            self.owners.push(owner);
-            self.spots.push(spot);
+    fn copy_row(&mut self, row: &Row, by: [f32; 2], at: usize) {
+        let (notes, laters) = (self.notes.len(), self.postponed);
+        for note in &self.last.notes[row.notes.clone()] {
+            self.entered += usize::from(matches!(note, Note::Enter { .. }));
+            self.notes.push(note.moved(by, row.key[0], at));
         }
-        for clip in &last.clips[row.clips.clone()] {
-            let owner = own(clip.owner, &row.owners, owners);
-            let moved = if owner.is_some() { clip.off } else { std::array::from_fn(|i| clip.off[i] + off(i)) };
-            self.clips.push(Clip { parent: own(clip.parent, &row.clips, clips).or(cut), owner: owner.or(parent), off: moved });
-        }
-        let placed = |mark: &Mark| Mark { first: mark.first - row.items.start + at, owner: own(mark.owner, &row.owners, owners).or(parent), clip: own(mark.clip, &row.clips, clips).or(cut) };
-        self.marks.extend(last.marks[row.marks.clone()].iter().map(placed));
-        let waits = last.waits.iter().filter(|wait| row.marks.contains(&wait.after));
-        self.waits.extend(waits.map(|wait| {
-            let shift = |i: usize| wait.numbers[i] + by[i] as f32;
-            let mut numbers = wait.numbers;
-            (numbers[0], numbers[1]) = (shift(0), shift(1));
-            Wait { owner: own(wait.owner, &row.owners, owners).or(parent), at: wait.at - row.items.start + at, after: wait.after - row.marks.start + marks, numbers, ..*wait }
-        }));
-        let photos = last.photos.iter().filter_map(|(owner, photo)| own(Some(*owner), &row.owners, owners).map(|owner| (owner, photo.clone())));
-        self.photos.extend(photos);
-        let lates = last.laters[row.laters.clone()].iter().flatten();
-        self.laters.extend(lates.map(|later| {
-            let owner = own(Some(later.owner), &row.owners, owners).unwrap_or(later.owner);
-            Some(Later { owner, at: later.at - row.items.start + at, after: later.after - row.marks.start + marks, cut: own(later.cut, &row.clips, clips).or(cut), clip: later.clip })
-        }));
+        self.postponed += row.laters.len();
         let end = at + row.items.len();
-        let (parent, others) = (parent, self.others());
-        let row = Row {
-            key: [at, end], items: at..end, marks: marks..self.marks.len(), owners: owners..self.owners.len(), clips: clips..self.clips.len(), laters: laters..self.laters.len(), parent, others,
-        };
-        self.rows.push(row);
+        self.rows.push(Row { key: [at, end], items: at..end, notes: notes..self.notes.len(), laters: laters..self.postponed, fades: self.fades.len(), is_spent: false });
     }
 
     fn shown(&self, spots: &[Spot]) -> Vec<usize> {
@@ -582,75 +688,54 @@ pub fn loom_flight_pace(progress: f64) {
     });
 }
 
-fn enter(at: [f64; 2], center: Leg, size: Leg, margin: f64, flags: u32) -> u32 {
+#[ffi_export]
+pub fn loom_flight_enter(x: f64, y: f64, across: f64, down: f64, wide: f64, high: f64, margin: f64, flags: u32) -> u32 {
     let count = stage::count() as usize;
     BOOK.with_borrow_mut(|book| {
-        let parent = book.open.last().copied();
-        let from = parent.map_or_else(|| book.root(), |parent| book.spots[parent]);
-        let ([x, y], [w, h]) = (center.at(&book.start, false), size.at(&book.start, false));
-        let mut owner = Owner {
-            parent,
-            shift: [at[0] - (from.edges[0] + (x - w / 2.)), at[1] - (from.edges[1] + (y - h / 2.))],
-            center,
-            size,
-            margin: (margin >= 0.).then_some(margin),
-            cuts: flags & 1 > 0,
-            snaps: flags & 2 > 0,
-            lasts: flags & 4 > 0,
-            style: flags >> 3,
-            painted: false,
-            ahead: false,
-            gone: false,
-            came: false,
-            asks: false,
-            later: None,
-        };
-        book.is_styled |= owner.style > 0;
-        let now = owner.spot(from, &book.start);
-        owner.painted |= book.is_part || now.inside;
-        owner.ahead = !now.visited;
-        (owner.gone, owner.came) = (owner.ahead, now.inside);
-        let answer = u32::from(owner.painted) | u32::from(now.inside) << 1 | (book.owners.len() as u32) << 2;
-        book.owners.push(owner);
-        book.spots.push(now);
-        book.open.push(book.owners.len() - 1);
-        book.note(count);
-        answer
+        let owner = if book.is_part { book.owners.len() } else { book.entered };
+        book.entered += usize::from(!book.is_part);
+        book.take(Note::Enter { at: [x, y], frame: [across, down, wide, high], margin, flags, count });
+        owner as u32
     })
 }
 
 #[ffi_export]
-pub fn loom_flight_enter(x: f64, y: f64, across: f64, down: f64, wide: f64, high: f64, margin: f64, flags: u32) -> u32 {
-    enter([x, y], Leg::new([across, down], [across, down], 0), Leg::new([wide, high], [wide, high], 0), margin, flags)
-}
-
-#[ffi_export]
-pub fn loom_flight_fly(
-    x: f64, y: f64, across: f64, down: f64, to_across: f64, to_down: f64, wide: f64, high: f64, to_wide: f64, to_high: f64, margin: f64,
-    center: u32, size: u32, flags: u32,
-) -> u32 {
-    enter([x, y], Leg::new([across, down], [to_across, to_down], center), Leg::new([wide, high], [to_wide, to_high], size), margin, flags)
+pub fn loom_flight_fly(owner: u32, across: f64, down: f64, to_across: f64, to_down: f64, center: u32, wide: f64, high: f64, to_wide: f64, to_high: f64, size: u32) {
+    let leg = |from, to, pace: u32| (pace > 0).then(|| Leg::new(from, to, pace));
+    let flight = Flight { owner: owner as usize, center: leg([across, down], [to_across, to_down], center), size: leg([wide, high], [to_wide, to_high], size) };
+    BOOK.with_borrow_mut(|book| book.flights.push(flight));
 }
 
 #[ffi_export]
 pub fn loom_flight_await(
     id: u32, wish: u32, later: u32, placed: bool, x: f32, y: f32, w: f32, h: f32, a: f32, b: f32, c: f32, d: f32, opacity: f32, grows: f32, fills: bool, tint: u32, count: u32,
 ) {
+    let numbers = [x, y, w, h, a, b, c, d, opacity, grows, f32::from(u8::from(fills))];
+    BOOK.with_borrow_mut(|book| book.take(Note::Await(Wait { id, wish, later, placed, owner: None, at: count as usize, after: 0, numbers, tint })));
+}
+
+#[ffi_export]
+pub fn loom_flight_postpone() {
+    let (clip, count) = (stage::clip(), stage::count() as usize);
     BOOK.with_borrow_mut(|book| {
-        let after = book.marks.len().saturating_sub(1);
-        let numbers = [x, y, w, h, a, b, c, d, opacity, grows, f32::from(u8::from(fills))];
-        book.waits.push(Wait { id, wish, later, placed, owner: book.open.last().copied(), at: count as usize, after, numbers, tint });
+        if !book.is_part {
+            book.postponed += 1;
+            book.take(Note::Later(clip, count));
+        }
     });
 }
 
 #[ffi_export]
-pub fn loom_flight_postpone(count: u32) {
-    let clip = stage::clip();
-    BOOK.with_borrow_mut(|book| {
-        let Some(&owner) = book.open.last().filter(|_| !book.is_part) else { return };
-        book.owners[owner].later = Some(book.laters.len());
-        book.laters.push(Some(Later { owner, at: count as usize, after: book.marks.len() - 1, cut: book.cut.last().copied(), clip }));
-    });
+pub fn loom_flight_open(build: extern "C" fn()) {
+    BUILD.set(Some(build));
+}
+
+#[ffi_export]
+pub fn loom_flight_ready() {
+    if let Some(build) = BUILD.get().filter(|_| BOOK.with_borrow(|book| !book.is_built)) {
+        build();
+        BOOK.with_borrow_mut(Book::build);
+    }
 }
 
 #[ffi_export]
@@ -663,11 +748,6 @@ fn emptied<T>(mut list: Vec<T>) -> Vec<T> {
     list
 }
 
-fn keeps_rows() -> bool {
-    static IS_ON: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var_os("LOOM_FLIGHT_ROWS").is_some());
-    *IS_ON
-}
-
 pub fn begin_row(at: usize) {
     BOOK.with_borrow_mut(|book| book.begin_row(at));
 }
@@ -677,22 +757,25 @@ pub fn end_row(at: usize) -> bool {
 }
 
 pub fn row(key: [usize; 2], is_still: bool) -> Option<std::ops::Range<usize>> {
-    BOOK.with_borrow(|book| Some(book.last.as_ref()?.row(key, is_still)?.items.clone()))
+    BOOK.with_borrow(|book| {
+        let row = &book.last.rows[book.last.rows.binary_search_by_key(&key, |row| row.key).ok()?];
+        let stands = !row.is_spent && (is_still || row.laters.is_empty());
+        (stands && row.items.len() == key[1] - key[0]).then(|| row.items.clone())
+    })
 }
 
 pub fn copy_row(key: [usize; 2], by: [f32; 2], at: usize) {
     BOOK.with_borrow_mut(|book| {
-        let Some(last) = book.last.take() else { return };
-        if let Some(row) = last.row(key, by == [0.; 2]) {
-            book.copy(&last, row, by.map(f64::from), at);
+        if let Ok(row) = book.last.rows.binary_search_by_key(&key, |row| row.key) {
+            let row = book.last.rows[row].clone();
+            book.copy_row(&row, by, at);
         }
-        book.last = Some(last);
     });
 }
 
 #[ffi_export]
 pub fn loom_flight_owners() -> u32 {
-    BOOK.with_borrow(|book| book.owners.len() as u32)
+    BOOK.with_borrow(|book| if book.is_part { book.owners.len() } else { book.entered } as u32)
 }
 
 #[ffi_export]
@@ -714,19 +797,15 @@ fn paint_late(index: usize) -> Result<(), char> {
 }
 
 #[ffi_export]
-pub fn loom_flight_begin(count: u32) {
-    BOOK.with_borrow_mut(|book| book.begun.push([count as usize, book.marks.len(), book.owners.len()]));
+pub fn loom_flight_begin() {
+    let count = stage::count() as usize;
+    BOOK.with_borrow_mut(|book| book.take(Note::Begin(count)));
 }
 
 #[ffi_export]
-pub fn loom_flight_end(rests: bool, count: u32) {
-    let clip = if rests { stage::clip() } else { Bounds::default() };
-    BOOK.with_borrow_mut(|book| {
-        let Some([at, first, owner]) = book.begun.pop().filter(|_| rests) else { return };
-        book.parts.iter_mut().filter(|part| part.as_ref().is_some_and(|part| part.first >= first)).for_each(|part| *part = None);
-        let (parent, cut) = (book.open.last().copied(), book.cut.last().copied());
-        book.parts.push(Some(Part { at, items: count as usize - at, first, marks: book.marks.len() - first, owners: owner..book.owners.len(), parent, cut, clip }));
-    });
+pub fn loom_flight_end(rests: bool) {
+    let (clip, count) = (if rests { stage::clip() } else { Bounds::default() }, stage::count() as usize);
+    BOOK.with_borrow_mut(|book| book.take(Note::End(rests, clip, count)));
 }
 
 #[ffi_export]
@@ -776,10 +855,7 @@ pub fn loom_flight_count() -> u32 {
 #[ffi_export]
 pub fn loom_flight_leave() {
     let count = stage::count() as usize;
-    BOOK.with_borrow_mut(|book| {
-        book.open.pop();
-        book.note(count);
-    });
+    BOOK.with_borrow_mut(|book| book.take(Note::Leave(count)));
 }
 
 impl Owner {
@@ -791,30 +867,22 @@ impl Owner {
 #[ffi_export]
 pub fn loom_flight_fate(owner: u32) -> u32 {
     BOOK.with_borrow(|book| {
-        let fate = book.owners.get(owner as usize).map(Owner::fate).or_else(|| book.before.get(owner as usize).copied().filter(|_| book.owners.is_empty()));
+        let fate = book.owners.get(owner as usize).map(Owner::fate).or_else(|| book.before.get(owner as usize).copied().filter(|_| book.entered == 0));
         fate.map_or(0, |[came, gone]| u32::from(came) | u32::from(gone) << 1)
     })
 }
 
 #[ffi_export]
 pub fn loom_flight_asks() {
-    BOOK.with_borrow_mut(|book| {
-        if let Some(&owner) = book.open.last() {
-            book.owners[owner].asks = true;
-        }
-    });
+    BOOK.with_borrow_mut(|book| book.take(Note::Asks));
 }
 
 pub fn is_ahead() -> bool {
-    binds() && BOOK.with_borrow(|book| book.open.last().is_some_and(|&owner| !book.spots[owner].inside))
+    binds() && BOOK.with_borrow(|book| book.is_part && book.open.last().is_some_and(|&owner| !book.spots[owner].inside))
 }
 
 pub fn photo(photo: media::Photo) {
-    BOOK.with_borrow_mut(|book| {
-        if let Some(&owner) = book.open.last() {
-            book.photos.push((owner, photo));
-        }
-    });
+    BOOK.with_borrow_mut(|book| book.take(Note::Photo(photo)));
 }
 
 pub fn keep_photos() {
@@ -908,18 +976,18 @@ pub fn begin(view: Bounds<Pixels>) -> stage::Scene {
             }
             let before = book.owners.iter().map(Owner::fate).collect();
             let mut old = std::mem::take(book);
-            let slid_before = old.slid;
-            let last = keeps_rows().then(|| {
-                base = std::mem::take(&mut old.base);
-                let spare = old.last.take().map_or_else(Book::default, |last| *last);
-                Box::new(std::mem::replace(&mut old, spare))
-            });
+            base = std::mem::take(&mut old.base);
+            for row in &mut old.rows {
+                row.is_spent |= old.is_built && old.laters[row.laters.clone()].iter().any(Option::is_none);
+            }
             *book = Book {
                 view,
                 before,
-                slid_before,
-                last,
-                rows: emptied(old.rows),
+                slid_before: old.slid,
+                last: Last { rows: old.rows, notes: old.notes },
+                rows: emptied(old.last.rows),
+                notes: emptied(old.last.notes),
+                flights: emptied(old.flights),
                 laters: emptied(old.laters),
                 photos: emptied(old.photos),
                 waits: emptied(old.waits),
@@ -937,22 +1005,11 @@ pub fn begin(view: Bounds<Pixels>) -> stage::Scene {
 }
 
 pub fn push(clip: Bounds<Pixels>, count: usize) {
-    BOOK.with_borrow_mut(|book| {
-        let owner = book.open.last().copied();
-        let edges = owner.map_or([0.; 4], |owner| book.spots[owner].edges);
-        let own = sides(&clip);
-        let parent = book.cut.last().copied();
-        book.clips.push(Clip { parent, owner, off: std::array::from_fn(|i| tidy(own[i] - edges[i], own[i])) });
-        book.cut.push(book.clips.len() - 1);
-        book.note(count);
-    });
+    BOOK.with_borrow_mut(|book| book.take(Note::Push(clip, count)));
 }
 
 pub fn pop(count: usize) {
-    BOOK.with_borrow_mut(|book| {
-        book.cut.pop();
-        book.note(count);
-    });
+    BOOK.with_borrow_mut(|book| book.take(Note::Pop(count)));
 }
 
 fn because(why: char) {
@@ -974,20 +1031,19 @@ pub fn bound(scene: stage::Scene) -> stage::Scene {
     BOOK.with_borrow_mut(|book| {
         book.base = scene.clone();
         book.has_moved = true;
-        if book.why.is_none() && !book.is_plain() {
-            book.why = Some('s');
-        }
         scene
     })
 }
 
 fn moves(time: f64, progress: Progress) -> Result<stage::Scene, char> {
+    let blocks = |book: &Book| book.why.or_else(|| book.until.is_some_and(|until| time >= until - 1e-6).then_some('w'));
+    if let Some(why) = BOOK.with_borrow(blocks) {
+        return Err(why);
+    }
+    loom_flight_ready();
     let (mut spots, now, inks, due, parts, flies, wheel) = BOOK.with_borrow_mut(|book| {
         if let Some(why) = book.why {
             return Err(why);
-        }
-        if book.until.is_some_and(|until| time >= until - 1e-6) {
-            return Err('w');
         }
         let fresh = FRESH.take();
         let mut now = vec![0.; book.paces + book.fades.len()];

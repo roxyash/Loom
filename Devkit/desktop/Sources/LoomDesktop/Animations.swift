@@ -1046,7 +1046,6 @@ final class Animations {
     struct Course {
         var center: (from: CGPoint, to: CGPoint, pace: UInt32)?
         var size: (from: CGSize, to: CGSize, pace: UInt32)?
-        var style = 0
     }
 
     func land(_ e: Element) { motion(of: e)?.land() }
@@ -1057,9 +1056,11 @@ final class Animations {
         if lastOffsets[ObjectIdentifier(e)] != nil { lastOffsets[ObjectIdentifier(e)] = offset }
     }
 
-    func course(_ e: Element, isBare: Bool, _ number: (Pace) -> UInt32) -> Course {
+    func style(_ e: Element, isBare: Bool) -> Int { found(e).map { Self.style($0, isBare: isBare) } ?? 0 }
+
+    func course(_ e: Element, _ number: (Pace) -> UInt32) -> Course {
         guard let motion = found(e) else { return Course() }
-        return Course(center: motion.center.leg(number), size: motion.size.leg(number), style: Self.style(motion, isBare: isBare))
+        return Course(center: motion.center.leg(number), size: motion.size.leg(number))
     }
 
     private static func style(_ motion: Motion, isBare: Bool) -> Int {

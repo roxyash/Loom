@@ -7,8 +7,11 @@ private func loom_flight_pace(_ progress: Double)
 @_silgen_name("loom_flight_enter")
 private func loom_flight_enter(_ x: Double, _ y: Double, _ across: Double, _ down: Double, _ wide: Double, _ high: Double, _ margin: Double, _ flags: UInt32) -> UInt32
 @_silgen_name("loom_flight_fly")
-private func loom_flight_fly(_ x: Double, _ y: Double, _ across: Double, _ down: Double, _ toAcross: Double, _ toDown: Double, _ wide: Double, _ high: Double, _ toWide: Double, _ toHigh: Double, _ margin: Double,
-                             _ center: UInt32, _ size: UInt32, _ flags: UInt32) -> UInt32
+private func loom_flight_fly(_ owner: UInt32, _ across: Double, _ down: Double, _ toAcross: Double, _ toDown: Double, _ center: UInt32, _ wide: Double, _ high: Double, _ toWide: Double, _ toHigh: Double, _ size: UInt32)
+@_silgen_name("loom_flight_open")
+private func loom_flight_open(_ build: @convention(c) () -> Void)
+@_silgen_name("loom_flight_ready")
+private func loom_flight_ready()
 @_silgen_name("loom_flight_await")
 private func loom_flight_await(_ id: UInt32, _ wish: UInt32, _ later: UInt32, _ placed: Bool, _ x: Float, _ y: Float, _ w: Float, _ h: Float, _ a: Float, _ b: Float, _ c: Float, _ d: Float, _ opacity: Float, _ grows: Float,
                                _ fills: Bool, _ tint: UInt32, _ count: UInt32)
@@ -33,7 +36,7 @@ private func loom_flight_refuse(_ why: UInt32)
 @_silgen_name("loom_flight_shift")
 private func loom_flight_shift(_ owner: UInt32, _ by: Double)
 @_silgen_name("loom_flight_postpone")
-private func loom_flight_postpone(_ count: UInt32)
+private func loom_flight_postpone()
 @_silgen_name("loom_flight_late")
 private func loom_flight_late(_ paint: @convention(c) (UInt32, UInt32) -> Void)
 @_silgen_name("loom_flight_owners")
@@ -41,9 +44,9 @@ private func loom_flight_owners() -> UInt32
 @_silgen_name("loom_flight_view")
 private func loom_flight_view(_ sides: UnsafeMutablePointer<Double>?, _ size: Int)
 @_silgen_name("loom_flight_begin")
-private func loom_flight_begin(_ count: UInt32)
+private func loom_flight_begin()
 @_silgen_name("loom_flight_end")
-private func loom_flight_end(_ rests: Bool, _ count: UInt32)
+private func loom_flight_end(_ rests: Bool)
 @_silgen_name("loom_flight_again")
 private func loom_flight_again(_ paint: @convention(c) (UInt32, Double) -> Bool)
 @_silgen_name("loom_flight_slide")
@@ -110,12 +113,26 @@ final class Places {
     private struct Open {
         let owner: UInt32
         let isInside: Bool
+        let view: Area
         var isPending: Bool
     }
+    struct Slide {
+        let from: CGPoint
+        let to: CGPoint
+        let pace: Pace
+    }
+    private struct Flight {
+        let owner: UInt32
+        let element: Element
+        let slide: Slide?
+    }
     private var open: [Open] = []
+    private var ground = (isInside: true, view: Area.nowhere)
+    private var animations: Animations?
+    private static var builds: (() -> Void)?
     private var entered: UInt32 { loom_flight_owners() }
     private var early: [(owner: UInt32, look: Look, size: CGSize)] = []
-    private var flying: [(owner: UInt32, element: Element)] = []
+    private var flying: [Flight] = []
     private var unseen: [(owner: UInt32, look: Look)] = []
 
     var isAhead: Bool { open.last?.isInside == false }
@@ -124,15 +141,15 @@ final class Places {
 
     static func isUnseen(_ look: Look) -> Bool { look.ahead.map { $0 == .max || !came($0) } ?? false }
 
-    func start(at time: Double, _ animations: Animations) {
-        (self.time, now, isRestless) = (time, time, false)
+    func start(at time: Double, _ animations: Animations, _ view: Area) {
+        (self.time, now, isRestless, ground, self.animations) = (time, time, false, (true, view), animations)
         let slid = Int(loom_flight_slid())
         if slid > 0, slid <= turns.count { animations.showed(turns[slid - 1].element, at: turns[slid - 1].offset) }
         turns.removeAll(keepingCapacity: true)
         slopes.removeAll(keepingCapacity: true)
         scroll = nil
         for tile in early where Self.came(tile.owner) { tile.look.asked = tile.size }
-        for one in flying where loom_flight_fate(one.owner) & 2 != 0 { animations.land(one.element) }
+        for one in flying where one.slide == nil && loom_flight_fate(one.owner) & 2 != 0 { animations.land(one.element) }
         for one in unseen { one.look.ahead = Self.came(one.owner) ? nil : .max }
         early.removeAll(keepingCapacity: true)
         flying.removeAll(keepingCapacity: true)
@@ -163,23 +180,38 @@ final class Places {
 
     var count: UInt32 { loom_flight_count() }
 
-    var view: Area {
+    var view: Area { open.last?.view ?? ground.view }
+
+    private var kept: Area {
         sides.withUnsafeMutableBufferPointer { loom_flight_view($0.baseAddress, $0.count) }
-        return Area(left: sides[0] - 1e-6, top: sides[1] - 1e-6, right: sides[2] + 1e-6, bottom: sides[3] + 1e-6)
+        return Area(left: sides[0], top: sides[1], right: sides[2], bottom: sides[3])
+    }
+
+    private func build() {
+        for one in flying { fly(one) }
+    }
+
+    private func fly(_ one: Flight) {
+        if let slide = one.slide {
+            loom_flight_fly(one.owner, -slide.from.x.native, -slide.from.y.native, -slide.to.x.native, -slide.to.y.native, number(slide.pace), 0, 0, 0, 0, 0)
+        } else if let course = animations?.course(one.element, number) {
+            let center = course.center ?? (.zero, .zero, 0), size = course.size ?? (.zero, .zero, 0)
+            loom_flight_fly(one.owner, center.from.x.native, center.from.y.native, center.to.x.native, center.to.y.native, center.pace, size.from.width.native, size.from.height.native, size.to.width.native, size.to.height.native, size.pace)
+        }
     }
 
     var notes: Int { early.count + flying.count + unseen.count }
 
     func postpone() -> Bool {
         guard !open.isEmpty else { return false }
-        loom_flight_postpone(loom_flight_count())
+        loom_flight_postpone()
         return true
     }
 
     func resume(_ owner: UInt32, isRow: Bool, _ draw: () -> Void) {
-        isResuming = true
+        (isResuming, ground) = (true, (false, kept))
         if isRow {
-            open.append(Open(owner: owner, isInside: false, isPending: false))
+            open.append(Open(owner: owner, isInside: false, view: ground.view, isPending: false))
             draw()
             leave()
         } else {
@@ -193,14 +225,14 @@ final class Places {
     }
 
     func begins() -> Bool {
-        loom_flight_begin(loom_flight_count())
+        loom_flight_begin()
         defer { isRestless = false }
         return isRestless
     }
 
     func ends(_ outer: Bool) -> Bool {
         let registers = isRestless && !Self.isRepainting && !isResuming
-        loom_flight_end(registers, loom_flight_count())
+        loom_flight_end(registers)
         isRestless = outer || isRestless && !registers
         return registers
     }
@@ -213,7 +245,7 @@ final class Places {
     }
 
     func repaint(at now: Double, _ draw: () -> Void) -> Bool {
-        (Self.isRepainting, self.now, isRestless) = (true, now, false)
+        (Self.isRepainting, self.now, isRestless, ground) = (true, now, false, (true, kept))
         draw()
         defer { (Self.isRepainting, isRestless) = (false, false) }
         return isRestless
@@ -233,6 +265,7 @@ final class Places {
         guard let rect = Painter.scrollIndicator(e), rect.minX == knob.rect.minX, rect.size == knob.rect.size, e.scrollOffset.x == slope.offset.x else { return refuse("3") }
         let pins = slope.list?() ?? []
         guard pins.count == slope.pins.count, zip(pins, slope.pins).allSatisfy({ $0.row === $1.row }) else { return refuse("P") }
+        loom_flight_ready()
         for (index, pin) in pins.enumerated() where pin.dy != slope.pins[index].dy {
             loom_flight_shift(slope.pins[index].owner, Double(pin.dy - slope.pins[index].dy) * slope.pins[index].scale)
             slopes[id]?.pins[index].dy = pin.dy
@@ -271,37 +304,28 @@ final class Places {
         let id = ObjectIdentifier(e)
         scroll = id
         slopes[id] = slopes[id] == nil ? Slope(element: e, owner: entered, canvas: outer, first: e.scrollOffset, offset: e.scrollOffset) : nil
-        enter(inner, slid: slid)
+        _ = enter(inner, .zero, .zero, of: slid == nil ? nil : e, slide: slid.map { Slide(from: $0.from, to: $0.to, pace: $0.pace) }, lasts: true)
     }
 
-    func enter(_ inner: Affine, slid: (from: CGPoint, to: CGPoint, pace: Pace)?) {
-        func turned(_ point: CGPoint) -> CGPoint { CGPoint(x: -point.x, y: -point.y) }
-        _ = enter(inner, .zero, .zero, Animations.Course(center: slid.map { (from: turned($0.from), to: turned($0.to), pace: number($0.pace)) }), lasts: true)
-    }
-
-    func enter(_ t: Affine, _ bounds: CGRect, _ frame: CGRect, _ course: Animations.Course = Animations.Course(), of element: Element? = nil, within margin: Double? = nil, cuts: Bool = false, snaps: Bool = false, lasts: Bool = false) -> Bool {
+    func enter(_ t: Affine, _ bounds: CGRect, _ frame: CGRect, of element: Element? = nil, slide: Slide? = nil, within margin: Double? = nil, cuts: Bool = false, snaps: Bool = false, lasts: Bool = false, style: Int = 0) -> Bool {
         if let owner = resumed {
             resumed = nil
-            open.append(Open(owner: owner, isInside: false, isPending: margin != nil))
+            open.append(Open(owner: owner, isInside: false, view: ground.view, isPending: margin != nil))
             return true
         }
-        var flies = course.center != nil || course.size != nil, style = course.style
+        var flies = element, style = style
         if repaints, style != 0 || Self.isRepainting {
             moves(style != 0)
-            (flies, style) = (false, 0)
+            (flies, style) = (nil, 0)
         }
-        let flags = UInt32((cuts ? 1 : 0) + (snaps ? 2 : 0) + (lasts ? 4 : 0) + style * 8), x = frame.midX, y = frame.midY
-        let answer: UInt32
-        if flies {
-            let center = course.center ?? (CGPoint(x: x, y: y), CGPoint(x: x, y: y), 0), size = course.size ?? (bounds.size, bounds.size, 0)
-            answer = loom_flight_fly(t.tx, t.ty, center.from.x.native, center.from.y.native, center.to.x.native, center.to.y.native, size.from.width.native, size.from.height.native, size.to.width.native, size.to.height.native,
-                                     margin ?? -1, center.pace, size.pace, flags)
-            if let element { flying.append((answer >> 2, element)) }
-        } else {
-            answer = loom_flight_enter(t.tx, t.ty, x.native, y.native, bounds.width.native, bounds.height.native, margin ?? -1, flags)
-        }
-        open.append(Open(owner: answer >> 2, isInside: answer & 2 != 0, isPending: margin != nil))
-        return answer & 1 != 0
+        let last = open.last, outer = last?.view ?? ground.view, area = margin != nil || cuts ? t.area(bounds) : outer
+        let isInside = (last?.isInside ?? ground.isInside) && (margin.map { area.touches(outer, within: $0) } ?? true), isPainted = isInside || isResuming || Self.isRepainting
+        let flags = UInt32((cuts ? 1 : 0) + (snaps ? 2 : 0) + (lasts ? 4 : 0) + (isPainted ? 8 : 0) + style * 16)
+        if isResuming, let flies { fly(Flight(owner: entered, element: flies, slide: slide)) }
+        let owner = loom_flight_enter(t.tx, t.ty, frame.midX.native, frame.midY.native, bounds.width.native, bounds.height.native, margin ?? -1, flags)
+        if let flies { flying.append(Flight(owner: owner, element: flies, slide: slide)) }
+        open.append(Open(owner: owner, isInside: isInside, view: cuts ? outer.shared(area) : outer, isPending: margin != nil))
+        return isPainted
     }
 
     func take() -> Bool {
@@ -396,6 +420,8 @@ final class Places {
         }
         Self.paints = paints
         loom_flight_late { Places.paints?(Int($0), $1) }
+        Self.builds = { [weak self] in self?.build() }
+        loom_flight_open { Places.builds?() }
         loom_flight_ask { wish in
             let wanted = Places.wishes[Int(wish) - 1]
             wanted.look?.asked = wanted.size

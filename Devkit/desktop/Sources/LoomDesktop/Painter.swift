@@ -290,7 +290,7 @@ final class Painter {
         startRows()
         binding?.start(turn: turn)
         if let places {
-            places.start(at: time, animations)
+            places.start(at: time, animations, canvas.t.area(CGRect(origin: .zero, size: size)))
             postponed.removeAll(keepingCapacity: true)
             parts.removeAll(keepingCapacity: true)
             if repaints, places.paintsAgain == nil { places.paintsAgain = { [weak self] in self?.paintAgain($0, at: $1) ?? false } }
@@ -1015,8 +1015,8 @@ final class Painter {
 
     private func enter(_ e: Element, _ look: Look, _ shown: Moving?, _ c: Canvas, _ bounds: CGRect, within margin: Double?) -> Bool {
         guard let places else { return false }
-        let course = shown == nil ? Animations.Course() : animations.course(e, isBare: look.isFrameOnly, places.number)
-        return places.enter(c.t, bounds, shown?.frame ?? e.layerFrame, course, of: e, within: margin, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty)
+        return places.enter(c.t, bounds, shown?.frame ?? e.layerFrame, of: shown == nil ? nil : e, within: margin, cuts: look.clips || e.kind.isScroll, snaps: !c.clips.isEmpty,
+                            style: shown == nil ? 0 : animations.style(e, isBare: look.isFrameOnly))
     }
 
     private func paint(_ e: Element, _ look: Look, _ shown: Moving?, _ c: Canvas, _ bounds: CGRect, _ radii: Radii, resting: Affine, _ visible: Area) {
