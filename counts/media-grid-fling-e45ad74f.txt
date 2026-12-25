@@ -1,0 +1,18 @@
+main-media-grid-fling rc 0, parts 890, 174 s, main bed2597945bfa048617b45770abc6ebe97177810
+main-media-grid-fling-AGAIN_1 rc 0, parts 890, 174 s, main bed2597945bfa048617b45770abc6ebe97177810
+carry-media-grid-fling rc 0, parts 890, 178 s, carry e45ad74f611aae9c7999eadf45d77189c2fd476b
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+main-media-grid-fling                       5.246   4.198    9.34   10.81   14.18     240    5.25      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main-media-grid-fling-AGAIN_1               5.250   4.209    9.49   11.13   14.18     240    5.25      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+carry-media-grid-fling                      6.379   6.489   11.49   12.82   14.73     240    6.38      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+main   mean 5.246  change frames 10.535  p99 10.81  max 14.18
+main+  mean 5.250  change frames 10.523  p99 11.13  max 14.18
+other  mean 6.379  change frames 12.453  p99 12.82  max 14.73
+change frames [0, 6, 48, 52, 54, 96, 97, 228, 230, 233]
+ main  [14.2, 12.1, 9.8, 9.5, 9.8, 10.1, 9.5, 10.1, 10.8, 9.6]
+ other [14.7, 14.0, 12.0, 11.8, 11.7, 12.2, 10.8, 12.8, 12.8, 11.7]
+largest single step difference main+ against main 0.882
+steps where other is dearest against main [(236, 3.58), (232, 3.46), (12, 3.35), (168, 3.2), (66, 3.2), (60, 3.19), (72, 3.19), (162, 3.19)]
