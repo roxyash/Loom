@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:02:14.925
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:02:14.926
+Test Case 'SceneCarryTests.testAWheelInTheMiddleOfAListShowsTheRowsItBuilds' started at 2026-12-25 14:02:14.926
+Test Case 'SceneCarryTests.testAWheelInTheMiddleOfAListShowsTheRowsItBuilds' passed (59.792 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:03:14.718
+	 Executed 1 test, with 0 failures (0 unexpected) in 59.792 (59.792) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:03:14.718
+	 Executed 1 test, with 0 failures (0 unexpected) in 59.792 (59.792) seconds

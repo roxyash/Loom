@@ -1,4 +1,5 @@
-# carrytests.sh TREE CLASS N [REGEX] : every test of CLASS in its own process, N at a time, report per test
-. ~/kit/env.sh; cd $R/$1/Devkit/desktop; export LOOM_HOST_LIBRARY=$R/lib-plain LD_LIBRARY_PATH=$R/lib-plain VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)
-o=$R/carrytests/$1; rm -rf $o; mkdir -p $o; export o; b=$(ls -d .build/debug/*PackageTests.xctest); export b
-grep -oE 'func test[A-Za-z0-9_]+' $(grep -rl "class $2:" Tests/LoomDesktopTests) | sed 's/.*func //' | grep -E "${4:-.}" | xargs -P $3 -I{} bash -c '$b LoomDesktopTests.'$2'/{} > $o/{}.log 2>&1; rc=$?; echo "$rc {} pictures $(grep -c "XCTAssertEqual failed" $o/{}.log) few $(grep -c "XCTAssertGreaterThanOrEqual failed" $o/{}.log) all $(grep -c "error:" $o/{}.log) $(grep Executed $o/{}.log | tail -1)"' | tee $o/summary
+# carrytests.sh TAG BUNDLE_DIR LIB CLASS N [REGEX] : every test of CLASS in its own process, N at a time, one line per test. BUNDLE_DIR holds the built bundle and its resources.
+. ~/kit/env.sh; export LD_LIBRARY_PATH=$3 VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1); cd $R/tree-test/Devkit/desktop
+o=$R/carrytests/$1; mkdir -p $R/carrytests; [ ! -e $o ] || mv $o $o.$(date +%s); mkdir -p $o; export o; b=$(ls -d $2/*PackageTests.xctest); export b C=$4
+one() { $b LoomDesktopTests.$C/$1 > $o/$1.log 2>&1; rc=$?; l=$o/$1.log; echo "$rc $1 | differs $(grep -cE 'differs after step|XCTAssertEqual failed' $l) few $(grep -c 'XCTAssertGreaterThan' $l) photo $(grep -c 'XCTAssertTrue failed' $l) all $(grep -c 'error:' $l) | $(grep Executed $l | tail -1 | grep -oE 'in [0-9.]+ ')"; grep 'error:' $l | grep -v 'XCTAssertTrue failed' | sed -E 's/.*error: [^:]* : /      /' | cut -c1-220; }
+export -f one; $b -l 2>/dev/null | grep -E "$C/" | sed 's/.*\///' | grep -E "${6:-.}" | sort | xargs -P $5 -I{} bash -c 'x=$(one {}); echo "$x"' | tee $o/summary

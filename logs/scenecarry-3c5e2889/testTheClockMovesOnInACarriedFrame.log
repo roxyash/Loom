@@ -1,0 +1,9 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:03:30.452
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:03:30.453
+Test Case 'SceneCarryTests.testTheClockMovesOnInACarriedFrame' started at 2026-12-25 14:03:30.453
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:155: error: SceneCarryTests.testTheClockMovesOnInACarriedFrame : XCTAssertGreaterThanOrEqual failed: ("11") is less than ("12") - 
+Test Case 'SceneCarryTests.testTheClockMovesOnInACarriedFrame' failed (0.743 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 14:03:31.196
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.743 (0.743) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 14:03:31.196
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.743 (0.743) seconds

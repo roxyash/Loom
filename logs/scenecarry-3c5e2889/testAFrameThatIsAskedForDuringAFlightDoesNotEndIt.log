@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:01:07.988
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:01:07.989
+Test Case 'SceneCarryTests.testAFrameThatIsAskedForDuringAFlightDoesNotEndIt' started at 2026-12-25 14:01:07.989
+Test Case 'SceneCarryTests.testAFrameThatIsAskedForDuringAFlightDoesNotEndIt' passed (5.522 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:01:13.511
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.522 (5.522) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:01:13.511
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.522 (5.522) seconds

@@ -2,6 +2,21 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
+## c. SceneCarryTests on 3c5e2889 (the new tests, without the fixes), debug, each test in its own process, four side by side, once
+Command: `scripts/carrytests.sh 3c5e2889 BUNDLE LIB SceneCarryTests 4`. The host library is that of c2f5b6a5, its Rust is the same. Logs: logs/scenecarry-3c5e2889. 27 tests: 16 pass, 11 fail.
+
+**One picture differs: testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne, seed 1, after step 29.** The test stops at the first difference, so later seeds are not known.
+
+**The three new tests pass without the fixes, so here they test nothing:**
+- testAPictureThatWaitsOutsideTheWindowIsShownWhenItComesIn (all 7 contents pass; fix 6075cb7e)
+- testATileThatLeavesAndIsInterruptedFliesFromItsPlace (all turns 6 to 16 with both wheels; fix 33dd5d58)
+- testAWheelInTheMiddleOfAListShowsTheRowsItBuilds (all 4 cases; fix de1821fd)
+No test of this class fails for bf840c88 or c7e27988 in a way that names them. 62e6fad5 has its own test in window.rs, not run on the old code here.
+
+The other failures are too few moved steps, no picture differs: caret in another view 10/13, tap 2/4 twice, size 3/4, view comes 7/10, view goes 7/10, pressed beside a view 4/24, zoom in a view 3 to 5 10/13, beside other views 10/13, 0/13, 10/13, tap starts the zoom in a view 0/18, kept again after a tap 5/24, clock 11/12.
+
+Cause of the failures of kind "photo" (`loom_image_show` is false, line 47): the test, not the product. `views(...)` calls prepareDesktopText, that is a capture, and the end of a capture empties the picture store (`media::reset`). `play` creates its photo before that. So the photo named "photo" was never shown in any test with a view, and every tile that has it waits for it during the whole flight.
+
 ## 2. SceneCarryTests on check-apps-1 1891e1c7 (= check-wheel-4 c2f5b6a5 + one line in the tests), debug, 14:00 UTC
 Command: `scripts/carrytests.sh tree-test SceneCarryTests 3` (each of the 24 tests in its own process, three side by side, once so far).
 

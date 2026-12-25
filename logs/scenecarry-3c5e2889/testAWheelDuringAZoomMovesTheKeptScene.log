@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:02:13.070
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:02:13.076
+Test Case 'SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene' started at 2026-12-25 14:02:13.076
+Test Case 'SceneCarryTests.testAWheelDuringAZoomMovesTheKeptScene' passed (38.621 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:02:51.697
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.621 (38.621) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:02:51.697
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.621 (38.621) seconds

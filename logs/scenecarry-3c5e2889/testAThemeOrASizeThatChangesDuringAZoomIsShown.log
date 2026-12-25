@@ -1,0 +1,9 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:01:36.796
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:01:36.797
+Test Case 'SceneCarryTests.testAThemeOrASizeThatChangesDuringAZoomIsShown' started at 2026-12-25 14:01:36.797
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:155: error: SceneCarryTests.testAThemeOrASizeThatChangesDuringAZoomIsShown : XCTAssertGreaterThanOrEqual failed: ("3") is less than ("4") - size
+Test Case 'SceneCarryTests.testAThemeOrASizeThatChangesDuringAZoomIsShown' failed (23.442 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 14:02:00.239
+	 Executed 1 test, with 1 failure (0 unexpected) in 23.442 (23.442) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 14:02:00.240
+	 Executed 1 test, with 1 failure (0 unexpected) in 23.442 (23.442) seconds

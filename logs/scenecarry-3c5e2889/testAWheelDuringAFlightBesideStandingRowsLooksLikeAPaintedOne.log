@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:02:12.027
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:02:12.033
+Test Case 'SceneCarryTests.testAWheelDuringAFlightBesideStandingRowsLooksLikeAPaintedOne' started at 2026-12-25 14:02:12.033
+Test Case 'SceneCarryTests.testAWheelDuringAFlightBesideStandingRowsLooksLikeAPaintedOne' passed (2.786 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:02:14.819
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.786 (2.786) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:02:14.819
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.786 (2.786) seconds

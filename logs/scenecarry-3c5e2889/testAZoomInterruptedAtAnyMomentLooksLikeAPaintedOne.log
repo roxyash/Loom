@@ -1,0 +1,9 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:03:05.974
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:03:05.980
+Test Case 'SceneCarryTests.testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne' started at 2026-12-25 14:03:05.980
+/root/r/tree-test/Devkit/desktop/Tests/LoomDesktopTests/SceneCarryTests.swift:151: error: SceneCarryTests.testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne : failed - seed 1 differs after step 29
+Test Case 'SceneCarryTests.testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne' failed (98.749 seconds)
+Test Suite 'SceneCarryTests' failed at 2026-12-25 14:04:44.729
+	 Executed 1 test, with 1 failure (0 unexpected) in 98.749 (98.749) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 14:04:44.729
+	 Executed 1 test, with 1 failure (0 unexpected) in 98.749 (98.749) seconds

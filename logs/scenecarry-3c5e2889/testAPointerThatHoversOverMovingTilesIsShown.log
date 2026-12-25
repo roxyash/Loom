@@ -1,0 +1,8 @@
+Test Suite 'Selected tests' started at 2026-12-25 14:01:26.367
+Test Suite 'SceneCarryTests' started at 2026-12-25 14:01:26.376
+Test Case 'SceneCarryTests.testAPointerThatHoversOverMovingTilesIsShown' started at 2026-12-25 14:01:26.376
+Test Case 'SceneCarryTests.testAPointerThatHoversOverMovingTilesIsShown' passed (10.199 seconds)
+Test Suite 'SceneCarryTests' passed at 2026-12-25 14:01:36.575
+	 Executed 1 test, with 0 failures (0 unexpected) in 10.199 (10.199) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 14:01:36.575
+	 Executed 1 test, with 0 failures (0 unexpected) in 10.199 (10.199) seconds

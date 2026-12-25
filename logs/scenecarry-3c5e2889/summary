@@ -1,0 +1,42 @@
+0 testACaretBlinksBesideAZoom | differs 0 few 0 photo 0 all 0 | in 9.457 
+0 testAFrameThatIsAskedForDuringAFlightDoesNotEndIt | differs 0 few 0 photo 0 all 0 | in 5.522 
+1 testACaretInAViewBlinksBesideAZoomInAnotherView | differs 0 few 1 photo 0 all 1 | in 16.062 
+      XCTAssertGreaterThanOrEqual failed: ("10") is less than ("13") - 
+0 testAPhotoThatArrivesDuringAZoomIsShown | differs 0 few 0 photo 0 all 0 | in 12.582 
+0 testABarThatFadesDuringAZoomLooksLikeAPaintedOne | differs 0 few 0 photo 0 all 0 | in 32.283 
+0 testAPointerThatHoversOverMovingTilesIsShown | differs 0 few 0 photo 0 all 0 | in 10.199 
+0 testACarriedZoomLooksLikeAPaintedOne | differs 0 few 0 photo 0 all 0 | in 38.478 
+1 testATapDuringAZoomIsShown | differs 0 few 2 photo 0 all 2 | in 27.005 
+      XCTAssertGreaterThanOrEqual failed: ("2") is less than ("4") - tap
+      XCTAssertGreaterThanOrEqual failed: ("2") is less than ("4") - tap
+1 testAThemeOrASizeThatChangesDuringAZoomIsShown | differs 0 few 1 photo 0 all 1 | in 23.442 
+      XCTAssertGreaterThanOrEqual failed: ("3") is less than ("4") - size
+0 testAVideoInATileKeepsPlayingDuringAZoom | differs 0 few 0 photo 0 all 0 | in 11.293 
+0 testAPictureThatWaitsOutsideTheWindowIsShownWhenItComesIn | differs 0 few 0 photo 0 all 0 | in 57.271 
+0 testATileWhoseCornersChangeWithoutPaintingThemIsCarried | differs 0 few 0 photo 0 all 0 | in 14.895 
+0 testAWheelDuringAFlightBesideStandingRowsLooksLikeAPaintedOne | differs 0 few 0 photo 0 all 0 | in 2.786 
+1 testAViewThatComesOrGoesDuringAZoomIsShown | differs 0 few 2 photo 96 all 98 | in 12.437 
+      XCTAssertGreaterThanOrEqual failed: ("7") is less than ("10") - hidden
+      XCTAssertGreaterThanOrEqual failed: ("7") is less than ("10") - removed
+0 testATileThatLeavesAndIsInterruptedFliesFromItsPlace | differs 0 few 0 photo 0 all 0 | in 65.31 
+0 testAWheelDuringAZoomMovesTheKeptScene | differs 0 few 0 photo 0 all 0 | in 38.621 
+1 testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan | differs 0 few 1 photo 168 all 169 | in 41.65 
+      XCTAssertGreaterThanOrEqual failed: ("4") is less than ("24") - pressed
+1 testAZoomInAViewLooksLikeAPaintedOne | differs 0 few 1 photo 96 all 97 | in 19.385 
+      XCTAssertGreaterThanOrEqual failed: ("10") is less than ("13") - 3 to 5
+0 testAWheelInTheMiddleOfAListShowsTheRowsItBuilds | differs 0 few 0 photo 0 all 0 | in 59.792 
+1 testAZoomBesideOtherViewsLooksLikeAPaintedOne | differs 0 few 3 photo 192 all 195 | in 43.028 
+      XCTAssertGreaterThanOrEqual failed: ("10") is less than ("13") - [0]
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("13") - [1]
+      XCTAssertGreaterThanOrEqual failed: ("10") is less than ("13") - [0, 1]
+1 testAZoomThatStartsWithATapInAViewIsKept | differs 0 few 1 photo 0 all 1 | in 13.443 
+      XCTAssertGreaterThanOrEqual failed: ("0") is less than ("18") - 
+1 testAZoomIsKeptAgainAfterATap | differs 0 few 1 photo 0 all 1 | in 18.965 
+      XCTAssertGreaterThanOrEqual failed: ("5") is less than ("24") - 
+1 testTheClockMovesOnInACarriedFrame | differs 0 few 1 photo 0 all 1 | in 0.743 
+      XCTAssertGreaterThanOrEqual failed: ("11") is less than ("12") - 
+0 testPhotosOfAViewThatArriveDuringAZoomAreShown | differs 0 few 0 photo 0 all 0 | in 6.602 
+0 testRowsAreReplayedBesideAFlight | differs 0 few 0 photo 0 all 0 | in 6.472 
+0 testTilesThatLeaveAndComeBackDuringAZoomAreShown | differs 0 few 0 photo 0 all 0 | in 10.893 
+1 testAZoomInterruptedAtAnyMomentLooksLikeAPaintedOne | differs 1 few 0 photo 0 all 1 | in 98.749 
+      failed - seed 1 differs after step 29
