@@ -22,6 +22,24 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
   - Six other SceneCarryTests, only by the number of moved steps: testAChangeThatComesWithNewPhotosIsShown 3 for 8, testATapDuringAZoomIsShown 2 for 4, testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan 5 for 24, testAZoomIsKeptAgainAfterATap 5 for 24, testAZoomThatStartsWithATapInAViewIsKept 0 for 18, testRowsThatOnlyFillTheirBackgroundStayInsideARoundedList 0 for 12.
   - PageTests.testSelectedTextKeepsTheKeyboardFromTheSearch: fails alone 3 of 3, and on main bed25979 with main's library also 3 of 3. So it is not from this branch. It passed on this machine about half an hour earlier in the suite of check-wheel-10. Cause not known.
 
+## 12. check-wheel-25 486396af, media-grid-zoom: the last number (21:25 UTC)
+- Library, tests and Release compile, nothing had to be fixed.
+- Pictures against main bed25979: 240 of 240 byte for byte equal, 229 moved in that run. Photos: all 560 at the same step, in the same size, with the same pixels.
+- `count.sh twentyfive:media-grid-zoom main:media-grid-zoom:AGAIN=7`, nothing else running, million user instructions of the main thread, x86_64:
+
+| media-grid-zoom | mean of 240 | 10 change frames | step after each | p99 (third largest) | max | moved |
+|---|---|---|---|---|---|---|
+| main bed25979 | 12.72 | 31.76 | 14.84 | 39.85 | 46.55 | 0 |
+| main, run before | 12.72 | 31.77 | 14.85 | 39.87 | 46.57 | 0 |
+| check-wheel-21 | 4.01 | 31.01 | 5.20 | 38.00 | 44.94 | 226 |
+| check-wheel-25 | 3.90 | 31.01 | 5.15 | 37.99 | 44.92 | 228 |
+
+- Main to check-wheel-25: mean 12.72 3.9 -69.4 %, change frames 31.76 31.01 -2.4 %, p99 39.85 37.99 -4.7 %, max 46.55 44.92 -3.5 %. All four goals of step 3 are met.
+- Painted steps: [2, 26, 50, 74, 98, 122, 146, 170, 194, 218]. **Only the ten changes of the column count are left.**
+- Change frames, main / check-wheel-25: 2: 24.5 / 24.3, 26: 39.9 / 38.0, 50: 46.5 / 44.4, 74: 24.5 / 24.0, 98: 16.6 / 17.0, 122: 31.9 / 31.6, 146: 37.3 / 35.6, 170: 19.2 / 19.4, 194: 30.8 / 30.9, 218: 46.4 / 44.9.
+- Steps dearer than main by more than 1 % (step, main, wheel-25): [(98, 16.6, 17.0), (170, 19.2, 19.4)].
+- Suites: SUITE25
+
 ## 11. check-wheel-21 b51c5128, media-grid-zoom (20:35 UTC)
 - Library, tests and Release compile, nothing had to be fixed.
 - Pictures against main bed25979: 240 of 240 byte for byte equal, 227 moved in that run. Photos: all 560 at the same step, in the same size, with the same pixels.
