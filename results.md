@@ -1,0 +1,4 @@
+# KEY table: the 12 conditions against GTK 4.20
+
+## State
+Building since 18:25 UTC: Release packages of `all` = ce84d264 and `main` = 5985f907 side by side, then `allw` (the same Rust library, Swift with worker/proposal.swift in BenchPictures.swift). GTK 4.20 beside it. No number yet.
