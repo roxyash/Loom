@@ -5,6 +5,18 @@ Base: check-mix-1 = cfdb4633 (zoom with boxes on main bed25979). Ubuntu 24.04 x8
 - 17:45 UTC: package of cfdb4633 built (Swift 1451 s and library 333 s side by side), it plays. Linked without the lld flags of package.sh, the same Swift program is in every package here. Rust library tests of cfdb4633: 872 passed, 0 failed, 13 ignored. Point 1 is being measured.
 - 17:58 UTC: the counted table of point 1 is running (callgrind over all threads, 4 at a time), since 17:58.
 
+## 1c. Counted prices so far (callgrind, all threads, whole run)
+
+`tools/total.sh try2:media-grid-zoom[:LOOM_LEAVE=...]`, M instructions, start and warm-up are in it.
+
+| left out | all threads | difference | main thread |
+|---|---|---|---|
+| nothing | 81658 | | 2218 |
+| photos | 32561 | -49097 (60.1 %) | 1906 |
+| background of the scroll view | 66052 | -15607 (19.1 %) | 2237 |
+
+By the clock the background is about 7 %, not 19 %: its instructions are cheap ones. Both numbers are kept beside each other from here on. The rest of the table is running.
+
 ## 1b. First prices, by the clock (to look at, the counted table follows)
 
 Processor time of all threads per step, `scripts/clock.sh media-grid-zoom 3 ...`, three rounds in turns, one program at a time. The library was compiled beside the third round, so single values jump by up to 10 %. Middle of the three ratios (least to greatest):
