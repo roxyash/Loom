@@ -177,6 +177,29 @@ final class SceneCarryTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(carried, 60)
     }
 
+    func testAWheelDuringAZoomMovesTheKeptScene() throws {
+        for (steps, dy) in [(12, -6.0), (14, -30), (22, -6), (30, -30), (42, -14)] {
+            for change in [false, true] {
+                try compare(steps, carried: min(steps, 38) - (change ? 12 : 9), "wheel \(dy), change \(change)") { step, stage in
+                    if step == 0 { stage.show(8) }
+                    if step == 2 { stage.zoom(5) }
+                    if step >= 7, step < 14 { stage.screen.scroll(CGPoint(x: 100, y: 100), dx: 0, dy: dy, precise: true) }
+                    if change, step == 14 { stage.zoom(4) }
+                }
+            }
+        }
+    }
+
+    func testAWheelDuringAFlightBesideStandingRowsLooksLikeAPaintedOne() throws {
+        for steps in [12, 14, 20, 30, 46] {
+            try compare(steps, of: list("Rect().fill(\"accent\").frame(width: columns == n ? 90 : 20, height: 20)"), carried: 0) { step, stage in
+                if step == 3 { stage.zoom(3, 0) }
+                if step == 8 { stage.zoom(5) }
+                if step >= 11, step < 17 { stage.screen.scroll(CGPoint(x: 100, y: 100), dx: 0, dy: -20, precise: true) }
+            }
+        }
+    }
+
     func testAPhotoThatArrivesDuringAZoomIsShown() throws {
         for steps in [10, 13, 30, 42] {
             let shown = try compare(steps, carried: min(steps, 38) - 5) { step, stage in

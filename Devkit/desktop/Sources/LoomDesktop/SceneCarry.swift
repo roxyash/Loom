@@ -19,6 +19,16 @@ final class SceneCarry {
         let row: Area?
     }
 
+    private struct Scroll {
+        let part: UInt32
+        let element: Element
+        let canvas: Canvas
+        var offset: CGPoint
+        var bar: (part: UInt32, canvas: Canvas, knob: CGRect)?
+        var isHeld = false
+        var hasSlid = false
+    }
+
     private(set) var isOpen = false
     private(set) var flies = false
     private(set) var isLate = false
@@ -33,6 +43,9 @@ final class SceneCarry {
     private var handed = 0
     private var late: [Late] = []
     private var settings: [(parent: UInt32?, setting: Setting)] = []
+    private var scrolls: [Scroll] = []
+    private var slid: (element: Element, offset: CGPoint)?
+    var newRows: [Element] = []
 
     func settle(_ animations: Animations) {
         for piece in flying where !piece.slides && loom_carry_left(piece.part) { animations.forget(piece.element) }
@@ -41,6 +54,10 @@ final class SceneCarry {
         handed = 0
         late.removeAll(keepingCapacity: true)
         settings.removeAll(keepingCapacity: true)
+        scrolls.removeAll(keepingCapacity: true)
+        newRows.removeAll(keepingCapacity: true)
+        noteSlide(animations)
+        slid = nil
     }
 
     func begin(at time: Double, changes: Bool, if isPlain: Bool) {
@@ -50,7 +67,7 @@ final class SceneCarry {
         open.removeAll(keepingCapacity: true)
         guard isOpen else { return }
         loom_carry_begin({ time in
-            RenderWindows.current.screen?.clock.follow(time)
+            RenderWindows.current.screen?.passes(at: time) ?? false
         }, { curve, elapsed in
             RenderWindows.current.screen?.painter.carry.progress(of: curve, after: elapsed) ?? 1
         }, {
@@ -114,7 +131,48 @@ final class SceneCarry {
         loom_carry_leave()
     }
 
-    func rest() { if isOpen { loom_carry_rest() } }
+    func enter(contentOf e: Element, _ canvas: Canvas, at place: Affine, slides: Bool) {
+        if e.kind == .scroll { scrolls.append(Scroll(part: parts, element: e, canvas: canvas, offset: e.scrollOffset)) }
+        enter(place.area(.zero), flying: slides ? e : nil, by: place.a, slides: slides)
+    }
+
+    func enter(barOf e: Element, _ knob: CGRect, _ canvas: Canvas) {
+        if let index = scrolls.lastIndex(where: { $0.element === e }) { scrolls[index].bar = (parts, canvas, knob) }
+        enter(canvas.t.area(knob))
+    }
+
+    func rest() {
+        hold()
+        if isOpen { loom_carry_rest() }
+    }
+
+    func hold() {
+        guard isOpen else { return }
+        if isLate, scrolls.contains(where: \.hasSlid) { return halt() }
+        for index in scrolls.indices where isLate || open.contains(scrolls[index].part) { scrolls[index].isHeld = true }
+    }
+
+    var scrolling: Element? { loom_carry_slides() ? slid?.element : nil }
+
+    private func noteSlide(_ animations: Animations) {
+        guard let slid, !loom_carry_slides() else { return }
+        animations.showed(slid.element, at: slid.offset)
+    }
+
+    func slide(_ e: Element, knob: CGRect?, _ animations: Animations) -> Bool {
+        noteSlide(animations)
+        guard let index = scrolls.firstIndex(where: { $0.element === e }), index == scrolls.lastIndex(where: { $0.element === e }) else { return false }
+        let scroll = scrolls[index]
+        func top(_ offset: CGPoint) -> Double { scroll.canvas.scrolled(offset, slid: .zero).ty }
+        guard !scroll.isHeld, scroll.offset.x == e.scrollOffset.x, (scroll.bar == nil) == (knob == nil), loom_carry_slide(scroll.part, top(e.scrollOffset) - top(scroll.offset)) else { return false }
+        if let bar = scroll.bar, let knob {
+            guard knob.minX == bar.knob.minX, knob.size == bar.knob.size, loom_carry_slide(bar.part, bar.canvas.t.area(knob).top - bar.canvas.t.area(bar.knob).top) else { return false }
+            scrolls[index].bar?.knob = knob
+        }
+        (scrolls[index].offset, scrolls[index].hasSlid) = (e.scrollOffset, true)
+        slid = (e, e.scrollOffset)
+        return true
+    }
 
     func halt() {
         guard isOpen else { return }
@@ -165,5 +223,32 @@ final class SceneCarry {
         if piece.row != nil { leave() }
         (isOpen, isResuming, isLate) = (false, false, false)
         open.removeAll(keepingCapacity: true)
+    }
+}
+
+extension Screen {
+    func slidesInPlace(_ e: Element) -> Bool {
+        guard parent == nil, !awaitsFrame, nested.isEmpty, slides.isEmpty, elasticEdge == nil, documentLiveScroll == nil, painter.rowPins == nil, painter.field == nil, focused == nil,
+              overlayEffects.count == 0, !session.awaitsRows, painter.slides(e) else { return false }
+        RenderWindows.current.fly()
+        return true
+    }
+
+    func passes(at time: Double) -> Bool {
+        clock.follow(time)
+        guard let scroll = painter.carry.scrolling else { return true }
+        let content = scroll.contentSize, offset = scroll.scrollOffset, generation = session.rowGeneration
+        let built = runtime.lazyForEaches.map { (rows: $0, span: $0.realizedSpan) }
+        relayout()
+        guard scroll.contentSize == content, scroll.scrollOffset == offset, built.allSatisfy({ Self.holds($0.rows, $0.span) }) else { return false }
+        if generation != session.rowGeneration { painter.meetRows(in: runtime.lazyForEaches) }
+        guard painter.newRowsStayOutside, !session.runAppearanceHandlers(), !runtime.publishGeometry(feedback: .heldUntilSettled) else { return false }
+        loadMore.check(runtime) { _ = runtime.handle("loadMore", [.string($0)]) }
+        return !runtime.hasPendingChanges
+    }
+
+    private static func holds(_ rows: Element, _ span: ClosedRange<Int>?) -> Bool {
+        guard let span else { return true }
+        return rows.realizedSpan.map { $0.lowerBound <= span.lowerBound && $0.upperBound >= span.upperBound } == true
     }
 }
