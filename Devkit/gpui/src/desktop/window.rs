@@ -207,7 +207,7 @@ pub fn staged_at() -> f64 {
 
 fn carried_frame(window: &mut Window, cx: &mut App) -> Option<stage::Scene> {
     let time = now();
-    if ASKED.get() || PENDING.with_borrow(|p| p.redraw) || PACED.get().is_some_and(|due| time >= due) || !window.is_visible() || access::is_active() {
+    if ASKED.get() || PENDING.with_borrow(|p| p.redraw) || PACED.get().is_some_and(|due| time >= due) || !window.is_visible() || window.is_a11y_active() || access::is_active() {
         return None;
     }
     let carried = stage::carry::carried(time)?;
@@ -1771,6 +1771,9 @@ mod tests {
         stage::carry::loom_carry_enter(stage::carry::LoomPart { x: 200. * progress, width: 40., height: 40., margin: 60., is_seen: true, ..Default::default() });
         stage::loom_quad((200. * progress) as f32, 0., 40., 40., 0., 0., 0., 0., 0xff00_00ff, 0., 0);
         stage::carry::loom_carry_leave();
+        if access::loom_access_active() {
+            access::place_for_test((200. * progress) as f32);
+        }
         paint_photo();
         if progress < 1. {
             loom_host_fly();
@@ -1790,6 +1793,10 @@ mod tests {
     }
 
     fn flights(asks: Option<(u32, &[fn()])>, ticks: bool) -> Vec<(u32, u32)> {
+        flights_heard(asks, ticks, None).into_iter().map(|(painted, shown, _)| (painted, shown)).collect()
+    }
+
+    fn flights_heard(asks: Option<(u32, &[fn()])>, ticks: bool, listener: Option<(u32, bool, bool)>) -> Vec<(u32, u32, Vec<f32>)> {
         extern "C" fn tick() -> f64 {
             TEST_TIME.get().unwrap_or_default()
         }
@@ -1821,17 +1828,48 @@ mod tests {
                     });
                 }
                 TEST_TIME.set(Some(10. + f64::from(frame) / 120.));
+                if listener.is_some_and(|(_, _, paints)| paints) {
+                    visual.update(|window, cx| {
+                        loom_host_redraw();
+                        settle(window, cx);
+                    });
+                }
+                if let Some((_, waits, _)) = listener.filter(|(from, ..)| *from == frame) {
+                    visual.simulate_accessibility_activation();
+                    if waits {
+                        visual.run_until_parked();
+                    }
+                }
                 visual.platform_window().simulate_scheduled_frame();
                 visual.run_until_parked();
-                (PREPARED.get() - before.0, surface::snapshot().frames - before.1)
+                (PREPARED.get() - before.0, surface::snapshot().frames - before.1, access::shown_places())
             })
             .collect();
         drop(visual);
         drop(cx);
         forget();
+        access::reset();
         surface::recycle();
         TEST_TIME.set(None);
         counts
+    }
+
+    #[test]
+    fn a_screen_reader_hears_the_places_of_every_frame_of_a_flight() {
+        for ticks in [false, true] {
+            for from in [1, 3] {
+                for waits in [false, true] {
+                    let heard = |paints| flights_heard(None, ticks, Some((from, waits, paints)));
+                    let (carried, painted) = (heard(false), heard(true));
+                    for (frame, (carried, painted)) in (1..).zip(carried.iter().zip(&painted)) {
+                        let name = format!("ticks {ticks} from {from} waits {waits} frame {frame}");
+                        assert_eq!(carried.2, painted.2, "{name}");
+                        assert_eq!(carried.0 > 0, frame > from && frame <= 6, "{name}");
+                        assert_eq!(carried.2.len(), usize::from(frame > from), "{name}");
+                    }
+                }
+            }
+        }
     }
 
     #[test]
