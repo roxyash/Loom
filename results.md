@@ -19,4 +19,4 @@ So in the others the painter is only 22 %, GPUI is 72 %. Two throwaway switches 
 - `TRY=carry`: a view with a transition is painted in place in the kept scene of the zoom (`SceneCarry.live(inPlace:)`), so strip steps need no painter for the rest. One mechanism, on check-base-2.
 - `TRY=still`: stretches of the scene that are the same as in the frame before are painted as cached GPUI views, with `stage::Steps`, which main has for spinners.
 
-building the package of base, since 16:51 UTC
+building the packages of base and of the two switches, since 16:57 UTC (both libraries are built, the Swift parts are being compiled)
