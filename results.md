@@ -5,7 +5,8 @@ Newest first. Machine: x86_64, 4 cores, Ubuntu 24.04, Swift 6.2.3 of the image s
 ## 2. Tests, code of check-notes-1
 - `cargo test --lib --features capture` on d5d9531b: 852 passed, 0 failed, 13 ignored (342.91 s beside three builds). `a_sound_is_decoded_once_and_broken_data_is_not_kept`, known to fail on main, passes here.
 - The five commits of check-carry-2 (7de3d2e9) are cherry-picked: the notes port keeps the same causes that end a kept scene. One conflict, `Painter.fly`, solved by hand. State now: 20bb57fd. Because of this the package `carry` in this file is check-carry-2 (7de3d2e9), not 3d4908ee: so the two differ only in the notes.
-- SceneCarryTests and the LoomDesktop suite: being built.
+- SceneCarryTests on 20bb57fd (debug, one process for each test): 5 of 5 pass, carried pictures equal painted ones.
+- Complete LoomDesktop suite: running.
 
 ## 1. Compile (13:02 UTC)
 - Rust, debug with tests, `cargo test --locked --lib --features capture --no-run`: 96373ede compiles as it is, no error.
