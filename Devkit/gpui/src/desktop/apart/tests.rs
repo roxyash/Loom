@@ -5,7 +5,7 @@ use crate::desktop::{
     window::{forget, install_hooks, loom_host_redraw, screen_view},
 };
 use gpui::{
-    BgraImage, Bounds, DevicePixels, DrawOutcome, GpuSpecs, HeadlessAtlas, ImageFrame, NoopTextSystem, PlatformAtlas, Point, RenderImage, Scene,
+    AppContext, BgraImage, Bounds, DevicePixels, DrawOutcome, GpuSpecs, HeadlessAtlas, ImageFrame, NoopTextSystem, PlatformAtlas, Point, RenderImage, RequestFrameOptions, Scene,
     TestAppContext, VisualTestContext, point, px, size,
 };
 use std::{
@@ -323,4 +323,59 @@ fn a_painter_that_panics_gives_the_window_back_to_main() {
     assert!(!is_running(id));
     close(id);
     stage::reset();
+}
+
+#[test]
+fn an_uncovered_window_shows_its_last_frame_after_the_painter_ended() {
+    extern "C" fn frame(_: f32, _: f32, _: f32, _: f64) {
+        stage::loom_quad(0., 0., 400., 300., 0., 0., 0., 0., 0xff00_00ff, 0., 0);
+    }
+    extern "C" fn mouse(_: u32, _: f32, _: f32, _: u32, _: u32, _: u32) {}
+    extern "C" fn scroll(_: f32, _: f32, _: f32, _: f32, _: bool) {}
+    extern "C" fn key(_: u32, _: u32, _: u32) {}
+
+    let _guard = exclusive();
+    forget();
+    surface::recycle();
+    install_hooks(frame, mouse, scroll, key);
+    let mut cx = TestAppContext::builder()
+        .with_text_system(gpui_platform::current_text_system())
+        .with_renderer_factory(|| Ok(Some(Box::new(gpui_renderer_cpu::CpuHeadlessRenderer::new()))))
+        .build();
+    let handle = cx.open_headless_window(extent(), |window, cx| cx.new(|cx| screen_view(window, cx))).unwrap();
+    let mut visual = VisualTestContext::from_window(handle.into(), &cx);
+    let id = handle.window_id();
+    let mut draw = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| {
+            window.refresh();
+            window.draw(cx).clear(cx);
+        })
+    };
+    let red = |cx: &mut VisualTestContext| {
+        let bytes = cx.update(|window, _| window.render_to_image().unwrap().into_bytes());
+        bytes.chunks(4).filter(|pixel| *pixel == [0, 0, 255, 255]).count()
+    };
+    draw(&mut visual);
+    let whole = red(&mut visual);
+    assert!(whole > 100_000, "{whole}");
+
+    let (_paper, link) = painter();
+    keep(id, Some(link));
+    draw(&mut visual);
+    assert_eq!(with_link(id, |link| link.slot.last()), Some(1));
+    with_link(id, |link| link.slot.close());
+    assert!(!is_running(id));
+    let asked = || host::Pane::whole(id, RequestFrameOptions { require_presentation: true, ..RequestFrameOptions::default() }).force_render;
+    let is_asked = asked();
+    if is_asked {
+        draw(&mut visual);
+    }
+    let shown = red(&mut visual);
+    let is_asked_again = asked();
+    drop(visual);
+    drop(cx);
+    close(id);
+    forget();
+    surface::recycle();
+    assert_eq!((is_asked, is_asked_again, shown), (true, false, whole));
 }

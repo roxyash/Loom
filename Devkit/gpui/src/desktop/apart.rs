@@ -122,6 +122,10 @@ fn is_running(id: WindowId) -> bool {
     with_link(id, |link| !link.slot.is_closed()).unwrap_or(false)
 }
 
+fn has_ended(id: WindowId) -> bool {
+    with_link(id, |link| link.slot.is_closed()).unwrap_or(false)
+}
+
 fn requested(id: WindowId, shows_again: bool, frame: impl FnOnce()) {
     let last = with_link(id, |link| link.slot.last());
     frame();
