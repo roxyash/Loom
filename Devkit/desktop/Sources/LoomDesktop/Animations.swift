@@ -738,6 +738,7 @@ final class Animations {
         var played: Rest?
         var shownOpacity: Double?
         var arrival: Int?
+        var dress = (rounds: false, inks: false)
         var center: Track<CGPoint>, size: Track<CGSize>, opacity: Track<Double>, turn: Track<Turn>
         var radii: Track<Radii>, fill: Track<Tone>, border: Track<Double>, edge: Track<Tone>, blur: Track<Double>
         var path: MorphingPath, stroke: Track<StrokeTrim>, sides: Track<[CGRect]>, shadow: MovingShadow
@@ -788,9 +789,9 @@ final class Animations {
 
         var running: Bool { center.running || size.running || dressing }
 
-        var dressing: Bool { radii.running || changesInk }
+        var dressing: Bool { radii.running || isInking }
 
-        var changesInk: Bool {
+        var isInking: Bool {
             opacity.running || turn.running || fill.running || border.running || edge.running || blur.running || path.running || stroke.running || sides.running || shadow.running
         }
     }
@@ -844,6 +845,7 @@ final class Animations {
     private(set) var lag = 0.0
     private var mediaOffset = 0.0
     private var tail = 0.0
+    private var aimed: Motion?
     private var pace: Pace?
     weak var reordered: Element?
     var holdsStill: ((Element) -> Bool)?
@@ -970,9 +972,9 @@ final class Animations {
     var onlyFlies: Bool { timed.isEmpty && matching.isEmpty }
 
     func flies(_ e: Element) -> Bool {
-        guard lag == 0, tail == 0, let motion = motion(of: e) else { return false }
-        guard motion.frames == nil, motion.settling == nil, !motion.changesInk else { return false }
-        return !motion.radii.running || (e.renderObject as? Look).map { $0.isPlain && $0.isFrameOnly } == true
+        guard lag == 0, tail == 0, let motion = aimed.flatMap({ $0.link === e.link ? $0 : nil }) ?? motion(of: e) else { return false }
+        guard motion.frames == nil, motion.settling == nil, !motion.dress.inks else { return false }
+        return !motion.dress.rounds || (e.renderObject as? Look).map { $0.isPlain && $0.isFrameOnly } == true
     }
 
     func isSliding(_ e: Element) -> Bool { lag == 0 && tail == 0 && slides[ObjectIdentifier(e)]?.element === e }
@@ -1000,6 +1002,7 @@ final class Animations {
     func slides(_ e: Element) -> Bool { motions[ObjectIdentifier(e)]?.center.running == true }
 
     func forget(_ e: Element) {
+        aimed = nil
         if motions.removeValue(forKey: ObjectIdentifier(e))?.paint == paint { painted -= 1 }
         left[ObjectIdentifier(e)] = nil
         e.children.forEach(forget)
@@ -1036,6 +1039,7 @@ final class Animations {
     private func track(_ e: Element, _ look: Shown) -> Motion {
         let made = Motion(e, look)
         keep(made)
+        aimed = made
         if let old = motions.updateValue(made, forKey: ObjectIdentifier(e)), old.paint == paint { painted -= 1 }
         return made
     }
@@ -1146,6 +1150,7 @@ final class Animations {
             return present(made, look, running: made.running)
         }
         keep(motion)
+        aimed = motion
         motion.rest = nil
         guard lag == 0 else { return present(motion, motion.look(model(), at: time), running: motion.running) }
         let tail = trail(e, time)
@@ -1197,7 +1202,8 @@ final class Animations {
             let trim = motion.stroke.aim(StrokeTrim(s.stroke), dress, at: time, keeps: keeps, tail: tail)
             if motion.stroke.running { out.pathStroke = trim }
         }
-        let dressing = motion.dressing
+        motion.dress = (motion.radii.running, motion.isInking)
+        let dressing = motion.dress.rounds || motion.dress.inks
         motion.kept = dressing ? nil : (rest, KeptLook(out))
         return present(motion, out, running: moves || dressing)
     }
