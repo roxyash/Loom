@@ -5,6 +5,11 @@ Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image 
 ## State 17:50 UTC
 Building since 17:50: Release package of check-all-2 (it type checks). Rust tests and the Swift tests of rows and scenes beside it.
 
+## 5. Swift tests of check-all-2 ce84d264, debug, each class or test in a process of its own (scripts/classes.sh)
+58 processes: RowBandTests 12, RowReplayTests, TransitionTests 38, AnimationTests 125, MatchedGeometryTests 24, RestingPaintTests 8, PinnedHeaderTests 28, BlendReachTests 6 and every test of SceneCarryTests. All pass except my new test, see the next point. logs/swift/classes-all2.txt. The complete suite did not run.
+
+**A fault that is in main 5985f907 already, found by the new test: a zoom that starts while the list scrolls shows tiles at their old size.** 3 columns, a wheel in every step from step 1, a change to 5 columns at step 6: from step 9 on three tiles that the wheel brings in are drawn 146 wide in place of 93, up to 8000 pixels of 153600 with a difference of up to 219. Only when rows are reused (`reusesRows`, the way the app runs), against the same window that paints all rows. Main alone: probe/ProbeTests.swift, probe/main-9-*.png. check-all-2 with and without bands and with and without a kept scene shows the same picture as each other, so none of the pieces brings or changes it. Not repaired here: it is main's, and the three scenes do not reach it. What I read, not proved: a tile outside the window that is painted ends its motion there (cull), a row that is passed over (isAway) keeps it.
+
 ## 4. check-all-2 = check-proof-2 f6a1e743 + search + boxes + second thread + check-fling-5 a531f009, one commit each
 Search, boxes and thread go onto the newest zoom without a conflict (`check-all-2-no-fling` = 55c73515, the same without the fling). The fling is five of its six commits, folded into one:
 | place | how |
