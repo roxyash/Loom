@@ -35,6 +35,66 @@ No step differs anywhere, so the shared atlas moved no photo in these scenes. Th
 
 Later rounds of media-grid-zoom ran beside six callgrind processes, and there single steps (2, 26, 74, 98, 122) differ, main against main too: 238 and 236 of 240 equal; fixed 239, 239, 237, 236, 238; f0481c48 236. The raw pictures (steps 2, 26, 74, 98 were kept) differ in whole cells by up to 198 levels. Step 74 of main and main again was looked at: photos that are not decoded yet, the box in their place is visible. That is load, not the branch. QUIET
 
+## 4. Counts of the main thread
+
+M user instructions per step, all 240 steps, `scripts/counts.sh` (`tools/count.sh PKG:SCENE`), raw numbers in raw/.
+
+media-grid-zoom
+
+| | mean | to main | median | p95 | p99 | max |
+|---|---|---|---|---|---|---|
+| main | 12.675 | +0.00 % | 12.017 | 19.87 | 39.87 | 46.54 |
+| main again | 12.703 | +0.22 % | 12.282 | 19.57 | 39.86 | 46.54 |
+| a03b77df | 12.471 | -1.61 % | 12.142 | 19.27 | 39.81 | 46.08 |
+| f0481c48 | 12.451 | -1.77 % | 11.937 | 19.15 | 39.84 | 46.12 |
+
+media-grid-fling
+
+| | mean | to main | median | p95 | p99 | max |
+|---|---|---|---|---|---|---|
+| main | 5.319 | +0.00 % | 4.418 | 9.04 | 10.07 | 14.18 |
+| main again | 5.346 | +0.51 % | 4.428 | 9.05 | 10.58 | 14.18 |
+| a03b77df | 5.222 | -1.82 % | 4.347 | 8.90 | 10.65 | 13.99 |
+| f0481c48 | 5.196 | -2.31 % | 4.357 | 8.71 | 10.29 | 11.99 |
+
+search-typing
+
+| | mean | to main | median | p95 | p99 | max |
+|---|---|---|---|---|---|---|
+| main | 9.920 | +0.00 % | 7.547 | 30.06 | 45.59 | 51.86 |
+| main again | 9.920 | +0.00 % | 7.542 | 30.03 | 45.59 | 51.85 |
+| a03b77df | 9.921 | +0.02 % | 7.551 | 30.04 | 45.60 | 51.85 |
+| f0481c48 | 9.924 | +0.04 % | 7.552 | 30.03 | 45.59 | 51.89 |
+
+chat-stream-burst
+
+| | mean | to main | median | p95 | p99 | max |
+|---|---|---|---|---|---|---|
+| main | 13.278 | +0.00 % | 9.903 | 23.87 | 24.76 | 128.83 |
+| main again | 13.280 | +0.01 % | 9.903 | 23.86 | 24.76 | 128.79 |
+| a03b77df | 13.282 | +0.03 % | 9.903 | 23.87 | 24.77 | 128.85 |
+| f0481c48 | 13.280 | +0.02 % | 9.905 | 23.87 | 24.76 | 128.82 |
+
+sticker-grid-fling
+
+| | mean | to main | median | p95 | p99 | max |
+|---|---|---|---|---|---|---|
+| main | 8.375 | +0.00 % | 10.110 | 16.55 | 18.09 | 18.53 |
+| main again | 8.377 | +0.02 % | 10.114 | 16.56 | 18.09 | 18.53 |
+| a03b77df | 8.379 | +0.04 % | 10.122 | 16.56 | 18.10 | 18.54 |
+| f0481c48 | 8.377 | +0.02 % | 10.112 | 16.55 | 18.08 | 18.54 |
+
+chat-fling-live
+
+| | mean | to main | median | p95 | p99 | max |
+|---|---|---|---|---|---|---|
+| main | 8.225 | +0.00 % | 7.475 | 15.62 | 29.31 | 136.63 |
+| main again | 8.226 | +0.01 % | 7.463 | 15.60 | 29.30 | 136.68 |
+| a03b77df | 8.228 | +0.05 % | 7.483 | 15.61 | 29.30 | 136.64 |
+| f0481c48 | 8.229 | +0.06 % | 7.485 | 15.61 | 29.31 | 136.65 |
+
+REPEATS
+
 ## 7a. With the calm commit, check-boxes-2 = a88fc05d (16080139 cherry-picked on check-boxes-1)
 
 Cherry-picked without a conflict, compiles. Rust library tests: 860 listed, 847 passed, 0 failed, 13 ignored. This run also has all of check-boxes-1 in it.
