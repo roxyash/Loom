@@ -2,8 +2,27 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
-## State 17:47 UTC
-The round ends (READ-FIRST.md). check-all-0 and check-all-1 are joined and pushed, their pictures and counts are left out. Joining check-all-2 now: check-proof-2 f6a1e743, search, boxes, second thread, check-fling-5 a531f009. The Release package of main 5985f907 is built (2863 s).
+## State 17:50 UTC
+Building since 17:50: Release package of check-all-2 (it type checks). Rust tests and the Swift tests of rows and scenes beside it.
+
+## 4. check-all-2 = check-proof-2 f6a1e743 + search + boxes + second thread + check-fling-5 a531f009, one commit each
+Search, boxes and thread go onto the newest zoom without a conflict (`check-all-2-no-fling` = 55c73515, the same without the fling). The fling is five of its six commits, folded into one:
+| place | how |
+|---|---|
+| 5a25c780, a quad under an opaque picture | left out, the boxes do the same and more. hidden.rs needs nothing of it |
+| who decides, the kept scene or the band | **the kept scene asks first.** drawBand steps aside while a kept scene is open, painted in place, late or resumed (SceneCarry.isBusyWithScene). A band copies rows with cut clips by the last frame, a kept scene needs whole items with their own places. A band that stepped aside is not taken up again: it needs the number of the frame right before |
+| media.rs, retire_idle | both: a picture that keeps all its variants is passed over first, then the comparison of the boxes |
+| replay.rs, loom_host.h, stage.rs begin | both |
+| window.rs, restage | carried frame or painted frame, then "is it the same", then the painter thread, and only when nobody took it the kept ground. With a thread there is no ground: main's own scene is not shown |
+| Painter.swift, isAway | both: the note for the band and passOver for the kept scene |
+| Painter.swift, frame start | the lines of the search, news and framePins, the kept scene |
+| Frame::clear | also sets the number of a frame to 0, a moved frame has no stretch that is known |
+
+Faults that only the sum has, or that were in a piece, repaired in that commit:
+- A box at the end of the kept ground was hidden by the photo after it, and stayed hidden when that photo went. The next item is now only asked inside the painted stretch. Test in ground_tests.
+- `mark` of the search in a page (FoundText.swift) forgot the rows but not the bands. Read, no test.
+- Enlarged pictures are not swept in a frame over a kept ground (nothing marks them there). Read, no test.
+New test for both together: testAWheelDuringAZoomAndAZoomDuringAFlingLookLikePaintedRows.
 
 ## 3. Rust library tests, `cargo test --lib --features capture`, 4 processes (scripts/shards.sh)
 | | listed | passed | failed | ignored |
