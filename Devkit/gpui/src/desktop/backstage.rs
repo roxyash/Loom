@@ -112,7 +112,7 @@ impl Easel {
         let resize = self.on_resize.take();
         if let Some(mut resize) = resize {
             resize(size, scale);
-            self.on_resize.set(Some(resize));
+            *self.on_resize.borrow_mut() = Some(resize);
         }
     }
 
@@ -120,7 +120,7 @@ impl Easel {
         let draw = self.on_frame.take();
         if let Some(mut draw) = draw {
             draw(RequestFrameOptions { force_render: true, require_presentation: true, ..Default::default() });
-            self.on_frame.set(Some(draw));
+            *self.on_frame.borrow_mut() = Some(draw);
         }
     }
 }
@@ -158,8 +158,8 @@ impl PlatformWindow for Canvas {
     fn is_subpixel_rendering_supported(&self) -> bool { self.easel.renderer.borrow().supports_dual_source_blending() }
     fn supports_backdrop_effects(&self) -> bool { self.easel.renderer.borrow().supports_backdrop_effects() }
     fn gpu_specs(&self) -> Option<GpuSpecs> { self.easel.renderer.borrow().gpu_specs() }
-    fn on_request_frame(&self, callback: OnFrame) { self.easel.on_frame.set(Some(callback)) }
-    fn on_resize(&self, callback: OnResize) { self.easel.on_resize.set(Some(callback)) }
+    fn on_request_frame(&self, callback: OnFrame) { *self.easel.on_frame.borrow_mut() = Some(callback) }
+    fn on_resize(&self, callback: OnResize) { *self.easel.on_resize.borrow_mut() = Some(callback) }
     fn bounds(&self) -> Bounds<Pixels> { Bounds::new(Point::default(), self.easel.size.get()) }
     fn window_bounds(&self) -> WindowBounds { WindowBounds::Windowed(self.bounds()) }
     fn content_size(&self) -> Size<Pixels> { self.easel.size.get() }
