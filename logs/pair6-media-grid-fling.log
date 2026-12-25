@@ -1,0 +1,11 @@
+media-grid-fling run main+ rc 0 109 s, main 82acdb12ee65ec7c85c06c8ceb6577f613452057
+media-grid-fling run main rc 0 110 s, main 82acdb12ee65ec7c85c06c8ceb6577f613452057
+media-grid-fling run notes6 rc 0 110 s, notes6 6553ab367db3fb47d410de7f415f7bca70184177 + 71ebcdc1
+main: 240 of 240 steps, 30 before them, 240 different pictures, size ['1800', '1360']
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+== main+ against main: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff {'f': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== notes6 against main: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {'a': 240}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle

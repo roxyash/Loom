@@ -1,0 +1,43 @@
+sticker-grid-fling run main2 rc 0 107 s, main 82acdb12ee65ec7c85c06c8ceb6577f613452057
+sticker-grid-fling run main+ rc 0 107 s, main 82acdb12ee65ec7c85c06c8ceb6577f613452057
+sticker-grid-fling run notes6 rc 0 107 s, notes6 6553ab367db3fb47d410de7f415f7bca70184177 + 71ebcdc1
+sticker-grid-fling run notes6+ rc 0 107 s, notes6 6553ab367db3fb47d410de7f415f7bca70184177 + 71ebcdc1
+sticker-grid-fling run main2+ rc 0 107 s, main 82acdb12ee65ec7c85c06c8ceb6577f613452057
+sticker-grid-fling run main rc 0 107 s, main 82acdb12ee65ec7c85c06c8ceb6577f613452057
+main: 240 of 240 steps, 30 before them, 129 different pictures, size ['520', '1360']
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffififififififififififififififififififif
+== main+ against main: equal in 96 of 240, others [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 58, 60, 62, 64, 66, 68, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 106, 108, 110, 112, 114, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 136, 138, 140, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 154, 156, 158, 160, 162, 164, 166, 168, 170, 172, 174, 176, 178, 180, 182, 184, 186, 188, 190, 191, 192, 193, 194, 195]
+  kinds fffffffffffffffffffffffffffffffffffffffffffffffffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififi {'f': 163, 'i': 77}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+  step 0 f: 238874 pixels differ, largest channel step 243, inside [14, 45, 517, 1359]
+  step 10 f: 14468 pixels differ, largest channel step 171, inside [25, 109, 494, 1359]
+  step 48 f: 251466 pixels differ, largest channel step 243, inside [14, 40, 517, 1359]
+  step 100 f: 253123 pixels differ, largest channel step 243, inside [14, 40, 517, 1353]
+== main2 against main: equal in 96 of 240, others [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 58, 60, 62, 64, 66, 68, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 106, 108, 110, 112, 114, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 136, 138, 140, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 154, 156, 158, 160, 162, 164, 166, 168, 170, 172, 174, 176, 178, 180, 182, 184, 186, 188, 190, 191, 192, 193, 194, 195]
+  kinds fffffffffffffffffffffffffffffffffffffffffffffffffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififi {'f': 163, 'i': 77}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+  step 0 f: 238874 pixels differ, largest channel step 243, inside [14, 45, 517, 1359]
+  step 10 f: 14468 pixels differ, largest channel step 171, inside [25, 109, 494, 1359]
+  step 48 f: 251466 pixels differ, largest channel step 243, inside [14, 40, 517, 1359]
+  step 100 f: 253123 pixels differ, largest channel step 243, inside [14, 40, 517, 1353]
+== main2+ against main: equal in 240 of 240, others []
+  kinds ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffififififififififififififififififififif {'f': 164, 'i': 76}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+  step 0 f: 0 pixels differ, largest channel step 0, inside None
+  step 10 f: 0 pixels differ, largest channel step 0, inside None
+  step 48 f: 0 pixels differ, largest channel step 0, inside None
+  step 100 f: 0 pixels differ, largest channel step 0, inside None
+== notes6 against main: equal in 96 of 240, others [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 58, 60, 62, 64, 66, 68, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 106, 108, 110, 112, 114, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 136, 138, 140, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 154, 156, 158, 160, 162, 164, 166, 168, 170, 172, 174, 176, 178, 180, 182, 184, 186, 188, 190, 191, 192, 193, 194, 195]
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiai {'a': 163, 'i': 77}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+  step 0 a: 238874 pixels differ, largest channel step 243, inside [14, 45, 517, 1359]
+  step 10 a: 14468 pixels differ, largest channel step 171, inside [25, 109, 494, 1359]
+  step 48 a: 251466 pixels differ, largest channel step 243, inside [14, 40, 517, 1359]
+  step 100 a: 253123 pixels differ, largest channel step 243, inside [14, 40, 517, 1353]
+== notes6+ against main: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaia {'a': 164, 'i': 76}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+  step 0 a: 0 pixels differ, largest channel step 0, inside None
+  step 10 a: 0 pixels differ, largest channel step 0, inside None
+  step 48 a: 0 pixels differ, largest channel step 0, inside None
+  step 100 a: 0 pixels differ, largest channel step 0, inside None

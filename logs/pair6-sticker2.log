@@ -1,0 +1,15 @@
+sticker-grid-fling run main rc 0 99 s, main 82acdb12ee65ec7c85c06c8ceb6577f613452057
+sticker-grid-fling run main+ rc 0 100 s, main 82acdb12ee65ec7c85c06c8ceb6577f613452057
+sticker-grid-fling run notes6 rc 0 100 s, notes6 6553ab367db3fb47d410de7f415f7bca70184177 + 71ebcdc1
+sticker-grid-fling run notes6+ rc 0 100 s, notes6 6553ab367db3fb47d410de7f415f7bca70184177 + 71ebcdc1
+main: 240 of 240 steps, 30 before them, 128 different pictures, size ['520', '1360']
+  kinds fffffffffffffffffffffffffffffffffffffffffffffffffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififi
+== main+ against main: equal in 240 of 240, others []
+  kinds fffffffffffffffffffffffffffffffffffffffffffffffffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififffffffffffifififififififififififififififififififi {'f': 163, 'i': 77}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== notes6 against main: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiai {'a': 163, 'i': 77}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle
+== notes6+ against main: equal in 240 of 240, others []
+  kinds aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaaaaaaaaaaaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiai {'a': 163, 'i': 77}
+  m moved, a full because asked, c full because the kept scene could not, f full, i idle

@@ -2,6 +2,37 @@
 
 Newest first. Machine: x86_64, 4 cores, Ubuntu 24.04, Swift 6.2.3 of the image swift:6.2.3-noble, Rust 1.100.0.
 
+## 8. Final state: check-notes-6 (1f257a26)
+Counts, `count.sh notes6:SCENE`, main and main2 from the runs above, M instructions of the main thread, 240 steps:
+
+| scene | main | main2 | notes6 | mean to main | p99 main / notes6 | max main / notes6 |
+|---|---|---|---|---|---|---|
+| media-grid-zoom | 12.680 | 12.665 | 8.295 | -34.6 % | 39.89 / 41.40 | 46.55 / 48.64 |
+| media-grid-fling | 17.203 | 17.258 | 17.244 | +0.2 %, inside main2 | 22.54 / 22.42 | 24.31 / 24.73 |
+| search-typing | 10.890 | 10.895 | 10.944 | +0.5 % | 46.65 / 46.69 | 52.78 / 52.92 |
+| chat-fling-live | 9.050 | 9.050 | 9.070 | +0.2 % | 30.12 / 30.15 | 137.43 / 137.40 |
+| sticker-grid-fling | 15.338 | 15.334 | 15.369 | +0.2 % | 29.02 / 29.07 | 29.77 / 29.82 |
+
+Zoom: median 4.931 against 12.066, change frames 32.318 against 32.388, step after them 14.574 against 16.211.
+
+Goal of the task: mean far under main YES, change frames not above main YES (-0.2 %), p99 NO (+3.8 %), max NO (+4.5 %, step 50). Other scenes not dearer than the scatter of main: media-grid-fling yes, the other three NO, by 0.2 to 0.5 %.
+
+Pictures, `pair.sh`, machine idle: media-grid-zoom 240 of 240 in two runs with 179 moved steps, media-grid-fling 240, search-typing 240 (both without moved steps, so they only show that painting is unchanged). sticker-grid-fling and chat-fling-live: main itself has two versions of these scenes. Stickers: 4 of 12 main runs and 2 of 6 notes6 runs show the second, no third one. Chat: 1 of 4 main runs in the last round shows the second, notes6 equals the other three.
+
+Tests on 1f257a26: `cargo test --lib --features capture` 852 pass, 0 fail, 13 ignored. LoomDesktopTests 3534, 0 fail, 2 skipped, with 8 of 8 SceneCarryTests. testATurnedPictureAndAFadeReachTheScreen passes on the idle machine, its earlier failures came with a loaded one.
+
+### For check-carry-4 (c96cba68), by READING only, not built and not run
+It contains the notes commit and d5d9531b, but three places look as they did here before the fix:
+1. Painter.swift:930 and :1009 still ask `carry.isLate`: photos inside a late part are asked for a step early. Fix here: 7da66731.
+2. SceneCarry.swift:51 still forgets the parts that left after the change was recorded: wrong pictures from step 217 on here. Fix and test: 1f257a26.
+3. Painter.swift:891 still paints every row with pictures while only a scroll slides: media-grid-fling was 6.7 % dearer here. Fix: fdf518e6.
+Merging check-notes-6 into check-carry-4 conflicts in Animations, Painter, SceneCarry, SceneCarryTests and carry.rs, so these three are better taken one by one.
+
+### Not done
+- The root suite, SurfaceLifecycleTests and WindowsClipboardTests did not run. No wall times, no macOS, no Windows.
+- The package carry is check-carry-2 (7de3d2e9), not 3d4908ee.
+- Order of the full steps that remain in the zoom (60 a): 10 changes, wheel steps and steps in which photos are announced. Not split further.
+
 ## 7. check-notes-5 (6553ab36) measured, one more picture bug, fixed on check-notes-6
 Counts, `count.sh notes5:SCENE ...` (main run again for the zoom), M instructions:
 
