@@ -2,6 +2,27 @@
 
 Branch `check-boxes-0` = f0481c48 on main bed25979. Ubuntu 24.04 x86_64, 4 cores, Swift 6.2.3 from the Docker image `swift:6.2.3-noble` (/usr copied to /opt/swift), Rust 1.100.0.
 
+## 6. Correctness, check-boxes-1 = bab29742 (check-boxes-0 plus three commits)
+
+A defect was found and fixed (48c5fc8f): when the atlas has no room for a photo, `paint_image` returns an error and nothing is drawn. On main the box under it stays visible, on f0481c48 it was gone in every frame. Now a photo that failed counts as not opaque, so the box is back in the next painted frame. In the one frame where it fails for the first time the box is still missing; no redraw is asked for that. When this happens in life: the renderer can't allocate a texture (read in gpui, not seen in a run).
+
+Read:
+- The pixels of a `RenderImage` can't change and its id is given once, so a kept answer never becomes stale. A page or a game that changes makes a new picture with a new id for each frame. In the frame where a picture is seen for the first time the box is drawn.
+- Upload into the atlas happens in the same frame, there is no photo that waits for its place. The only way to have none is the error above.
+- wgpu and the processor renderer sample inside the texels of the photo's own tile, so nothing clear from a neighbour gets into its edge.
+- The rounding is `snapped`, the same half toward zero rule as `snap_bounds` in gpui, on the same `settled` edges.
+- `Enlarged` (processor renderer only) paints a photo in the same rounded place.
+
+Tests, new in check-boxes-1:
+- a box comes back when the photo over it goes, moves half away or is replaced by one with a clear part, and six pictures one after the other in the same place as a page or game would give. Scales 1, 1.1, 1.25, 1.5, 1.75, 2. One window of the processor renderer that repaints only the damaged area, against a window where the box is never left out: equal byte for byte in every frame. This is the test for damage.
+- a box is drawn while the photo over it finds no place in the atlas.
+- a photo cut narrower than the box, and a box thinner than a pixel.
+Fractional scales were already in the tests of the branch.
+
+Mutations, `scripts/mutate.py`, tests of `stage::hidden` plus `one_pixel_that_lets_light_through_makes_a_picture_not_opaque`: 13 guards taken out one at a time (same clip, photo outside its clip, opacity, radius, photo area, picture area, opaque, thin box, rounding, first sight, second sight, all blocks, failed photo). Each one fails at least one test. Photo area and thin box failed none before bab29742.
+
+Not tested: damage in the wgpu renderer has no public entry for a test, there only the pictures of section 3 speak.
+
 ## 1. Compile
 
 f0481c48 compiles, no fix was needed: `cargo test --locked --lib --features capture --no-run` in Devkit/gpui, 2 min 47 s.

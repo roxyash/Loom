@@ -1,8 +1,8 @@
 #!/bin/bash
 # pair.sh SCENE TICKS RUN... : pictures of all 240 steps of SCENE, byte for byte against the first RUN. RUN = PKG[+][:NAME=VALUE...], a + is a second run
 # of the same package (main against main+ first: that is the noise). TICKS: steps whose raw pictures are compared pixel by pixel, or -.
-scene=$1; ticks=$2; shift 2; : "${R:=$HOME/r}"; export R T=$(cd "$(dirname "$0")" && pwd); out=$R/shots/$scene; mkdir -p $out $R/tool
-export GPUI_RENDERER=wgpu SWIFT_DETERMINISTIC_HASHING=1 VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1); unset WAYLAND_DISPLAY LP_NO_RAST
+scene=$1; ticks=$2; shift 2; : "${R:=$HOME/r}"; export R T=$(cd "$(dirname "$0")" && pwd); out=$R/shots${GPUI_RENDERER:+-$GPUI_RENDERER}/$scene; mkdir -p $out $R/tool
+export GPUI_RENDERER=${GPUI_RENDERER:-wgpu} SWIFT_DETERMINISTIC_HASHING=1 VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1); unset WAYLAND_DISPLAY LP_NO_RAST
 [ -e $R/tool/hold ] || cc -O2 -o $R/tool/hold $T/hold.c -lX11 || exit 1
 one() {
   IFS=: read -r who sets <<< "$1"; pkg=${who%+}; tag=$(echo "$1" | tr ':=,' '-__'); rm -f $out/$tag.*

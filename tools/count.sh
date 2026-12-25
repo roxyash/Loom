@@ -2,7 +2,8 @@
 # count.sh PKG:SCENE[:NAME=VALUE...] ... : callgrind, user instructions of the main thread, one part per step of the 240 steps
 # JOBS programs at a time (default 2). Numbers: $R/cg/TAG/frames.json, table at the end. LP_NO_RAST=1: the software driver draws nothing.
 : "${R:=$HOME/r}"; export R T=$(cd "$(dirname "$0")" && pwd)
-export GPUI_RENDERER=wgpu LP_NO_RAST=1 SWIFT_DETERMINISTIC_HASHING=1 VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1); unset WAYLAND_DISPLAY
+export GPUI_RENDERER=${GPUI_RENDERER:-wgpu} SWIFT_DETERMINISTIC_HASHING=1 VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1); unset WAYLAND_DISPLAY
+[ "${RAST:-}" = 1 ] || export LP_NO_RAST=1
 mkdir -p $R/cg $R/tool; [ -e $R/tool/start.so ] || cc -shared -fPIC -O2 -o $R/tool/start.so $T/start.c -ldl || exit 1
 [ -e $R/tool/hold ] || cc -O2 -o $R/tool/hold $T/hold.c -lX11 || exit 1
 one() {
