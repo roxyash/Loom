@@ -51,4 +51,5 @@ A merge commit (check-again-0 with check-wheel-15), then six small commits.
 | stage/carry.rs (no conflict shown) | Frame::clear and the new field `time` of a scene | main added both |
 
 ## 1. main 2700c9db and 226f33dd
-Release packages are being built.
+Release packages of both are built (`prepare.sh 226f33dd again`, `prepare.sh 2700c9db main`), no compiler error, nothing had to be fixed. 226f33dd compiles.
+Pictures and counts are next.
