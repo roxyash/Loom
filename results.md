@@ -151,6 +151,19 @@ check-wheel-14 3c82bbc4 (scripts/cg3.sh): tap 12.655 mean, 43.47 p99, 52.00 max,
 
 One number is worse than main: the dearest single frame with a tap, 53.75 against 52.02 (+3.3 %; check-wheel-10 had 52.16).
 
+**Which frame is the dearest one with a tap (53.75)?** Step 6, the frame right after the first change frame, not the press. The finger goes up at step 48z+5, that step is the change frame. Million instructions:
+
+| zoom | press frames (3) | | change frame | | | frame after it | | |
+|---|---|---|---|---|---|---|---|---|
+| | main | wheel-18 | main | wheel-10 | wheel-18 | main | wheel-10 | wheel-18 |
+| 1 | 9.1 to 10.5 | 9.2 to 10.6 | 50.2 | 47.6 | 47.6 | 52.0 | 52.2 | **53.8** |
+| 2 | 16.9 to 17.1 | 17.0 to 17.1 | 47.6 | 43.7 | 43.6 | 23.3 | 23.3 | 25.0 |
+| 3 | 10.9 to 11.4 | 10.9 to 11.3 | 37.4 | 33.9 | 33.8 | 17.3 | 17.3 | 18.7 |
+| 4 | 16.9 to 17.0 | 17.0 to 17.3 | 46.5 | 42.7 | 42.5 | 23.1 | 23.2 | 24.8 |
+| 5 | 10.8 to 11.3 | 10.8 to 11.3 | 37.2 | 33.9 | 33.9 | 17.2 | 17.3 | 18.7 |
+
+So the change frame is 5 to 9 % cheaper than on main in every zoom, the frame after it 1.4 to 1.8 dearer in every zoom. On check-wheel-10 that second frame cost the same as on main: there it was not kept yet because of the press fade, on 18 it is. The first zoom is the dear one because its photos are asked for and arrive for the first time.
+
 ## Step 5: what it costs where nothing flies (check-wheel-14 3c82bbc4 against main bed25979)
 `scripts/cg3.sh`: tools/count.sh, main thread, million user instructions per step, all 240 steps, main twice. Not 3ebe28bb and e45ad74f as first asked, because newer states replaced them.
 
