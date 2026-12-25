@@ -867,7 +867,11 @@ final class Painter {
         if row.setting != nil, row.age == 0 { postpone(row) }
         let isStill = row.last == origin
         row.last = origin
-        guard row.resumes <= turn, isStill || canvas.t.area(e.frame).isInside(visible) else { return drawAfresh(e, look, canvas, visible) }
+        let area = canvas.t.area(e.frame)
+        if openBand != nil, row.resumes <= turn, row.isSimple, !area.isInside(visible), area.height < visible.height / 2, area.width <= visible.width {
+            return record(row, setting, at: origin, on: canvas, visible, isUncut: true) { drawAfresh(e, look, canvas, visible.wider(60 + area.width + area.height)) }
+        }
+        guard row.resumes <= turn, isStill || area.isInside(visible) else { return drawAfresh(e, look, canvas, visible) }
         record(row, setting, at: origin, on: canvas, visible) { drawAfresh(e, look, canvas, visible) }
     }
 

@@ -78,7 +78,7 @@ extension Painter {
         var first = -1, last = -1, shown = 0
 
         func replays(_ index: Int, through end: Int) -> Bool {
-            let start = entries[index].start, stretch = loom_replay(before, start, entries[end].end, Float(x), Float(y))
+            let start = entries[index].start, stretch = loom_replay_across(before, start, entries[end].end, Float(x), Float(y))
             guard stretch.whole else { return false }
             let by = stretch.start &- start
             for at in index...end where entries[at].state == .whole {
@@ -108,6 +108,12 @@ extension Painter {
             row.age = RowRecording.longest - max(0, entries[index].until - turn) - 1
             if row.age > 0 { (row.isUsed, row.wait) = (true, 1) }
             draw(index)
+        }
+
+        func renew(_ index: Int) {
+            let row = entries[index].row!
+            if !row.isRenewed { row.setting = nil }
+            row.isRenewed.toggle()
         }
 
         func draw(_ index: Int) {
@@ -175,20 +181,17 @@ extension Painter {
             }
             entries[index].x += x
             entries[index].y += y
-            guard isHeld, entries[index].until >= turn, isStill || !entries[index].isCut && !entries[index].stays, holdsPictures(index), !entries[index].keeps || keepsRow(entries[index].row!) else {
+            let isShown = isHeld && holdsPictures(index)
+            if isHeld, !isShown { renew(index) }
+            guard isShown, entries[index].until >= turn, isStill || !entries[index].isCut && !entries[index].stays, !entries[index].keeps || keepsRow(entries[index].row!) else {
                 flush()
                 redraw(index)
                 continue
             }
-            if isStill || entries[index].area.isInside(visible) {
-                if first >= 0, entries[last].end != entries[index].start { flush() }
-                if first < 0 { first = index }
-                last = index
-                shown += 1
-                continue
-            }
-            flush()
-            if replays(index, through: index) { shown += 1 } else { redraw(index) }
+            if first >= 0, entries[last].end != entries[index].start { flush() }
+            if first < 0 { first = index }
+            last = index
+            shown += 1
         }
         flush()
         rowsShown += shown

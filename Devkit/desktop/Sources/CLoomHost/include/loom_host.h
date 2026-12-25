@@ -86,8 +86,10 @@ void loom_text_paint(uint32_t id, uint32_t line, float x, float baseline, float 
 typedef struct { uint32_t start; uint32_t end; bool whole; bool cut; bool stays; } LoomStretch;
 uint32_t loom_replay_number(void);
 void loom_record_begin(void);
+void loom_record_begin_uncut(void);
 LoomStretch loom_record_end(void);
 LoomStretch loom_replay(uint32_t number, uint32_t start, uint32_t end, float dx, float dy);
+LoomStretch loom_replay_across(uint32_t number, uint32_t start, uint32_t end, float dx, float dy);
 void loom_clip_push(float x, float y, float w, float h);
 void loom_clip_pop(void);
 void loom_smooth_corners(bool on);

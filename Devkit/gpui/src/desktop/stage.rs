@@ -204,6 +204,7 @@ struct Frame {
     viewport: Bounds<Pixels>,
     items: Vec<Item>,
     stops: Vec<Stop>,
+    cuts: Vec<(u32, Bounds<Pixels>)>,
     specks: usize,
 }
 
@@ -270,6 +271,7 @@ impl Drop for Scene {
         }
         frame.items.clear();
         frame.stops.clear();
+        frame.cuts.clear();
         frame.specks = 0;
         let _ = STAGE.try_with(|stage| {
             if let Ok(mut s) = stage.try_borrow_mut() {
@@ -312,6 +314,7 @@ pub fn begin(viewport: Bounds<Pixels>, scale: f32) {
         {
             s.frame = s.spares.swap_remove(best);
         }
+        s.frame.cuts.clear();
         s.frame.specks = 0;
         s.frame.viewport = viewport;
         s.clips.clear();
@@ -384,6 +387,7 @@ pub fn end() -> Scene {
         if let Some(mut old) = s.replay.keep(frame.clone()).and_then(|old| Rc::try_unwrap(old).ok()) {
             old.items.clear();
             old.stops.clear();
+            old.cuts.clear();
             s.recycle(old);
         }
         (Scene { frame, cursor: pointer::show(s.cursor) }, s.layers.asks_again())
@@ -767,7 +771,7 @@ fn on_pixels(bounds: Bounds<Pixels>, scale: f32) -> Bounds<Pixels> {
 
 impl Item {
     fn is_outside(&self) -> bool {
-        match &self.shape {
+        self.clip.is_empty() || match &self.shape {
             Shape::Quad(bounds, ..) => !bounds.intersects(&self.clip),
             Shape::Image(draw) => !draw.bounds.intersects(&self.clip),
             _ => false,

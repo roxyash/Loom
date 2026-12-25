@@ -39,6 +39,8 @@ final class RowRecording {
     var visible = Area.nowhere
     var isCut = false
     var stays = false
+    var isSimple = true
+    var isRenewed = false
     var number: UInt32 = 0
     var record = LoomStretch()
     var age = 0
@@ -176,13 +178,13 @@ extension Painter {
         row.wait = min(32, row.wait * 2)
     }
 
-    func record(_ row: RowRecording, _ setting: RowRecording.Setting, at origin: CGPoint, on c: Canvas, _ visible: Area, _ paint: () -> Void) {
+    func record(_ row: RowRecording, _ setting: RowRecording.Setting, at origin: CGPoint, on c: Canvas, _ visible: Area, isUncut: Bool = false, _ paint: () -> Void) {
         let before = (spoils, culls)
         (row.setting, row.age, row.pictures) = (nil, 0, [])
         recording = row
         images.recorded = []
         type.recorded = []
-        loom_record_begin()
+        if isUncut { loom_record_begin_uncut() } else { loom_record_begin() }
         paint()
         row.record = loom_record_end()
         recording = nil
@@ -196,7 +198,7 @@ extension Painter {
         row.setting = setting
         row.origin = origin
         row.visible = visible
-        row.isCut = row.record.cut || culls != before.1 || !c.t.area(row.element.frame).isInside(visible)
+        row.isCut = row.record.cut || culls != before.1 || !isUncut && !c.t.area(row.element.frame).isInside(visible)
         row.stays = row.record.stays
         row.number = loom_replay_number()
     }
@@ -230,6 +232,7 @@ extension Painter {
             return
         }
         let children = e.children
+        if row.isSimple { row.isSimple = look.isPlain && look.repeats && look.children == nil && look.changes == nil && (!look.clips || look.radii(e, e.frame.size).isZero) }
         if row.fits { row.fits = look.repeats && look.children == nil && Self.repeats(e.kind) && e.renderObject === look && (children.isEmpty || showsAll(e)) }
         if let changes = look.changes { row.changes.append(changes) }
         if !animations.leaves(e) || transitions.changes(e) { row.animated.append(e) }
