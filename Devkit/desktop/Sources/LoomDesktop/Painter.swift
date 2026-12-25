@@ -155,6 +155,8 @@ final class Painter {
     }
     private var hidesDividers = false
     private var isCalm = false
+    private var isMoving = false
+    private var leavesLast = false
     private var skipsContainers = false
     private var replays = false
     var reusesRows = true
@@ -322,9 +324,8 @@ final class Painter {
         transitions.begin(root, size: size, scale: scale, at: time, rests: isFixture, order: { self.ordered($0) })
         prepareExternalGlassPresses(in: root)
         replays = reusesRows && isCalm && swells.isEmpty && externalGlassPresses.isEmpty && ripples.isEmpty && shakes.isEmpty && bodies == nil && flights == nil
-        if !transitions.isEmpty {
-            again(1.0 / 60)
-        }
+        (isMoving, leavesLast) = (!transitions.isEmpty, transitions.leavesLast)
+        if isMoving { again(1.0 / 60) }
         skipsContainers = reusesChildren && !holdsContent && !usesBlend && !pinsHeaders && rowMoves.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
         startRows()
         turnedSparks = TurnedSparks()
@@ -706,7 +707,7 @@ final class Painter {
     }
 
     private func drawOnce(_ e: Element, _ canvas: Canvas, _ visible: Area) {
-        if skipsContainers, showsPlainly(e), transitions.leaving(lastIn: e).isEmpty {
+        if skipsContainers, showsPlainly(e), !leavesLast || transitions.leaving(lastIn: e).isEmpty {
             listed += 1
             let isListed = isListing
             var parent = e, isInLoop = false
@@ -728,7 +729,7 @@ final class Painter {
         }
         chains(in: e, canvas)
         defer { confetti?(e, canvas) }
-        if isCalm, !usesBlend, showsPlainly(e), transitions.leaving(lastIn: e).isEmpty {
+        if isCalm, !usesBlend, showsPlainly(e), !leavesLast || transitions.leaving(lastIn: e).isEmpty {
             for child in e.children {
                 let look = look(child)
                 if !look.skipped { draw(child, look, canvas, visible) }
@@ -871,7 +872,7 @@ final class Painter {
         if !concealed.isEmpty, concealed.contains(where: { $0.element === e }) { return }
         if !rowMoves.isEmpty, carried(e, canvas, { drawAfresh(e, look, $0, visible, raised: raised) }) { return }
         var canvas = look.isFractional && !canvas.isShifted ? shaken(e, canvas).anchored(above: e) : shaken(e, canvas), c = canvas
-        if isCalm, look.isPlain, !canvas.isShifted, look.children == nil, !isGuarded, swells.isEmpty, externalGlassPresses.isEmpty, !e.rightToLeft, canvas.t.isEven, animations.leaves(e), transitions.isEmpty || !animations.matchesViews && transitions.pose(e) == nil {
+        if isCalm, look.isPlain, !canvas.isShifted, look.children == nil, !isGuarded, swells.isEmpty, externalGlassPresses.isEmpty, !e.rightToLeft, canvas.t.isEven, animations.leaves(e), !isMoving || !animations.matchesViews && transitions.pose(e) == nil {
             let frame = e.layerFrame, leaf = !e.hasChildren
             c.t = canvas.t.moved(frame.origin.x.native, frame.origin.y.native)
             if look.isFrameOnly { return leaf ? () : drawChildren(e, c, visible) }

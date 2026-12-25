@@ -78,6 +78,7 @@ final class Transitions {
     }
 
     var isEmpty: Bool { moving.isEmpty }
+    var leavesLast: Bool { !last.isEmpty }
 
     func flushed(_ result: UpdateResult, animation: Double) {
         guard isUsed || max(animation, opening?.animation ?? 0) > 0 else { return }
