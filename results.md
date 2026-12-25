@@ -2,6 +2,9 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
+## check-wheel-20 dc387e29
+**Compiles: host library, all Swift sources and all tests, debug. No fix needed.** Tests are running.
+
 ## check-wheel-18 6f11c377
 - Compiles, debug with all tests, no fix needed.
 - **The press fade is solved.** Every step equal, and all four press tests reach their old wanted numbers now (the seen ones follow with the switches): testATapDuringAZoomIsShown 4, testAZoomIsKeptAgainAfterATap 24, testAZoomBesideAViewThatCannotBeKeptIsPaintedUntilItCan 24, testAZoomThatStartsWithATapInAViewIsKept 18. On check-wheel-15 they were 2, 5, 5 and 0.
