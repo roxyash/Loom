@@ -610,6 +610,18 @@ mod tests {
     }
 
     #[test]
+    fn an_effect_goes_even_if_another_thread_lets_go_last() {
+        let _guard = crate::desktop::media::tests::exclusive();
+        painter::reset();
+        let glass = Glass::with_content(&sample_program(7, 1, 4)).unwrap();
+        let made = Rc::downgrade(&painter::effect(&glass).unwrap());
+        std::thread::spawn(move || drop(glass)).join().unwrap();
+        painter::sweep();
+        assert!(made.upgrade().is_none());
+        assert_eq!(painter::count(), 0);
+    }
+
+    #[test]
     fn overlapping_glyphs_add_their_coverage() {
         let (low, extent, mask) = compose(&[glyph([-1, 3], 128), glyph([0, 3], 128)]).unwrap();
         assert_eq!((low, extent), ([-1, 3], [3, 1]));
