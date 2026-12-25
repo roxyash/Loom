@@ -208,7 +208,8 @@ final class SceneCarryTests: XCTestCase {
 
     private func wheel(_ stage: Stage, _ dy: Double, at y: Double = 100) { stage.screen.scroll(CGPoint(x: 100, y: y), dx: 0, dy: dy, precise: true) }
 
-    private func compareLaterRows(_ steps: ClosedRange<Int>, of source: String? = nil, _ name: String, _ act: @escaping (Int, Stage) -> Void) throws {
+    @discardableResult
+    private func compareLaterRows(_ steps: ClosedRange<Int>, of source: String? = nil, _ name: String, _ act: @escaping (Int, Stage) -> Void) throws -> Int {
         var waited = 0, spans: [Int: [ClosedRange<Int>?]] = [:]
         for step in steps {
             let open = alone(source ?? grid)
@@ -224,8 +225,8 @@ final class SceneCarryTests: XCTestCase {
             if later.picture != now.picture { XCTFail("\(name) differs after step \(step)") }
             if waits { waited += 1 } else if laterSpan != nowSpan { spans[step] = laterSpan + nowSpan }
         }
-        XCTAssertGreaterThan(waited, 0, "\(name) never waits")
         XCTAssertTrue(spans.isEmpty, "\(name) other rows \(spans)")
+        return waited
     }
 
     private var tallGrid: String { grid.replacingOccurrences(of: "range(80)", with: "range(400)") }
@@ -233,24 +234,27 @@ final class SceneCarryTests: XCTestCase {
 
     func testRowsAheadAreBuiltInTheStepAfterAChange() throws {
         for (from, to) in [(3, 5), (5, 3), (4, 2), (2, 6)] {
-            try compareLaterRows(3...9, of: tallGrid, "\(from) to \(to)") { step, stage in
+            let waited = try compareLaterRows(3...9, of: tallGrid, "\(from) to \(to)") { step, stage in
                 if step == 0 {
                     stage.show(8)
                     stage.zoom(from, 0)
                 }
                 if step == 2 { stage.zoom(to) }
             }
+            XCTAssertEqual(waited, to > from ? 1 : 0, "\(from) to \(to)")
         }
     }
 
     func testAScrollBarThatShowsDuringAChangeStandsWhereItStood() throws {
-        for source in [grid, tallGrid, unevenGrid] {
+        for (source, returns, waits) in [(grid, true, true), (tallGrid, true, true), (tallGrid, false, false), (unevenGrid, true, false), (unevenGrid, false, false)] {
             for (from, to) in [(3, 5), (5, 3), (4, 2)] {
-                try compareLaterRows(4...10, of: source, "bar \(from) to \(to)") { step, stage in
+                let waited = try compareLaterRows(4...10, of: source, "bar \(from) to \(to)") { step, stage in
                     if step == 0 { stage.zoom(from, 0) }
                     if step == 1 { self.wheel(stage, -500) }
+                    if step == 2, returns { self.wheel(stage, 500) }
                     if step == 3 { stage.zoom(to) }
                 }
+                if to > from { XCTAssertEqual(waited > 0, waits, "bar \(from) to \(to)") }
             }
         }
     }
@@ -267,7 +271,7 @@ final class SceneCarryTests: XCTestCase {
 
     func testASecondChangeInTheStepAfterAChangeFliesFromTheSamePlaces() throws {
         for next in [2, 7] {
-            try compareLaterRows(5...12, of: tallGrid, "then \(next)") { step, stage in
+            try compareLaterRows(5...12, of: tallGrid.replacingOccurrences(of: "}.clip()", with: "}"), "then \(next)") { step, stage in
                 if step == 1 { self.wheel(stage, -900) }
                 if step == 3 { stage.zoom(5) }
                 if step == 4 { stage.zoom(next) }
