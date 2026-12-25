@@ -1,0 +1,18 @@
+joint 4d1b23304e17a00b68b7420e4be7ae19237af842
+1
+total 239384
+drwxr-xr-x 8 root root      4096 Dec 25 13:47 .
+drwxr-xr-x 3 root root      4096 Dec 25 13:47 ..
+-rw-r--r-- 1 root root      4360 Dec 25 13:47 IBM-Plex-license.txt
+-rwxr-xr-x 1 root root 193648760 Dec 25 13:47 LoomDesktop
+drwxr-xr-x 3 root root      4096 Dec 25 13:47 Loom_LoomBenchScenes.resources
+drwxr-xr-x 3 root root      4096 Dec 25 13:47 Loom_LoomCompiler-tool.resources
+drwxr-xr-x 3 root root      4096 Dec 25 13:47 Loom_LoomCompiler.resources
+drwxr-xr-x 3 root root      4096 Dec 25 13:47 Loom_LoomLayoutPlans.resources
+-rw-r--r-- 1 root root    103954 Dec 25 13:47 README.md
+-rw-r--r-- 1 root root      2195 Dec 25 13:47 Unicode-license.txt
+-rw-r--r-- 1 root root        47 Dec 25 13:47 commit
+drwxr-xr-x 2 root root      4096 Dec 25 13:47 demo
+drwxr-xr-x 2 root root      4096 Dec 25 13:47 fixtures
+-rwxr-xr-x 1 root root  51331080 Dec 25 13:47 libloom_gpui.so
+prepare rc 0
