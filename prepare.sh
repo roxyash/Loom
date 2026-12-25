@@ -8,6 +8,7 @@ cd "$tree"; d=Devkit/gpui/src/desktop
 grep -q loom_flight_mark $d/window.rs || python3 -I "$t/mark.py" $d/window.rs
 [ -e $d/shots.rs ] || { python3 -I "$t/shots.py" $d/window.rs $d/mod.rs; cp "$t/shots.rs" $d/shots.rs; }
 git diff --stat; [ "${ONLY_TREE:-}" = 1 ] && exit 0
+rm -f Devkit/desktop/.build/release.yaml Devkit/desktop/.build/x86_64-unknown-linux-gnu/release/description.json
 (cd Devkit/desktop && LOOM_HOST_AVX2=0 ./package.sh) > "$R/log/package-$2.log" 2>&1 || { grep -E "error" -A6 "$R/log/package-$2.log" | head -100; tail -5 "$R/log/package-$2.log"; exit 1; }
 rm -rf "$R/pkg/$2"; cp -a Devkit/desktop/dist/LoomDesktop "$R/pkg/$2"; echo "$2 $ref" | tee "$R/pkg/$2/commit"
 nm "$R/pkg/$2/libloom_gpui.so" | grep -c loom_flight_mark || echo "the mark has no symbol, callgrind cannot cut the steps: build with CARGO_PROFILE_RELEASE_STRIP=none"
