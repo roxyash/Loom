@@ -1,0 +1,1067 @@
+use super::{Fill, Frame, Item, Scene, Shape, Stage, Stop, rect, replay, stage};
+use crate::desktop::{media::{Draw, Photo}, pointer, window};
+use gpui::{Bounds, Corners, Pixels, Point, Size};
+use safer_ffi::prelude::*;
+use std::{mem::{replace, take}, rc::Rc, sync::Arc};
+
+const STEP: f64 = 1. / 256.;
+const EARLY: f64 = 1e-6;
+
+type Sides = [f64; 4];
+type Progress = extern "C" fn(u32, f64) -> f64;
+type Paint = extern "C" fn(u32);
+
+#[derive_ReprC]
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct LoomLeg {
+    pub from_x: f64,
+    pub from_y: f64,
+    pub to_x: f64,
+    pub to_y: f64,
+    pub curve: u32,
+}
+
+#[derive_ReprC]
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct LoomPart {
+    pub x: f64,
+    pub y: f64,
+    pub center: LoomLeg,
+    pub size: LoomLeg,
+    pub margin: f64,
+    pub cuts: bool,
+    pub snaps: bool,
+}
+
+impl LoomLeg {
+    fn at(&self, progress: &[f64]) -> [f64; 2] {
+        let to = [self.to_x, self.to_y];
+        match (self.curve as usize).checked_sub(1).and_then(|curve| progress.get(curve)) {
+            Some(&progress) if progress != 1. => [self.from_x + (to[0] - self.from_x) * progress, self.from_y + (to[1] - self.from_y) * progress],
+            _ => to,
+        }
+    }
+}
+
+impl LoomPart {
+    fn flies(&self) -> bool {
+        self.center.curve > 0 || self.size.curve > 0
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Spot {
+    sides: Sides,
+    view: Sides,
+    visited: bool,
+    inside: bool,
+}
+
+struct Part {
+    parent: Option<usize>,
+    place: LoomPart,
+    shift: [f64; 2],
+    spot: Spot,
+    left: bool,
+}
+
+struct Cut {
+    outer: Option<usize>,
+    part: Option<usize>,
+    whole: Bounds<Pixels>,
+}
+
+#[derive(Clone, Copy, Default)]
+struct Mark {
+    first: usize,
+    part: Option<usize>,
+    cut: Option<usize>,
+}
+
+struct Aside {
+    first: usize,
+    part: Option<usize>,
+    cut: Option<usize>,
+    item: Item,
+    photo: Option<Photo>,
+}
+
+struct Late {
+    part: usize,
+    first: usize,
+    seat: usize,
+    cut: Option<usize>,
+    clip: Bounds<Pixels>,
+}
+
+struct Held {
+    at: usize,
+    late: Late,
+    curves: usize,
+    asides: Vec<Aside>,
+    clips: Vec<Bounds<Pixels>>,
+    frame: Frame,
+}
+
+#[derive(Default)]
+pub(super) struct Carry {
+    calls: Option<(Progress, Paint)>,
+    start: f64,
+    until: f64,
+    view: Bounds<Pixels>,
+    now: Vec<f64>,
+    ends: Vec<f64>,
+    parts: Vec<Part>,
+    cuts: Vec<Cut>,
+    marks: Vec<Mark>,
+    asides: Vec<Aside>,
+    photo: Option<Photo>,
+    photos: Vec<(usize, Photo)>,
+    stops: Vec<Stop>,
+    late: Vec<Late>,
+    resumed: Option<usize>,
+    open_parts: Vec<usize>,
+    open_cuts: Vec<usize>,
+    is_open: bool,
+    is_late: bool,
+    lasts: bool,
+    kept: Option<Rc<Frame>>,
+    spots: Vec<Spot>,
+    clips: Vec<Bounds<Pixels>>,
+    sent: Vec<Rc<Frame>>,
+}
+
+#[derive(Default)]
+pub struct Carried {
+    frame: Frame,
+    photos: Vec<(Option<usize>, Size<Pixels>, Photo)>,
+}
+
+fn touches(a: &Sides, b: &Sides, margin: f64) -> bool {
+    a[0] - margin <= b[2] && a[2] + margin >= b[0] && a[1] - margin <= b[3] && a[3] + margin >= b[1]
+}
+
+fn sides(bounds: &Bounds<Pixels>) -> Sides {
+    [bounds.left(), bounds.top(), bounds.right(), bounds.bottom()].map(|side| f64::from(f32::from(side)))
+}
+
+fn area([left, top, right, bottom]: Sides) -> Bounds<Pixels> {
+    rect(left as f32, top as f32, (right - left) as f32, (bottom - top) as f32)
+}
+
+fn noise(at: f64) -> f64 {
+    at.abs().max(1.) * 2e-7
+}
+
+fn tidy(length: f64, at: f64) -> f64 {
+    let near = (length / STEP).round() * STEP;
+    if (near - length).abs() <= noise(at) { near } else { length }
+}
+
+fn grows(now: &Sides, then: &Sides) -> bool {
+    (0..2).any(|axis| ((now[axis + 2] - now[axis]) - (then[axis + 2] - then[axis])).abs() > 1e-9)
+}
+
+fn follow(own: &Sides, now: &Sides, then: &Sides) -> Option<Sides> {
+    let reach = |side: usize| own[side % 2].abs().max(own[side % 2 + 2].abs());
+    let is_tied = |side: usize| (own[side] - now[side]).abs() <= noise(reach(side));
+    let grows = grows(now, then);
+    (!grows || (0..4).all(is_tied)).then(|| {
+        std::array::from_fn(|side| if grows || is_tied(side) { then[side] } else { then[side % 2] + tidy(own[side] - now[side % 2], reach(side)) })
+    })
+}
+
+fn fits(radii: &Corners<Pixels>, sides: &Sides) -> bool {
+    let [a, b, c, d] = [radii.top_left, radii.top_right, radii.bottom_right, radii.bottom_left].map(|radius| f64::from(f32::from(radius)));
+    let (width, height) = (sides[2] - sides[0], sides[3] - sides[1]);
+    a.max(d) + b.max(c) < width && a.max(b) + c.max(d) < height
+}
+
+fn covering(draw: &Draw, bounds: &Sides) -> Option<Bounds<Pixels>> {
+    let image = sides(&draw.image);
+    let aspect = (image[2] - image[0]) / (image[3] - image[1]);
+    let cover = |[left, top, right, bottom]: Sides| {
+        let width = (right - left).max((bottom - top) * aspect);
+        let (x, y, height) = ((left + right) / 2., (top + bottom) / 2., width / aspect);
+        [x - width / 2., y - height / 2., x + width / 2., y + height / 2.]
+    };
+    let is_cover = cover(sides(&draw.bounds)).iter().zip(&image).all(|(cover, image)| (cover - image).abs() < STEP);
+    is_cover.then(|| area(cover(*bounds)))
+}
+
+fn carry(shape: &Shape, is_photo: bool, now: &Sides, then: &Sides) -> Option<Shape> {
+    if now == then {
+        return still(shape);
+    }
+    let to = |bounds: &Bounds<Pixels>| follow(&sides(bounds), now, then);
+    let grows = grows(now, then);
+    let fits = |radii| !grows || fits(radii, now) && fits(radii, then);
+    Some(match shape {
+        Shape::Quad(bounds, radii, fill, border, ink) if fits(radii) && (!grows || matches!(fill, Fill::Solid(_))) => {
+            Shape::Quad(area(to(bounds)?), *radii, *fill, *border, *ink)
+        }
+        Shape::Shadow(bounds, radii, shadow) if !grows => Shape::Shadow(area(to(bounds)?), *radii, shadow.clone()),
+        Shape::Text(id, line, x, baseline, scale, false, opacity, ink) if !grows => {
+            let [x, y] = [(*x, 0), (*baseline, 1)].map(|(at, axis)| (then[axis] + tidy(f64::from(at) - now[axis], f64::from(at))) as f32);
+            Shape::Text(*id, *line, x, y, *scale, false, *opacity, *ink)
+        }
+        Shape::Image(draw) if is_photo && fits(&draw.radii) => {
+            let bounds = to(&draw.bounds)?;
+            let image = if grows { covering(draw, &bounds)? } else { area(to(&draw.image)?) };
+            Shape::Image(Draw { bounds: area(bounds), image, radii: draw.radii, opacity: draw.opacity, data: Arc::clone(&draw.data) })
+        }
+        _ => return None,
+    })
+}
+
+fn still(shape: &Shape) -> Option<Shape> {
+    replay::moved(shape, Point::default(), |start, _| start)
+}
+
+impl Part {
+    fn at(&self, parent: &Spot, progress: &[f64]) -> Spot {
+        let ([x, y], [width, height]) = (self.place.center.at(progress), self.place.size.at(progress));
+        let (left, top) = (parent.sides[0] + self.shift[0] + (x - width / 2.), parent.sides[1] + self.shift[1] + (y - height / 2.));
+        let sides = [left, top, left + width, top + height];
+        let [a, b] = [&parent.view, &sides];
+        let view = match self.place.cuts {
+            true if touches(a, b, 0.) => [a[0].max(b[0]), a[1].max(b[1]), a[2].min(b[2]), a[3].min(b[3])],
+            true => [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY],
+            false => parent.view,
+        };
+        Spot { sides, view, visited: parent.inside, inside: parent.inside && touches(&sides, &parent.view, self.place.margin) }
+    }
+}
+
+impl Carry {
+    pub(super) fn begin(&mut self) {
+        (self.is_open, self.kept) = (false, None);
+        self.sent.clear();
+    }
+
+    pub(super) fn is_open(&self) -> bool {
+        self.is_open
+    }
+
+    pub(super) fn lose(&mut self) {
+        self.is_open = false;
+    }
+
+    fn open(&mut self, view: Bounds<Pixels>, calls: (Progress, Paint), start: f64) {
+        (self.calls, self.view, self.start, self.until) = (Some(calls), view, start, f64::INFINITY);
+        (self.is_open, self.lasts) = (true, false);
+        self.now.clear();
+        self.ends.clear();
+        self.parts.clear();
+        self.cuts.clear();
+        self.marks.clear();
+        self.asides.clear();
+        self.photo = None;
+        self.photos.clear();
+        self.stops.clear();
+        self.late.clear();
+        self.open_parts.clear();
+        self.open_cuts.clear();
+    }
+
+    fn root(&self) -> Spot {
+        Spot { sides: [0.; 4], view: sides(&self.view), visited: true, inside: true }
+    }
+
+    fn mark(&mut self, first: usize) {
+        if self.is_late {
+            return;
+        }
+        let mark = Mark { first, part: self.open_parts.last().copied(), cut: self.open_cuts.last().copied() };
+        match self.marks.last_mut().filter(|mark| mark.first == first) {
+            Some(last) => *last = mark,
+            None => self.marks.push(mark),
+        }
+    }
+
+    fn enter(&mut self, place: LoomPart, first: usize) -> bool {
+        if let Some(part) = self.resumed.take() {
+            self.open_parts.push(part);
+            return true;
+        }
+        let parent = self.open_parts.last().copied();
+        let from = parent.map_or_else(|| self.root(), |parent| self.parts[parent].spot);
+        let mut part = Part { parent, place, shift: [0.; 2], spot: from, left: false };
+        let [left, top, ..] = part.at(&from, &self.now).sides;
+        part.shift = [place.x - left, place.y - top];
+        part.spot = part.at(&from, &self.now);
+        part.spot.inside |= self.is_late;
+        let is_inside = part.spot.inside;
+        self.open_parts.push(self.parts.len());
+        self.parts.push(part);
+        self.mark(first);
+        is_inside
+    }
+
+    fn leave(&mut self, first: usize) {
+        self.open_parts.pop();
+        self.mark(first);
+    }
+
+    pub(super) fn cut(&mut self, whole: Bounds<Pixels>, first: usize) {
+        self.open_cuts.push(self.cuts.len());
+        self.cuts.push(Cut { outer: self.open_cuts.iter().rev().nth(1).copied(), part: self.open_parts.last().copied(), whole });
+        self.mark(first);
+    }
+
+    pub(super) fn uncut(&mut self, first: usize) {
+        self.open_cuts.pop();
+        self.mark(first);
+    }
+
+    fn rest(&mut self) {
+        if self.open_parts.iter().any(|&part| self.parts[part].place.flies()) {
+            self.lose();
+        }
+    }
+
+    pub(super) fn copied(&mut self, items: &[Item], first: usize, clip: Bounds<Pixels>) {
+        self.rest();
+        if items.iter().any(|item| matches!(item.shape, Shape::Group(..))) {
+            self.lose();
+        }
+        for (index, item) in (first..).zip(items).filter(|(_, item)| item.clip != clip) {
+            self.cut(item.clip, index);
+            self.uncut(index + 1);
+        }
+    }
+
+    pub(super) fn photo(&mut self, photo: Photo) {
+        if photo.plays() {
+            self.lose();
+        }
+        self.photo = Some(photo);
+    }
+
+    pub(super) fn keep(&mut self, first: usize, item: Item, is_shown: bool) -> Option<Item> {
+        let photo = self.photo.take();
+        if is_shown && !self.is_late {
+            self.photos.extend(photo.map(|photo| (first, photo)));
+            return Some(item);
+        }
+        self.asides.push(Aside { first, part: self.open_parts.last().copied(), cut: self.open_cuts.last().copied(), item, photo });
+        None
+    }
+
+    fn postpone(&mut self, first: usize, clip: Bounds<Pixels>) {
+        if let Some(&part) = self.open_parts.last() {
+            self.late.push(Late { part, first, seat: self.asides.len(), cut: self.open_cuts.last().copied(), clip });
+        }
+    }
+
+    pub(super) fn close(&mut self, frame: Option<&Rc<Frame>>) {
+        if !take(&mut self.is_open) {
+            return;
+        }
+        let is_whole = !self.ends.is_empty() && self.open_parts.is_empty() && self.open_cuts.is_empty();
+        self.kept = frame.filter(|frame| is_whole && frame.items.iter().chain(self.asides.iter().map(|aside| &aside.item)).all(replay::moves)).cloned();
+        self.lasts = self.kept.is_some();
+    }
+
+    fn follow(&mut self, progress: &[f64]) -> Option<Option<usize>> {
+        while let Some(part) = self.parts.get(self.spots.len()) {
+            let spot = part.at(&part.parent.map_or_else(|| self.root(), |parent| self.spots[parent]), progress);
+            if spot.inside && !part.spot.inside {
+                return Some(Some(self.spots.len()));
+            }
+            let returns = part.left && spot.visited && part.place.flies();
+            if returns || spot.inside && part.place.snaps && spot.sides != part.spot.sides {
+                return None;
+            }
+            self.spots.push(spot);
+        }
+        Some(None)
+    }
+
+    fn clips(&self, clips: &mut Vec<Bounds<Pixels>>) -> Option<()> {
+        let spots = &self.spots;
+        clips.clear();
+        for cut in &self.cuts {
+            let outer = cut.outer.map_or(self.view, |outer| clips[outer]);
+            let whole = match cut.part {
+                Some(part) if spots[part].inside && spots[part].sides != self.parts[part].spot.sides => {
+                    area(follow(&sides(&cut.whole), &self.parts[part].spot.sides, &spots[part].sides)?)
+                }
+                _ => cut.whole,
+            };
+            clips.push(outer.intersect(&whole));
+        }
+        Some(())
+    }
+
+    fn buffer(&mut self) -> Option<Frame> {
+        let free = self.sent.iter().position(|frame| Rc::strong_count(frame) == 1)?;
+        let mut frame = Rc::into_inner(self.sent.swap_remove(free))?;
+        frame.items.clear();
+        frame.stops.clear();
+        Some(frame)
+    }
+
+    fn moved(&mut self) -> Option<Carried> {
+        let whole = self.kept.clone()?;
+        let mut carried = Carried { frame: self.buffer().unwrap_or_default(), ..Carried::default() };
+        let mut clips = take(&mut self.clips);
+        self.clips(&mut clips)?;
+        let spots = take(&mut self.spots);
+        carried.frame.viewport = whole.viewport;
+        carried.frame.items.reserve(whole.items.len());
+        carried.frame.stops.extend_from_slice(if self.stops.is_empty() { &whole.stops } else { &self.stops });
+        let (mut asides, mut marks, mut photos) = (self.asides.iter().peekable(), self.marks.iter().peekable(), self.photos.iter().peekable());
+        let mut mark = Mark::default();
+        let place = |part: Option<usize>, cut: Option<usize>| {
+            let sides = part.map_or(Some(([0.; 4], [0.; 4])), |part| spots[part].inside.then(|| (self.parts[part].spot.sides, spots[part].sides)));
+            sides.map(|(now, then)| (now, then, cut.map_or(self.view, |cut| clips[cut])))
+        };
+        for (index, item) in whole.items.iter().enumerate() {
+            while let Some(aside) = asides.next_if(|aside| aside.first == index) {
+                carried.add(&aside.item, aside.photo, place(aside.part, aside.cut))?;
+            }
+            while let Some(next) = marks.next_if(|mark| mark.first <= index) {
+                mark = *next;
+            }
+            let photo = photos.next_if(|(item, _)| *item == index).map(|(_, photo)| *photo);
+            carried.add(item, photo, place(mark.part, mark.cut))?;
+        }
+        for aside in asides {
+            carried.add(&aside.item, aside.photo, place(aside.part, aside.cut))?;
+        }
+        for (part, spot) in self.parts.iter_mut().zip(&spots) {
+            part.left = !spot.visited || part.left && part.place.flies();
+        }
+        (self.spots, self.clips) = (spots, clips);
+        Some(carried)
+    }
+}
+
+impl Carried {
+    fn add(&mut self, item: &Item, photo: Option<Photo>, place: Option<(Sides, Sides, Bounds<Pixels>)>) -> Option<()> {
+        let Some((now, then, clip)) = place else { return Some(()) };
+        if clip != item.clip && matches!(item.shape, Shape::Path(..)) {
+            return None;
+        }
+        let item = Item { clip, shape: carry(&item.shape, photo.is_some(), &now, &then)?, curve: item.curve };
+        let is_shown = !clip.is_empty() && !item.is_outside();
+        if let (Some(photo), Shape::Image(draw)) = (photo, &item.shape) {
+            self.photos.push((is_shown.then_some(self.frame.items.len()), draw.image.size, photo));
+        }
+        if is_shown {
+            self.frame.items.push(item);
+        }
+        Some(())
+    }
+
+    pub fn shown(self) -> Option<Scene> {
+        let Self { mut frame, photos } = self;
+        for (item, size, photo) in photos {
+            let data = photo.drawn(size.width.into(), size.height.into())?;
+            if let Some(Shape::Image(draw)) = item.map(|item| &mut frame.items[item].shape) {
+                draw.data = data;
+            }
+        }
+        let frame = Rc::new(frame);
+        let cursor = stage(|s| {
+            s.carry.sent.push(Rc::clone(&frame));
+            s.cursor
+        });
+        Some(Scene { frame: Some(frame), cursor: pointer::show(cursor) })
+    }
+}
+
+impl Stage {
+    fn resume(&mut self, part: usize) -> Option<Held> {
+        let carry = &mut self.carry;
+        let at = carry.late.iter().position(|late| late.part == part)?;
+        let (whole, late) = (carry.kept.as_ref()?, carry.late.remove(at));
+        let stops = if carry.stops.is_empty() { whole.stops.clone() } else { take(&mut carry.stops) };
+        let frame = Frame { viewport: whole.viewport, stops, ..Frame::default() };
+        carry.parts[part].spot.inside = true;
+        (carry.is_open, carry.is_late, carry.resumed) = (true, true, Some(part));
+        carry.open_parts.extend(carry.parts[part].parent);
+        carry.open_cuts.extend(late.cut);
+        let (clips, frame) = (replace(&mut self.clips, vec![late.clip]), replace(&mut self.frame, frame));
+        Some(Held { at, late, curves: carry.ends.len(), asides: take(&mut carry.asides), clips, frame })
+    }
+
+    fn settle(&mut self, held: Held) {
+        let Held { at, late: Late { first, seat, .. }, curves, mut asides, clips, frame } = held;
+        let carry = &mut self.carry;
+        carry.stops = replace(&mut self.frame, frame).stops;
+        self.clips = clips;
+        let is_whole = carry.is_open && !self.replay.is_lost() && carry.ends.len() == curves && carry.asides.iter().all(|aside| replay::moves(&aside.item));
+        if !is_whole {
+            (carry.kept, carry.lasts) = (None, false);
+        }
+        let count = carry.asides.len();
+        carry.late[at..].iter_mut().for_each(|late| late.seat += count);
+        drop(asides.splice(seat..seat, carry.asides.drain(..).map(|aside| Aside { first, ..aside })));
+        carry.asides = asides;
+        (carry.is_open, carry.is_late, carry.resumed) = (false, false, None);
+        carry.open_parts.clear();
+        carry.open_cuts.clear();
+    }
+}
+
+pub fn carried(time: f64) -> Option<Carried> {
+    let ((progress, paint), start, ends) = stage(|s| {
+        let carry = &mut s.carry;
+        carry.kept.as_ref()?;
+        carry.spots.clear();
+        let flies = time < carry.until - EARLY && carry.ends.iter().any(|end| time < end - EARLY);
+        carry.calls.filter(|_| flies).map(|calls| (calls, carry.start, carry.ends.clone()))
+    })?;
+    let progress: Vec<f64> = (1..).zip(ends).map(|(curve, end)| if time < end - EARLY { progress(curve, time - start) } else { 1. }).collect();
+    while let Some(part) = stage(|s| s.carry.follow(&progress))? {
+        let held = stage(|s| s.resume(part))?;
+        paint(part as u32);
+        stage(|s| s.settle(held));
+    }
+    stage(|s| s.carry.moved())
+}
+
+#[ffi_export]
+pub fn loom_carry_begin(progress: extern "C" fn(u32, f64) -> f64, paint: extern "C" fn(u32)) {
+    stage(|s| {
+        let view = s.frame.viewport;
+        s.carry.open(view, (progress, paint), window::staged_at());
+    });
+}
+
+#[ffi_export]
+pub fn loom_carry_curve(progress: f64, lasts: f64) -> u32 {
+    stage(|s| {
+        s.carry.now.push(progress);
+        s.carry.ends.push(s.carry.start + lasts);
+        s.carry.ends.len() as u32
+    })
+}
+
+#[ffi_export]
+pub fn loom_carry_until(seconds: f64) {
+    stage(|s| s.carry.until = s.carry.until.min(s.carry.start + seconds));
+}
+
+#[ffi_export]
+pub fn loom_carry_lasts() -> bool {
+    stage(|s| s.carry.lasts)
+}
+
+#[ffi_export]
+pub fn loom_carry_enter(part: LoomPart) -> bool {
+    stage(|s| {
+        let first = s.frame.items.len();
+        s.carry.enter(part, first)
+    })
+}
+
+#[ffi_export]
+pub fn loom_carry_leave() {
+    stage(|s| {
+        let first = s.frame.items.len();
+        s.carry.leave(first);
+    });
+}
+
+#[ffi_export]
+pub fn loom_carry_postpone() {
+    stage(|s| {
+        let clip = s.clips.last().copied().unwrap_or_default();
+        s.carry.postpone(s.frame.items.len(), clip);
+    });
+}
+
+#[ffi_export]
+pub fn loom_carry_halt() {
+    stage(|s| s.carry.lose());
+}
+
+#[ffi_export]
+pub fn loom_carry_rest() {
+    stage(|s| s.carry.rest());
+}
+
+#[ffi_export]
+pub fn loom_carry_left(part: u32) -> bool {
+    stage(|s| s.carry.parts.get(part as usize).is_some_and(|part| part.left))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::desktop::{
+        media::{self, tests::{exclusive, hosted_photo}},
+        stage::{
+            begin, end, layer::{loom_fade_begin, loom_fade_end}, loom_clip_pop, loom_clip_push, loom_gradient, loom_gradient_stop, loom_group_begin, loom_group_end, loom_path_begin,
+            loom_path_close, loom_path_fill, loom_path_line, loom_path_move, loom_quad, loom_shadow, loom_text_paint, replay::{LoomStretch, loom_record_begin, loom_record_end, loom_replay, loom_replay_number},
+            reset, swap,
+        },
+    };
+    use std::cell::{Cell, RefCell};
+
+    const LASTS: f64 = 0.3;
+    const TICK: f64 = 1. / 120.;
+    const VIEW: [f64; 2] = [390., 300.];
+
+    thread_local! {
+        static STARTS: RefCell<Vec<f64>> = const { RefCell::new(Vec::new()) };
+        static PAINTED: RefCell<Option<(Grid, f64)>> = const { RefCell::new(None) };
+        static PARTS: Cell<u32> = const { Cell::new(0) };
+        static LATE: RefCell<Vec<(u32, usize)>> = const { RefCell::new(Vec::new()) };
+    }
+
+    fn eased(start: f64, time: f64) -> f64 {
+        let at = ((time - start) / LASTS).clamp(0., 1.);
+        at * at * (3. - 2. * at) + 0.4 * at * (1. - at)
+    }
+
+    extern "C" fn progress(curve: u32, time: f64) -> f64 {
+        eased(STARTS.with_borrow(|starts| starts[curve as usize - 1]), time)
+    }
+
+    extern "C" fn nothing(part: u32) {
+        panic!("part {part} cannot be painted");
+    }
+
+    extern "C" fn late(part: u32) {
+        let index = LATE.with_borrow(|late| late.iter().find(|(known, _)| *known == part).map(|(_, index)| *index));
+        PAINTED.with_borrow(|painted| {
+            let (grid, time) = painted.as_ref().unwrap();
+            grid.piece(index.unwrap(), *time);
+        });
+    }
+
+    #[derive(Clone, Copy, PartialEq)]
+    struct Track {
+        from: [f64; 2],
+        to: [f64; 2],
+        start: Option<f64>,
+    }
+
+    impl Track {
+        fn still(at: [f64; 2]) -> Self {
+            Self { from: at, to: at, start: None }
+        }
+
+        fn at(&self, time: f64) -> [f64; 2] {
+            match self.start.filter(|start| time < start + LASTS) {
+                Some(start) => std::array::from_fn(|axis| self.from[axis] + (self.to[axis] - self.from[axis]) * eased(start, time)),
+                None => self.to,
+            }
+        }
+
+        fn aim(&mut self, to: [f64; 2], time: f64) {
+            if self.to != to {
+                *self = Self { from: self.at(time), to, start: Some(time) };
+            }
+        }
+
+        fn leg(&self, time: f64) -> LoomLeg {
+            let curve = self.start.filter(|start| time < start + LASTS).map_or(0, |start| {
+                let known = STARTS.with_borrow(|starts| starts.iter().position(|known| *known == start));
+                known.map_or_else(
+                    || {
+                        STARTS.with_borrow_mut(|starts| starts.push(start));
+                        loom_carry_curve(eased(start, time), start + LASTS)
+                    },
+                    |known| known as u32 + 1,
+                )
+            });
+            LoomLeg { from_x: self.from[0], from_y: self.from[1], to_x: self.to[0], to_y: self.to[1], curve }
+        }
+    }
+
+    #[derive(Clone)]
+    struct Tile {
+        center: Track,
+        size: Track,
+        badge: Track,
+    }
+
+    #[derive(Clone)]
+    struct Grid {
+        tiles: Vec<Tile>,
+        columns: usize,
+        offset: f64,
+        photo: Option<u32>,
+        carries: bool,
+    }
+
+    impl Grid {
+        fn places(columns: usize, index: usize) -> ([f64; 2], [f64; 2], [f64; 2]) {
+            let side = (VIEW[0] - 2. * (columns as f64 - 1.)) / columns as f64;
+            let at = [(index % columns) as f64, (index / columns) as f64].map(|cell| cell * (side + 2.) + side / 2.);
+            (at, [side; 2], [side - 16., side - 10.])
+        }
+
+        fn new(count: usize, columns: usize, offset: f64) -> Self {
+            let tiles = (0..count).map(|index| {
+                let (center, size, badge) = Self::places(columns, index);
+                Tile { center: Track::still(center), size: Track::still(size), badge: Track::still(badge) }
+            });
+            Self { tiles: tiles.collect(), columns, offset, photo: None, carries: true }
+        }
+
+        fn zoom(&mut self, columns: usize, time: f64) {
+            self.columns = columns;
+            for (index, tile) in self.tiles.iter_mut().enumerate() {
+                let (center, size, badge) = Self::places(columns, index);
+                tile.center.aim(center, time);
+                tile.size.aim(size, time);
+                tile.badge.aim(badge, time);
+            }
+        }
+
+        fn enter(&self, x: f64, y: f64, center: &Track, size: &Track, margin: f64, time: f64) -> bool {
+            let [width, height] = size.at(time);
+            if !self.carries {
+                return x - margin <= VIEW[0] && x + width + margin >= 0. && y - margin <= VIEW[1] && y + height + margin >= 0.;
+            }
+            loom_carry_enter(LoomPart { x, y, center: center.leg(time), size: size.leg(time), margin, ..LoomPart::default() })
+        }
+
+        fn leave(&self) {
+            if self.carries {
+                loom_carry_leave();
+            }
+        }
+
+        fn paint(&self, time: f64) -> Scene {
+            begin(rect(0., 0., VIEW[0] as f32, VIEW[1] as f32), 2.);
+            if self.carries {
+                STARTS.take();
+                LATE.take();
+                PARTS.set(1);
+                PAINTED.set(Some((self.clone(), time)));
+                loom_carry_begin(progress, late);
+            }
+            loom_quad(0., 0., VIEW[0] as f32, VIEW[1] as f32, 0., 0., 0., 0., 0x101010ff, 0., 0);
+            loom_clip_push(0., 0., VIEW[0] as f32, VIEW[1] as f32);
+            self.enter(0., -self.offset, &Track::still([0.; 2]), &Track::still([0.; 2]), f64::INFINITY, time);
+            (0..self.tiles.len()).for_each(|index| self.piece(index, time));
+            self.leave();
+            loom_clip_pop();
+            end()
+        }
+
+        fn piece(&self, index: usize, time: f64) {
+            let tile = &self.tiles[index];
+            let ([x, y], [width, height]) = (tile.center.at(time), tile.size.at(time));
+            let (left, top) = (x - width / 2., y - height / 2. - self.offset);
+            let part = PARTS.get();
+            if self.enter(left, top, &tile.center, &tile.size, 60., time) {
+                PARTS.set(PARTS.get() + 1);
+                self.tile(tile, left, top, [width, height], time);
+            } else if self.carries {
+                PARTS.set(part + 1);
+                LATE.with_borrow_mut(|late| late.push((part, index)));
+                loom_carry_postpone();
+            }
+            self.leave();
+        }
+
+        fn tile(&self, tile: &Tile, left: f64, top: f64, [width, height]: [f64; 2], time: f64) {
+            let [x, y, w, h] = [left, top, width, height].map(|side| side as f32);
+            loom_quad(x, y, w, h, 4., 4., 4., 4., 0x3390ecff, 0., 0);
+            if let Some(photo) = self.photo {
+                let wide = width.max(height * 1.5);
+                let [ix, iy, iw, ih] = [left + (width - wide) / 2., top + (height - wide / 1.5) / 2., wide, wide / 1.5].map(|side| side as f32);
+                assert!(media::loom_image_paint(photo, time, x, y, w, h, ix, iy, iw, ih, 4., 4., 4., 4., 0, 1., 1.));
+            }
+            let badge = tile.badge.at(time);
+            let (across, down) = (left + badge[0] - 12., top + badge[1] - 6.);
+            self.enter(across, down, &tile.badge, &Track::still([24., 12.]), f64::INFINITY, time);
+            PARTS.set(PARTS.get() + 1);
+            let [x, y] = [across, down].map(|side| side as f32);
+            loom_shadow(x, y, 24., 12., 6., 6., 6., 6., 0., 1., 3., 0., false, 0x00000080);
+            loom_quad(x, y, 24., 12., 6., 6., 6., 6., 0x000000ff, 0., 0);
+            loom_text_paint(7, 0, (across + 4.) as f32, (down + 9.) as f32, 1., 1., false, 0);
+            self.leave();
+        }
+
+        fn alone(&self, time: f64) -> Scene {
+            let mut other = Stage::default();
+            swap(&mut other);
+            let scene = Self { carries: false, ..self.clone() }.paint(time);
+            swap(&mut other);
+            scene
+        }
+    }
+
+    fn numbers(shape: &Shape) -> Vec<f64> {
+        match shape {
+            Shape::Quad(bounds, ..) | Shape::Shadow(bounds, ..) => sides(bounds).to_vec(),
+            Shape::Text(_, _, x, baseline, ..) => vec![f64::from(*x), f64::from(*baseline)],
+            Shape::Image(draw) => [sides(&draw.bounds), sides(&draw.image)].concat(),
+            _ => vec![],
+        }
+    }
+
+    fn assert_same(carried: &Scene, painted: &Scene) {
+        assert_eq!(carried.items().len(), painted.items().len());
+        for (a, b) in carried.items().iter().zip(painted.items()) {
+            assert_eq!(std::mem::discriminant(&a.shape), std::mem::discriminant(&b.shape));
+            let near = |a: &[f64], b: &[f64]| a.iter().zip(b).all(|(a, b)| (a - b).abs() < 1e-3);
+            assert!(near(&numbers(&a.shape), &numbers(&b.shape)) && near(&sides(&a.clip), &sides(&b.clip)), "{:?} {:?}", numbers(&a.shape), numbers(&b.shape));
+        }
+    }
+
+    fn moved(time: f64) -> Option<Scene> {
+        carried(time)?.shown()
+    }
+
+    #[test]
+    fn a_carried_grid_is_the_grid_that_would_be_painted() {
+        let _guard = exclusive();
+        reset();
+        let photo = hosted_photo(6, 4);
+        for (from, to, offset) in [(3, 4, 0.), (4, 5, 210.), (5, 4, 210.), (4, 3, 77.5)] {
+            let mut grid = Grid { photo: Some(photo), ..Grid::new(60, from, offset) };
+            grid.zoom(to, 2.);
+            assert!(grid.paint(2.) == grid.alone(2.));
+            for time in (1..36).map(|step| 2. + f64::from(step) * TICK) {
+                assert_same(&moved(time).unwrap(), &grid.alone(time));
+            }
+            assert!(moved(2. + LASTS).is_none());
+        }
+        reset();
+    }
+
+    #[test]
+    fn a_grid_interrupted_at_any_moment_stays_where_it_would_be_painted() {
+        reset();
+        let (mut grid, mut seed, mut moves) = (Grid::new(40, 3, 50.), 1u32, 0);
+        for step in 1..1500 {
+            let time = f64::from(step) * TICK;
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            let chance = seed >> 16;
+            if chance % 13 == 0 {
+                grid.zoom(2 + chance as usize / 13 % 4, time);
+            }
+            if chance % 29 == 0 {
+                grid.offset = f64::from(chance % 300) / 2.;
+            }
+            let is_asked = chance % 13 == 0 || chance % 29 == 0;
+            match moved(time).filter(|_| !is_asked) {
+                Some(scene) => {
+                    assert_same(&scene, &grid.alone(time));
+                    moves += 1;
+                }
+                None => assert!(grid.paint(time) == grid.alone(time)),
+            }
+        }
+        assert!(moves > 600, "{moves}");
+        reset();
+    }
+
+    fn part(x: f64, width: f64, legs: [Track; 2], margin: f64, time: f64) -> LoomPart {
+        LoomPart { x: x - width / 2., y: 10., center: legs[0].leg(time), size: legs[1].leg(time), margin, ..LoomPart::default() }
+    }
+
+    fn flown(resizes: bool, margin: f64, change: impl FnOnce(LoomPart) -> LoomPart, paint: impl FnOnce(f32, f32)) -> Option<Scene> {
+        reset();
+        STARTS.take();
+        let (from, to) = if margin < 0. { (-100., 100.) } else { (50., 150.) };
+        let center = Track { from: [from, 30.], to: [to, 30.], start: Some(0.) };
+        let size = if resizes { Track { from: [40., 40.], to: [60., 40.], start: Some(0.) } } else { Track::still([40., 40.]) };
+        begin(rect(0., 0., 200., 200.), 2.);
+        loom_quad(0., 0., 200., 200., 0., 0., 0., 0., 0x101010ff, 0., 0);
+        loom_carry_begin(progress, nothing);
+        let ([x, _], [width, _]) = (center.at(0.1), size.at(0.1));
+        if loom_carry_enter(change(part(x, width, [center, size], margin.abs(), 0.1))) {
+            paint((x - width / 2.) as f32, width as f32);
+        }
+        loom_carry_leave();
+        end();
+        let scene = moved(0.2);
+        reset();
+        scene
+    }
+
+    fn quad(x: f32, width: f32) {
+        loom_quad(x, 10., width, 40., 0., 0., 0., 0., 0xff0000ff, 0., 0);
+    }
+
+    #[test]
+    fn a_shape_that_is_tied_to_its_part_is_carried() {
+        for resizes in [false, true] {
+            assert!(flown(resizes, 60., |part| part, quad).is_some());
+            assert!(flown(resizes, 60., |part| part, |x, width| loom_quad(x, 10., width, 40., 8., 8., 8., 8., 0xff0000ff, 1., 0xffffffff)).is_some());
+        }
+        assert!(flown(false, 60., |part| part, |x, _| loom_quad(x + 5., 20., 7., 7., 0., 0., 0., 0., 0xff0000ff, 0., 0)).is_some());
+        assert!(flown(false, 60., |part| part, |x, _| loom_text_paint(7, 0, x, 20., 1., 1., false, 0)).is_some());
+    }
+
+    #[test]
+    fn a_shape_that_time_changes_in_another_way_is_painted_again() {
+        let fitted = |x: f32, width: f32| loom_quad(x, 10., width, 40., 20., 20., 20., 20., 0xff0000ff, 0., 0);
+        assert!(flown(true, 60., |part| part, fitted).is_none());
+        assert!(flown(true, 60., |part| part, |x, _| loom_quad(x + 5., 20., 7., 7., 0., 0., 0., 0., 0xff0000ff, 0., 0)).is_none());
+        assert!(flown(true, 60., |part| part, |x, _| loom_text_paint(7, 0, x, 20., 1., 1., false, 0)).is_none());
+        assert!(flown(true, 60., |part| part, |x, width| {
+            loom_gradient(90.);
+            loom_gradient_stop(0., 0xff0000ff);
+            loom_gradient_stop(1., 0x0000ffff);
+            quad(x, width);
+        }).is_none());
+        assert!(flown(false, 60., |part| part, |x, _| {
+            loom_path_begin();
+            loom_path_move(x, 10.);
+            loom_path_line(x + 40., 20.);
+            loom_path_line(x, 50.);
+            loom_path_close();
+            loom_path_fill(0xff0000ff, false);
+        }).is_none());
+        assert!(flown(false, 60., |part| LoomPart { snaps: true, ..part }, quad).is_none());
+        assert!(flown(false, 60., |part| part, |x, width| {
+            quad(x, width);
+            loom_carry_halt();
+        }).is_none());
+    }
+
+    #[test]
+    fn a_scene_with_layers_is_painted_again() {
+        assert!(flown(false, 60., |part| part, |x, width| {
+            assert!(loom_group_begin(x, 10., width, 40., true));
+            quad(x, width);
+            loom_group_end(0, 0.5);
+        }).is_none());
+        assert!(flown(false, 60., |part| part, |x, width| {
+            assert!(loom_fade_begin());
+            quad(x, width);
+            quad(x + 10., width);
+            assert!(loom_fade_end(0.5));
+        }).is_none());
+    }
+
+    #[test]
+    fn a_part_that_comes_in_is_painted() {
+        assert!(flown(false, -10., |part| part, |_, _| panic!("the part is outside")).is_none());
+        assert!(flown(false, -200., |part| part, quad).is_some());
+    }
+
+    #[test]
+    fn a_shape_past_the_window_comes_in_with_its_part() {
+        reset();
+        STARTS.take();
+        let center = Track { from: [-30., 30.], to: [130., 30.], start: Some(0.) };
+        let paint = || {
+            begin(rect(0., 0., 200., 200.), 2.);
+            loom_quad(0., 0., 200., 200., 0., 0., 0., 0., 0x101010ff, 0., 0);
+            loom_carry_begin(progress, nothing);
+            let [x, _] = center.at(0.);
+            assert!(loom_carry_enter(part(x, 40., [center, Track::still([40.; 2])], 60., 0.)));
+            quad(x as f32 - 20., 40.);
+            loom_carry_leave();
+            end()
+        };
+        assert_eq!(paint().items().len(), 1);
+        assert_eq!(moved(0.2).unwrap().items().len(), 2);
+        reset();
+    }
+
+    #[test]
+    fn a_part_that_flies_and_comes_back_is_painted_again() {
+        for flies in [false, true] {
+            reset();
+            STARTS.take();
+            let row = Track { from: [100., 20.], to: [100., 220.], start: Some(0.) };
+            let child = if flies { Track { from: [90., 20.], to: [100., 20.], start: Some(0.) } } else { Track::still([100., 20.]) };
+            begin(rect(0., 0., 200., 200.), 2.);
+            loom_quad(0., 0., 200., 200., 0., 0., 0., 0., 0x101010ff, 0., 0);
+            loom_carry_begin(progress, nothing);
+            let (x, y) = (child.at(0.2)[0] - 20., row.at(0.2)[1] - 20.);
+            assert!(loom_carry_enter(LoomPart { y, center: row.leg(0.2), size: Track::still([200., 40.]).leg(0.2), cuts: true, ..LoomPart::default() }));
+            assert!(loom_carry_enter(LoomPart { x, y, center: child.leg(0.2), size: Track::still([40.; 2]).leg(0.2), ..LoomPart::default() }));
+            loom_quad(x as f32, y as f32, 40., 40., 0., 0., 0., 0., 0xff0000ff, 0., 0);
+            loom_carry_leave();
+            loom_carry_leave();
+            end();
+            assert_eq!(moved(0.21).unwrap().items().len(), 2);
+            assert!(!loom_carry_left(1));
+            assert_eq!(moved(0.29).unwrap().items().len(), 1);
+            assert!(loom_carry_left(1) && !loom_carry_left(0));
+            assert_eq!(moved(0.21).is_none(), flies);
+            assert_eq!(loom_carry_left(1), flies);
+        }
+        reset();
+    }
+
+    #[test]
+    fn a_row_that_is_replayed_stays_in_a_carried_scene() {
+        reset();
+        let row = || {
+            loom_quad(10., 120., 100., 40., 6., 6., 6., 6., 0x3390ecff, 0., 0);
+            loom_clip_push(20., 125., 50., 20.);
+            loom_quad(15., 120., 80., 30., 0., 0., 0., 0., 0xff0000ff, 0., 0);
+            loom_clip_pop();
+            loom_quad(80., 125., 10., 10., 0., 0., 0., 0., 0xffffffff, 0., 0);
+        };
+        let center = Track { from: [50., 30.], to: [150., 30.], start: Some(0.) };
+        let frame = |time: f64, replayed: Option<(u32, LoomStretch)>, is_inside: bool| {
+            STARTS.take();
+            begin(rect(0., 0., 200., 200.), 2.);
+            loom_carry_begin(progress, nothing);
+            let x = center.at(time)[0] - 20.;
+            assert!(loom_carry_enter(part(x + 20., 40., [center, Track::still([40.; 2])], 60., time)));
+            quad(x as f32, 40.);
+            if !is_inside {
+                loom_carry_leave();
+            }
+            let (number, stretch) = match replayed {
+                Some((number, stretch)) => (loom_replay_number(), loom_replay(number, stretch.start, stretch.end, 0., 0.)),
+                None => {
+                    loom_record_begin();
+                    row();
+                    (loom_replay_number(), loom_record_end())
+                }
+            };
+            assert!(stretch.whole);
+            if is_inside {
+                loom_carry_leave();
+            }
+            (end(), (number, stretch))
+        };
+        let (_, recorded) = frame(0., None, false);
+        frame(0.05, Some(recorded), false);
+        let carried = moved(0.1).unwrap();
+        let (painted, recorded) = frame(0.1, None, false);
+        assert_eq!(carried.items().len(), 4);
+        assert_same(&carried, &painted);
+        frame(0.15, Some(recorded), true);
+        assert!(!loom_carry_lasts() && moved(0.2).is_none());
+        reset();
+    }
+
+    #[test]
+    fn a_kept_scene_lasts_as_long_as_it_is_told() {
+        reset();
+        STARTS.take();
+        let center = Track { from: [50., 30.], to: [150., 30.], start: Some(0.) };
+        let paint = |halts: bool| {
+            begin(rect(0., 0., 200., 200.), 2.);
+            loom_carry_begin(progress, nothing);
+            let [x, _] = center.at(0.);
+            loom_carry_enter(part(x, 40., [center, Track::still([40.; 2])], 60., 0.));
+            quad(x as f32 - 20., 40.);
+            loom_carry_until(0.2);
+            if halts {
+                loom_carry_halt();
+            }
+            loom_carry_leave();
+            end();
+        };
+        paint(false);
+        assert!(loom_carry_lasts());
+        assert!(moved(0.19).is_some() && moved(0.2).is_none());
+        STARTS.take();
+        paint(true);
+        assert!(!loom_carry_lasts());
+        reset();
+    }
+}
