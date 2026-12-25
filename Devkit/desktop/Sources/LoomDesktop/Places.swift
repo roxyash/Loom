@@ -37,6 +37,7 @@ final class Places {
     static let isOn = ProcessInfo.processInfo.environment["LOOM_FLIGHT"] == "5"
     private static let samples = 11
     private static let isEarly = ProcessInfo.processInfo.environment["LOOM_FLIGHT_EARLY"] != nil
+    private static let isLazy = ProcessInfo.processInfo.environment["LOOM_FLIGHT_LAZY"] != nil
     private static var callers: Set<Int> = []
     private static let splices = ProcessInfo.processInfo.environment["LOOM_FLIGHT_SPLICE"] != nil
     private static var paces: [Pace] = []
@@ -100,7 +101,8 @@ final class Places {
     }
 
     private func index(_ pace: Pace) -> Double {
-        if let known = Self.paces.firstIndex(where: { $0 === pace }) { return Double(known) }
+        let known = Self.isLazy ? Self.paces.lastIndex { $0 === pace || $0.start == pace.start && $0.curve == pace.curve } : Self.paces.firstIndex { $0 === pace }
+        if let known { return Double(known) }
         let later: [Double] = (0..<Self.samples).map { pace.curve.progress(at: time + Double($0) / 30 - pace.start) }
         later.withUnsafeBufferPointer { loom_flight_pace($0.baseAddress, $0.count) }
         Self.paces.append(pace)
