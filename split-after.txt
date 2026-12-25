@@ -1,0 +1,323 @@
+after steps 32 mean 4.461
+== inclusive M, calls
+   4.460       1.1 <calloop::loop_logic::EventLoop<()>>::dispatch::<core::option::Option<core::time::Duration>>
+   4.459       1.0 <core::cell::RefCell<calloop::sources::DispatcherInner<calloop::sources::timer::Timer, <gpui_platform_linux::linux::x11::client::X11ClientState>::star
+   4.459       1.0 <calloop::sources::timer::Timer as calloop::sources::EventSource>::process_events::<<core::cell::RefCell<calloop::sources::DispatcherInner<calloop::so
+   4.458       1.0 <gpui_platform_linux::linux::x11::window::X11WindowStatePtr>::refresh
+   4.458       1.0 <gpui::window::Window>::new::{closure#16}
+   4.456       5.1 <gpui::app::App>::update_window_erased
+   3.109       1.0 gpui_util::measure::<(), <gpui::window::Window>::new::{closure#16}::{closure#7}>
+   3.109       1.0 <gpui::window::AnyWindowHandle>::update::<gpui::app::async_context::AsyncApp, (), <gpui::window::Window>::new::{closure#16}::{closure#7}::{closure#0}>
+   3.109       1.0 <gpui::app::cell::AppCell>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::update_win
+   3.107       1.0 <gpui::app::App as gpui::AppContext>::update_window::<(), <gpui::window::Window>::new::{closure#16}::{closure#7}::{closure#0}>
+   3.107       1.0 <gpui::app::App>::update_window_id::<(), <gpui::window::Window>::new::{closure#16}::{closure#7}::{closure#0}>::{closure#0}
+   1.582       1.0 <gpui::window::Window>::draw
+   1.523       1.0 <gpui_platform_linux::linux::x11::window::X11Window as gpui::platform::PlatformWindow>::draw_if_changed
+   1.520       1.0 <gpui_platform_linux::linux::x11::window::X11Window as gpui::platform::PlatformWindow>::draw
+   1.520       1.0 <gpui_platform_linux::linux::renderer::Renderer<gpui_platform_linux::linux::x11::cpu_surface::X11CpuSurface>>::draw
+   1.520       1.0 <gpui_renderer_wgpu::wgpu_renderer::WgpuRenderer>::draw
+   1.481       1.0 <gpui::element::Drawable<gpui::view::ViewElement<gpui::view::AnyView>> as gpui::element::ElementObject>::paint
+   1.480       1.0 <gpui::window::Window>::paint_view
+   1.480       1.0 <gpui::element::Drawable<gpui::elements::interactivity::Stateful<gpui::elements::div::Div>> as gpui::element::ElementObject>::paint
+   1.480       2.0 <gpui::window::Window>::with_image_cache::<<gpui::elements::div::Div as gpui::element::Element>::paint::{closure#1}, ()>
+   1.480       2.0 <gpui::elements::interactivity::Interactivity>::paint::<<gpui::elements::div::Div as gpui::element::Element>::paint::{closure#1}::{closure#0}>
+   1.480       2.0 <gpui::window::Window>::with_existing_state_mut::<gpui::elements::interactivity::InteractiveElementState, (), <gpui::elements::interactivity::Interact
+   1.480       2.0 <gpui::elements::interactivity::Interactivity>::paint_in_groups::<<gpui::elements::div::Div as gpui::element::Element>::paint::{closure#1}::{closure#0
+   1.479       2.0 <gpui::style::Style>::paint::<<gpui::elements::interactivity::Interactivity>::paint_in_groups<<gpui::elements::div::Div as gpui::element::Element>::pa
+   1.479       2.0 <gpui::elements::interactivity::Interactivity>::paint_in_groups::<<gpui::elements::div::Div as gpui::element::Element>::paint::{closure#1}::{closure#0
+   1.479       2.0 <gpui::window::Window>::with_text_style::<<gpui::elements::interactivity::Interactivity>::paint_in_groups<<gpui::elements::div::Div as gpui::element::
+   1.479       2.0 <gpui::elements::interactivity::Interactivity>::paint_in_groups::<<gpui::elements::div::Div as gpui::element::Element>::paint::{closure#1}::{closure#0
+   1.479       2.0 <gpui::elements::interactivity::Interactivity>::paint_in_groups::<<gpui::elements::div::Div as gpui::element::Element>::paint::{closure#1}::{closure#0
+   1.479       2.0 <gpui::window::Window>::with_element_tab_group::<(), <gpui::elements::interactivity::Interactivity>::paint_in_groups<<gpui::elements::div::Div as gpui
+   1.477       1.0 <gpui::element::Drawable<loom_gpui::desktop::access::Described> as gpui::element::ElementObject>::paint
+   1.476       1.0 <gpui::element::Drawable<gpui::elements::canvas::Canvas<(loom_gpui::desktop::stage::Scene, core::option::Option<(alloc::vec::Vec<gpui::element::AnyEle
+   1.476       1.0 <gpui::elements::canvas::Canvas<(loom_gpui::desktop::stage::Scene, core::option::Option<(alloc::vec::Vec<gpui::element::AnyElement>, alloc::rc::Rc<loo
+   1.476       1.0 <gpui::elements::canvas::Canvas<(loom_gpui::desktop::stage::Scene, core::option::Option<(alloc::vec::Vec<gpui::element::AnyElement>, alloc::rc::Rc<loo
+   1.475       1.0 <gpui::elements::canvas::Canvas<(loom_gpui::desktop::stage::Scene, core::option::Option<(alloc::vec::Vec<gpui::element::AnyElement>, alloc::rc::Rc<loo
+   1.475       1.0 <gpui::elements::canvas::Canvas<(loom_gpui::desktop::stage::Scene, core::option::Option<(alloc::vec::Vec<gpui::element::AnyElement>, alloc::rc::Rc<loo
+   1.475       1.0 <gpui::elements::canvas::Callbacks<<loom_gpui::desktop::window::Screen as gpui::element::Render>::render::{closure#3}, <loom_gpui::desktop::window::Sc
+   1.467       1.0 <loom_gpui::desktop::stage::Scene>::paint_items
+   1.458      11.3 <loom_gpui::desktop::stage::Scene>::paint_items::{closure#0}
+   1.448     151.4 <loom_gpui::desktop::stage::Shape>::paint
+   1.346       1.0 <gpui::app::async_context::AsyncApp>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::
+   1.346       1.0 <gpui::app::cell::AppCell>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::update_win
+   1.346       1.0 <gpui::app::App as gpui::AppContext>::update_window::<(), <gpui::window::Window>::new::{closure#16}::{closure#5}>
+   1.346       1.0 <gpui::app::App>::update_window_id::<(), <gpui::window::Window>::new::{closure#16}::{closure#5}>::{closure#0}
+   1.346       1.0 <loom_gpui::desktop::window::queue_frame::{closure#0} as core::ops::function::FnOnce<(&mut gpui::window::Window, &mut gpui::app::App)>>::call_once::{s
+   1.346       1.0 loom_gpui::desktop::window::advance
+   1.340       1.0 loom_gpui::desktop::window::restage
+   1.338       1.0 loom_gpui::desktop::window::stage_frame
+   1.336       1.0 @objc closure #1 in closure #6 in static Desktop.run(_:_:)
+   1.336       1.0 frame(_:_:_:_:)
+   1.335       1.0 partial apply for implicit closure #5 in implicit closure #4 in static LoomDesktopProgram.run()
+   1.335       1.0 Bench.frame(_:)
+   1.332      94.9 <loom_gpui::desktop::text::Block>::paint_with
+   1.332       1.0 Screen.frame(_:scale:time:on:rootScreen:number:)
+   0.999       1.0 Painter.paint(_:size:background:on:)
+   0.979     297.1 Painter.draw(_:_:_:_:raised:)
+   0.978      57.3 Painter.drawAtRest(_:_:_:_:)
+   0.978      43.4 Painter.paint(_:_:_:_:_:_:resting:_:)
+   0.976     187.8 Painter.drawChildren(_:_:_:)
+   0.976     187.8 Painter.drawCopies(_:_:_:)
+   0.976     187.8 Painter.drawOnce(_:_:_:)
+   0.913       2.0 closure #6 in Painter.paint(_:_:_:_:_:_:resting:_:)
+   0.856      47.4 <loom_gpui::desktop::text::Letters>::paint
+   0.849      47.4 <gpui::window::Window>::paint_layer::<core::result::Result<(), anyhow::Error>, gpui::text_system::line::paint_line_with_underlines::{closure#1}>
+   0.828      47.4 gpui::text_system::line::paint_line_with_underlines::{closure#1}
+   0.652       1.0 <gpui::scene::damage::FrameDamage>::advance
+   0.632       1.0 <gpui_renderer_wgpu::wgpu_renderer::WgpuRendererCore>::render_frame_damaged
+   0.549       1.0 <gpui_renderer_wgpu::wgpu_renderer::WgpuRendererCore>::record_prepared_frame_damaged
+   0.368    4353.1 __memcpy_avx_unaligned_erms
+   0.345    1653.6 <gpui::scene::Scene>::try_insert_primitive_owned
+   0.324       9.8 Painter.drawMoving(_:_:_:_:raised:mayRest:)
+   0.267       9.8 specialized softened #1 (_:) in Painter.drawMoving(_:_:_:_:raised:mayRest:)
+   0.267       9.8 closure #8 in Painter.drawMoving(_:_:_:_:raised:mayRest:)
+   0.266       5.2 <gpui::window::WindowGlyphCache>::resolve_new_glyph
+   0.227      10.1 Painter.draw(_:_:_:_:_:_:resting:_:)
+   0.209    7567.8 swift_release
+   0.199       1.0 <gpui::scene::painted_frame::PaintedFrame>::record
+   0.195      42.2 <gpui::window::Window>::paint_layer::<(), <loom_gpui::desktop::text::Block>::paint_with::{closure#6}>
+   0.176       1.0 <wgpu::api::command_encoder::CommandEncoder>::finish
+   0.175       1.0 <wgpu_core::command::CommandEncoder>::finish
+   0.175      79.4 <loom_gpui::desktop::text::Segment>::paint_glyph
+   0.170       1.0 Typesetter.sweep()
+   0.166      79.4 <gpui::window::Window>::paint_glyph
+   0.156       2.1 <gpui_renderer_wgpu::wgpu_renderer::WgpuRendererCore>::encode_scene
+   0.149       5.7 wgpu_core::command::render::encode_render_pass
+   0.147       4.9 <gpui_renderer_wgpu::wgpu_atlas::WgpuAtlas as gpui::platform::PlatformAtlas>::get_or_insert_with
+   0.147       4.9 <gpui::platform::AtlasState<gpui_renderer_wgpu::wgpu_atlas::WgpuAtlasTextures>>::get_or_insert_with
+   0.136       3.9 <gpui::window::WindowGlyphCache>::resolve_new_glyph::{closure#1}
+   0.135       3.9 <gpui_platform_linux::linux::text_system::BackgroundTextSystem as gpui::platform::PlatformTextSystem>::rasterize_glyph
+   0.135       3.9 <gpui_renderer_wgpu::cosmic_text_system::CosmicTextSystem as gpui::platform::PlatformTextSystem>::rasterize_glyph
+   0.124       3.9 <zeno::mask::Mask<(&[zeno::geometry::Vector], &[zeno::command::Verb])>>::render_into
+   0.118    5942.4 swift_retain
+   0.116       4.3 <gpui::text_system::TextSystem>::raster_bounds
+   0.113       1.0 Screen.layout(in:)
+   0.112       1.0 LoomLayoutSession.layout(in:)
+   0.109       4.3 <gpui_platform_linux::linux::text_system::BackgroundTextSystem as gpui::platform::PlatformTextSystem>::glyph_raster_bounds
+   0.109       4.3 <gpui_renderer_wgpu::cosmic_text_system::CosmicTextSystem as gpui::platform::PlatformTextSystem>::glyph_raster_bounds
+   0.103     232.0 _int_malloc
+   0.102      31.2 <core::iter::adapters::map::Map<core::slice::iter::Iter<gpui::text_system::line_layout::ShapedGlyph>, <loom_gpui::desktop::text::Block>::paint_with::{
+   0.098     912.9 free
+   0.097      19.0 Painter.content(_:_:_:_:_:_:_:_:blurred:)
+   0.096      11.8 <zeno::scratch::Inner>::apply::<&(&[zeno::geometry::Vector], &[zeno::command::Verb]), zeno::raster::Rasterizer<zeno::raster::HeapStorage>>
+   0.093     136.6 <alloc::raw_vec::RawVecInner>::finish_grow
+   0.092     587.2 bool swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1> >::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::Ref
+   0.092      27.0 Painter.replay(_:_:at:on:_:)
+   0.086     767.6 malloc
+   0.084    1311.2 swift_beginAccess
+   0.078      53.3 realloc
+   0.076       2.0 <wgpu_core::device::resource::Device>::maintain
+   0.076       1.0 <gpui_renderer_wgpu::wgpu_renderer::group_targets::GroupTargetPool>::prepare
+   0.076       1.0 <wgpu_core::device::resource::Device>::poll
+   0.076       1.0 <wgpu_core::device::resource::Device>::poll_and_return_closures
+   0.075     939.1 _int_free
+   0.075       2.0 <wgpu_core::device::queue::Queue>::maintain
+   0.074    1653.6 <gpui::scene::Scene>::push_primitive_owned
+   0.074     211.0 <zeno::raster::Rasterizer<zeno::raster::HeapStorage>>::line_to
+   0.073       3.0 core::ptr::drop_glue::<wgpu_core::device::queue::EncoderInFlight>
+   0.073      53.3 _int_realloc
+   0.073      18.0 Painter.text(_:_:_:_:_:_:)
+   0.069     661.0 outlined init with copy of Canvas
+   0.068      83.2 Painter.isAway(_:on:_:)
+   0.064       4.5 <swash::scale::Scaler>::scale_outline_impl
+   0.063       4.5 <skrifa::outline::OutlineGlyph>::draw_dyn
+   0.063       3.0 core::ptr::drop_glue::<wgpu_core::command::InnerCommandEncoder>
+   0.063       4.5 <skrifa::outline::hint::HintingInstance>::draw::<skrifa::outline::ErasedPen>
+   0.062       4.5 <skrifa::outline::cff::Outlines>::draw::<skrifa::outline::ErasedPen>
+   0.062       3.0 <wgpu_hal::vulkan::CommandEncoder as wgpu_hal::dynamic::command::DynCommandEncoder>::reset_all
+   0.061    3373.7 <gpui::transformation::TransformationMatrix>::transform_bounds
+   0.059     661.0 initializeWithCopy for Canvas
+   0.059      52.0 <gpui::window::Window>::paint_quad
+   0.059      10.0 Element.headerPin.getter
+   0.059       3.0 0x000000000007a5c0
+   0.058     100.9 <core::iter::adapters::map::Map<core::slice::iter::Iter<gpui::text_system::line_layout::ShapedGlyph>, <loom_gpui::desktop::text::Block>::paint_with::{
+   0.058      24.5 <gpui::scene::BatchIterator as core::iter::traits::iterator::Iterator>::next
+   0.058       4.5 read_fonts::ps::charstring::evaluate::<(&[u8], &read_fonts::ps::cff::index::Index, &read_fonts::ps::cff::index::Index, &read_fonts::ps::cff::index::In
+   0.058      36.5 specialized Array<A>.hash(into:)
+   0.057     172.3 _swift_release_dealloc
+   0.056     172.0 0x0000000000079b70
+   0.056     400.0 <gpui::geometry::Bounds<gpui::geometry::Pixels>>::intersect
+   0.056     188.7 Painter.showsPlainly(_:)
+   0.055      18.9 0x00000000000e8df0
+   0.054      47.2 <zeno::raster::Rasterizer<zeno::raster::HeapStorage>>::curve_to
+   0.051       1.0 <gpui::scene::Scene>::finish
+   0.050      18.9 0x000000000009e760
+   0.050       9.8 specialized _NativeDictionary._delete(at:)
+   0.048     132.1 <gpui::text_system::line_layout::ShapedGlyphs>::from_vec
+   0.048     375.7 0x00000000003de3a0
+   0.047     376.8 0x0000000012032620
+   0.046     420.2 0x00000000120332e0
+   0.046      13.7 <alloc::raw_vec::RawVec<wgpu_core::error::ErrorScope>>::grow_one
+   0.046       7.5 Element.pinnedHeader.getter
+   0.045       4.5 <read_fonts::ps::charstring::Evaluator>::evaluate_impl
+   0.045     646.1 <hashbrown::map::HashMap<u64, usize, rustc_hash::FxBuildHasher>>::insert
+   0.044       1.1 <gpui_renderer_wgpu::wgpu_renderer::effect::Effects>::run
+   0.043       5.2 specialized static PinnedRow.around(_:)
+   0.043       4.5 <swash::scale::ScalerBuilder>::new::<swash::font::FontRef>
+   0.042     307.3 Painter.look(_:)
+   0.041       3.9 <zeno::raster::Rasterizer<zeno::raster::HeapStorage>>::rasterize_write::<zeno::mask::render<(&[zeno::geometry::Vector], &[zeno::command::Verb])>::{clo
+   0.041     187.8 Painter.viewed(_:_:)
+   0.041       3.9 <zeno::raster::Rasterizer<zeno::raster::HeapStorage>>::rasterize_write::<zeno::mask::render<(&[zeno::geometry::Vector], &[zeno::command::Verb])>::{clo
+   0.041       4.5 <skrifa::outline::OutlineGlyphCollection>::new
+   0.041       3.9 <zeno::raster::Rasterizer<zeno::raster::HeapStorage>>::rasterize_write::<zeno::mask::render<(&[zeno::geometry::Vector], &[zeno::command::Verb])>::{clo
+   0.040     336.7 <gpui::atlas::AtlasChanges>::tile_filter::{closure#2}
+   0.039      18.0 Painter.draw(_:_:_:lines:roll:)
+   0.039       1.0 LoomLayoutSession.settleVisibleRows(in:holding:except:)
+   0.036       4.5 <skrifa::outline::cff::Outlines>::from_cff
+   0.036    1311.2 swift::runtime::AccessSet::insert(swift::runtime::Access*, void*, void*, swift::ExclusivityFlags)
+   0.035     447.8 __memset_avx2_unaligned_erms
+   0.035       5.7 <wgpu_hal::vulkan::CommandEncoder as wgpu_hal::dynamic::command::DynCommandEncoder>::begin_render_pass
+   0.035       1.0 <gpui_renderer_wgpu::wgpu_renderer::WgpuRendererCore>::write_instances_with_paths
+   0.034       1.0 <wgpu::api::queue::Queue>::submit::<core::iter::sources::once::Once<wgpu::api::command_buffer::CommandBuffer>>
+   0.034       1.0 <wgpu::backend::wgpu_core::CoreQueue as wgpu::dispatch::QueueInterface>::submit
+   0.034     651.3 outlined destroy of Canvas
+   0.034       3.9 specialized _NativeDictionary._delete(at:)
+   0.034       1.0 <wgpu_core::device::queue::Queue>::submit
+   0.033      13.8 Element.headerSpan(at:)
+   0.033       5.7 <wgpu_hal::vulkan::CommandEncoder as wgpu_hal::CommandEncoder>::begin_render_pass
+   0.033      19.1 Element.stickyViews(in:)
+   0.032     269.1 0x00000000003de380
+   0.032      27.0 loom_replay
+   0.032       4.5 <skrifa::outline::cff::TopDict>::new
+   0.031      27.0 <std::thread::local::LocalKey<core::cell::RefCell<loom_gpui::desktop::stage::Stage>>>::with::<<std::thread::local::LocalKey<core::cell::RefCell<loom_g
+   0.031     391.5 <gpui::atlas::AtlasChanges>::touches
+   0.030     207.9 specialized __RawDictionaryStorage.find<A>(_:)
+   0.030       2.8 loom_fade_end
+   0.030       2.8 <loom_gpui::desktop::stage::Stage>::close::<loom_gpui::desktop::stage::layer::loom_fade_end::{closure#0}::{closure#0}>
+   0.030     236.6 <gpui::window::Window>::prepare_glyph_run
+   0.030      83.4 _ContiguousArrayStorage.__deallocating_deinit
+   0.028      89.6 <gpui::scene::Scene>::finish_direct_layer
+   0.028     143.1 <gpui::scene::bounds_tree::BoundsTree>::insert_indexed
+   0.028      27.0 <loom_gpui::desktop::stage::Stage>::replay
+   0.027       2.0 <wgpu_core::device::queue::PendingSubmission>::submit
+   0.027      83.2 Painter.row(_:)
+   0.026       6.9 <gpui::effect::PlacedEffect>::content_key
+   0.026     793.6 swift_unownedRetainStrong
+   0.026      34.8 Painter.setting(of:on:)
+   0.025     652.3 destroy for Canvas
+   0.025      69.1 Transitions.pose(_:)
+   0.025      16.5 <wgpu_core::command::render::RenderPass>::draw
+   0.025      33.2 Animations.motion(of:)
+   0.024       9.8 specialized __RawDictionaryStorage.find<A>(_:)
+   0.024      34.8 Painter.stands(_:)
+   0.024       7.6 malloc_consolidate
+   0.024      67.1 Painter.isAtRest(_:_:_:)
+   0.024      52.0 <gpui::window::Frame>::insert_primitive::<gpui::scene::Quad>
+   0.024      50.0 loom_gpui::desktop::stage::layer::reach
+   0.023     118.8 <std::thread::local::LocalKey<core::cell::RefCell<loom_gpui::desktop::text::State>>>::with::<<std::thread::local::LocalKey<core::cell::RefCell<loom_gp
+   0.023     159.2 LoomHeaderPins.mayHoldHeader(_:)
+   0.023       5.7 0x000000000008b480
+   0.023       5.7 0x000000000008cb30
+   0.022       4.4 wgpu_core::command::transfer::copy_texture_to_texture
+   0.022       1.0 <wgpu::backend::wgpu_core::CoreQueue as wgpu::dispatch::QueueInterface>::present_with_damage
+   0.022       1.0 <wgpu_core::instance::Surface>::present_with_damage
+   0.022       1.0 <wgpu_core::device::queue::Queue>::present_with_damage
+   0.022       4.2 Painter.shownChildren(_:backwards:cutting:)
+   0.022     175.6 outlined init with copy of Typesetter.Key
+   0.022       1.0 LoomLayoutSession.recordPlacedRows(in:)
+   0.021      94.4 swift_arrayDestroy
+   0.021      34.8 Painter.ancestry(of:)
+   0.021     172.3 swift_deallocObject
+   0.021      23.8 <wgpu_core::command::render::RenderPass>::set_bind_group
+   0.021      26.9 0x00000000000a8430
+   0.021      16.5 Canvas.fill(_:_:_:gradient:border:borderInk:dash:)
+   0.021       1.0 LoomLayoutSession.stableAnchors(among:in:)
+   0.021     207.9 static Hasher._hash(seed:_:)
+   0.021      15.0 <wgpu_hal::vulkan::CommandEncoder as wgpu_hal::dynamic::command::DynCommandEncoder>::transition_textures
+   0.020      26.9 0x00000000000997d0
+   0.020      16.5 wgpu_core::command::pass::flush_bindings_helper
+   0.020     207.9 Int._rawHashValue(seed:)
+   0.020     110.7 swift_allocObject
+   0.019     175.6 initializeWithCopy for Typesetter.Key
+   0.019       2.5 <loom_gpui::desktop::stage::Stage>::plain
+   0.019      67.1 read_fonts::ps::cff::dict::entries_impl::{closure#0}
+   0.019      57.1 <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+   0.019       5.2 <gpui_renderer_wgpu::wgpu_renderer::effect::Effects>::encode_draw
+   0.019     185.5 destroy for Typesetter.Key
+   0.019     207.9 specialized static Hasher._hash(seed:_:)
+   0.019      10.0 Element.stickyHeader(top:)
+   0.018       1.0 Painter.image(_:_:_:_:_:blur:first:)
+   0.018     166.3 swift_slowDealloc
+   0.018     366.6 <core::hash::sip::Hasher<core::hash::sip::Sip13Rounds> as core::hash::Hasher>::write
+   0.018       1.0 specialized static LoomListAnchor.stablePosition(count:at:)
+   0.018       1.0 LoomLayoutSession.realizeVisibleRows(in:)
+   0.018     110.7 swift_slowAlloc
+   0.018     123.1 outlined destroy of Span?
+   0.018      38.2 visit #1 (_:) in Element.stickyViews(in:)
+   0.017     518.7 swift_bridgeObjectRelease
+   0.017       5.9 specialized _NativeDictionary._delete(at:)
+   0.016     251.0 destroy for Optional
+   0.016      36.8 Element.effectiveForeground.getter
+   0.016       5.2 <gpui_renderer_wgpu::wgpu_renderer::effect::Effects>::bind_group
+   0.016      18.0 Painter.placed(_:_:_:_:)
+   0.016       1.0 specialized Painter.draw(_:_:_:_:mode:current:tint:blur:gray:sampling:first:symbol:)
+   0.016      15.5 0x000000000008f690
+   0.016       3.9 TextBlock.__deallocating_deinit
+   0.016     101.7 swift_deallocClassInstance
+   0.015     251.0 destroy for ClosedRange<>.Index
+   0.015     125.8 void tuple_destroy<false, false>(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)
+   0.015       3.9 TextBlock.deinit
+   0.015     297.4 swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1> >::incrementSlow(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned in
+   0.015       5.7 <wgpu_core::command::CommandEncoder>::insert_barriers_from_scope
+== self M, calls
+   0.445       1.0 <gpui::scene::damage::FrameDamage>::advance
+   0.368    4353.1 __memcpy_avx_unaligned_erms
+   0.326      47.4 gpui::text_system::line::paint_line_with_underlines::{closure#1}
+   0.209    1653.6 <gpui::scene::Scene>::try_insert_primitive_owned
+   0.126    7567.8 swift_release
+   0.104    5942.4 swift_retain
+   0.100      31.2 <core::iter::adapters::map::Map<core::slice::iter::Iter<gpui::text_system::line_layout::ShapedGlyph>, <loom_gpui::desktop::text::Block>::paint_with::{
+   0.080       1.0 <gpui_renderer_wgpu::wgpu_renderer::WgpuRendererCore>::record_prepared_frame_damaged
+   0.075     232.0 _int_malloc
+   0.074     211.0 <zeno::raster::Rasterizer<zeno::raster::HeapStorage>>::line_to
+   0.072    1653.6 <gpui::scene::Scene>::push_primitive_owned
+   0.066     939.1 _int_free
+   0.061    3373.7 <gpui::transformation::TransformationMatrix>::transform_bounds
+   0.058      24.5 <gpui::scene::BatchIterator as core::iter::traits::iterator::Iterator>::next
+   0.056     400.0 <gpui::geometry::Bounds<gpui::geometry::Pixels>>::intersect
+   0.056     297.1 Painter.draw(_:_:_:_:raised:)
+   0.055     100.9 <core::iter::adapters::map::Map<core::slice::iter::Iter<gpui::text_system::line_layout::ShapedGlyph>, <loom_gpui::desktop::text::Block>::paint_with::{
+   0.048     132.1 <gpui::text_system::line_layout::ShapedGlyphs>::from_vec
+   0.045     646.1 <hashbrown::map::HashMap<u64, usize, rustc_hash::FxBuildHasher>>::insert
+   0.041      36.5 specialized Array<A>.hash(into:)
+   0.040    1311.2 swift_beginAccess
+   0.040     661.0 initializeWithCopy for Canvas
+   0.040     336.7 <gpui::atlas::AtlasChanges>::tile_filter::{closure#2}
+   0.040     587.2 bool swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1> >::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::Ref
+   0.037     767.6 malloc
+   0.037       1.0 <gpui::scene::Scene>::finish
+   0.036      94.9 <loom_gpui::desktop::text::Block>::paint_with
+   0.036    1311.2 swift::runtime::AccessSet::insert(swift::runtime::Access*, void*, void*, swift::ExclusivityFlags)
+   0.035     447.8 __memset_avx2_unaligned_erms
+   0.031     391.5 <gpui::atlas::AtlasChanges>::touches
+   0.028     912.9 free
+   0.025      27.0 <loom_gpui::desktop::stage::Stage>::replay
+   0.024     236.6 <gpui::window::Window>::prepare_glyph_run
+   0.024     187.8 Painter.drawOnce(_:_:_:)
+   0.023      52.0 <gpui::window::Window>::paint_quad
+   0.023      79.4 <gpui::window::Window>::paint_glyph
+   0.022       7.6 malloc_consolidate
+   0.022     187.8 Painter.viewed(_:_:)
+   0.020     793.6 swift_unownedRetainStrong
+   0.020     143.1 <gpui::scene::bounds_tree::BoundsTree>::insert_indexed
+   0.019     207.9 specialized static Hasher._hash(seed:_:)
+   0.018     366.6 <core::hash::sip::Hasher<core::hash::sip::Sip13Rounds> as core::hash::Hasher>::write
+   0.017       4.5 <read_fonts::ps::charstring::Evaluator>::evaluate_impl
+   0.016      83.2 Painter.isAway(_:on:_:)
+   0.016     307.3 Painter.look(_:)
+   0.015     297.4 swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1> >::incrementSlow(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned in
+   0.014     151.4 <loom_gpui::desktop::stage::Shape>::paint
+   0.013      89.6 <gpui::scene::Scene>::finish_direct_layer
+   0.013      47.2 <zeno::raster::Rasterizer<zeno::raster::HeapStorage>>::curve_to
+   0.012     163.4 specialized static Hasher._hash(seed:bytes:count:)
+   0.012       6.9 <gpui::effect::PlacedEffect>::content_key
+   0.012      27.0 Painter.replay(_:_:at:on:_:)
+   0.011     126.9 <gpui::window::Window>::glyph_paint_state
+   0.011       2.0 <core::iter::adapters::map::Map<core::slice::iter::ChunkBy<gpui::scene::SubpixelSprite, gpui::scene::sort_in_place<gpui::scene::SubpixelSprite, <gpui:
+   0.011       5.7 wgpu_core::command::render::encode_render_pass
+   0.011     159.2 LoomHeaderPins.mayHoldHeader(_:)
+   0.011     125.7 <std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&u32>
+   0.011      43.4 Painter.paint(_:_:_:_:_:_:resting:_:)
+   0.010      11.3 <loom_gpui::desktop::stage::Scene>::paint_items::{closure#0}
+   0.010       1.0 Typesetter.sweep()

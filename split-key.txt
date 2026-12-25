@@ -1,0 +1,323 @@
+key steps 24 mean 30.216
+== inclusive M, calls
+  30.215       1.2 <calloop::loop_logic::EventLoop<()>>::dispatch::<core::option::Option<core::time::Duration>>
+  30.213       1.0 <core::cell::RefCell<calloop::sources::DispatcherInner<calloop::sources::timer::Timer, <gpui_platform_linux::linux::x11::client::X11ClientState>::star
+  30.213       1.0 <calloop::sources::timer::Timer as calloop::sources::EventSource>::process_events::<<core::cell::RefCell<calloop::sources::DispatcherInner<calloop::so
+  30.212       1.0 <gpui_platform_linux::linux::x11::window::X11WindowStatePtr>::refresh
+  30.212       1.0 <gpui::window::Window>::new::{closure#16}
+  30.210       5.2 <gpui::app::App>::update_window_erased
+  25.561       1.0 <gpui::app::async_context::AsyncApp>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::
+  25.561       1.0 <gpui::app::cell::AppCell>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::update_win
+  25.561       1.0 <gpui::app::App as gpui::AppContext>::update_window::<(), <gpui::window::Window>::new::{closure#16}::{closure#5}>
+  25.560       1.0 <gpui::app::App>::update_window_id::<(), <gpui::window::Window>::new::{closure#16}::{closure#5}>::{closure#0}
+  25.560       1.0 <loom_gpui::desktop::window::queue_frame::{closure#0} as core::ops::function::FnOnce<(&mut gpui::window::Window, &mut gpui::app::App)>>::call_once::{s
+  25.560       1.0 loom_gpui::desktop::window::advance
+  25.463       1.0 loom_gpui::desktop::window::restage
+  25.463       1.0 loom_gpui::desktop::window::stage_frame
+  25.460       1.0 @objc closure #1 in closure #6 in static Desktop.run(_:_:)
+  25.460       1.0 frame(_:_:_:_:)
+  25.459       1.0 partial apply for implicit closure #5 in implicit closure #4 in static LoomDesktopProgram.run()
+  25.459       1.0 Bench.frame(_:)
+  25.456       1.0 Screen.frame(_:scale:time:on:rootScreen:number:)
+  19.385       1.0 Screen.layout(in:)
+  19.384       1.0 LoomLayoutSession.layout(in:)
+  12.392       2.8 LayoutEngine.layout(_:in:)
+  11.532      90.5 protocol witness for TextMeasurer.measureText(_:maxWidth:) in conformance Typesetter
+  11.531      90.5 Typesetter.measureText(_:maxWidth:)
+  11.435     298.8 LayoutEngine.arrange(_:_:place:fixed:range:previousWidth:previousHeight:)
+  10.691     131.3 Typesetter.block(_:_:width:)
+  10.536     489.6 LayoutEngine.size(_:_:)
+  10.513     196.8 LayoutEngine.measure(_:_:)
+  10.498     196.8 LayoutEngine.sizeIn(_:_:width:height:range:)
+  10.443     102.8 Typesetter.block(_:)
+   8.875       1.0 LoomLayoutSession.settleVisibleRows(in:holding:except:)
+   8.001      81.5 LayoutEngine.stack(_:_:vertical:spacing:place:origin:range:)
+   7.854      26.9 LayoutEngine.stack(_:_:_:vertical:spacing:pass:origin:range:sizes:indices:order:priorities:deferred:baselines:)
+   7.505       4.7 LayoutEngine.list(_:_:place:origin:horizontal:)
+   7.498       9.3 visit #1 (_:) in LayoutEngine.list(_:_:place:origin:horizontal:)
+   7.395       8.2 LayoutEngine.fastLazy(_:spacing:proposal:width:place:origin:horizontal:band:)
+   6.585      67.2 Typesetter.layout(_:_:)
+   6.312      11.9 LayoutEngine.measureColumn(_:_:_:spacing:range:)
+   5.898      35.2 TextLayout.init(_:headerWidths:type:)
+   5.829       1.0 Painter.paint(_:size:background:on:)
+   5.744     189.1 LoomRuntime.update(_:changed:localsChanged:force:)
+   5.743     252.8 LoomRuntime.updateElement(_:changed:localsChanged:force:)
+   5.585     465.5 Painter.draw(_:_:_:_:raised:)
+   5.584     277.3 Painter.drawAtRest(_:_:_:_:)
+   5.583     141.8 Painter.paint(_:_:_:_:_:_:resting:_:)
+   5.582     282.0 Painter.drawChildren(_:_:_:)
+   5.582     282.0 Painter.drawCopies(_:_:_:)
+   5.582     282.0 Painter.drawOnce(_:_:_:)
+   5.509       2.0 closure #6 in Painter.paint(_:_:_:_:_:_:resting:_:)
+   5.452       2.8 LoomLayoutSession.flush()
+   5.408       2.8 LoomRuntime.flush()
+   5.406       2.8 LoomRuntime.applyChangedSlots()
+   5.401       1.0 closure #5 in LoomRuntime.updateElement(_:changed:localsChanged:force:)
+   4.990       1.0 LayoutEngine.relayoutBoundaries(_:)
+   4.960      22.6 LayoutEngine.settle(_:_:depth:queued:)
+   4.649       1.0 gpui_util::measure::<(), <gpui::window::Window>::new::{closure#16}::{closure#7}>
+   4.649       1.0 <gpui::window::AnyWindowHandle>::update::<gpui::app::async_context::AsyncApp, (), <gpui::window::Window>::new::{closure#16}::{closure#7}::{closure#0}>
+   4.649       1.0 <gpui::app::cell::AppCell>::try_update::<core::result::Result<(), anyhow::Error>, <gpui::app::async_context::AsyncApp as gpui::AppContext>::update_win
+   4.647       1.0 <gpui::app::App as gpui::AppContext>::update_window::<(), <gpui::window::Window>::new::{closure#16}::{closure#7}::{closure#0}>
+   4.647       1.0 <gpui::app::App>::update_window_id::<(), <gpui::window::Window>::new::{closure#16}::{closure#7}::{closure#0}>::{closure#0}
+   4.426      56.0 Typesetter.split(_:keeps:)
+   4.196      22.8 Typesetter.Split.init(_:_:id:growing:)
+   4.062      22.8 LoomClusterText.breaker(growing:)
+   4.037     220.8 closure #6 in LoomRuntime.updateElement(_:changed:localsChanged:force:)
+   3.881      22.6 LayoutEngine.answersAsBefore(_:_:)
+   3.723     207.8 LoomRuntime.eval(_:_:)
+   3.687      22.8 specialized LoomClusterBreaker.init(_:lineBreaks:earlier:)
+   3.428      22.8 LoomClusterText.clusters(in:source:units:)
+   2.991      67.2 TextBlock.init(_:titles:layout:shaper:)
+   2.872     113.1 <loom_gpui::desktop::text::Shaper>::pieces
+   2.849      22.8 protocol witness for LoomTextShaper.clusters(of:style:) in conformance HostTextShaper
+   2.849      22.8 HostTextShaper.clusters(of:style:)
+   2.740     142.2 <loom_gpui::desktop::text::Shaper>::segment
+   2.701     142.2 <loom_gpui::desktop::text::Shaper>::layout
+   2.687     135.0 LoomRuntime.updateProps(_:changed:localsChanged:)
+   2.679      15.1 specialized HostTextShaper.ParagraphCache.clusters(for:remember:make:)
+   2.528      15.1 HostTextShaper.shape(_:)
+   2.522      49.3 LoomRuntime.updateRowLocals(_:of:template:touched:changed:records:)
+   2.522      15.1 closure #1 in HostTextShaper.shape(_:)
+   2.516      25.5 <gpui_platform_linux::linux::text_system::BackgroundTextSystem as gpui::platform::PlatformTextSystem>::layout_line
+   2.515      25.5 <gpui_renderer_wgpu::cosmic_text_system::CosmicTextSystem as gpui::platform::PlatformTextSystem>::layout_line
+   2.490      25.5 <gpui_renderer_wgpu::cosmic_text_system::CosmicTextSystemState>::layout_line_no_separators
+   2.429       1.0 <gpui_platform_linux::linux::x11::window::X11Window as gpui::platform::PlatformWindow>::draw_if_changed
+   2.428       1.0 <gpui_platform_linux::linux::x11::window::X11Window as gpui::platform::PlatformWindow>::draw
+   2.428       1.0 <gpui_platform_linux::linux::renderer::Renderer<gpui_platform_linux::linux::x11::cpu_surface::X11CpuSurface>>::draw
+   2.428       1.0 <gpui_renderer_wgpu::wgpu_renderer::WgpuRenderer>::draw
+   2.410   86637.0 swift_release
+   2.381      15.1 loom_text_shape
+   2.340     131.5 Typesetter.text(_:drawing:ink:)
+   2.277      15.1 <loom_gpui::desktop::text::Shaper>::clusters
+   2.217       1.0 <gpui::window::Window>::draw
+   2.163     113.4 <gpui::text_system::WindowTextSystem>::layout_line::<alloc::borrow::Cow<str>>
+   2.159     113.4 <gpui::text_system::WindowTextSystem>::layout_line_with_runs::<alloc::borrow::Cow<str>>
+   2.154      90.7 Painter.content(_:_:_:_:_:_:_:_:blurred:)
+   2.139     113.4 <gpui::text_system::line_layout::LineLayoutCache>::layout_line::<alloc::borrow::Cow<str>>
+   2.115      89.7 Painter.text(_:_:_:_:_:_:)
+   2.094       1.0 <gpui::element::Drawable<gpui::view::ViewElement<gpui::view::AnyView>> as gpui::element::ElementObject>::paint
+   2.093       1.0 <gpui::window::Window>::paint_view
+   2.093       1.0 <gpui::element::Drawable<gpui::elements::interactivity::Stateful<gpui::elements::div::Div>> as gpui::element::ElementObject>::paint
+   2.093       2.0 <gpui::window::Window>::with_image_cache::<<gpui::elements::div::Div as gpui::element::Element>::paint::{closure#1}, ()>
+   2.093       2.0 <gpui::elements::interactivity::Interactivity>::paint::<<gpui::elements::div::Div as gpui::element::Element>::paint::{closure#1}::{closure#0}>
+   2.093       2.0 <gpui::window::Window>::with_existing_state_mut::<gpui::elements::interactivity::InteractiveElementState, (), <gpui::elements::interactivity::Interact
+   2.093       2.0 <gpui::elements::interactivity::Interactivity>::paint_in_groups::<<gpui::elements::div::Div as gpui::element::Element>::paint::{closure#1}::{closure#0
+   2.092       2.0 <gpui::style::Style>::paint::<<gpui::elements::interactivity::Interactivity>::paint_in_groups<<gpui::elements::div::Div as gpui::element::Element>::pa
+   2.092       2.0 <gpui::elements::interactivity::Interactivity>::paint_in_groups::<<gpui::elements::div::Div as gpui::element::Element>::paint::{closure#1}::{closure#0
+   2.092       2.0 <gpui::window::Window>::with_text_style::<<gpui::elements::interactivity::Interactivity>::paint_in_groups<<gpui::elements::div::Div as gpui::element::
+   2.092       2.0 <gpui::elements::interactivity::Interactivity>::paint_in_groups::<<gpui::elements::div::Div as gpui::element::Element>::paint::{closure#1}::{closure#0
+   2.092       2.0 <gpui::elements::interactivity::Interactivity>::paint_in_groups::<<gpui::elements::div::Div as gpui::element::Element>::paint::{closure#1}::{closure#0
+   2.092       2.0 <gpui::window::Window>::with_element_tab_group::<(), <gpui::elements::interactivity::Interactivity>::paint_in_groups<<gpui::elements::div::Div as gpui
+   2.090       1.0 <gpui::element::Drawable<loom_gpui::desktop::access::Described> as gpui::element::ElementObject>::paint
+   2.089       1.0 <gpui::element::Drawable<gpui::elements::canvas::Canvas<(loom_gpui::desktop::stage::Scene, core::option::Option<(alloc::vec::Vec<gpui::element::AnyEle
+   2.088       1.0 <gpui::elements::canvas::Canvas<(loom_gpui::desktop::stage::Scene, core::option::Option<(alloc::vec::Vec<gpui::element::AnyElement>, alloc::rc::Rc<loo
+   2.088       1.0 <gpui::elements::canvas::Canvas<(loom_gpui::desktop::stage::Scene, core::option::Option<(alloc::vec::Vec<gpui::element::AnyElement>, alloc::rc::Rc<loo
+   2.088       1.0 <gpui::elements::canvas::Canvas<(loom_gpui::desktop::stage::Scene, core::option::Option<(alloc::vec::Vec<gpui::element::AnyElement>, alloc::rc::Rc<loo
+   2.088       1.0 <gpui::elements::canvas::Canvas<(loom_gpui::desktop::stage::Scene, core::option::Option<(alloc::vec::Vec<gpui::element::AnyElement>, alloc::rc::Rc<loo
+   2.088       1.0 <gpui::elements::canvas::Callbacks<<loom_gpui::desktop::window::Screen as gpui::element::Render>::render::{closure#3}, <loom_gpui::desktop::window::Sc
+   2.080       1.0 <loom_gpui::desktop::stage::Scene>::paint_items
+   2.071      10.0 <loom_gpui::desktop::stage::Scene>::paint_items::{closure#0}
+   2.061     146.7 <loom_gpui::desktop::stage::Shape>::paint
+   2.056      82.8 Typesetter.build(_:drawing:ink:showing:)
+   2.052      33.3 <loom_gpui::desktop::text::Shaper>::shape_raw
+   2.051      67.2 loom_text_end
+   1.982      67.2 <std::thread::local::LocalKey<core::cell::RefCell<loom_gpui::desktop::text::State>>>::with::<<std::thread::local::LocalKey<core::cell::RefCell<loom_gp
+   1.950     128.8 Kernel.run(_:_:_:_:_:)
+   1.926      89.6 <loom_gpui::desktop::text::Block>::paint_with
+   1.903     233.2 LayoutEngine.place(_:_:)
+   1.900       1.6 LoomRuntime.reconcile(_:node:changed:localsChanged:updatedItems:previous:edit:)
+   1.717      25.5 <cosmic_text::shape::ShapeLine>::build
+   1.682       1.0 specialized LoomRuntime.evaluateBind(_:node:outer:changed:localsChanged:)
+   1.653      73.6 Painter.row(_:)
+   1.635      89.7 Painter.placed(_:_:_:_:)
+   1.600       0.5 LoomRuntime.updateRowsForOuterLocals(_:base:changed:)
+   1.589     128.8 Kernel.execute(_:_:_:)
+   1.583     128.8 Kernel.execute(_:_:_:_:_:_:_:_:_:)
+   1.574     132.6 LoomSearch.eval(_:slots:locals:program:work:)
+   1.568       2.0 LoomSearch.Filter.runHelper(_:_:_:)
+   1.564     402.8 Painter.survey(_:_:at:)
+   1.454       1.1 LoomRuntime.reconcileLazy(_:node:items:changed:refreshHints:)
+   1.403   21746.8 swift_beginAccess
+   1.352      25.5 <cosmic_text::shape::ShapeSpan>::build
+   1.323       1.0 <gpui::scene::damage::FrameDamage>::advance
+   1.318      48.2 <loom_gpui::desktop::text::Shaper>::block_with_kept
+   1.304       2.8 LoomLayoutSession.realizeVisibleRows(in:)
+   1.304    1551.1 Kernel.slowStep(_:_:_:_:_:_:_:_:)
+   1.301      48.2 <core::iter::adapters::map::Map<core::iter::adapters::enumerate::Enumerate<core::slice::iter::Iter<loom_gpui::desktop::text::Row>>, <loom_gpui::deskto
+   1.290      48.2 <loom_gpui::desktop::text::Shaper>::line
+   1.255      11.9 LoomRuntime.realize(_:row:)
+   1.253     400.4 <cosmic_text::shape::ShapeWord>::build
+   1.235      46.3 <loom_gpui::desktop::text::Letters>::paint
+   1.234   68714.7 swift_retain
+   1.228      46.3 <gpui::window::Window>::paint_layer::<core::result::Result<(), anyhow::Error>, gpui::text_system::line::paint_line_with_underlines::{closure#1}>
+   1.223    1186.2 Painter.look(_:)
+   1.181      46.3 gpui::text_system::line::paint_line_with_underlines::{closure#1}
+   1.144    4969.0 bool swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1> >::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::Ref
+   1.142      26.3 LoomRuntime.updateMatchedRow(_:of:template:locals:outer:changed:)
+   1.117     272.5 specialized __RawDictionaryStorage.find<A>(_:)
+   1.051     111.8 LoomRuntime.instantiate(_:scope:parent:)
+   0.994      61.6 LoomRuntime.buildChildren(_:node:)
+   0.983      35.2 LoomTextFlow.wrap<A>(_:breakWidth:limit:clips:fit:)
+   0.980      61.6 specialized Sequence.map<A, B>(_:)
+   0.980      48.1 specialized LoomRuntime.buildElements<A>(_:_:)
+   0.978      48.1 specialized Sequence.map<A, B>(_:)
+   0.955   16373.6 __memcpy_avx_unaligned_erms
+   0.947     443.5 <cosmic_text::shape::Shaping>::run
+   0.933      60.1 <loom_gpui::desktop::text::Shaper>::line::{closure#4}
+   0.916     143.7 Look.init(_:_:_:)
+   0.898    3405.4 _swift_release_dealloc
+   0.878    8583.3 malloc
+   0.871       1.0 <gpui_renderer_wgpu::wgpu_renderer::WgpuRendererCore>::render_frame_damaged
+   0.852      55.3 Element.textRuns.getter
+   0.814      13.2 <gpui::window::WindowGlyphCache>::resolve_new_glyph
+   0.800     114.3 specialized LoomRuntime.evaluateProps(_:node:changed:localsChanged:)
+   0.784     542.2 specialized Sequence<>.elementsEqual<A>(_:)
+   0.778     136.0 LoomRuntime.applyProp(_:_:_:_:initial:dirty:inherited:parentChange:census:)
+   0.757     682.3 specialized static Array<A>.== infix(_:_:)
+   0.755      34.9 Typesetter.content(_:_:_:_:kern:link:shown:for:)
+   0.753       1.0 <gpui_renderer_wgpu::wgpu_renderer::WgpuRendererCore>::record_prepared_frame_damaged
+   0.736      20.8 partial apply for closure #1 in TextLayout.init(_:headerWidths:type:)
+   0.735      20.8 closure #1 in TextLayout.init(_:headerWidths:type:)
+   0.733      20.8 LoomClusterBreaker.Measurer.lastLine(at:count:width:truncation:token:)
+   0.719    4983.9 swift_allocObject
+   0.705       6.5 specialized LoomRuntime.buildElements<A>(_:_:)
+   0.703       6.5 specialized Sequence.map<A, B>(_:)
+   0.674    2384.3 _ContiguousArrayStorage.__deallocating_deinit
+   0.637      19.3 Painter.drawMoving(_:_:_:_:raised:mayRest:)
+   0.630    4987.0 swift_slowAlloc
+   0.629     116.7 LoomSearch.Filter.cellValue(_:at:lowercased:)
+   0.625     272.5 specialized __RawDictionaryStorage.find<A>(_:hashValue:)
+   0.608    6400.9 free
+   0.603   21746.8 swift::runtime::AccessSet::insert(swift::runtime::Access*, void*, void*, swift::ExclusivityFlags)
+   0.579    2593.8 _int_malloc
+   0.534     336.5 specialized Array<A>.hash(into:)
+   0.516      63.3 <loom_gpui::desktop::text::Shaper>::new
+   0.498     766.1 specialized static LoomText.find(_:_:from:)
+   0.497     807.9 String.hash(into:)
+   0.490      11.9 LoomRuntime.reuseLazyRow(_:node:item:index:)
+   0.481   15135.2 outlined consume of Value
+   0.477      55.3 specialized static LoomSpans.parse(_:)
+   0.476     102.4 specialized _NativeDictionary.setValue(_:forKey:isUnique:)
+   0.476     442.8 String.UTF16View._nativeGetOffset(for:)
+   0.461      12.2 <gpui_renderer_wgpu::wgpu_atlas::WgpuAtlas as gpui::platform::PlatformAtlas>::get_or_insert_with
+   0.461      28.8 <gpui::text_system::WindowTextSystem>::layout_line::<&str>
+   0.461      12.2 <gpui::platform::AtlasState<gpui_renderer_wgpu::wgpu_atlas::WgpuAtlasTextures>>::get_or_insert_with
+   0.461    1684.9 <alloc::raw_vec::RawVecInner>::finish_grow
+   0.460      28.8 <gpui::text_system::WindowTextSystem>::layout_line_with_runs::<&str>
+   0.449     203.8 specialized static LoomText.lower(_:)
+   0.443    6744.5 _int_free
+   0.443   11704.5 outlined copy of Value
+   0.442      28.8 <gpui::text_system::line_layout::LineLayoutCache>::layout_line::<&str>
+   0.441   19067.3 swift_bridgeObjectRelease
+   0.426     197.8 _StringGuts.loadUnmanagedBreadcrumbs()
+   0.426    3189.6 swift_deallocClassInstance
+   0.426      11.2 <gpui::window::WindowGlyphCache>::resolve_new_glyph::{closure#1}
+   0.425      11.2 <gpui_platform_linux::linux::text_system::BackgroundTextSystem as gpui::platform::PlatformTextSystem>::rasterize_glyph
+   0.425      11.2 <gpui_renderer_wgpu::cosmic_text_system::CosmicTextSystem as gpui::platform::PlatformTextSystem>::rasterize_glyph
+   0.423   15989.1 swift_bridgeObjectRetain
+   0.399      86.4 _StringBreadcrumbs.init(_:)
+   0.395      38.6 <gpui::window::Window>::paint_layer::<(), <loom_gpui::desktop::text::Block>::paint_with::{closure#6}>
+   0.392      84.0 _StringGutsSlice._normalizedHash(into:)
+   0.391      89.7 Painter.draw(_:_:_:lines:roll:)
+   0.388      11.2 <zeno::mask::Mask<(&[zeno::geometry::Vector], &[zeno::command::Verb])>>::render_into
+   0.387      84.0 specialized _StringGutsSlice._withNFCCodeUnits(_:)
+   0.387    3419.9 swift_deallocObject
+   0.387      45.6 specialized static LoomSpans.isPaintOnlyHighlightChange(from:to:)
+   0.378    2696.0 swift_arrayDestroy
+   0.370      78.7 LayoutEngine.overlay(_:_:_:place:fixed:origin:range:sizes:)
+   0.367      22.8 protocol witness for LoomTextShaper.lineBreaks(in:) in conformance HostTextShaper
+   0.367      22.8 specialized static HostTextShaper.breaks(in:)
+   0.367    1660.0 <gpui::scene::Scene>::try_insert_primitive_owned
+   0.364      69.6 <loom_gpui::desktop::text::Segment>::paint_glyph
+   0.361      76.7 specialized LoomClusterLine.Measure.init(_:styles:isRightToLeft:levels:)
+   0.360       6.8 specialized Sequence.map<A, B>(_:)
+   0.357       6.8 partial apply for closure #1 in LoomRuntime.makeRow(_:node:item:index:resources:)
+   0.357       6.8 partial apply for closure #1 in LoomRuntime.makeRow(_:node:item:index:resources:)
+   0.357       6.8 partial apply for closure #1 in LoomRuntime.makeRow(_:node:item:index:resources:)
+   0.356      69.6 <gpui::window::Window>::paint_glyph
+   0.345      12.3 <gpui::text_system::TextSystem>::raster_bounds
+   0.342      55.3 LoomParsedSpans.init(_:)
+   0.332    1291.8 specialized static Value.__derived_enum_equals(_:_:)
+   0.330      12.3 <gpui_platform_linux::linux::text_system::BackgroundTextSystem as gpui::platform::PlatformTextSystem>::glyph_raster_bounds
+   0.329      12.3 <gpui_renderer_wgpu::cosmic_text_system::CosmicTextSystem as gpui::platform::PlatformTextSystem>::glyph_raster_bounds
+   0.329    3416.7 swift_slowDealloc
+   0.326     261.4 String.UTF16View.count.getter
+   0.325     261.4 specialized Collection.underestimatedCount.getter
+   0.320      67.2 specialized _NativeDictionary.setValue(_:forKey:isUnique:)
+   0.316      41.5 specialized LoomClusterBreaker.line(at:count:offset:)
+   0.316      12.5 specialized softened #1 (_:) in Painter.drawMoving(_:_:_:_:raised:mayRest:)
+   0.315      12.5 closure #8 in Painter.drawMoving(_:_:_:_:raised:mayRest:)
+   0.314      33.5 <zeno::scratch::Inner>::apply::<&(&[zeno::geometry::Vector], &[zeno::command::Verb]), zeno::raster::Rasterizer<zeno::raster::HeapStorage>>
+   0.306    1097.8 Transitions.pose(_:)
+   0.301    1286.1 specialized static Array<A>.== infix(_:_:)
+   0.291    1370.1 specialized static LoomClusterText.kind(_:_:isRightToLeft:)
+   0.290      20.8 LoomClusterLine.cut(to:truncation:mark:measuring:)
+   0.285      13.0 Painter.draw(_:_:_:_:_:_:resting:_:)
+   0.284      25.5 <cosmic_text::shape::ShapeLine>::layout_to_buffer
+   0.279     154.0 specialized static LoomText.substring(_:from:to:hint:)
+   0.274    1787.0 specialized __RawDictionaryStorage.find<A>(_:)
+   0.260     459.2 realloc
+   0.255     143.7 specialized static Look.surface(_:_:_:)
+   0.250    1778.6 <gpui::geometry::Bounds<gpui::geometry::Pixels>>::intersect
+== self M, calls
+   1.379   86637.0 swift_release
+   1.178   68714.7 swift_retain
+   0.955   16373.6 __memcpy_avx_unaligned_erms
+   0.784     542.2 specialized Sequence<>.elementsEqual<A>(_:)
+   0.710       1.0 <gpui::scene::damage::FrameDamage>::advance
+   0.670   21746.8 swift_beginAccess
+   0.603   21746.8 swift::runtime::AccessSet::insert(swift::runtime::Access*, void*, void*, swift::ExclusivityFlags)
+   0.510    2593.8 _int_malloc
+   0.498     766.1 specialized static LoomText.find(_:_:from:)
+   0.420    8583.3 malloc
+   0.391    6744.5 _int_free
+   0.369     336.5 specialized Array<A>.hash(into:)
+   0.326      46.3 gpui::text_system::line::paint_line_with_underlines::{closure#1}
+   0.325      86.4 _StringBreadcrumbs.init(_:)
+   0.287    4969.0 bool swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1> >::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::Ref
+   0.268      25.5 <gpui_renderer_wgpu::cosmic_text_system::CosmicTextSystemState>::layout_line_no_separators
+   0.263     203.8 specialized static LoomText.lower(_:)
+   0.253      67.2 TextBlock.init(_:titles:layout:shaper:)
+   0.250    1778.6 <gpui::geometry::Bounds<gpui::geometry::Pixels>>::intersect
+   0.243     117.8 specialized static LoomSearch.Filter.charMask(_:)
+   0.229     773.0 <zeno::raster::Rasterizer<zeno::raster::HeapStorage>>::line_to
+   0.219    2704.7 unicode_bidi::char_data::bsearch_range_value_table
+   0.216     443.5 <cosmic_text::shape::Shaping>::run
+   0.210    1660.0 <gpui::scene::Scene>::try_insert_primitive_owned
+   0.208   15989.1 swift_bridgeObjectRetain
+   0.202    2248.8 specialized static Hasher._hash(seed:_:)
+   0.197    6400.9 free
+   0.178    1551.1 Kernel.slowStep(_:_:_:_:_:_:_:_:)
+   0.177     128.8 Kernel.execute(_:_:_:_:_:_:_:_:_:)
+   0.173    1370.1 specialized static LoomClusterText.kind(_:_:isRightToLeft:)
+   0.171      84.0 specialized closure #1 in _StringGutsSlice._withNFCCodeUnits(_:)
+   0.160      15.1 <loom_gpui::desktop::text::Shaper>::clusters
+   0.156   26014.8 swift::runtime::SwiftTLSContext::get()
+   0.153       2.0 LoomSearch.Filter.runHelper(_:_:_:)
+   0.153   15135.2 outlined consume of Value
+   0.150   11704.5 outlined copy of Value
+   0.143    2520.4 __memset_avx2_unaligned_erms
+   0.137      22.8 LoomClusterText.clusters(in:source:units:)
+   0.135      22.8 specialized LoomClusterBreaker.init(_:lineBreaks:earlier:)
+   0.133      25.5 <cosmic_text::shape::ShapeLine>::layout_to_buffer::{closure#8}
+   0.132      84.0 _StringGutsSlice._fastNFCCheck(_:_:)
+   0.127      25.2 specialized static LoomClusterLine.resolvedDirections(_:isRightToLeft:)
+   0.126      38.5 <core::iter::adapters::map::Map<core::slice::iter::Iter<gpui::text_system::line_layout::ShapedGlyph>, <loom_gpui::desktop::text::Block>::paint_with::{
+   0.122     400.4 <cosmic_text::shape::ShapeWord>::build
+   0.121      22.8 loom_gpui::desktop::text::line_breaks::<loom_gpui::desktop::text::loom_text_breaks::{closure#0}::{closure#4}>
+   0.115      63.3 <loom_gpui::desktop::text::Shaper>::new
+   0.114   19067.3 swift_bridgeObjectRelease
+   0.114    1640.2 <hashbrown::map::HashMap<u64, usize, rustc_hash::FxBuildHasher>>::insert
+   0.114      76.7 specialized LoomClusterLine.Measure.init(_:styles:isRightToLeft:levels:)
+   0.111     143.7 Look.init(_:_:_:)
+   0.108      35.2 TextLayout.init(_:headerWidths:type:)
+   0.108      26.0 unicode_bidi::reorder_levels::<str>
+   0.105     402.8 Painter.survey(_:_:at:)
+   0.104       1.0 <gpui_renderer_wgpu::wgpu_renderer::WgpuRendererCore>::record_prepared_frame_damaged
+   0.103     581.3 <cosmic_text::attrs::AttrsList>::get_span
+   0.101      38.0 specialized Sequence.contains(where:)
+   0.100     465.5 Painter.draw(_:_:_:_:raised:)
+   0.100    4987.0 swift_slowAlloc
+   0.099    4023.7 swift_unownedRetainStrong
+   0.099    1286.1 specialized static Array<A>.== infix(_:_:)
