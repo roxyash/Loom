@@ -2,6 +2,18 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
+## check-wheel-22 a2d9be31
+- Compiles, debug with all tests, no fix needed.
+- **`is_alone`: the author is right as far as it was tried.** My test testAPhotoThatIsStillAwaitedWhenAWheelBringsItsTileInIsShown (branch check-apps-3, 82d00c56): photos held back from the start, zoom from 5 to 3 columns, wheel -8, -14, -30 in steps 7 to 13, the old and the new size arrive at steps 9/13, 12/18, 15/16 and 20/24 in both orders, 24 cases, every step from two before the first arrival to four after the second. **Every picture is equal.** Each case also differs from the play without photos, so the photos are really shown.
+- Two new tests move far fewer steps than calculated, no picture differs:
+
+| test | with the code as it is | with the piece taken out |
+|---|---|---|
+| testATextOfAnotherSizeInAPressedTileIsShown | **1 of 48 moved**, 6 wanted | without `is_still`: 30 of 48 moved **and every picture is equal** |
+| testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack | **1 of 51 moved**, 24 wanted | without the halt in `cull()`: 1 of 51, the same |
+
+So in the first one `is_still` refuses 29 steps that would have been right, and the second one says nothing about `cull()` as long as something else ends the kept scene. The Rust switches and the complete SceneCarryTests follow.
+
 ## check-wheel-21 b51c5128
 - **Compiles: host library, all Swift sources and all tests, debug. No fix needed.**
 - SceneCarryTests, every step, each in its own process: **no picture differs.** 37 of 38 pass, the one that fails is the known 13 of 14 with wheel -30.

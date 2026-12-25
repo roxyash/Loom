@@ -1,0 +1,11 @@
+out 'still' testATextOfAnotherSizeInAPressedTileIsShown: with 0 failures (0 unexp
+      C moved 30 of 48, wanted 6: 
+out 'none' testATextOfAnotherSizeInAPressedTileIsShown: with 1 failure (0 unexp
+      C moved 1 of 48, wanted 6: 
+      XCTAssertGreaterThanOrEqual failed: ("1") is less than ("6") - 
+out 'none' testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack: with 1 failure (0 unexp
+      C moved 1 of 51, wanted 24: 
+      XCTAssertGreaterThanOrEqual failed: ("1") is less than ("24") - 
+out 'cull' testAPartOfAPressedTileThatLeftTheWindowDoesNotFlyOnWhenItComesBack: with 1 failure (0 unexp
+      C moved 1 of 51, wanted 24: 
+      XCTAssertGreaterThanOrEqual failed: ("1") is less than ("24") - 
