@@ -31,6 +31,14 @@ Not tested: damage in the wgpu renderer has no public entry for a test, there on
 
 f0481c48 compiles, no fix was needed: `cargo test --locked --lib --features capture --no-run` in Devkit/gpui, 2 min 47 s.
 
+## 1c. LoomDesktop suite, complete, f0481c48
+
+3543 tests run, 2 skipped, 0 failed: `scripts/suite.sh ~/r/tree-test/Devkit/desktop boxes0 2`, debug build of the Swift tests against the unmarked release library of f0481c48 (features capture), two processes side by side. Without PlatformServices, so HostInputTests and LinuxPortalTests are not part of it. Nothing failed, so nothing was repeated on main.
+
+## 2. Packages
+
+main bed25979, a03b77df, f0481c48 and bab29742 (check-boxes-1), Release, marked. The commits differ only in Devkit/gpui (the script checks it), so the Swift program was built once, from main, and each package has its own Rust library beside it (`scripts/libs.sh`, `scripts/so.sh`, `scripts/lib.sh`).
+
 ## 1b. Rust library tests, f0481c48
 
 `cargo test --lib --features capture` binary, debug, all 858 listed tests spread over 4 processes with `scripts/shards.sh`: 845 passed, 0 failed, 13 ignored (marked so in the source). The three new tests of the branch are among them.

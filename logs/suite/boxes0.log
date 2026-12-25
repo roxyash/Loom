@@ -1,0 +1,7 @@
+tests 3543 bundle .build/debug/LoomDesktopPackageTests.xctest
+part /root/r/suite/boxes0/n1.aa rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 82.256 (82.256) seconds
+part /root/r/suite/boxes0/n0.aa rc 0 	 Executed 700 tests, with 2 tests skipped and 0 failures (0 unexpected) in 177.771 (177.771) seconds
+part /root/r/suite/boxes0/n0.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 110.441 (110.441) seconds
+part /root/r/suite/boxes0/n1.ab rc 0 	 Executed 700 tests, with 0 failures (0 unexpected) in 240.914 (240.914) seconds
+part /root/r/suite/boxes0/n1.ac rc 0 	 Executed 304 tests, with 0 failures (0 unexpected) in 30.41 (30.41) seconds
+part /root/r/suite/boxes0/n0.ac rc 0 	 Executed 439 tests, with 0 failures (0 unexpected) in 103.676 (103.676) seconds
