@@ -890,7 +890,8 @@ final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         }
         if e.kind == .forEach, painter.showsInOrder(e), e.layoutParentKind != .fits {
             let pinned = painter.pin(around: e)
-            for child in e.children.reversed() where !painter.isOutOfReach(child, of: p) {
+            let skipsRows = painter.swipes.isEmpty && painter.rowPins?.isFollowing != true
+            for child in e.children.reversed() where !(skipsRows && painter.isOutOfReach(child, of: p)) {
                 let look = painter.look(child)
                 if pinned?.moves(child) != true, look.isShown(cutting: false), let found = hit(child, look, p, match) { return found }
             }

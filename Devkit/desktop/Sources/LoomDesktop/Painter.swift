@@ -161,6 +161,7 @@ final class Painter {
     var recording: RowRecording?
     var bands: [ObjectIdentifier: RowBand] = [:]
     var openBand: RowBand?
+    var framePins: [ObjectIdentifier: PinnedRow?]?
     var news = 0
     var pictureNews = 0
     var spoils = 0
@@ -329,6 +330,8 @@ final class Painter {
         }
         skipsContainers = reusesChildren && !holdsContent && !usesBlend && !pinsHeaders && transitions.isEmpty && rowMoves.isEmpty && reorder == nil && tabs?.isEmpty != false && bodies == nil && confetti == nil && externalGlassPresses.isEmpty
         news = RenderWindows.news
+        framePins = [:]
+        defer { framePins = nil }
         startRows()
         turnedSparks = TurnedSparks()
         mediaPlayers.inActiveWindow = glass.keyWindow()

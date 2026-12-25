@@ -20,7 +20,7 @@ extension Painter {
     }
 
     func isOutOfReach(_ e: Element, of p: CGPoint) -> Bool {
-        guard e.kind.isTransparent, !e.touched, swipes.isEmpty, rowPins?.isFollowing != true, let look = e.renderObject as? Look else { return false }
+        guard e.kind.isTransparent, !e.touched, let look = e.renderObject as? Look else { return false }
         return look.stamp == e.styleStamp && look.palette == type.generation && look.reach?.misses(p, by: Self.reachMargin) == true
     }
 
