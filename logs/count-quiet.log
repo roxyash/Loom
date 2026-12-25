@@ -1,0 +1,37 @@
+a03x-media-grid-fling rc 0, parts 890, 186 s, a03 a03b77dfc61d5a391ba84fc108d48e95f89c9f6a
+mainx-media-grid-fling rc 0, parts 890, 186 s, main bed25979
+a03x-media-grid-zoom rc 0, parts 890, 225 s, a03 a03b77dfc61d5a391ba84fc108d48e95f89c9f6a
+mainx-media-grid-zoom rc 0, parts 890, 232 s, main bed25979
+boxesx-media-grid-fling rc 0, parts 890, 182 s, boxes f0481c48364eeb3432b48584ed8eba98a8cb4f74
+boxesx-media-grid-zoom rc 0, parts 890, 224 s, boxes f0481c48364eeb3432b48584ed8eba98a8cb4f74
+mainy-media-grid-fling rc 0, parts 890, 185 s, main bed25979
+mainy-media-grid-zoom rc 0, parts 890, 233 s, main bed25979
+a03y-media-grid-fling rc 0, parts 890, 182 s, a03 a03b77dfc61d5a391ba84fc108d48e95f89c9f6a
+boxesy-media-grid-fling rc 0, parts 890, 180 s, boxes f0481c48364eeb3432b48584ed8eba98a8cb4f74
+a03y-media-grid-zoom rc 0, parts 890, 217 s, a03 a03b77dfc61d5a391ba84fc108d48e95f89c9f6a
+boxesy-media-grid-zoom rc 0, parts 890, 216 s, boxes f0481c48364eeb3432b48584ed8eba98a8cb4f74
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+mainx-media-grid-fling                      5.326   4.449    8.73   10.17   11.42     240    5.33      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+mainx-media-grid-zoom                      12.648  12.001   19.60   39.85   46.51     238   12.75      0   0.000     2  0.347
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+a03x-media-grid-fling                       5.216   4.354    8.64   10.07   13.99     240    5.22      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+a03x-media-grid-zoom                       12.432  11.874   19.28   39.87   46.08     238   12.53      0   0.000     2  0.346
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+boxesx-media-grid-fling                     5.222   4.365    8.82    9.74   14.47     240    5.22      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+boxesx-media-grid-zoom                     12.454  11.874   19.30   39.83   46.14     238   12.56      0   0.000     2  0.344
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+mainy-media-grid-fling                      5.358   4.455    9.06   10.30   14.18     240    5.36      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+mainy-media-grid-zoom                      12.679  11.966   19.66   39.86   46.52     238   12.78      0   0.000     2  0.348
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+a03y-media-grid-fling                       5.201   4.239    9.02   10.80   13.99     240    5.20      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+a03y-media-grid-zoom                       12.448  11.933   19.08   39.82   46.13     238   12.55      0   0.000     2  0.345
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+boxesy-media-grid-fling                     5.225   4.272    8.79   10.14   14.47     240    5.22      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+boxesy-media-grid-zoom                     12.487  12.059   19.09   39.85   46.17     238   12.59      0   0.000     2  0.345
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp

@@ -2,3 +2,19 @@ rast-boxes-media-grid-zoom rc 0, parts 890, 1585 s, boxes f0481c48364eeb3432b485
 rast-main-media-grid-zoom rc 0, parts 890, 1637 s, main bed25979
 rast-main-media-grid-fling rc 0, parts 890, 470 s, main bed25979
 rast-boxes-media-grid-fling rc 0, parts 890, 438 s, boxes f0481c48364eeb3432b48584ed8eba98a8cb4f74
+rast-main2-media-grid-zoom rc 143, parts 256, 617 s, main bed25979
+==27800== 
+==27800== Events    : Ir
+==27800== Collected : 75395657606
+==27800== 
+==27800== I   refs:      75,395,657,606
+                                          mean240  median     p95     p99     max painted    mean  moved    mean still   mean
+rast-main-media-grid-zoom                  12.714  12.218   19.66   39.87   46.55     238   12.82      0   0.000     2  0.345
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+rast-boxes-media-grid-zoom                 12.500  12.116   19.11   39.86   46.15     238   12.60      0   0.000     2  0.345
+    sspppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+rast-main-media-grid-fling                  5.257   4.212    9.38   10.58   14.19     240    5.26      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+rast-boxes-media-grid-fling                 5.124   4.116    9.22   10.04   14.48     240    5.12      0   0.000     0  0.000
+    pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp
+rast-main2-media-grid-zoom missing parts 14 of 256

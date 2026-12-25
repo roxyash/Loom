@@ -12,7 +12,7 @@ Branch `check-boxes-0` = f0481c48 on main bed25979. Ubuntu 24.04 x86_64, 4 cores
 | main bed25979 | 12.675 | 12.017 | 19.87 | 39.87 | 46.54 |
 | f0481c48 | 12.451 | 11.937 | 19.15 | 39.84 | 46.12 |
 
-  M per step. 0.224 less in the mean (1.8 %), expected were 0.25. One run each here, the second run of main is in section 4.
+  M per step. 0.224 less in the mean (1.8 %), expected were 0.25. One run each here, repeats are in section 4.
 - Pictures of media-grid-zoom, `tools/pair.sh media-grid-zoom - main main+ boxes`: main against main 240 of 240 equal, f0481c48 against main 240 of 240 equal, byte for byte.
 - One defect found and fixed on check-boxes-1, see section 6.
 
@@ -22,7 +22,7 @@ Steps of 240 whose picture is that of main bed25979, byte for byte (`scripts/pai
 
 | scene | main again | f0481c48 | bab29742 |
 |---|---|---|---|
-| media-grid-zoom | 240 | 240 | not run |
+| media-grid-zoom | 240 | 240 | 240 (quiet round) |
 | media-grid-fling | 240 | 240 | 240 |
 | chat-fling-live | 240 | 240 | 240 |
 | sticker-grid-fling | 240 | 240 | 240 |
@@ -33,7 +33,7 @@ Steps of 240 whose picture is that of main bed25979, byte for byte (`scripts/pai
 
 No step differs anywhere, so the shared atlas moved no photo in these scenes. The processor renderer was really in use: none of its 240 pictures of media-grid-zoom has the checksum of the wgpu one. wgpu here is the software driver lavapipe.
 
-Later rounds of media-grid-zoom ran beside six callgrind processes, and there single steps (2, 26, 74, 98, 122) differ, main against main too: 238 and 236 of 240 equal; fixed 239, 239, 237, 236, 238; f0481c48 236. The raw pictures (steps 2, 26, 74, 98 were kept) differ in whole cells by up to 198 levels. Step 74 of main and main again was looked at: photos that are not decoded yet, the box in their place is visible. That is load, not the branch. QUIET
+Later rounds of media-grid-zoom ran beside six callgrind processes, and there single steps (2, 26, 74, 98, 122) differ, main against main too: 238 and 236 of 240 equal; fixed 239, 239, 237, 236, 238; f0481c48 236. The raw pictures (steps 2, 26, 74, 98 were kept) differ in whole cells by up to 198 levels. Step 74 of main and main again was looked at: photos that are not decoded yet, the box in their place is visible. That is load, not the branch. A round on a quiet machine after that (logs/pair-quiet-zoom.log): main again, bab29742 and f0481c48 all 240 of 240 equal.
 
 ## 4. Counts of the main thread
 
@@ -93,7 +93,27 @@ chat-fling-live
 | a03b77df | 8.228 | +0.05 % | 7.483 | 15.61 | 29.30 | 136.64 |
 | f0481c48 | 8.229 | +0.06 % | 7.485 | 15.61 | 29.31 | 136.65 |
 
-REPEATS
+Repeats of the two media scenes, because two runs of main differ by up to 0.7 % in media-grid-fling (`scripts/quiet.sh`, table by `scripts/means.py`, p99 and max are means over the runs):
+
+media-grid-zoom
+
+| | runs | mean | means of the runs | to main | p99 | max |
+|---|---|---|---|---|---|---|
+| main | 4 | 12.676 | 12.648 to 12.703 | +0.00 % | 39.86 | 46.53 |
+| a03b77df | 3 | 12.450 | 12.432 to 12.471 | -1.78 % | 39.84 | 46.10 |
+| f0481c48 | 3 | 12.464 | 12.451 to 12.487 | -1.67 % | 39.84 | 46.14 |
+
+media-grid-fling
+
+| | runs | mean | means of the runs | to main | p99 | max |
+|---|---|---|---|---|---|---|
+| main | 4 | 5.337 | 5.319 to 5.358 | +0.00 % | 10.28 | 13.49 |
+| a03b77df | 3 | 5.213 | 5.201 to 5.222 | -2.32 % | 10.50 | 13.99 |
+| f0481c48 | 3 | 5.214 | 5.196 to 5.225 | -2.30 % | 10.06 | 13.64 |
+
+The gain is the same in both commits: 0.21 to 0.23 M in media-grid-zoom, 0.12 M in media-grid-fling, and none in the other four scenes (at most +0.06 %). p99 stays. max of fling jumps between 11.4 and 14.5 from run to run, on main too.
+
+Does f0481c48 bring anything over a03b77df? No: in the repeats it is 0.014 M dearer in zoom and equal in fling, no scene gains 0.3 %. By this measure it can go. What it is good for is in no scene: a page or a game that makes a new picture for every frame over a box. There a03b77df would search every new picture, 0.83 M for 1280 x 720 (c19339f8; 5.5 M with the search of main, `scripts/scan.rs`, both under callgrind), to save a box of about 0.003 M (0.22 M for 81 boxes).
 
 ## 7a. With the calm commit, check-boxes-2 = a88fc05d (16080139 cherry-picked on check-boxes-1)
 
