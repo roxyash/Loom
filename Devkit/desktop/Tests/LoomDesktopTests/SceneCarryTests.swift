@@ -342,7 +342,8 @@ final class SceneCarryTests: XCTestCase {
         let empty = try play(alone(list("")), 30, carries: false) { step, stage in if step == 2 { stage.zoom(5, 0.3) } }
         for content in ["MetalView(\"gradient\")", "MetalView(\"blob\", \"red\", [7], animated: true)", "Rect().fill(\"red\").alphaMorphology(radius: 2, color: \"#0000FF\")",
                         "VoiceBlob(level: 0.5, animated: true)", "Particles(engine: \"spritekit\", size: 12, velocity: 0, lifetime: 100, birthRate: 40)",
-                        "Slider(0.5, min: 0, max: 1, lineWidth: 8).linear([:]).playback([\"duration\": 1])", "Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target: [0, 0, 0])) { Mesh(.box) }"] {
+                        "Slider(0.5, min: 0, max: 1, lineWidth: 8).linear([:]).playback([\"duration\": 1])",
+                        "ZStack(alignment: .leading) { Rect().fill(\"red\").frame(width: 20, height: 20).keyframes(x: [0, 120], duration: 1, curve: \"linear\") }.clip()", "Scene3D(camera: .ortho(size: 4, position: [0, 0, 10], target: [0, 0, 0])) { Mesh(.box) }"] {
             let shown = try compare(14...30, of: list("\(content).fillWidth().frame(height: 60)"), carried: 8, content) { step, stage in
                 if step == 2 { stage.zoom(5, 0.3) }
             }

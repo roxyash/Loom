@@ -428,6 +428,7 @@ final class Painter {
     }
 
     func paintLate(_ part: UInt32, at now: Double) {
+        if time != now { (time, animations.stepTime) = (now, now) }
         let outer = (wake, paced, replays, animations.scrolled)
         defer { (wake, paced, replays, animations.scrolled) = outer }
         if carry.repaint(part, at: now) { return }

@@ -832,6 +832,7 @@ final class Animations {
     private var paint = 0
     private var painted = 0
     private var time = 0.0
+    var stepTime = 0.0
     private var still = false
     private var tracking = false
     private(set) var lending = false
@@ -954,7 +955,7 @@ final class Animations {
         paint += 1
         still = size != self.size
         self.tracking = tracking
-        self.time = time
+        (self.time, stepTime) = (time, time)
         self.size = size
         swap(&offsets, &lastOffsets)
         offsets.removeAll(keepingCapacity: true)
@@ -1168,7 +1169,7 @@ final class Animations {
                     output = model
                     _ = motion.settling?.apply(to: &output, at: time)
                 }
-                motion.frames = s.keyframes.map { DesktopKeyframes($0, for: e, at: now, mediaOffset: mediaOffset) { local(e, $0) } }
+                motion.frames = s.keyframes.map { DesktopKeyframes($0, for: e, at: stepTime, mediaOffset: mediaOffset) { local(e, $0) } }
             }
             motion.stamp = rest.stamp
             let playing = motion.frames?.apply(e, to: &output, palette: palette, at: time, host: host, ends: ends) == true
