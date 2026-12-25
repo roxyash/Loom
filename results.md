@@ -2,6 +2,10 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 16 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0.
 
+## a. Compile check-wheel-5 62e6fad5: yes, no fix needed
+- Host library (release, feature capture), all Swift sources and all tests of Devkit/desktop (`swift build --build-tests -Xswiftc -gnone`, debug): no error.
+- `cargo test --lib --features capture` in Devkit/gpui: running.
+
 ## c. SceneCarryTests on 3c5e2889 (the new tests, without the fixes), debug, each test in its own process, four side by side, once
 Command: `scripts/carrytests.sh 3c5e2889 BUNDLE LIB SceneCarryTests 4`. The host library is that of c2f5b6a5, its Rust is the same. Logs: logs/scenecarry-3c5e2889. 27 tests: 16 pass, 11 fail.
 
