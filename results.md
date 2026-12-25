@@ -2,6 +2,13 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift), Rust 1.100.0. Glibc 2.39.
 
+## 4. Third state, check-whole-2 ae702a1a = e45ad74f plus my fixes, pictures of all 240 steps against main (14:50 UTC)
+Command: `raw.sh media-grid-zoom 0,...,239 whole2`, `sums.py`, `diffs.py`.
+- 227 steps moved (222 before), 12 painted. Photos: 560 asked for on both sides, at the same step except 64 (main 10, candidate 0), 200 (0 / 4) and 209 (0 / 6).
+- Steps 0 to 62 equal, all of them. 79 of 240 equal in all. The first different step is 63, the third wheel step: main asks again for 10 photos in their new size as soon as the wheel brings the final place of a flying tile into the window, a moved step did not look. The author has the same fix in b21ce334 (check-wheel-6), my own one is dropped.
+- SceneCarryTests on it, 16 of 17 pass, testAWheelDuringAZoomMovesTheKeptScene fails by the number of moved steps only.
+- Now going on with check-wheel-6 3dedac93, as work-notes says (state 14:24 UTC).
+
 ## 2a. PICTURES ARE NOT EQUAL: media-grid-zoom, e45ad74f against main, 180 of 240 steps differ (14:20 UTC)
 Command: `pair.sh media-grid-zoom 26,64,140 main main+ whole`, 222 steps moved. Main against main: 240 of 240 equal, so this is not noise. The numbers of section 3 are therefore not a result for a pull request yet.
 - Correction: an earlier push said the steps are equal again from 180 on. That was wrong, pair.sh prints only the first 120 of them. Every differing step with its size is in logs/diffs-zoom.txt (`scripts/raw.sh`, `scripts/diffs.py`).
