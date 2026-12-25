@@ -2,6 +2,27 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, swift:6.2.3-noble (docker), Rust 1.100.0. Numbers are user instructions of the main thread under callgrind, M = million, mean over all 240 steps unless said otherwise. No times.
 
+## 5. Last state: check-fling-4 5713b46a, 50.5 % less than main
+
+Main and the last state counted beside each other on a quiet machine: `JOBS=2 tools/count.sh main:media-grid-fling fling11:media-grid-fling`. Both sides were counted twice this way and gave the same mean to 0.001.
+
+| | mean 240 | median | p95 | p99 | max |
+|---|---|---|---|---|---|
+| main bed25979 | 5.244 | 4.199 | 9.26 | 10.22 | 14.18 |
+| check-fling-4 5713b46a | 2.595 | 1.406 | 7.30 | 9.31 | 13.71 |
+
+| kind of step | steps | main | 5713b46a | less |
+|---|---|---|---|---|
+| rest | 146 | 4.092 | 1.347 | 67 % |
+| rest with selection | 28 | 4.670 | 1.963 | 58 % |
+| landing | 6 | 6.445 | 4.969 | 23 % |
+| scroll | 48 | 7.878 | 5.305 | 33 % |
+| scroll with selection | 12 | 9.453 | 7.231 | 24 % |
+
+Pictures: 240 of 240 equal to main, byte for byte. main against main 240 of 240.
+
+The two commits after 17a7a1e3: items replayed in their place are known to be the same and are not compared, a picture that is put away is only counted, and a band that keeps fewer than a quarter of its rows rests for 8 to 32 frames. The last one is there because search-typing, where no row can be kept, was 0.7 % dearer (9.918 to 9.989) with 17a7a1e3.
+
 ## 4d. check-fling-4: under half of main
 
 Pictures of each line: 240 of 240 equal to main, byte for byte (`tools/against.sh media-grid-fling - NAME`). The state with wrong pictures between the first two lines is in 4c.
@@ -16,7 +37,7 @@ Pictures of each line: 240 of 240 equal to main, byte for byte (`tools/against.s
 
 By kind, main to 17a7a1e3: rest 4.256 to 1.406, rest with selection 4.813 to 2.023, scroll 7.720 to 5.315, scroll with selection 9.294 to 7.243, landing 6.616 to 5.022.
 
-Scatter: the photos come from a worker of the bench, and in which step they arrive depends on how busy the machine is. In a run beside other work more of them arrive in resting steps (6 such steps in one run, 23 in another) and the mean moves by up to about 0.1. So part of the last line is a quieter machine. Section 5 counts main and the last state side by side.
+Scatter: the photos come from a worker of the bench, and in which step they arrive depends on how busy the machine is. In a run beside other work more of them arrive in resting steps (6 such steps in one run, 23 in another) and the mean moves by up to about 0.1. So part of the last line is a quieter machine. Section 5 counts main and the last state side by side. Counted so, 17a7a1e3 was 2.642 against 5.244, which is 49.6 %, not half.
 
 ## 4c. check-fling-3 and check-fling-4
 
