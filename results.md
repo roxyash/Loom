@@ -2,9 +2,18 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, 15 GB. Swift 6.2.3 from the Docker image swift:6.2.3-noble (/usr copied to /opt/swift, swift.org is blocked here), Rust 1.100.0.
 
-## State 16:32 UTC (clock of this machine)
-Counts of main 2700c9db and 226f33dd are running, beside a Release build of check-base-2 (4466558d, on main b692297d). Queued: packages of main b692297d and check-base-1.
-**check-wheel-20 has a wrong picture, being searched:** testRowsWithATransitionThatAWheelBuildsDuringAZoomEnterInTheSameStep (new here), without a transition, differs after step 12. On check-base-1 with check-wheel-15 the same test passes in all steps. With check-wheel-20 on check-base-1 all the other SceneCarryTests pass, 41 of 42.
+## State 16:47 UTC (clock of this machine)
+Building since 16:36: Release package of main 5985f907, then check-base-2 and check-base-1. The complete suite of check-base-2 is running. The counts of main 2700c9db and 226f33dd beside a build scattered too much (main against itself 0.4 % in the mean), they are thrown away and repeated without a build.
+
+## 4. check-base-2 3486d6c4 = check-base-1, check-wheel-20 dc387e29 and main 5985f907
+- **main b692297d does not build on Linux**: LayerHostSlot.swift sets `contentSlot`, which the portable LoomLayerHost does not have. The next commit, 5985f907, is one line and repairs it. So the base is 5985f907, not b692297d.
+- **A fault of the zoom branch, found by the new test testRowsWithATransitionThatAWheelBuildsDuringAZoomEnterInTheSameStep, fixed in 3486d6c4: the last row is missing.** A wheel during a zoom builds a row outside the window, a later wheel step brings it in, and it is not painted (row 55 to 59, after step 12). `newRowsStayOutside` asks the frame of the row, but a row of a loop can be a wrapper (group) without a size: its place is always the start of the list, so it counts as outside. Now the views in it are asked. The rule is in the branch since 93862916. On check-wheel-15 the test passes, there every wheel step after the first paints in full (read, not traced).
+  This fix is not in check-wheel-20 or 21, the author should take it over.
+- Small things that had to follow main: the kept scene notes a view drawn at rest (`drawAtRest`: part, clip, photo, as before), the pause of an animation that keeps its value is given to `again` when it is not a flight, `redraw_alone` of another window paints in full, `hoverAfterScroll` moved to HostedPointer.swift, the cursor is asked from the top screen, dragFiles of the test window.
+- The early exit that the zoom branch adds at the top of drawMoving (a pressed tile that fades, `fades.holds`) needs no condition of its own in drawAfresh: `isAtRest` asks isCalm, and that is false as long as any fade runs. The two checks added by this port (a swap, tiles) are behind `look.changes == nil` and `look.children == nil`, or below the paint.
+- New in the 56 commits and looked at: native views that move with rows, transitions and keyframes (55de70e1, 88437cb8, 5ab79dc9, c1434d8f) and layers that play (2fce3712) ask for a redraw in every frame they move (LoomHostMotion.isRunning), so these frames are painted. Content over media (7d4298f3) spoils. Views left out of captures (25b9efc1) are in isSettled. Read, no test.
+- `lost.py b692297d HEAD bed25979 dc387e29` was read line by line, every missing line of main has its reason above or in 2b.
+- Tests so far (before the row fix): AnimationTests, RestingPaintTests, BlendReachTests and all SceneCarryTests pass except the one above. `cargo test --lib --features capture` ran on check-base-1 with check-wheel-20, on 2700c9db: 907 passed, 0 failed, 18 ignored.
 
 ## 3. Tests on the port, check-base-1 (debug, main 2700c9db + 226f33dd + check-wheel-15)
 - Compiles, library and tests. `cargo test --locked --lib --features capture` in Devkit/gpui: 905 passed, 0 failed, 18 ignored.
