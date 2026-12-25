@@ -24,6 +24,7 @@ protocol LoomRenderWindow: AnyObject {
     func perform<T>(_ work: () throws -> T) rethrows -> T
     func retitle(_ title: String)
     func redraw()
+    func fly()
     func wake(after seconds: Double)
     func pace(_ seconds: Double)
     func shield(_ isShielded: Bool)
@@ -45,6 +46,7 @@ extension LoomRenderWindow {
     var pointer: PointerCapture { .system }
 
     func redraw() { CLoomHost.loom_host_redraw() }
+    func fly() { loom_host_fly() }
     func wake(after seconds: Double) { loom_host_wake(seconds) }
     func pace(_ seconds: Double) { loom_host_pace(seconds) }
     func shield(_ isShielded: Bool) { loom_host_shield(isShielded) }

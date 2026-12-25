@@ -147,6 +147,8 @@ final class Pace {
 
     init(_ curve: LoomCurve, from start: Double) { (self.curve, self.start) = (curve, start) }
 
+    var end: Double { start + curve.delay + curve.duration }
+
     func isOver(at time: Double, after tail: Double = 0) -> Bool { time - start >= curve.delay + curve.duration + tail }
 
     func progress(at time: Double) -> Double {
@@ -155,6 +157,12 @@ final class Pace {
         latest = (time, progress)
         return progress
     }
+}
+
+struct Leg<Value> {
+    let from: Value
+    let to: Value
+    let pace: Pace
 }
 
 struct Track<Value: Blended> {
@@ -186,6 +194,8 @@ struct Track<Value: Blended> {
     var running: Bool { start != nil }
 
     func moves(at time: Double) -> Bool { start.map { !$0.pace.isOver(at: time) } ?? false }
+
+    var leg: Leg<Value>? { start.map { Leg(from: $0.value, to: target, pace: $0.pace) } }
 }
 
 extension Track where Value == CGPoint {
@@ -713,6 +723,8 @@ final class Animations {
 
     struct Known { fileprivate let motion: Motion? }
 
+    typealias Flight = (center: Leg<CGPoint>?, size: Leg<CGSize>?)
+
     fileprivate final class Motion {
         let link: ElementLink
         let host: ObjectIdentifier?
@@ -930,7 +942,7 @@ final class Animations {
     func begin(at time: Double, mediaOffset: Double, size: CGSize, tracking: Bool) {
         self.mediaOffset = mediaOffset
         if !slides.isEmpty { slides = slides.filter { $0.value.element != nil } }
-        if painted < motions.count { motions = motions.filter { $0.value.paint == paint } }
+        dropUnpainted()
         if !timings.isEmpty { timings = timings.filter { $0.value.paint == paint } }
         painted = 0
         paint += 1
@@ -947,6 +959,22 @@ final class Animations {
 
     func end() {
         (update, left, shifts, carriers) = (nil, [:], [:], [])
+    }
+
+    func dropUnpainted() {
+        if painted < motions.count { motions = motions.filter { $0.value.paint == paint } }
+    }
+
+    var onlyFlies: Bool { timed.isEmpty && matching.isEmpty }
+
+    func flight(of e: Element) -> Flight? {
+        guard lag == 0, tail == 0, let motion = motion(of: e), !motion.dressing, motion.frames == nil, motion.settling == nil else { return nil }
+        return (motion.center.leg, motion.size.leg)
+    }
+
+    func slideFlight(of e: Element) -> Flight? {
+        guard lag == 0, tail == 0, let slide = slides[ObjectIdentifier(e)], slide.element === e else { return nil }
+        return (slide.track.leg.map { Leg(from: CGPoint.zero - $0.from, to: CGPoint.zero - $0.to, pace: $0.pace) }, nil)
     }
 
     var isChanging: Bool { update != nil }
