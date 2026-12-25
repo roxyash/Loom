@@ -167,6 +167,7 @@ final class Painter {
     var spoils = 0
     var culls = 0
     var replayed = 0
+    var taken = 0
     var lively: Set<ObjectIdentifier> = []
     var layers: [ObjectIdentifier: (element: Element?, parts: [LayerPart])] = [:]
     var rowsShown = 0
@@ -984,6 +985,7 @@ final class Painter {
         carry.seat(look, inherited(e))
         if keepsPhoto { carry.keepPhoto(until: animations.flight(of: e)?.size?.pace.end) }
         if count > 0 { loom_carry_lay() }
+        taken += Int(count)
         if !isLeaf {
             if look.clips {
                 c.clipping(bounds, Radii()) { drawChildren(e, look, $0, bounds, Radii(), visible.shared(area)) }

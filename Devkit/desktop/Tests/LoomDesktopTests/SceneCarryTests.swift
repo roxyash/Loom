@@ -103,6 +103,7 @@ final class SceneCarryTests: XCTestCase {
         var picture = Data()
         var painted = 0
         var replayed = 0
+        var taken = 0
         var cursor: UInt32?
     }
 
@@ -186,7 +187,7 @@ final class SceneCarryTests: XCTestCase {
                 if stage.click != nil { loom_host_send_mouse(2, 100, 100, false, 1) }
                 return true
             }))
-            return Shown(picture: picture, painted: painted, replayed: stage.screen.painter.replayed, cursor: window.cursor)
+            return Shown(picture: picture, painted: painted, replayed: stage.screen.painter.replayed, taken: stage.screen.painter.taken, cursor: window.cursor)
         }
     }
 
@@ -237,6 +238,40 @@ final class SceneCarryTests: XCTestCase {
                     stage.zoom(from, 0)
                 }
                 if step == 2 { stage.zoom(to) }
+            }
+        }
+    }
+
+    func testAChangeDuringAZoomTakesWhatStaysOutOfTheKeptScene() throws {
+        let badge = "Text(\"0:\\(n)\").font(size: 9).color(.white)", rect = "Rect().fill(\"accent\")", tile = ".aspect(1).cornerRadius(6)"
+        for part in [badge, rect, tile] { XCTAssertTrue(grid.contains(part)) }
+        func other(_ part: String, _ new: String) -> String { grid.replacingOccurrences(of: part, with: new) }
+        let kinds: [(name: String, source: String, least: Int)] = [
+            ("the same look", grid, 20),
+            ("another text", other(badge, "Text(\"\\(columns):\\(n)\").font(size: 9).color(.white)"), 10),
+            ("another size of a text", other(badge, "Text(\"0:\\(n)\").font(size: columns < 4 ? 9 : 12).color(.white)"), 10),
+            ("another colour from above", other(badge, "Text(\"0:\\(n)\").font(size: 9)").replacingOccurrences(of: tile, with: ".aspect(1).cornerRadius(6).color(columns < 4 ? \"red\" : columns < 5 ? \"green\" : \"blue\")"), 10),
+            ("another fill", other(rect, "Rect().fill(columns < 4 ? \"accent\" : \"red\")"), 10),
+            ("a gradient", other(rect, "Rect().fill(gradient(colors: [\"red\", \"blue\"], angle: 90))"), 10),
+            ("a shadow", other(rect, "Rect().fill(\"accent\").shadow(color: .black, radius: 4, y: 2, opacity: 0.4)"), 10),
+            ("another opacity", other(tile, ".aspect(1).cornerRadius(6).opacity(columns < 4 ? 1 : 0.5)"), 0),
+            ("a part that comes and goes", other(rect, "if columns < 5 { Rect().fill(\"red\") }; Rect().fill(\"accent\")"), 10),
+        ]
+        for (name, source, least) in kinds {
+            for (from, to, last) in [(3, 5, 3), (5, 3, 4), (4, 2, 6)] {
+                for wheel in [0.0, -60] {
+                    let shown = try compare(7...20, of: source, carried: 0, "\(name), \(from) to \(to) to \(last), wheel \(wheel)") { step, stage in
+                        if step == 0 {
+                            stage.show(8)
+                            stage.zoom(from, 0)
+                        }
+                        if step == 2 { stage.zoom(to) }
+                        if step == 5, wheel != 0 { self.wheel(stage, wheel) }
+                        if step == 9 { stage.zoom(last) }
+                    }
+                    XCTAssertGreaterThanOrEqual(shown.carried.taken, least, "\(name), \(from) to \(to) to \(last), wheel \(wheel)")
+                    XCTAssertEqual(shown.painted.taken, 0)
+                }
             }
         }
     }
