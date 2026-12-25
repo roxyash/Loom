@@ -2,10 +2,25 @@
 
 Machine: Ubuntu 24.04 x86_64, 4 cores, Swift from the Docker image `swift:6.2.3-noble`, Rust 1.100.0. "system-0" is 369655e8 (`check-system-0`), "base" is 714606b8 (`check-send-3`).
 
+## Where this session stopped (25 December, the round is closed)
+Proven:
+- `check-system-1` = f43eb1fd: works on X11 and Wayland, the endless wait at closing is shown and has a limit.
+- `check-system-2` = b99f4b14, on top with check-thread-2 = 6f0a8442 merged: one painter and one device for all windows, a second window costs 0.5 MB instead of 18.7. Pictures equal in all 240 steps of five scenes on X11. When the painter dies, main takes the window back on both systems.
+Open:
+- `check-thread-3` = f1624707 of KEY thread is not merged here, both change apart.rs, expect conflicts.
+- A file drag has no picture with the thread (7a), unless check-thread-3 has it: not looked at.
+- Windows was only type-checked, the Mac has no step (12 says which one), no graphics card has run any of it.
+- Two windows that move at once on one painter: no times.
+- One new unsafe block for the text on Windows (b99f4b14), somebody has to say yes or leave the commit out.
+Next step: merge check-thread-3 into check-system-2, then a run on real Windows and on a machine with a graphics card.
+Nothing of this session is running and no code is left unpushed.
+
 ## Orders of STATE 23:40, `check-system-2` = b99f4b14
 check-system-1, then a merge with check-thread-2 = 6f0a8442 (10338694), then two commits: 4ae92a20 one painter and one device for all windows, b99f4b14 the text settings on Windows. 904 Rust tests listed, 890 passed, 0 failed, 14 ignored, the tests of apart 8 of 8 times. Types right on Windows for each of the two commits (`--features desktop` for the first, `--tests --features capture` for the second).
 
-Pictures of all 240 steps are running, since 17:50.
+Pictures, X11, all 240 steps, `window-active.sh SCENE one one+ one:LOOM_APART=1:LOOM_APART_WAIT=1:LOOM_APART_STATS=1` (b99f4b14, "active" fixed on all sides, see 3b): media-grid-zoom, media-grid-fling, search-typing, chat-fling-live and sticker-grid-fling each 240 of 240 equal byte for byte, off against off and on against off. Jobs sent = presented: 306, 315, 360, 280, 489. The one level of 3b is gone with check-thread-2. Wayland was not repeated with all steps, only by hand.
+A still window over 60 s, one run each: 64.7 wake ups per second on X11, 2.0 on Wayland, 127.5 with two windows on X11 (126.9 without the option in 6), none of them from the painter.
+
 ## 8. Order 1: one painting thread with one device for all windows
 What gpui offers: `GpuContext` on Linux is an Rc, so it can be shared between windows of ONE thread only, and gpui does that on main. It holds the device and the pipelines, the atlas stays one per window. `D3D11Session` on Windows can be cloned and gives the renderers of all windows one device. On the Mac the pipelines are shared per thread. So the way is one thread, not one device handed around.
 
