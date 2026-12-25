@@ -115,10 +115,12 @@ extension Painter {
 
     func stands(_ row: RowRecording) -> Bool { row.animated.allSatisfy { stands($0) && !transitions.changes($0) } }
 
+    func reach(of row: RowRecording, on c: Canvas) -> Area? {
+        row.reach.map { c.t.area($0.offsetBy(dx: row.element.frame.minX, dy: row.element.frame.minY)) }
+    }
+
     func isAway(_ row: RowRecording, on c: Canvas, _ visible: Area) -> Bool {
-        guard let reach = row.reach else { return false }
-        let area = c.t.area(reach.offsetBy(dx: row.element.frame.minX, dy: row.element.frame.minY))
-        guard !area.touches(visible, within: 60) else { return false }
+        guard let area = reach(of: row, on: c), !area.touches(visible, within: 60) else { return false }
         row.isUsed = true
         let isFar = !area.touches(visible, within: 400)
         return row.animated.allSatisfy { !transitions.changes($0) && (stands($0) || isFar && cycles($0)) }

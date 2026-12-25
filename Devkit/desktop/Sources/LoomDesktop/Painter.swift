@@ -377,6 +377,11 @@ final class Painter {
         if carry.isOpen, paintsAlone { carry.postpone(e, canvas, visible) }
     }
 
+    private func passOver(_ row: RowRecording, _ canvas: Canvas, _ visible: Area) {
+        guard carry.isOpen, row.reach?.isNull == false, let area = reach(of: row, on: canvas) else { return }
+        if paintsAlone { carry.postpone(row: row.element, area, canvas, visible) } else { carry.halt() }
+    }
+
     private func leave(_ e: Element, _ canvas: Canvas, _ visible: Area) {
         if let photo = carry.missing() {
             if paintsAlone { carry.postpone(e, canvas, visible, photo: photo) } else { carry.wait() }
@@ -880,7 +885,7 @@ final class Painter {
         if !raised { drawLeaving(transitions.leaving(before: e), of: e.layoutParent, canvas, visible) }
         isListing = false
         guard isListed, e.hasChildren, takesRows, canvas.t.isEven, let row = row(e) else { return drawAfresh(e, look, canvas, visible, raised: raised) }
-        if isAway(row, on: canvas, visible) { return carry.rest() }
+        if isAway(row, on: canvas, visible) { return passOver(row, canvas, visible) }
         guard row.fits, let setting = setting(of: e, on: canvas) else { return drawAfresh(e, look, canvas, visible) }
         guard stands(row) else {
             isListing = true
