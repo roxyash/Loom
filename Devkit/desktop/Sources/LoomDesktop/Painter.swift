@@ -43,6 +43,7 @@ enum Trial {
     private static let names = Set((ProcessInfo.processInfo.environment["TRY"] ?? "").split(separator: ",").map(String.init))
     static let away = names.contains("away")
     static let unseen = names.contains("unseen")
+    static let still = names.contains("still")
     static let calm = names.contains("calm")
     static let bare = names.contains("norows")
     static let blank = names.contains("nopaint")
@@ -896,7 +897,7 @@ final class Painter {
         let moving = transitions.pose(e)
         if Trial.unseen, !seesTransition, let moving {
             let rest = canvas.t.area(e.layerFrame), shifted = canvas.t.area(e.layerFrame.offsetBy(dx: moving.offset.x, dy: moving.offset.y))
-            seesTransition = rest.touches(visible, within: 60) || shifted.touches(visible, within: 60)
+            seesTransition = rest.touches(visible, within: 8) || shifted.touches(visible, within: 8)
         }
         if let offset = moving?.offset { canvas.t = canvas.t.moved(Double(offset.x), Double(offset.y)) }
         if raisedTabs == nil, let tabs, e === tabs.container, e !== tabs.group { drawMarker(tabs, canvas.moved(Double(e.frame.minX), Double(e.frame.minY), opacity: 1)) }

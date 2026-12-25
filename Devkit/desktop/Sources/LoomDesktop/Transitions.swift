@@ -109,6 +109,7 @@ final class Transitions {
         if !awaitsRows { opening = nil }
         if !moving.isEmpty { moving = moving.filter { $0.value.moves(at: time) } }
         leaving.removeAll { moving[ObjectIdentifier($0.element)] == nil }
+        if Trial.still { (moving, leaving) = ([:], []) }
         if !leaving.isEmpty || !before.isEmpty || !last.isEmpty { arrange(order) }
     }
 
